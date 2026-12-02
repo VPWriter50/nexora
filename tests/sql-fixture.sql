@@ -40,13 +40,15 @@ create table public.research_reports(id uuid primary key default gen_random_uuid
 create table public.narratives(id uuid primary key default gen_random_uuid(), parent_narrative_id uuid references public.narratives(id) on delete set null);
 create table public.project_narratives(id uuid primary key default gen_random_uuid());
 create table public.token_unlocks(id uuid primary key default gen_random_uuid(), token_id uuid references public.tokens(id) on delete cascade, source_id uuid references public.research_sources(id) on delete set null, verification_status text);
-create table public.project_metrics_snapshots(id uuid primary key default gen_random_uuid(), project_id uuid references public.projects(id) on delete cascade, token_id uuid references public.tokens(id) on delete set null, provider_id uuid references public.data_providers(id) on delete set null);
+create table public.project_metrics_snapshots(id uuid primary key default gen_random_uuid(), project_id uuid references public.projects(id) on delete cascade, token_id uuid references public.tokens(id) on delete set null, provider_id uuid);
 create table public.ingestion_runs(id uuid primary key default gen_random_uuid());
 create table public.data_providers(
  id uuid primary key default gen_random_uuid(), name text not null, slug text not null unique,
  provider_type text, website_url text, api_documentation_url text, access_type text,
  is_active boolean, attribution_required boolean, notes text, created_at timestamptz default now(), updated_at timestamptz default now()
 );
+alter table public.project_metrics_snapshots add constraint project_metrics_snapshots_provider_id_fkey foreign key (provider_id) references public.data_providers(id) on delete set null;
+
 create table public.ingestion_records(
  id uuid primary key default gen_random_uuid(), run_id uuid, provider_id uuid, external_record_id text,
  record_type text not null, source_url text, raw_payload jsonb, normalized_payload jsonb,
