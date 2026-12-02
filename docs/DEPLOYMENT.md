@@ -33,10 +33,11 @@ The source for both existing scheduled Edge Functions is now versioned under `su
 ## Multi-source intelligence ingestion (not deployed)
 
 The feature branch adds `supabase/functions/ingest-public-intelligence/index.ts`. It collects candidate records from:
-- DefiLlama public protocol and chain catalogues plus stablecoin records.
+- DefiLlama public protocol and chain catalogues, stablecoin records, DEX volume, fees and open-interest overview data.
 - GitHub repository search for DeFi, blockchain and zero-knowledge projects.
 - Optional DEX Screener token profiles, community takeovers and boosts.
 - Optional GeckoTerminal new-pool discovery, rotating one network per run to stay within its low public request budget.
+- Optional Mempool.space Bitcoin fee, mempool and chain-tip snapshots.
 
 The function requires a verified service-role JWT claim and uses the server-side Supabase service-role key. Do not call it from browser code. It writes run-scoped records to `ingestion_records` as `pending`; it does not create or publish projects, tokens, claims or opportunities automatically.
 
@@ -44,7 +45,7 @@ Before enabling:
 1. Review and rehearse `supabase/proposed/intelligence-ingestion.sql` after the other SQL proposals. Its unique key is run-scoped so repeated retries within one run are idempotent while later runs preserve new observations.
 2. Review each provider's terms, attribution, storage and redistribution rights. See `docs/DATA-SOURCE-CATALOGUE.md`.
 3. Deploy the new function only after explicit approval, keeping gateway JWT verification enabled.
-4. Keep `ENABLE_DEXSCREENER_DISCOVERY` and `ENABLE_GECKOTERMINAL_DISCOVERY` unset/false until their terms have been reviewed and approved. A `GITHUB_TOKEN` is optional and must be stored as an Edge Function secret; unauthenticated search has stricter limits.
+4. Keep `ENABLE_DEXSCREENER_DISCOVERY`, `ENABLE_GECKOTERMINAL_DISCOVERY` and `ENABLE_MEMPOOL_DISCOVERY` unset/false until their terms have been reviewed and approved. A `GITHUB_TOKEN` is optional and must be stored as an Edge Function secret; unauthenticated search has stricter limits.
 5. Configure a schedule only after controlled deployment and a successful manual test. Do not change existing CoinGecko/DefiLlama cron jobs as part of this branch work.
 
 The staff review desk at `web/ingestion.html` requires the updated `research-access.sql` to grant role-scoped access to `ingestion_runs` and `ingestion_records`. Analysts can accept/reject/mark duplicates and add notes; reviewers can read but do not have candidate update rights.
