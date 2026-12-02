@@ -35,6 +35,7 @@ The source for both existing scheduled Edge Functions is now versioned under `su
 The feature branch adds `supabase/functions/ingest-public-intelligence/index.ts`. It collects candidate records from:
 - DefiLlama public protocol and chain catalogues, stablecoin records, DEX volume, fees and open-interest overview data.
 - Alternative.me daily Crypto Fear & Greed index, materialized to `market_sentiment_snapshots`; the public dashboard reads the cached snapshot and displays adjacent attribution: “Data from alternative.me”.
+- Ethereum Chain Registry EVM network metadata, including chain IDs, native currencies, explorer references and unverified RPC URLs.
 - GitHub repository search for DeFi, blockchain and zero-knowledge projects.
 - Optional DEX Screener token profiles, community takeovers and boosts.
 - Optional GeckoTerminal new-pool discovery, rotating one network per run to stay within its low public request budget.
