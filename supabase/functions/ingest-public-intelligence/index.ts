@@ -422,8 +422,12 @@ function githubSecurityAdvisoryTasks() {
   // This is intentionally capped to control runtime and API load; older records
   // outside this window are not represented by a single ingestion run.
   // These are dependency vulnerability records, not proof of a protocol exploit.
-  const ecosystems = ["go", "rust", "npm", "maven", "actions", "other"];
-  return ecosystems.flatMap((ecosystem) => [1, 2, 3].map((page) => ({
+  const pageCaps: Record<string, number> = {
+    go: 3, rust: 3, npm: 3, maven: 3, actions: 3, other: 3,
+    pip: 2, nuget: 2, composer: 2, rubygems: 2, erlang: 2, pub: 2, swift: 2,
+  };
+  return Object.entries(pageCaps).flatMap(([ecosystem, pageCount]) =>
+    Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => ({
     endpoint: `https://api.github.com/advisories?type=reviewed&ecosystem=${ecosystem}&sort=updated&direction=desc&per_page=100&page=${page}`,
     recordType: "github_security_advisory",
     map: (data: any) => {
