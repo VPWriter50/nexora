@@ -65,7 +65,7 @@ for (const path of [
   assert.ok(source.includes('Forbidden:'), 'Ingestion function must reject ordinary users');
 }
 
-for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', 'Accept for enrichment', 'No public record was created']) assert.ok(ingestionDesk.includes(token), `Missing ingestion review capability: ${token}`);
+for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', 'Accept for enrichment', 'No public record was created', 'canWrite()', 'roles=userRoles']) assert.ok(ingestionDesk.includes(token), `Missing ingestion review capability: ${token}`);
 
 const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
 const providerBlock = ingestion.slice(ingestion.indexOf('const providers = ['), ingestion.indexOf('  try {', ingestion.indexOf('const providers = [')));
