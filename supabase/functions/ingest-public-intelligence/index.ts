@@ -55,7 +55,7 @@ function slugify(value: string): string {
 async function getJson(url: string, headers: Record<string, string> = {}) {
   const response = await fetch(url, {
     headers: { "Accept": "application/json", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers },
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) {
     const retryAfter = response.headers.get("retry-after");
@@ -451,10 +451,9 @@ async function runProvider(
     }).select("id").single();
   if (runError || !run) throw new Error(`Could not start ${providerSlug} run: ${runError?.message}`);
 
-  let discovered = 0, stored = 0, failedTasks = 0;
   const seenKeys = new Set<string>();
-  const errors: string[] = [];
-  for (const task of tasks) {
+  const taskResults = await Promise.all(tasks.map(async (task) => {
+    let taskDiscovered = 0, taskStored = 0;
     try {
       const payload = await getJson(task.endpoint, extraHeaders);
       const candidates = (task.map(payload) as Candidate[]).filter((candidate) => {
@@ -463,7 +462,7 @@ async function runProvider(
         seenKeys.add(key);
         return true;
       });
-      discovered += candidates.length;
+      taskDiscovered = candidates.length;
       const rows = candidates.map((candidate) => ({
         run_id: run.id, provider_id: providerId,
         external_record_id: candidate.external_record_id,
@@ -477,7 +476,7 @@ async function runProvider(
           .upsert(batch, { onConflict: "run_id,provider_id,record_type,external_record_id" })
           .select("id");
         if (error) throw new Error(`Storage failed: ${error.message}`);
-        stored += data?.length ?? 0;
+        taskStored += data?.length ?? 0;
       }
 
       if (providerSlug === "alternative-me" && task.recordType === "crypto_fear_greed") {
@@ -502,11 +501,18 @@ async function runProvider(
           if (sentimentError) throw new Error(`Sentiment snapshot storage failed: ${sentimentError.message}`);
         }
       }
+      return { discovered: taskDiscovered, stored: taskStored, error: null as string | null };
     } catch (error) {
-      failedTasks += 1;
-      errors.push(`${task.recordType}: ${error instanceof Error ? error.message : "unknown error"}`);
+      return {
+        discovered: taskDiscovered, stored: taskStored,
+        error: `${task.recordType}: ${error instanceof Error ? error.message : "unknown error"}`,
+      };
     }
-  }
+  }));
+  const discovered = taskResults.reduce((sum, result) => sum + result.discovered, 0);
+  const stored = taskResults.reduce((sum, result) => sum + result.stored, 0);
+  const errors = taskResults.flatMap((result) => result.error ? [result.error] : []);
+  const failedTasks = errors.length;
   const completedAt = new Date().toISOString();
   const status = failedTasks === 0 ? "completed" : stored > 0 ? "partial" : "failed";
   const { error: finishError } = await supabase.from("ingestion_runs").update({
