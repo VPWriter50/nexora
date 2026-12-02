@@ -185,7 +185,7 @@ end $$;
 -- Reviewers can inspect provider records but cannot create or edit them.
 set role authenticated;
 select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
-do $
+do $reviewer$
 begin
   begin
     insert into public.provider_directory(slug,name,category,official_url)
@@ -194,7 +194,7 @@ begin
   exception when insufficient_privilege then
     null;
   end;
-end $;
+end $reviewer$;
 reset role;
 
 select 'NEXORA SQL migration rehearsal passed' as result;
