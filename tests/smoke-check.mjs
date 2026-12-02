@@ -70,8 +70,10 @@ for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', '
 const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
 for (const token of [
   'https://api.llama.fi/protocols', 'https://api.llama.fi/v2/chains',
-  'https://stablecoins.llama.fi/stablecoins', 'api.github.com/search/repositories',
-  'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY',
+  'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs',
+  'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
+  'api.github.com/search/repositories', 'mempool.space/api/v1/fees/recommended',
+  'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
   'processing_status: "pending"', 'candidate_collection_only',
   'run_id,provider_id,record_type,external_record_id',
   'No projects, tokens, opportunities or public claims are auto-published'
