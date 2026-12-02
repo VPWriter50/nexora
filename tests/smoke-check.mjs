@@ -15,6 +15,9 @@ const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url)
 const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
 const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.url), 'utf8');
 const contractDesk = readFileSync(new URL('../web/contracts.html', import.meta.url), 'utf8');
+const cryptoToolsPage = readFileSync(new URL('../web/crypto-tools.html', import.meta.url), 'utf8');
+const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import.meta.url), 'utf8');
+const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const contractLookupWorker = readFileSync(new URL('../supabase/functions/lookup-verified-contract/index.ts', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 const alertSql = readFileSync(new URL('../supabase/proposed/alert-notifications.sql', import.meta.url), 'utf8');
@@ -450,3 +453,15 @@ const beaconAssessment = analyzeProxySignals({ beaconSlot: storageWord });
 assert.equal(beaconAssessment.beacon_address, '0x' + cloneImplementation, 'EIP-1967 beacon slot must be decoded');
 assert.ok(beaconAssessment.limitations.some(x => x.includes('implementation()')), 'Beacon implementation limitation must be explicit');
 assert.equal(analyzeProxySignals({ runtimeBytecode: '0x60006000' }).is_proxy_candidate, false, 'Unmatched bytecode must not be labelled a proxy');
+
+assert.ok(contractDesk.includes("eth_getStorageAt"), 'Contract desk must read EIP-1967 storage through the user-selected RPC');
+assert.ok(contractDesk.includes("eth_getCode"), 'Contract desk must inspect runtime and implementation bytecode');
+assert.ok(contractDesk.includes("credentials:'omit'"), 'RPC requests must not send browser credentials');
+assert.ok(contractDesk.includes("endpoint.protocol!=='https:'"), 'RPC inspection must require HTTPS endpoints');
+assert.ok(cryptoToolsPage.includes('id="converter"') && cryptoToolsPage.includes('id="directory"'), 'Crypto tools page must expose converter and directory sections');
+assert.ok(cryptoToolsPage.includes('id="filters"') && cryptoToolsPage.includes('id="search"'), 'Crypto tools page must provide search and category filters');
+assert.ok(cryptoToolsModule.includes("token_market_snapshots"), 'Converter must use NEXORA market snapshots');
+assert.ok(cryptoToolsModule.includes("48*60*60*1000"), 'Converter must label observations older than 48 hours');
+assert.ok(cryptoToolsModule.includes("noopener noreferrer"), 'External directory links must use safe target attributes');
+assert.ok(proxyModule.includes("0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"), 'Proxy analyzer must use the canonical EIP-1967 admin slot');
+assert.ok(home.includes('./crypto-tools.html'), 'Main dashboard must link to the crypto tools directory');
