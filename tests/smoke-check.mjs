@@ -521,7 +521,7 @@ assert.ok(providerReview.includes("db.rpc('nexora_my_roles')"), 'Provider review
 assert.ok(providerReview.includes("db.from('provider_directory')"), 'Provider review workspace must use provider directory records');
 assert.ok(providerReview.includes("db.from('provider_evidence')"), 'Provider review workspace must record source evidence');
 assert.ok(providerReview.includes("db.from('provider_review_events')"), 'Provider review workspace must write review history');
-assert.ok(providerReview.includes("status!=='verified'"), 'Unverified provider records must not be publishable');
+assert.ok(providerReview.includes("p.verification_status!=='verified'"), 'Unverified provider records must not be publishable');
 assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified decisions must require a country scope');
 assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(providerReview), 'Privileged server key must never appear in provider review browser code');
