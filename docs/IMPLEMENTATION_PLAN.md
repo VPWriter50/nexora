@@ -57,3 +57,6 @@
 
 ## Acceptance criteria
 A workflow is complete only when it can be performed through the UI, persisted to the intended database tables, reloaded in a fresh session, checked against RLS, and verified through logs or audit records. A visual mock or local-only state does not meet this criterion.
+
+## Ingestion review usability
+- The candidate inbox exposes a severity filter (critical, high, moderate, low and unrated/not applicable) and displays source-provided severity on each candidate. This is metadata from the source, not an independent NEXORA risk assessment; analysts must still establish whether affected packages are used by the project under review.
