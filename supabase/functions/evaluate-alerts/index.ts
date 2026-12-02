@@ -160,7 +160,15 @@ Deno.serve(async (req: Request) => {
           const severity = asText(payload.severity).toLowerCase();
           const requestedSeverity = asText(filters.minimum_severity).toLowerCase();
           const rank: Record<string, number> = { low: 1, moderate: 2, medium: 2, high: 3, critical: 4 };
-          if (requestedSeverity && (rank[severity] ?? 0) < (rank[requestedSeverity] ?? 0)) continue;
+          // Reject invalid thresholds instead of treating them as rank zero (which
+          // would silently disable the minimum-severity filter).
+          if (requestedSeverity && !Object.hasOwn(rank, requestedSeverity)) {
+            skipped++;
+            errors.push(rule.id + ": invalid minimum_severity; use low, moderate, high or critical.");
+            continue;
+          }
+          // Unknown/missing source severity never satisfies a requested threshold.
+          if (requestedSeverity && (rank[severity] ?? 0) < rank[requestedSeverity]) continue;
           const eventKey = "intelligence:" + record.id;
           const label = record.record_type === "github_security_advisory" ? "Reviewed security advisory" : "Official project announcement";
           const headline = asText(payload.summary) || asText(payload.title) || asText(payload.name) || record.external_record_id;
