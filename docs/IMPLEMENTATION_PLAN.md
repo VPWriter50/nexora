@@ -45,10 +45,11 @@
 - Alternative.me sentiment is materialized to a separate RLS-protected public snapshot table; the dashboard reads cached snapshots and displays the required adjacent attribution rather than calling the provider on every page view.
 - Optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are implemented behind disabled-by-default flags pending terms review.
 - A run-scoped unique key and staff-only ingestion review access are proposed in SQL; the migrations remain unapplied.
+- The staff review inbox now compares incoming candidates against the existing project/token registry using exact normalized name/slug/symbol matches and exact contract-address matches. These are explicitly labelled possible matches for human review; no record is automatically marked duplicate or published.
 - CI now runs browser smoke checks and Deno type-checks for the Edge Function sources. The Ethereum Foundation RSS/Atom parser has executable regression fixtures for malformed feeds, external/HTTP URLs, credential URLs, invalid Unicode, DTD declarations and size limits.
 - Provider transport is isolated in `http-client.mjs`: it enforces 2 MiB text and 12 MiB JSON response limits, retries transient HTTP failures, defers when Retry-After exceeds five seconds, and has mocked regression tests for 503 retry, 429 deferral and oversized responses. Each provider is limited to four concurrent endpoint tasks; candidate evidence URLs must be HTTPS and cannot contain embedded credentials.
 - GitHub lead discovery now also searches public repositories for blockchain grants, Web3 ecosystem grants, accelerators and hackathons. These remain unverified leads, not confirmed opportunities.
-- The latest transport/concurrency changes are committed on the feature branch; the full CI result for the newest head is still pending. Production deployment and full authenticated runtime validation remain separate steps.
+- The HTTP transport, bounded concurrency, alert evaluator and conservative entity-match hints are committed on the feature branch. Production deployment and full authenticated runtime validation remain separate steps.
 
 ## Acceptance criteria
 A workflow is complete only when it can be performed through the UI, persisted to the intended database tables, reloaded in a fresh session, checked against RLS, and verified through logs or audit records. A visual mock or local-only state does not meet this criterion.
