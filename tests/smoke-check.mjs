@@ -301,6 +301,15 @@ assert.throws(() => normalizeSourcifyContractResponse(sourcifyContractFixture, {
 assert.throws(() => normalizeSourcifyContractResponse(sourcifyContractFixture, {
   chainId: "1", address: "0x1234"
 }), /valid 20-byte/);
+
+const sourcifyBackedAssessment = assessSolidityCompilerExposure({
+  metadata: normalizedSourcify,
+  bugs: compilerBugCatalogue
+});
+assert.equal(sourcifyBackedAssessment.status, "review_metadata_incomplete");
+assert.equal(sourcifyBackedAssessment.candidates.some(x => x.bug_name === "OptimizerSensitiveBug"), true);
+assert.equal(sourcifyBackedAssessment.candidates.find(x => x.bug_name === "IROnlyBug"), undefined);
+
 const sourcifyVyper = normalizeSourcifyContractResponse({
   ...sourcifyContractFixture, compilation: { language: "Vyper", compiler: "vyper", compilerVersion: "0.4.1" }
 }, { chainId: "1", address: sourcifyContractFixture.address });
