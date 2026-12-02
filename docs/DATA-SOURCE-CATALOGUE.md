@@ -1,0 +1,59 @@
+# NEXORA — Data-source catalogue and integration policy
+
+This is the working source registry for the NEXORA intelligence platform. “Free” means an endpoint may be called without payment under a published free/public allowance; it does **not** automatically grant commercial redistribution, caching, or resale rights. Every adapter must have a recorded terms review before its data is exposed to customers.
+
+## Source status
+
+| Source | Coverage | Access model | Current NEXORA status | Integration role |
+|---|---|---|---|---|
+| DefiLlama | Protocols, TVL, chains, stablecoins, bridges, fees/yields where endpoint permits | Several public no-key hosts; some newer yield/analytics routes are API-plan-only | Existing ingestion; expand cautiously | DeFi/protocol and ecosystem intelligence |
+| CoinGecko | Asset catalogue, prices, market caps, history, categories, on-chain DEX data | Demo key/free quota; plan and commercial terms apply | Existing scheduled market ingestion | Canonical market reference and token metadata |
+| GitHub REST API | Public repositories, releases, contributors, issues and activity | Public unauthenticated limits; token raises quota | Existing provider; discovery adapter proposed | Developer activity and project evidence |
+| DEX Screener | Token profiles, community takeovers, boosts, pairs, liquidity, volume | Public endpoints; endpoint-specific limits | Registered, disabled pending terms review | New-token and DEX market discovery |
+| GeckoTerminal | Networks, pools, token/pool market data and OHLCV | Public beta API; low request budget | Registered, disabled pending terms review | Long-tail on-chain token/pool discovery |
+| Blockscout | Explorer data, transactions, contracts, token transfers, stats | Public API varies by deployed instance | Registered, disabled per-instance review | EVM chain and contract intelligence |
+| Etherscan V2 | Explorer/contract/account data across supported chains | Free API key; free-tier chain/endpoint restrictions | Registered, disabled pending key and chain review | EVM verification and contract metadata |
+| CoinPaprika | Asset profiles, team/people, events, tickers, exchanges | Free no-key plan is personal-use only | Registered, disabled for commercial use | Research enrichment only if a suitable licence is obtained |
+| CoinLore | Asset tickers and reference market data | Public API; current terms need review | Registered, disabled pending terms review | Secondary market cross-check |
+| Mempool.space | Bitcoin blocks, mempool, fees and transactions | Public API; service limits/acceptable use apply | Registered, disabled pending terms review | Bitcoin-specific chain intelligence |
+| Public RPC providers | JSON-RPC reads for supported networks | Public/community endpoints with variable limits and uptime | Candidate integrations | Chain state, logs and contract reads |
+| Official project sources | Docs, announcements, governance forums, release notes, audit reports | Source-specific; cite original publisher | Human-reviewed source registry | Ground truth for claims, milestones and opportunities |
+| Launchpads and campaign portals | Token sales, IDOs/ICOs, testnets, quests and airdrops | Source-specific; no universal reliable open API | Human-reviewed connectors | Opportunity discovery |
+| RootData and similar private datasets | Fundraising, investors, teams and calendars | Commercial API / free-tier restrictions vary | Not a zero-cost dependency | Consider only if terms and budget permit |
+
+## First implementation wave
+
+1. **DefiLlama:** protocol catalogue and chain catalogue. The official API documentation says the free hosts require no key, but newer yield endpoints are API-plan-only; do not build on deprecated free yield routes.
+2. **GitHub:** a small, scheduled set of repository searches for blockchain, DeFi and zero-knowledge projects. Search results are leads, not proof that a repository represents a legitimate operating project.
+3. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
+4. **DEX Screener and GeckoTerminal:** adapters are planned behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
+5. **Official sources:** add project-owned websites, documentation, governance forums, audited disclosures and announcement feeds to a reviewed source registry. Do not scrape gated or access-controlled pages.
+
+## Data domains NEXORA will cover
+
+- Assets: coins, tokens, wrapped assets, stablecoins, tokenized real-world assets, contracts, networks and platform mappings.
+- Markets: spot prices, market capitalization, volume, supply, OHLCV, pairs, pools, liquidity, exchange listings and derivatives where permitted.
+- Ecosystems: chains, L2s, rollups, bridges, validators, RPC availability, explorers, TVL, stablecoin supply and ecosystem metrics.
+- Protocols: DeFi categories, lending, DEXs, derivatives, liquid staking, restaking, bridges, vaults, RWA, fees, revenue and yields where permitted.
+- Projects: identity, products, teams, founders, investors, repositories, documentation, audits, governance and milestones.
+- Capital: funding rounds, valuations when disclosed, lead investors, participants, accelerators, grants and launchpads.
+- Tokenomics: allocations, vesting, unlock schedules, emissions, treasury disclosures, circulating-supply methodology and dilution.
+- Opportunities: testnets, incentivized networks, airdrops, quests, points, grants, hackathons, IDOs/ICOs and token launches.
+- Risk: contract verification, audit evidence, exploit history, admin controls, upgradeability, liquidity concentration, unlock pressure and source conflicts.
+- Research: source citations, evidence, confidence, verification status, change history and analyst reports.
+
+## Ingestion rules
+
+- Store every collected item first in `ingestion_records` with provider, external ID, record type, source URL, raw payload, normalized payload and run ID.
+- Use a unique natural key of provider + record type + external record ID so retries are idempotent.
+- Keep candidates pending until validation and review; do not automatically publish every API result as a NEXORA project or opportunity.
+- Never equate an exchange listing, boost, social post, GitHub repository, or paid promotion with project legitimacy.
+- Preserve source timestamps and retrieval timestamps separately.
+- Keep raw provider payloads for audit where terms allow; otherwise store only permitted derived metadata and source references.
+- Record API errors at run level, distinguish missing data from true zero, and respect Retry-After/rate-limit headers.
+- Cross-check material claims against primary sources. Conflicting provider values remain separate observations, not silently overwritten facts.
+- Do not expose provider keys, scheduler tokens, service-role keys or raw private payloads to the browser.
+
+## Current free-tier reality
+
+No single zero-cost provider gives complete A-to-Z coverage. Some datasets have no reliable free API, some are restricted to personal use, and some public APIs are beta or rate-limited. NEXORA should combine independent sources and make coverage gaps visible rather than claim completeness it cannot prove.
