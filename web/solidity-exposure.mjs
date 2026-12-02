@@ -1,4 +1,4 @@
-const VERSION_RE = /^([0-9]+)\\.([0-9]+)\\.([0-9]+)$/;
+const VERSION_RE = /^([0-9]+)\.([0-9]+)\.([0-9]+)$/;
 const CONDITION_KEYS = ["optimizer", "yulOptimizer", "ABIEncoderV2", "viaIR", "evmVersion"];
 
 function parseVersion(value) {
