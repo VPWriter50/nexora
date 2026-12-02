@@ -416,6 +416,48 @@ function mempoolTasks() {
   ];
 }
 
+function githubSecurityAdvisoryTasks() {
+  // GitHub's global advisory endpoint is public without authentication.
+  // These are dependency vulnerability records, not proof of a protocol exploit.
+  const ecosystems = ["go", "rust", "npm", "maven", "actions", "other"];
+  return ecosystems.map((ecosystem) => ({
+    endpoint: `https://api.github.com/advisories?type=reviewed&ecosystem=${ecosystem}&sort=updated&direction=desc&per_page=100`,
+    recordType: "github_security_advisory",
+    map: (data: any) => {
+      if (!Array.isArray(data)) throw new Error("GitHub global security advisory response was not an array");
+      return data.flatMap((advisory: any) => {
+        const ghsa = text(advisory.ghsa_id);
+        const url = text(advisory.html_url);
+        if (!/^GHSA-[a-z0-9-]+$/i.test(ghsa) || !url.startsWith("https://github.com/advisories/")) return [];
+        const vulnerabilities = Array.isArray(advisory.vulnerabilities) ? advisory.vulnerabilities : [];
+        return [toCandidate("github_security_advisory", ghsa.toUpperCase(), url, advisory, {
+          ghsa_id: ghsa.toUpperCase(), cve_id: text(advisory.cve_id) || null,
+          summary: text(advisory.summary) || null,
+          description: text(advisory.description).slice(0, 12000) || null,
+          severity: text(advisory.severity) || null, advisory_type: text(advisory.type) || "reviewed",
+          ecosystem, published_at: text(advisory.published_at) || null,
+          updated_at: text(advisory.updated_at) || null,
+          github_reviewed_at: text(advisory.github_reviewed_at) || null,
+          withdrawn_at: text(advisory.withdrawn_at) || null,
+          cvss: advisory.cvss && typeof advisory.cvss === "object" ? advisory.cvss : null,
+          epss: advisory.epss && typeof advisory.epss === "object" ? advisory.epss : null,
+          cwes: Array.isArray(advisory.cwes) ? advisory.cwes.slice(0, 50) : [],
+          affected_packages: vulnerabilities.slice(0, 100).map((v: any) => ({
+            ecosystem: text(v.package?.ecosystem) || null,
+            name: text(v.package?.name) || null,
+            vulnerable_version_range: text(v.vulnerable_version_range) || null,
+            first_patched_version: text(v.first_patched_version) || null,
+          })),
+          references: Array.isArray(advisory.references)
+            ? advisory.references.filter((url: unknown) => typeof url === "string" && url.startsWith("https://")).slice(0, 50)
+            : [],
+          evidence_note: "GitHub-reviewed open-source dependency advisory. Analyst must determine whether affected packages are used by a crypto project; this is not a protocol exploit confirmation.",
+        })];
+      });
+    },
+  }));
+}
+
 function githubTasks() {
   const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge", "testnet blockchain", "airdrop crypto", "topic:depin", "topic:real-world-assets", "blockchain grants", "web3 ecosystem grants", "web3 accelerator", "crypto hackathon"];
   return queries.map((query) => ({
@@ -649,7 +691,7 @@ Deno.serve(async (req: Request) => {
       { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
       { slug: "alternative-me", tasks: alternativeMeTasks() },
       { slug: "ethereum-foundation-blog", tasks: ethereumFoundationFeedTasks() },
-      { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks()], headers: githubToken ? { Authorization: `Bearer ${githubToken}` } : {} },
+      { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks(), ...githubSecurityAdvisoryTasks()], headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}) } },
     ];
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
     if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") jobs.push({ slug: "geckoterminal", tasks: geckoTerminalTasks(), activate: true });
