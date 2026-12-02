@@ -37,6 +37,12 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function numberOrNull(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 function slugify(value: string): string {
   return value.toLowerCase().normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -86,10 +92,10 @@ function defillamaTasks() {
             `https://defillama.com/protocol/${encodeURIComponent(id)}`, x, {
               name: text(x.name), category: text(x.category) || null,
               symbol: text(x.symbol) || null, chains: Array.isArray(x.chains) ? x.chains : [],
-              tvl_usd: Number.isFinite(Number(x.tvl)) ? Number(x.tvl) : null,
-              change_1d: Number.isFinite(Number(x.change_1d)) ? Number(x.change_1d) : null,
-              change_7d: Number.isFinite(Number(x.change_7d)) ? Number(x.change_7d) : null,
-              mcap: Number.isFinite(Number(x.mcap)) ? Number(x.mcap) : null,
+              tvl_usd: numberOrNull(x.tvl),
+              change_1d: numberOrNull(x.change_1d),
+              change_7d: numberOrNull(x.change_7d),
+              mcap: numberOrNull(x.mcap),
             })];
         });
       },
@@ -124,7 +130,7 @@ function defillamaTasks() {
           return [toCandidate("stablecoin", id, "https://defillama.com/stablecoins", x, {
             name, symbol: text(x.symbol) || null, gecko_id: text(x.gecko_id) || null,
             peg_type: text(x.pegType) || null, peg_mechanism: text(x.pegMechanism) || null,
-            circulating_usd: Number.isFinite(Number(x.circulating?.peggedUSD)) ? Number(x.circulating.peggedUSD) : null,
+            circulating_usd: numberOrNull(x.circulating?.peggedUSD),
           })];
         });
       },
@@ -149,9 +155,9 @@ function geckoTerminalTasks() {
         return [toCandidate("geckoterminal_new_pool", `${network}:${address.toLowerCase()}`,
           `https://www.geckoterminal.com/${network}/pools/${address}`, item, {
             network, pool_address: address, name: text(a.name) || null,
-            base_token_price_usd: Number.isFinite(Number(a.base_token_price_usd)) ? Number(a.base_token_price_usd) : null,
-            reserve_in_usd: Number.isFinite(Number(a.reserve_in_usd)) ? Number(a.reserve_in_usd) : null,
-            volume_24h_usd: Number.isFinite(Number(a.volume_usd?.h24)) ? Number(a.volume_usd.h24) : null,
+            base_token_price_usd: numberOrNull(a.base_token_price_usd),
+            reserve_in_usd: numberOrNull(a.reserve_in_usd),
+            volume_24h_usd: numberOrNull(a.volume_usd?.h24),
             pool_created_at: text(a.pool_created_at) || null,
             base_token_address: text(a.base_token_address) || null,
             quote_token_address: text(a.quote_token_address) || null,
@@ -228,11 +234,17 @@ async function runProvider(
   if (runError || !run) throw new Error(`Could not start ${providerSlug} run: ${runError?.message}`);
 
   let discovered = 0, stored = 0, failedTasks = 0;
+  const seenKeys = new Set<string>();
   const errors: string[] = [];
   for (const task of tasks) {
     try {
       const payload = await getJson(task.endpoint, extraHeaders);
-      const candidates = task.map(payload) as Candidate[];
+      const candidates = (task.map(payload) as Candidate[]).filter((candidate) => {
+        const key = `${candidate.record_type}:${candidate.external_record_id}`;
+        if (seenKeys.has(key)) return false;
+        seenKeys.add(key);
+        return true;
+      });
       discovered += candidates.length;
       const rows = candidates.map((candidate) => ({
         run_id: run.id, provider_id: providerId,
