@@ -65,12 +65,24 @@ $('proxy-run').addEventListener('click',async()=>{
   if(BigInt(rpcChain)!==BigInt(chainId))throw new Error('RPC chain ID mismatch. Expected '+chainId+', provider returned '+BigInt(rpcChain).toString()+'.');
   if(typeof code!=='string'||!/^0x(?:[a-fA-F0-9]{2})*$/.test(code))throw new Error('RPC returned invalid runtime bytecode.');
   const result=analyzeProxySignals({runtimeBytecode:code,implementationSlot,beaconSlot,adminSlot});
+  let implementationAddress=result.implementation_address;
+  let beaconImplementationNote='';
+  if(!implementationAddress&&result.beacon_address){
+   try{
+    const beaconResult=await rpcRequest(endpoint.toString(),'eth_call',[{to:result.beacon_address,data:'0x5c60da1b'},'latest']);
+    if(typeof beaconResult==='string'&&/^0x[0-9a-fA-F]{64}$/.test(beaconResult)){
+     const resolved='0x'+beaconResult.slice(-40);
+     if(!/^0x0{40}$/i.test(resolved))implementationAddress=resolved;
+    }
+    if(!implementationAddress)beaconImplementationNote='Beacon implementation() did not return a valid non-zero address.';
+   }catch(error){beaconImplementationNote='Beacon implementation() could not be resolved: '+(error.message||'RPC call failed');}
+  }
   let implementationCode=null;
-  if(result.implementation_address)implementationCode=await rpcRequest(endpoint.toString(),'eth_getCode',[result.implementation_address,'latest']);
+  if(implementationAddress)implementationCode=await rpcRequest(endpoint.toString(),'eth_getCode',[implementationAddress,'latest']);
   const signalHtml=result.signals.length?'<ul>'+result.signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">No supported proxy signal detected.</p>';
-  const addresses=[['Implementation',result.implementation_address],['Beacon',result.beacon_address],['Admin',result.admin_address]].filter(x=>x[1]);
+  const addresses=[['Implementation',implementationAddress],['Beacon',result.beacon_address],['Admin',result.admin_address]].filter(x=>x[1]);
   const addressHtml=addresses.length?'<div class="kv">'+addresses.map(x=>'<div>'+esc(x[0])+'</div><div style="overflow-wrap:anywhere">'+esc(x[1])+'</div>').join('')+'</div>':'';
-  const implementationHtml=implementationCode!==null?'<p>Implementation bytecode: '+(implementationCode==='0x'?'No code at reported implementation address':(Math.max(0,(implementationCode.length-2)/2))+' bytes returned')+'</p>':'';
+  const implementationHtml=(implementationCode!==null?'<p>Implementation bytecode: '+(implementationCode==='0x'?'No code at reported implementation address':(Math.max(0,(implementationCode.length-2)/2))+' bytes returned')+'</p>':'')+(beaconImplementationNote?'<p class="muted">'+esc(beaconImplementationNote)+'</p>':'');
   $('proxy-output').innerHTML='<div class="item"><strong>'+(result.is_proxy_candidate?'Proxy signals detected':'No supported proxy signal detected')+'</strong>'+signalHtml+addressHtml+implementationHtml+(result.limitations.length?'<ul class="muted">'+result.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>';
   $('proxy-status').textContent='Read-only RPC inspection completed on chain '+chainId+'. Provider: '+endpoint.hostname+'.';
  }catch(error){$('proxy-status').textContent=error.message||'RPC inspection failed. Check endpoint access and browser CORS support.';}
