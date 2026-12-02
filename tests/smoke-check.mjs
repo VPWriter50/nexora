@@ -43,6 +43,14 @@ for (const token of [
   "Delivery is not active yet"
 ]) assert.ok(workspace.includes(token), `Missing personal workspace feature: ${token}`);
 
+for (const token of [
+  "create table if not exists public.watchlists",
+  "create table if not exists public.alert_rules",
+  "Users manage own watchlists",
+  "Users manage own alert rules",
+  "auth.uid()"
+]) assert.ok(workspaceSql.includes(token), `Missing owner-scoped workspace SQL: ${token}`);
+
 for (const path of [
   '../supabase/functions/sync-coingecko-markets/index.ts',
   '../supabase/functions/sync-defillama-chains/index.ts'
