@@ -1,5 +1,5 @@
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
-const CHAIN_RE = /^\\d{1,20}$/;
+const CHAIN_RE = /^\d{1,20}$/;
 
 /**
  * Normalize a single Sourcify API v2 contract response.
