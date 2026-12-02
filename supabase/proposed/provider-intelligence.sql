@@ -89,6 +89,7 @@ as $function$
     and country_code = target_country
     and evidence_outcome = 'supports'
     and checked_at >= now() - interval '90 days'
+    and checked_at <= now() + interval '5 minutes'
     and evidence_type in (
       'official_homepage','fees','supported_networks',
       'regional_availability','custody_model'
