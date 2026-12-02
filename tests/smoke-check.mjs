@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
 import { parseSolidityVersionBugIndex } from '../supabase/functions/ingest-public-intelligence/solidity-version-index.mjs';
+import { assessSolidityCompilerExposure } from '../web/solidity-exposure.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -223,6 +224,44 @@ assert.equal(solidityVersionRecords[2].normalized_payload.known_bug_names.includ
 assert.throws(() => parseSolidityVersionBugIndex([], "https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs_by_version.json"), /not an object/);
 assert.throws(() => parseSolidityVersionBugIndex(solidityVersionFixture, "https://raw.githubusercontent.com/attacker/solidity/develop/docs/bugs_by_version.json"), /not approved/);
 assert.throws(() => parseSolidityVersionBugIndex(Object.fromEntries(Array.from({ length: 251 }, (_, i) => [`0.1.${i}`, { bugs: ["KnownBug"] }])), "https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs_by_version.json"), /250-version/);
+
+
+const compilerBugCatalogue = [
+  { uid: "SOL-TEST-1", name: "OptimizerSensitiveBug", severity: "medium", introduced: "0.8.10", fixed: "0.8.20", conditions: { optimizer: true, viaIR: false }, link: "https://blog.soliditylang.org/example/" },
+  { uid: "SOL-TEST-2", name: "IROnlyBug", severity: "high", introduced: "0.8.12", fixed: "0.8.25", conditions: { viaIR: true } },
+  { uid: "SOL-TEST-3", name: "UnconditionalBug", severity: "low", introduced: "0.8.0", fixed: "0.8.30", conditions: {} }
+];
+const verifiedCompilerMetadata = {
+  compiler: "solc", version: "0.8.18", verified: true,
+  evidence_url: "https://etherscan.io/address/0x0000000000000000000000000000000000000001#code",
+  optimizer: true, viaIR: false
+};
+const compilerAssessment = assessSolidityCompilerExposure({
+  metadata: verifiedCompilerMetadata,
+  bugs: compilerBugCatalogue,
+  versionIndex: { "0.8.18": { bugs: ["OptimizerSensitiveBug", "UnconditionalBug"] } }
+});
+assert.equal(compilerAssessment.status, "potential_compiler_bug_review");
+assert.equal(compilerAssessment.candidate_count, 2);
+assert.equal(compilerAssessment.candidates[0].status, "potential_compiler_bug_review");
+assert.equal(compilerAssessment.candidates[1].bug_name, "UnconditionalBug");
+assert.equal(compilerAssessment.disclaimer.includes("not a vulnerability finding"), true);
+const incompleteAssessment = assessSolidityCompilerExposure({
+  metadata: { ...verifiedCompilerMetadata, optimizer: undefined },
+  bugs: compilerBugCatalogue
+});
+assert.equal(incompleteAssessment.candidates.find(x => x.bug_name === "OptimizerSensitiveBug").status, "metadata_incomplete");
+assert.equal(incompleteAssessment.status, "review_metadata_incomplete");
+const mismatchAssessment = assessSolidityCompilerExposure({
+  metadata: { ...verifiedCompilerMetadata, optimizer: false, viaIR: true },
+  bugs: compilerBugCatalogue
+});
+assert.equal(mismatchAssessment.candidates.some(x => x.bug_name === "OptimizerSensitiveBug"), false);
+assert.equal(mismatchAssessment.candidates.some(x => x.bug_name === "IROnlyBug"), true);
+assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, verified: false }, bugs: compilerBugCatalogue }), /must be marked verified/);
+assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, evidence_url: "http://example.com" }, bugs: compilerBugCatalogue }), /HTTPS evidence/);
+assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, version: "latest" }, bugs: compilerBugCatalogue }), /stable numeric/);
+assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, compiler: "vyper" }, bugs: compilerBugCatalogue }), /Only Solidity/);
 
 const invalidCodePointFixture = `<rss><channel><item><title>Bad scalar &#x110000; handled safely</title><link>https://blog.ethereum.org/safe</link></item></channel></rss>`;
 const safeScalarItems = parseEthereumFoundationFeed(invalidCodePointFixture);
