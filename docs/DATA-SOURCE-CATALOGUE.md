@@ -21,6 +21,8 @@ This is the working source registry for the NEXORA intelligence platform. “Fre
 | Launchpads and campaign portals | Token sales, IDOs/ICOs, testnets, quests and airdrops | Source-specific; no universal reliable open API | Human-reviewed connectors | Opportunity discovery |
 | RootData and similar private datasets | Fundraising, investors, teams and calendars | Commercial API / free-tier restrictions vary | Not a zero-cost dependency | Consider only if terms and budget permit |
 
+The first worker runs in `candidate_collection_only` mode: it stores source observations for staff review and does not auto-publish any record.
+
 ## First implementation wave
 
 1. **DefiLlama:** protocol catalogue and chain catalogue. The official API documentation says the free hosts require no key, but newer yield endpoints are API-plan-only; do not build on deprecated free yield routes.
