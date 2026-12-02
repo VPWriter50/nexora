@@ -11,6 +11,7 @@ The original v0.2 static preview used browser-side DefiLlama and DEX Screener en
 | DefiLlama | Protocols, chains, TVL, stablecoins, DEX volume, fees and open interest | Existing deployed chain sync; expanded collector source prepared |
 | CoinGecko | Asset catalogue, prices, market cap, supply and market snapshots | Existing deployed scheduled market sync |
 | Alternative.me | Daily Crypto Fear & Greed index | Materialized to a cached public snapshot; attribution shown beside display |
+| Ethereum Chain Registry | EVM chain IDs, native currencies, explorer and RPC references | Integrated as candidate metadata; RPC endpoints are unverified and not auto-trusted |
 | GitHub | Public repositories and developer discovery leads | Included in candidate collector; unauthenticated limits apply |
 | DEX Screener | Token profiles, boosts, community takeovers, pairs and liquidity | Adapter implemented but disabled pending terms review |
 | GeckoTerminal | New pools and on-chain DEX markets | Adapter implemented but disabled pending beta/terms review |
@@ -84,7 +85,7 @@ The active implementation work is on `build/nexora-production-foundation`; it is
 - `web/portfolio.html` — authenticated project registry, funding-round records, investor directory and token-unlock records.
 - `web/watchlists.html` — authenticated per-user watchlists and saved alert-rule configurations (notification delivery is not implemented yet).
 - `web/ingestion.html` — staff-only ingestion run monitor and candidate review inbox; accepts/rejects leads without auto-publishing.
-- `supabase/functions/ingest-public-intelligence/index.ts` — server-side, service-role-only candidate collector for DefiLlama protocol/chain/stablecoin/DEX/options/fees/open-interest data, Alternative.me sentiment and GitHub repository discovery, with optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters behind explicit feature flags.
+- `supabase/functions/ingest-public-intelligence/index.ts` — server-side, service-role-only candidate collector for DefiLlama protocol/chain/stablecoin/DEX/options/fees/open-interest data, Alternative.me sentiment, EVM chain registry metadata and GitHub repository discovery, with optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters behind explicit feature flags.
 - `docs/DATA-SOURCE-CATALOGUE.md` — source coverage, access models, licensing cautions and the A-to-Z data roadmap.
 
 ### Required setup before the research desk can be used
