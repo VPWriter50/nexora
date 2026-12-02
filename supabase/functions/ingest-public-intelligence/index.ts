@@ -245,6 +245,39 @@ function geckoTerminalTasks() {
   }];
 }
 
+function ethereumChainRegistryTasks() {
+  return [{
+    endpoint: "https://chainid.network/chains.json",
+    recordType: "evm_chain_registry",
+    map: (data: any) => {
+      if (!Array.isArray(data)) throw new Error("Ethereum chain registry response was not an array");
+      return data.flatMap((x: any) => {
+        const chainId = numberOrNull(x.chainId);
+        const name = text(x.name);
+        if (chainId === null || !name) return [];
+        const rpc = Array.isArray(x.rpc) ? x.rpc
+          .filter((r: any) => typeof r?.url === "string" && r.url.startsWith("https://")
+            && !/[\$][{]|\{\{|API[_-]?KEY/i.test(r.url))
+          .map((r: any) => ({ url: r.url, tracking: text(r.tracking) || null, is_default: Boolean(r.isDefault) }))
+          : [];
+        const explorers = Array.isArray(x.explorers) ? x.explorers
+          .filter((e: any) => typeof e?.url === "string" && e.url.startsWith("https://"))
+          .map((e: any) => ({ name: text(e.name) || null, url: e.url, standard: text(e.standard) || null }))
+          : [];
+        return [toCandidate("evm_chain_registry", String(chainId),
+          `https://github.com/ethereum-lists/chains/blob/master/_data/chains/eip155-${chainId}.json`, x, {
+            chain_id: chainId, name, ticker: text(x.chain) || null,
+            network: text(x.network) || null, short_name: text(x.shortName) || null,
+            native_currency: x.nativeCurrency ?? null, testnet: Boolean(x.testnet),
+            status: text(x.status) || "active", info_url: text(x.infoURL) || null,
+            rpc_endpoints_unverified: rpc, explorers, faucets: Array.isArray(x.faucets) ? x.faucets : [],
+            parent: x.parent ?? null, source_license: "MIT",
+          })];
+      });
+    },
+  }];
+}
+
 function binanceTasks() {
   return [{
     endpoint: "https://data-api.binance.vision/api/v3/ticker/24hr",
@@ -501,6 +534,7 @@ Deno.serve(async (req: Request) => {
     { slug: "defillama", name: "DefiLlama", provider_type: "DeFi protocol and ecosystem discovery", website_url: "https://defillama.com/", api_documentation_url: "https://api-docs.defillama.com/", access_type: "public_no_key", is_active: true, attribution_required: false, notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
     { slug: "github", name: "GitHub", provider_type: "Public repository and developer discovery", website_url: "https://github.com/", api_documentation_url: "https://docs.github.com/en/rest/search/search", access_type: "public_api", is_active: true, attribution_required: false, notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
     { slug: "alternative-me", name: "Alternative.me", provider_type: "Crypto market sentiment", website_url: "https://alternative.me/crypto/fear-and-greed-index/", api_documentation_url: "https://alternative.me/crypto/api/", access_type: "public_no_key_commercial_with_attribution", is_active: true, attribution_required: true, notes: "Commercial use allowed when source attribution is shown next to the data. Attribute as Data from alternative.me." },
+    { slug: "ethereum-chain-registry", name: "Ethereum Chain Registry", provider_type: "EVM chain metadata and RPC/explorer directory", website_url: "https://chainid.network/", api_documentation_url: "https://github.com/ethereum-lists/chains", access_type: "public_static_mit", is_active: true, attribution_required: true, notes: "Open chain metadata registry under MIT licence. Preserve licence notice. RPC endpoints are stored as unverified references and must not be auto-trusted." },
   ];
   if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
     providers.push({ slug: "dexscreener", name: "DEX Screener", provider_type: "DEX token and community discovery", website_url: "https://dexscreener.com/", api_documentation_url: "https://docs.dexscreener.com/api/reference", access_type: "public_api_terms_review", is_active: true, attribution_required: true, notes: "Enable only after terms and redistribution rights are reviewed." });
@@ -533,6 +567,12 @@ Deno.serve(async (req: Request) => {
       try { results.push(await runProvider(supabase, defillamaId, "defillama", defillamaTasks())); }
       catch (e) { fatalErrors.push(`defillama: ${e instanceof Error ? e.message : "unknown error"}`); }
     } else fatalErrors.push("DefiLlama provider is not registered.");
+
+    const chainRegistryId = providerIdFor("ethereum-chain-registry");
+    if (chainRegistryId) {
+      try { results.push(await runProvider(supabase, chainRegistryId, "ethereum-chain-registry", ethereumChainRegistryTasks())); }
+      catch (e) { fatalErrors.push(`ethereum-chain-registry: ${e instanceof Error ? e.message : "unknown error"}`); }
+    } else fatalErrors.push("Ethereum chain registry provider is not registered.");
 
     const sentimentId = providerIdFor("alternative-me");
     if (sentimentId) {
