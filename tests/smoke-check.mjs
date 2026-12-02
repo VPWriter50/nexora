@@ -581,7 +581,7 @@ assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified de
 assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
 
 for (const [page,label] of [[research,'research'],[portfolio,'portfolio'],[ingestionDesk,'ingestion'],[providerReview,'provider review'],[contractDesk,'contract desk'],[workspace,'watchlists']]) {
- assert.ok(page.includes('protocol===\\'https:\\''), label+' external evidence links must require HTTPS');
+ assert.ok(page.includes("protocol==='https:'"), label+' external evidence links must require HTTPS');
  assert.ok(page.includes('!url.username&&!url.password'), label+' external links must reject embedded URL credentials');
 }
 assert.ok(contractDesk.includes('safeHttpsUrl(m.evidence_url)'), 'Sourcify evidence links must be HTTPS validated');
