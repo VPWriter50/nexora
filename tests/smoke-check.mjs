@@ -151,6 +151,9 @@ assert.equal(protocolItems[0].normalized_payload.source_feed, 'https://blog.ethe
 assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://attacker.example/feed.xml', 'protocol'), /not approved/);
 assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/feed.xml?redirect=1', 'all'), /not approved/);
 assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/feed.xml', 'unreviewed'), /not approved/);
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/unreviewed/feed.xml', 'protocol'), /not approved/);
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/feed.xml', 'protocol'), /not approved/);
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/protocol/feed.xml', 'all'), /not approved/);
 
 const atomFixture = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom announcement</title><id>https://blog.ethereum.org/atom-entry</id><link rel="self" href="https://blog.ethereum.org/self"/><link rel="alternate" href="https://blog.ethereum.org/atom-entry"/><updated>2026-12-01T12:00:00Z</updated><summary>Atom summary</summary></entry></feed>`;
 const atomItems = parseEthereumFoundationFeed(atomFixture);
