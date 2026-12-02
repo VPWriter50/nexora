@@ -28,10 +28,10 @@ function cleanText(value) {
   return decodeXml(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function safeEntryUrl(value) {
+function safeEntryUrl(value, feedHost) {
   try {
     const url = new URL(value, "https://blog.ethereum.org/");
-    if (url.protocol !== "https:" || url.hostname !== FEED_HOST ||
+    if (url.protocol !== "https:" || url.hostname !== feedHost ||
         url.username || url.password || (url.port && url.port !== "443")) return null;
     url.hash = "";
     return url.toString();
@@ -56,7 +56,7 @@ function atomLink(block) {
   return "";
 }
 
-export function parseEthereumFoundationFeed(xml) {
+export function parseEthereumFoundationFeed(xml, feedUrl = FEED_URL, feedCategory = "all") {
   if (typeof xml !== "string" || !xml.trim()) throw new Error("Ethereum Foundation feed was empty");
   if (xml.length > MAX_FEED_BYTES) throw new Error("Ethereum Foundation feed exceeded the 2 MiB safety limit");
   if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error("DTD and entity declarations are not accepted");
@@ -64,6 +64,10 @@ export function parseEthereumFoundationFeed(xml) {
     throw new Error("Ethereum Foundation feed was not recognised as RSS/Atom XML");
   }
 
+  const configuredFeed = new URL(feedUrl);
+  if (configuredFeed.protocol !== "https:" || configuredFeed.hostname !== FEED_HOST || configuredFeed.username || configuredFeed.password) {
+    throw new Error("Ethereum Foundation feed URL is not on the approved HTTPS host");
+  }
   const blocks = itemBlocks(xml);
   if (!blocks.length) throw new Error("Ethereum Foundation feed contained no item/entry records");
 
@@ -71,7 +75,7 @@ export function parseEthereumFoundationFeed(xml) {
     const title = cleanText(xmlTag(block, "title"));
     const guid = cleanText(xmlTag(block, "guid") || xmlTag(block, "id"));
     const link = cleanText(xmlTag(block, "link")) || atomLink(block) || guid;
-    const sourceUrl = safeEntryUrl(link);
+    const sourceUrl = safeEntryUrl(link, FEED_HOST);
     if (!title || !sourceUrl) return [];
 
     const published = cleanText(xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated"));
@@ -82,10 +86,11 @@ export function parseEthereumFoundationFeed(xml) {
       raw_payload: block.slice(0, 100_000),
       normalized_payload: {
         publisher: "Ethereum Foundation",
+        feed_category: feedCategory,
         title: title.slice(0, 500),
         published_at: published ? published.slice(0, 100) : null,
         summary: description.slice(0, 3000),
-        source_feed: FEED_URL,
+        source_feed: configuredFeed.toString(),
         evidence_note: "Official foundation publication; classify the announcement manually before treating it as a testnet, grant, funding, launch or security event.",
       },
     }];
