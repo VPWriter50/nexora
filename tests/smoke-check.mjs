@@ -478,7 +478,9 @@ assert.deepEqual(browserIndex['0.8.18'].bugs,['ExampleBug'],'Browser version ind
 assert.ok(!contractDesk.includes('../supabase/functions/'), 'Static contract page must not import modules from outside the web publish root');
 assert.ok(solidityBrowserModule.includes('docs.soliditylang.org'), 'Browser catalogue parser must restrict explanatory links to official Solidity documentation');
 
-assert.ok(cryptoToolsPage.includes('<strong>9</strong><span>Tool categories</span>'), 'Crypto tools page must accurately display its category count');
+assert.ok(cryptoToolsPage.includes('<strong>16</strong><span>Tool categories</span>'), 'Crypto tools page must accurately display its category count');
+for (const category of ['Portfolio','Staking','Developer','Tax','NFT','Governance','Research']) assert.ok(cryptoToolsModule.includes("category:'"+category+"'"), 'Crypto tools directory must include '+category+' resources');
+for (const resource of ['Zerion','Lido','Tenderly','Koinly','OpenSea','Snapshot','Messari']) assert.ok(cryptoToolsModule.includes("name:'"+resource+"'"), 'Missing curated crypto tool: '+resource);
 assert.ok(sharedUiCss.includes('prefers-reduced-motion'), 'Shared UI system must respect reduced-motion preferences');
 assert.ok(sharedUiCss.includes(':focus-visible'), 'Shared UI system must provide visible keyboard focus');
 for (const page of [home,contractDesk,cryptoToolsPage,research,portfolio,workspace,ingestionDesk]) {
