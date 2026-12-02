@@ -45,7 +45,7 @@ declare
     'projects','founders','project_founders','investors','funding_rounds',
     'funding_investors','campaigns','tokens','research_sources','evidence',
     'project_updates','research_reports','narratives','project_narratives',
-    'token_unlocks','project_metrics_snapshots'
+    'token_unlocks','project_metrics_snapshots','ingestion_runs','ingestion_records'
   ];
 begin
   foreach t in array staff_tables loop
@@ -77,7 +77,8 @@ grant select, insert, update, delete on
   public.funding_rounds, public.funding_investors, public.campaigns,
   public.tokens, public.research_sources, public.evidence, public.project_updates,
   public.research_reports, public.narratives, public.project_narratives,
-  public.token_unlocks, public.project_metrics_snapshots
+  public.token_unlocks, public.project_metrics_snapshots,
+  public.ingestion_runs, public.ingestion_records
 to authenticated;
 
 -- Reviewers may change editorial decisions but cannot create or delete records.
