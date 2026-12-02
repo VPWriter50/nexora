@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 function isServiceRole(req: Request): boolean {
-  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   try {
