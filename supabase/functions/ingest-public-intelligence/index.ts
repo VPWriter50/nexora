@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { parseEthereumFoundationFeed } from "./rss-parser.js";
+import { parseEthereumFoundationFeed } from "./rss-parser.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
