@@ -12,8 +12,11 @@ assert.ok(html.includes('sb_publishable_'), 'Expected a public publishable key c
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'A privileged server key must never appear in browser code');
 assert.ok(!/innerHTML\s*=\s*[^\n]*\b(t\.name|p\.name|e\.name)\b/.test(html), 'Database fields must not be interpolated directly into HTML');
 
-const moduleSource = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1];
-assert.ok(moduleSource, 'Dashboard module script must exist');
-const compilableSource = moduleSource.replace(/import\\s+\\{\\s*createClient\\s*\\}\\s+from\\s+['"][^'"]+['"];\\s*/, '');
+const openTag = '<script type="module">';
+const start = html.indexOf(openTag);
+const end = html.indexOf('</script>', start);
+assert.ok(start >= 0 && end > start, 'Dashboard module script must exist');
+const moduleSource = html.slice(start + openTag.length, end);
+const compilableSource = moduleSource.replace(/import\s+\{\s*createClient\s*\}\s+from\s+['"][^'"]+['"];\s*/, '');
 assert.doesNotThrow(() => new Function(compilableSource), 'Dashboard module JavaScript must parse');
 console.log('NEXORA dashboard smoke checks passed.');
