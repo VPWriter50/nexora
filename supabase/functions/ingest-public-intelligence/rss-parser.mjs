@@ -70,10 +70,16 @@ export function parseEthereumFoundationFeed(xml, feedUrl = FEED_URL, feedCategor
   } catch {
     throw new Error("Ethereum Foundation feed URL is invalid");
   }
-  const allowedCategories = new Set(["all", "protocol", "research-and-development", "ecosystem-support-program"]);
+  const approvedFeedPaths = new Map([
+    ["all", "/en/feed.xml"],
+    ["protocol", "/en/protocol/feed.xml"],
+    ["research-and-development", "/en/research-and-development/feed.xml"],
+    ["ecosystem-support-program", "/en/ecosystem-support-program/feed.xml"],
+  ]);
   if (configuredFeed.protocol !== "https:" || configuredFeed.hostname !== FEED_HOST ||
       configuredFeed.username || configuredFeed.password || configuredFeed.port ||
-      configuredFeed.search || configuredFeed.hash || !allowedCategories.has(feedCategory)) {
+      configuredFeed.search || configuredFeed.hash ||
+      approvedFeedPaths.get(feedCategory) !== configuredFeed.pathname) {
     throw new Error("Ethereum Foundation feed URL or category is not approved");
   }
   const blocks = itemBlocks(xml);
