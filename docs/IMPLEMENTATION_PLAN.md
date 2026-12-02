@@ -60,3 +60,8 @@ A workflow is complete only when it can be performed through the UI, persisted t
 
 ## Ingestion review usability
 - The candidate inbox exposes a severity filter (critical, high, moderate, low and unrated/not applicable) and displays source-provided severity on each candidate. This is metadata from the source, not an independent NEXORA risk assessment; analysts must still establish whether affected packages are used by the project under review.
+
+
+## Discovery categorization update
+
+GitHub repository search results are now separated into typed candidate leads for testnets, airdrops/claim campaigns, grants, accelerators, hackathons and token launches. The original query and source evidence note are retained. This improves triage and future matching but does not replace official source connectors or verify that any opportunity is currently live.
