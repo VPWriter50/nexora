@@ -22,11 +22,15 @@ const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].inclu
 const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').style.color=bad?'var(--red)':'var(--teal)'};
 function titleFor(r){const n=r.normalized_payload||{};return n.name||n.full_name||n.symbol||n.pool_address||r.external_record_id||'Unlabelled candidate'}
 function norm(v){return String(v??'').toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/[^a-z0-9]/g,'')}
+function githubRepoIdentity(value){
+ try{const raw=String(value??'').trim(),u=new URL(raw.includes('://')?raw:'https://github.com/'+raw);if(u.protocol!=='https:'||u.hostname.toLowerCase()!=='github.com')return '';const parts=u.pathname.split('/').filter(Boolean);if(parts.length!==2)return '';return parts.map(x=>x.replace(/\.git$/i,'').toLowerCase()).join('/')}catch{return ''}
+}
 function possibleMatches(r){
  const n=r.normalized_payload||{}, names=[n.name,n.full_name,n.symbol].map(norm).filter(x=>x.length>=3);
  const addresses=[n.contract_address,n.pool_address,n.base_token_address].map(norm).filter(x=>x.length>=12);
+ const repoIds=[n.repository,n.full_name,n.html_url,r.source_url].map(githubRepoIdentity).filter(Boolean);
  const hits=[];
- for(const p of projects){const pn=[p.name,p.slug].map(norm);if(names.some(x=>pn.includes(x)))hits.push({kind:'Project',id:p.id,name:p.name,reason:'Exact name/slug'});}
+ for(const p of projects){const pn=[p.name,p.slug].map(norm),projectRepo=githubRepoIdentity(p.website_url);const repoMatch=projectRepo&&repoIds.includes(projectRepo);if(repoMatch||names.some(x=>pn.includes(x)))hits.push({kind:'Project',id:p.id,name:p.name,reason:repoMatch?'Exact GitHub repository URL':'Exact name/slug'});}
  for(const t of tokens){const tn=[t.name,t.symbol].map(norm);const sameAddress=addresses.includes(norm(t.contract_address));if(sameAddress||names.some(x=>tn.includes(x)))hits.push({kind:'Token',id:t.id,name:(t.name||'Token')+(t.symbol?' ('+t.symbol+')':''),reason:sameAddress?'Exact contract address':'Exact name/symbol'});}
  return hits.slice(0,5);
 }
