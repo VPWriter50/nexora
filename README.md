@@ -11,7 +11,7 @@ These are browser-side public integrations for the initial static preview. API a
 ## Database
 `schema.sql` is a Supabase/PostgreSQL starting schema covering projects, sectors, ecosystems, people, sources, claims/evidence, milestones, funding, investors, campaigns, token sales, tokens, unlocks, market snapshots, protocol snapshots, events, reports, API sources, ingestion runs, watchlists and alerts.
 
-It is a foundation, not a completed production backend. Before public production use, configure admin roles, public-read policies for approved content, RLS for every table, migrations, audit logging, backups and ingestion workers. Never put a Supabase service-role key or provider secret in frontend JavaScript.
+It is a legacy v0.2 starter schema, not a replayable export of the connected NEXORA database. The live schema differs materially. See `docs/SCHEMA-RECONCILIATION.md` before using any SQL. Never run the starter schema against the existing project. Never put a Supabase service-role key or provider secret in frontend JavaScript.
 
 ## Preview locally
 Open `index.html` in a modern browser, or run a local static server:
