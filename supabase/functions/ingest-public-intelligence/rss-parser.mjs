@@ -114,3 +114,44 @@ export function parseEthereumFoundationFeed(xml, feedUrl = FEED_URL, feedCategor
     }];
   });
 }
+
+
+export function parseBitcoinCoreAnnouncementsFeed(xml, feedUrl = "https://bitcoincore.org/en/announcements.xml") {
+  if (typeof xml !== "string" || !xml.trim()) throw new Error("Bitcoin Core announcements feed was empty");
+  if (new TextEncoder().encode(xml).byteLength > MAX_FEED_BYTES) throw new Error("Bitcoin Core feed exceeded the 2 MiB safety limit");
+  if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error("DTD and entity declarations are not accepted");
+  if (!/<(?:[\w.-]+:)?(?:rss|feed)\b/i.test(xml)) throw new Error("Bitcoin Core feed was not recognised as RSS/Atom XML");
+  let configuredFeed;
+  try { configuredFeed = new URL(feedUrl); } catch { throw new Error("Bitcoin Core feed URL is invalid"); }
+  if (configuredFeed.protocol !== "https:" || configuredFeed.hostname !== "bitcoincore.org" ||
+      configuredFeed.pathname !== "/en/announcements.xml" || configuredFeed.username ||
+      configuredFeed.password || configuredFeed.port || configuredFeed.search || configuredFeed.hash) {
+    throw new Error("Bitcoin Core feed URL is not approved");
+  }
+  const blocks = itemBlocks(xml);
+  if (!blocks.length) throw new Error("Bitcoin Core feed contained no item/entry records");
+  return blocks.flatMap((block) => {
+    const title = cleanText(xmlTag(block, "title"));
+    const guid = cleanText(xmlTag(block, "guid") || xmlTag(block, "id"));
+    const link = cleanText(xmlTag(block, "link")) || atomLink(block) || guid;
+    const sourceUrl = safeEntryUrl(link, "bitcoincore.org");
+    if (!title || !sourceUrl) return [];
+    const published = cleanText(xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated"));
+    const description = cleanText(xmlTag(block, "description") || xmlTag(block, "summary") || xmlTag(block, "content"));
+    return [{
+      external_record_id: "security-and-release:" + (guid || sourceUrl).slice(0, 480),
+      source_url: sourceUrl,
+      raw_payload: block.slice(0, 100_000),
+      normalized_payload: {
+        publisher: "Bitcoin Core",
+        source_record_id: (guid || sourceUrl).slice(0, 500),
+        feed_category: "security-and-release-announcements",
+        title: title.slice(0, 500),
+        published_at: published ? published.slice(0, 100) : null,
+        summary: description.slice(0, 3000),
+        source_feed: configuredFeed.toString(),
+        evidence_note: "Official Bitcoin Core security/release announcement feed; verify the release or security claim against the original announcement before classification or publication.",
+      },
+    }];
+  });
+}
