@@ -429,4 +429,4 @@ assert.ok(contractLookupWorker.includes("Retry-After"), 'Upstream rate limits mu
 assert.ok(contractLookupWorker.includes('url.searchParams.set("fields", FIELDS)'), 'Lookup must request only the required Sourcify fields');
 assert.ok(!contractLookupWorker.includes("/v2/contracts/"), 'Lookup function must not crawl the Sourcify bulk contract endpoint');
 assert.ok(contractLookupWorker.includes("response identity did not match"), 'Lookup function must validate upstream contract identity');
-assert.ok(f.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8').includes('./contracts.html'), 'Main dashboard must link to contract intelligence');
+assert.ok(home.includes('./contracts.html'), 'Main dashboard must link to contract intelligence');
