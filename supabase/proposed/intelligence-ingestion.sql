@@ -35,6 +35,10 @@ insert into public.data_providers
   (name, slug, provider_type, website_url, api_documentation_url,
    access_type, is_active, attribution_required, notes)
 values
+  ('Ethereum Chain Registry', 'ethereum-chain-registry', 'EVM chain metadata and RPC/explorer directory',
+   'https://chainid.network/', 'https://github.com/ethereum-lists/chains',
+   'public_static_mit', true, true,
+   'Open chain metadata registry under MIT licence. Preserve licence notice. RPC endpoints are stored as unverified references and must not be auto-trusted.'),
   ('Binance Public Market Data', 'binance-public', 'Centralized exchange spot market data',
    'https://www.binance.com/', 'https://developers.binance.com/en/docs/products/spot/rest-api',
    'public_no_key_terms_review', false, true,
@@ -129,6 +133,6 @@ where n.nspname='public' and c.relname in ('ingestion_records','market_sentiment
 
 select slug, name, access_type, is_active, attribution_required
 from public.data_providers
-where slug in ('defillama','github','alternative-me','binance-public','kraken-public','geckoterminal','blockscout','etherscan',
+where slug in ('defillama','github','alternative-me','ethereum-chain-registry','binance-public','kraken-public','geckoterminal','blockscout','etherscan',
                'coinpaprika','coinlore','mempool-space','dexscreener')
 order by slug;
