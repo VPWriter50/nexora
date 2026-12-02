@@ -81,7 +81,7 @@ for (const token of [
   'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
   'ENABLE_BINANCE_MARKET_DISCOVERY', 'ENABLE_KRAKEN_MARKET_DISCOVERY',
-  'processing_status: "pending"', 'market_sentiment_snapshots', 'candidate_collection_only',
+  'processing_status: "pending"', 'market_sentiment_snapshots', 'Data from alternative.me', 'candidate_collection_only',
   'run_id,provider_id,record_type,external_record_id',
   'No projects, tokens, opportunities or public claims are auto-published'
 ]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
