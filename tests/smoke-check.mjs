@@ -500,8 +500,17 @@ assert.ok(cryptoToolsModule.includes("verificationStatus='Not independently veri
 assert.ok(cryptoToolsModule.includes("sourceType='Provider homepage'"), 'Directory entries must expose source type');
 assert.ok(cryptoToolsModule.includes('catalogueReviewedAt'), 'Directory entries must expose catalogue review date');
 assert.ok(cryptoToolsModule.includes('regionalAvailability'), 'Directory entries must disclose regional availability assessment');
-assert.ok(cryptoToolsPage.includes('all entries are explicitly marked not independently verified'), 'Directory page must explain verification limitations');
+assert.ok(cryptoToolsPage.includes('Published records show their country-scoped review status'), 'Directory page must distinguish published evidence-reviewed records from curated fallback entries');
+assert.ok(cryptoToolsPage.includes('id="directory-status"'), 'Directory page must expose live provider loading and fallback status');
 assert.ok(cryptoToolsModule.includes('Listing verification'), 'Comparison view must include verification status');
+assert.ok(cryptoToolsModule.includes("from('provider_directory').select('slug,name,category,official_url,summary,custody_model,verification_status,verification_scope_country,regional_availability,last_reviewed_at,published').eq('published',true)"), 'Public directory must only load published provider records');
+assert.ok(cryptoToolsModule.includes('curatedToolsData'), 'Curated directory must remain available as a fallback');
+assert.ok(cryptoToolsModule.includes('loadProviderDirectory();'), 'Public directory must attempt to load approved database records');
+assert.ok(cryptoToolsModule.includes('databasePublished:true'), 'Published provider records must be distinguishable from curated fallback entries');
+assert.ok(cryptoToolsModule.includes('verificationScopeCountry'), 'Published provider records must display country verification scope');
+assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
+assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
+
 
 const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
 assert.ok(providerSql.includes('create table if not exists public.provider_directory'), 'Provider intelligence proposal must define provider records');
