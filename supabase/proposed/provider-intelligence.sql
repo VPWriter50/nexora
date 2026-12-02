@@ -37,7 +37,7 @@ create table if not exists public.provider_directory (
 -- Seed the existing curated catalogue as private, unverified review drafts.
 -- No seeded provider is published, endorsed, or independently verified.
 insert into public.provider_directory
-  (slug, name, category, official_url, summary, custody_model, verification_status, regional_availability, published)
+  (slug, name, category, official_url, summary, custody_model)
 values
   ('binance', 'Binance', 'Exchange', 'https://www.binance.com/', 'Centralized trading venue with spot and other crypto services; product access varies by region.', 'custodial'),
   ('coinbase', 'Coinbase', 'Exchange', 'https://www.coinbase.com/', 'Crypto exchange and custody ecosystem with consumer and institutional products.', 'custodial'),
