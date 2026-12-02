@@ -13,3 +13,13 @@ The new application is a static, dependency-light dashboard in `web/index.html`.
 ## Promotion
 
 Do not change the current Pages production branch or merge this branch into `main` until the preview, security SQL and workflows have been reviewed and approved. The new dashboard currently reads live public datasets but does not yet provide authenticated research editing, report publication, alerts or opportunity workflows.
+
+## Supabase Auth redirect configuration
+
+Before testing the email magic-link sign-in:
+1. In Supabase Dashboard, open Authentication → URL Configuration.
+2. Add the exact Cloudflare Pages preview origin plus `/research.html` and `/portfolio.html` to the allowed redirect URLs. If the preview hostname changes per deployment, use a narrowly scoped supported wildcard for the preview hostname, or use a stable separate preview project/domain.
+3. Set the site URL to the stable public app origin when one exists.
+4. Confirm the magic link returns to the page and the app can call `nexora_my_roles()`.
+
+Do not allow broad arbitrary redirect patterns. The application must not be used for staff writes until both proposed SQL scripts have been reviewed and applied and the founder's admin role is assigned.
