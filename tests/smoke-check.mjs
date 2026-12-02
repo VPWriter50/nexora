@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { parseEthereumFoundationFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 
 const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
@@ -9,6 +10,7 @@ const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
+const rssParser = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/rss-parser.mjs', import.meta.url), 'utf8');
 
 for (const token of [
   "createClient", "tokens", "ecosystems", "token_market_snapshots",
@@ -77,7 +79,7 @@ for (const token of [
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
   'https://chainid.network/chains.json',
-  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'https://blog.ethereum.org/en/feed.xml', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'decodeXml', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'https://api.alternative.me/fng/?limit=1&format=json',
+  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'https://blog.ethereum.org/en/feed.xml', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
   'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
@@ -86,6 +88,29 @@ for (const token of [
   'run_id,provider_id,record_type,external_record_id', 'Promise.all(tasks.map', 'Promise.all(jobs.map', 'AbortSignal.timeout(20_000)',
   'No projects, tokens, opportunities or public claims are auto-published'
 ]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
+for (const token of ['CDATA', 'DOCTYPE', 'MAX_FEED_BYTES', 'MAX_ITEMS', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'source_feed', 'evidence_note'])
+  assert.ok(rssParser.includes(token), `Missing RSS parser safeguard or mapping: ${token}`);
+
+const rssFixture = `<?xml version="1.0"?><rss version="2.0"><channel><item><title><![CDATA[Research &amp; Development]]></title><guid>ef:post:1</guid><link>https://blog.ethereum.org/2026/12/example</link><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;A &amp; B&lt;/p&gt;</description></item><item><title>External impostor</title><guid>bad</guid><link>https://evil.example/post</link></item><item><title>Insecure link</title><link>http://blog.ethereum.org/post</link></item></channel></rss>`;
+const rssItems = parseEthereumFoundationFeed(rssFixture);
+assert.equal(rssItems.length, 1, 'RSS parser must reject non-HTTPS and off-domain links');
+assert.equal(rssItems[0].external_record_id, 'ef:post:1');
+assert.equal(rssItems[0].source_url, 'https://blog.ethereum.org/2026/12/example');
+assert.equal(rssItems[0].normalized_payload.title, 'Research & Development');
+assert.equal(rssItems[0].normalized_payload.summary, 'A & B');
+assert.equal(rssItems[0].normalized_payload.publisher, 'Ethereum Foundation');
+
+const atomFixture = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom announcement</title><id>https://blog.ethereum.org/atom-entry</id><link rel="self" href="https://blog.ethereum.org/self"/><link rel="alternate" href="https://blog.ethereum.org/atom-entry"/><updated>2026-12-01T12:00:00Z</updated><summary>Atom summary</summary></entry></feed>`;
+const atomItems = parseEthereumFoundationFeed(atomFixture);
+assert.equal(atomItems.length, 1, 'Atom parser must select the alternate entry link');
+assert.equal(atomItems[0].source_url, 'https://blog.ethereum.org/atom-entry');
+assert.equal(atomItems[0].normalized_payload.title, 'Atom announcement');
+
+assert.throws(() => parseEthereumFoundationFeed('<rss><channel/></rss>'), /no item\/entry/);
+assert.throws(() => parseEthereumFoundationFeed('<!DOCTYPE rss [<!ENTITY x "boom">]><rss/>'), /DTD and entity/);
+assert.throws(() => parseEthereumFoundationFeed('x'.repeat(2 * 1024 * 1024 + 1)), /2 MiB/);
+assert.throws(() => parseEthereumFoundationFeed('<html/>'), /not recognised/);
+
 for (const token of [
   'ingestion_records_run_provider_type_external_uidx', 'market_sentiment_snapshots', 'Public read market sentiment',
   'run_id, provider_id, record_type, external_record_id',
