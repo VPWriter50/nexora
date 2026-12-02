@@ -574,3 +574,6 @@ assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be rea
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(providerReview), 'Privileged server key must never appear in provider review browser code');
 const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).replace("import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';", '');;
 assert.doesNotThrow(() => new Function(providerReviewScript), 'Provider review browser module must parse');
+const cryptoToolsModuleScript = cryptoToolsModule.replace(/^import\\s+.*?;\\s*/gm, '');
+assert.doesNotThrow(() => new Function(cryptoToolsModuleScript), 'Crypto tools browser module must parse');
+
