@@ -40,13 +40,19 @@ function hasServiceRoleClaim(req: Request): boolean {
 
 
 function ethereumFoundationFeedTasks() {
-  return [{
-    endpoint: "https://blog.ethereum.org/en/feed.xml",
+  const feeds = [
+    { category: "all", endpoint: "https://blog.ethereum.org/en/feed.xml" },
+    { category: "protocol", endpoint: "https://blog.ethereum.org/en/protocol/feed.xml" },
+    { category: "research-and-development", endpoint: "https://blog.ethereum.org/en/research-and-development/feed.xml" },
+    { category: "ecosystem-support-program", endpoint: "https://blog.ethereum.org/en/ecosystem-support-program/feed.xml" },
+  ];
+  return feeds.map(({ category, endpoint }) => ({
+    endpoint,
     recordType: "official_project_announcement",
-    map: (xml: string) => parseEthereumFoundationFeed(xml).map((item) =>
+    map: (xml: string) => parseEthereumFoundationFeed(xml, endpoint, category).map((item) =>
       toCandidate("official_project_announcement", item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
     ),
-  }];
+  }));
 }
 
 function text(value: unknown): string {
