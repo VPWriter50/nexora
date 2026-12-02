@@ -69,3 +69,10 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 ## Current free-tier reality
 
 No single zero-cost provider gives complete A-to-Z coverage. Some datasets have no reliable free API, some are restricted to personal use, and some public APIs are beta or rate-limited. NEXORA should combine independent sources and make coverage gaps visible rather than claim completeness it cannot prove.
+
+
+## Testnet registry and lifecycle limits
+
+- The Ethereum Chain Registry adapter emits a dedicated `evm_testnet_registry` candidate type for entries marked `testnet=true`, while retaining `evm_chain_registry` for other EVM networks. Each record carries the upstream lifecycle/status value, source attribution, chain ID, explorer/faucet metadata and RPC endpoints marked unverified.
+- A missing upstream status is recorded as `unknown`, never silently promoted to `active`. Registry membership and a testnet flag do not prove that a network is currently live, maintained, safe, or accepting users. Analysts must independently check official project documentation and live endpoints before publishing availability claims.
+- This is a registry snapshot, not a complete testnet launch/deprecation feed. Historical lifecycle transitions and non-EVM testnets require additional primary-source adapters.
