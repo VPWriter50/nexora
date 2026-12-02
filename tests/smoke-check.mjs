@@ -481,6 +481,6 @@ assert.ok(solidityBrowserModule.includes('docs.soliditylang.org'), 'Browser cata
 assert.ok(cryptoToolsPage.includes('<strong>9</strong><span>Tool categories</span>'), 'Crypto tools page must accurately display its category count');
 assert.ok(sharedUiCss.includes('prefers-reduced-motion'), 'Shared UI system must respect reduced-motion preferences');
 assert.ok(sharedUiCss.includes(':focus-visible'), 'Shared UI system must provide visible keyboard focus');
-for (const page of [home,contractDesk,cryptoToolsPage,research,portfolio,watchlists,ingestionDesk]) {
+for (const page of [home,contractDesk,cryptoToolsPage,research,portfolio,workspace,ingestionDesk]) {
  assert.ok(page.includes('nexora-ui.css'), 'All core NEXORA pages must load the shared design system');
 }
