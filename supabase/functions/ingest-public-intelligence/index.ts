@@ -37,13 +37,65 @@ function hasServiceRoleClaim(req: Request): boolean {
   }
 }
 
+const MAX_TEXT_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_JSON_RESPONSE_BYTES = 12 * 1024 * 1024;
+
+async function fetchWithRetry(url: string, headers: Record<string, string>): Promise<Response> {
+  const host = new URL(url).host;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
+    if (response.ok) return response;
+    const retryable = [429, 500, 502, 503, 504].includes(response.status);
+    const retryAfter = Number(response.headers.get("retry-after") ?? "");
+    const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+      ? Math.min(3000, retryAfter * 1000)
+      : 500 * (attempt + 1);
+    if (!retryable || attempt === 2) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error("HTTP " + response.status + " from " + host +
+        (response.headers.get("retry-after") ? "; retry-after=" + response.headers.get("retry-after") : ""));
+    }
+    await response.body?.cancel().catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  throw new Error("Request failed from " + host);
+}
+
+async function readBoundedText(response: Response, maxBytes: number): Promise<string> {
+  const declaredLength = Number(response.headers.get("content-length") ?? "");
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error("Response exceeded the " + maxBytes + " byte safety limit");
+  }
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let output = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Response exceeded the " + maxBytes + " byte safety limit");
+      }
+      output += decoder.decode(value, { stream: true });
+    }
+    output += decoder.decode();
+    return output;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function getText(url: string, headers: Record<string, string> = {}): Promise<string> {
-  const response = await fetch(url, {
-    headers: { "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers },
-    signal: AbortSignal.timeout(20_000),
+  const response = await fetchWithRetry(url, {
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
+    "User-Agent": "NEXORA-Research-Platform/1.0", ...headers,
   });
-  if (!response.ok) throw new Error("HTTP " + response.status + " from " + new URL(url).host);
-  return await response.text();
+  return await readBoundedText(response, MAX_TEXT_RESPONSE_BYTES);
 }
 
 function ethereumFoundationFeedTasks() {
@@ -73,15 +125,15 @@ function slugify(value: string): string {
 }
 
 async function getJson(url: string, headers: Record<string, string> = {}) {
-  const response = await fetch(url, {
-    headers: { "Accept": "application/json", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers },
-    signal: AbortSignal.timeout(20_000),
+  const response = await fetchWithRetry(url, {
+    "Accept": "application/json", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers,
   });
-  if (!response.ok) {
-    const retryAfter = response.headers.get("retry-after");
-    throw new Error(`HTTP ${response.status} from ${new URL(url).host}${retryAfter ? `; retry-after=${retryAfter}` : ""}`);
+  const body = await readBoundedText(response, MAX_JSON_RESPONSE_BYTES);
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw new Error("Invalid JSON response from " + new URL(url).host);
   }
-  return await response.json();
 }
 
 function toCandidate(
