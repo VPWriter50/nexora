@@ -118,6 +118,62 @@ function defillamaTasks() {
       },
     },
     {
+      endpoint: "https://api.llama.fi/overview/dexs",
+      recordType: "defi_dex_volume",
+      map: (data: any) => {
+        const items = Array.isArray(data) ? data : data?.protocols;
+        if (!Array.isArray(items)) throw new Error("DefiLlama DEX overview response was not recognised");
+        return items.flatMap((x: any) => {
+          const name = text(x.name);
+          const id = text(x.slug) || text(x.id) || slugify(name);
+          if (!id || !name) return [];
+          return [toCandidate("defi_dex_volume", id, "https://defillama.com/dexs", x, {
+            name, chains: Array.isArray(x.chains) ? x.chains : [],
+            volume_24h_usd: numberOrNull(x.total24h ?? x.totalVolume24h),
+            volume_7d_usd: numberOrNull(x.total7d ?? x.totalVolume7d),
+            change_1d: numberOrNull(x.change_1d),
+          })];
+        });
+      },
+    },
+    {
+      endpoint: "https://api.llama.fi/overview/open-interest",
+      recordType: "defi_open_interest",
+      map: (data: any) => {
+        const items = Array.isArray(data) ? data : data?.protocols;
+        if (!Array.isArray(items)) throw new Error("DefiLlama open-interest response was not recognised");
+        return items.flatMap((x: any) => {
+          const name = text(x.name);
+          const id = text(x.slug) || text(x.id) || slugify(name);
+          if (!id || !name) return [];
+          return [toCandidate("defi_open_interest", id, "https://defillama.com/open-interest", x, {
+            name, chains: Array.isArray(x.chains) ? x.chains : [],
+            open_interest_usd: numberOrNull(x.openInterest ?? x.open_interest ?? x.totalOpenInterest),
+            change_1d: numberOrNull(x.change_1d),
+          })];
+        });
+      },
+    },
+    {
+      endpoint: "https://api.llama.fi/overview/fees",
+      recordType: "defi_fees_revenue",
+      map: (data: any) => {
+        const items = Array.isArray(data) ? data : data?.protocols;
+        if (!Array.isArray(items)) throw new Error("DefiLlama fees overview response was not recognised");
+        return items.flatMap((x: any) => {
+          const name = text(x.name);
+          const id = text(x.slug) || text(x.id) || slugify(name);
+          if (!id || !name) return [];
+          return [toCandidate("defi_fees_revenue", id, "https://defillama.com/fees", x, {
+            name, category: text(x.category) || null,
+            fees_24h_usd: numberOrNull(x.total24h ?? x.fees_24h),
+            revenue_24h_usd: numberOrNull(x.revenue24h ?? x.revenue_24h),
+            change_1d: numberOrNull(x.change_1d),
+          })];
+        });
+      },
+    },
+    {
       endpoint: "https://stablecoins.llama.fi/stablecoins?includePrices=true",
       recordType: "stablecoin",
       map: (data: any) => {
