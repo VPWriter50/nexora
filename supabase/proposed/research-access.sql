@@ -155,6 +155,22 @@ create policy "NEXORA verified unlocks" on public.token_unlocks
 
 commit;
 
+
+-- Browser-safe role introspection for the authenticated research workspace.
+create or replace function public.nexora_my_roles()
+returns text[]
+language sql
+stable
+security definer
+set search_path = pg_catalog, nexora_private
+as $function$
+  select coalesce(array_agg(ur.role order by ur.role), array[]::text[])
+  from nexora_private.user_roles ur
+  where ur.user_id = (select auth.uid());
+$function$;
+revoke all on function public.nexora_my_roles() from public, anon;
+grant execute on function public.nexora_my_roles() to authenticated;
+
 -- First-admin bootstrap (run manually only after the founder signs up):
 -- insert into nexora_private.user_roles (user_id, role)
 -- select id, 'admin' from auth.users where lower(email)=lower('<founder-login-email>')
