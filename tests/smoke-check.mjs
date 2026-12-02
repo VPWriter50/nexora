@@ -74,7 +74,7 @@ for (const column of ['provider_type:', 'website_url:', 'api_documentation_url:'
 
 for (const token of [
   'https://api.llama.fi/protocols', 'https://api.llama.fi/v2/chains',
-  'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs',
+  'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
   'api.github.com/search/repositories', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
