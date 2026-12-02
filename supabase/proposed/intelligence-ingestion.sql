@@ -77,8 +77,6 @@ values
    'Public endpoints documented with per-endpoint rate limits. Kept disabled pending terms and redistribution review.')
 on conflict (slug) do nothing;
 
-commit;
-
 -- Publicly displayable Alternative.me sentiment is materialized separately
 -- from the staff-only candidate inbox so the dashboard does not call the provider
 -- on every visitor page load.
@@ -107,6 +105,8 @@ create policy "Public read market sentiment"
 revoke insert, update, delete on public.market_sentiment_snapshots from anon, authenticated;
 grant select on public.market_sentiment_snapshots to anon, authenticated;
 grant select, insert, update on public.market_sentiment_snapshots to service_role;
+
+commit;
 
 -- Verification: natural-key duplicates must be zero; RLS must remain enabled.
 select count(*) as duplicate_run_record_groups
