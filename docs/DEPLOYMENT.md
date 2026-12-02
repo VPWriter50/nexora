@@ -54,3 +54,19 @@ Before enabling:
 The staff review desk at `web/ingestion.html` requires the updated `research-access.sql` to grant role-scoped access to `ingestion_runs` and `ingestion_records`. Analysts can accept/reject/mark duplicates and add notes; reviewers can read but do not have candidate update rights.
 
 The collector is a candidate-ingestion foundation, not a complete A-to-Z data service. Fundraising, official airdrop/testnet sources, audits/security, token unlocks, news and broader chain RPC integrations require separate source adapters and review workflows.
+
+
+## Proposed SQL migration order and rehearsal
+
+The branch now has a disposable PostgreSQL 17 migration rehearsal in CI. It builds a minimal Supabase-compatible fixture and executes the proposed migrations in this order:
+
+1. `supabase/proposed/security-hardening.sql`
+2. `supabase/proposed/research-access.sql`
+3. `supabase/proposed/user-workspace.sql`
+4. `supabase/proposed/intelligence-ingestion.sql`
+5. `supabase/proposed/alert-notifications.sql`
+6. `supabase/proposed/provider-intelligence.sql`
+
+The rehearsal tests RLS enablement, removal of anonymous write grants, preservation of service-role ingestion access and the RLS event trigger, publication filtering, user-owned watchlist/alert isolation, notification ownership, provider evidence timestamps, country-scoped verification and reviewer read-only permissions.
+
+This is a behavioral test against a purpose-built fixture, not a substitute for rehearsing against the November 27 production backup. The fixture cannot prove that every existing production constraint, extension, grant, event trigger, default privilege, data value or deployed function behaves identically. Export and restore a fresh production schema/data backup, rehearse the exact scripts there, compare pre/post grants and row visibility, and obtain explicit approval before applying anything to production.
