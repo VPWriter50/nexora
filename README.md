@@ -67,6 +67,7 @@ The active implementation work is on `build/nexora-production-foundation`; it is
 - `web/research.html` — authenticated research desk for source collection, evidence review, report drafting/publication and testnet/airdrop/token-sale campaign records.
 - `web/portfolio.html` — authenticated project registry, funding-round records, investor directory and token-unlock records.
 - `web/watchlists.html` — authenticated per-user watchlists and saved alert-rule configurations (notification delivery is not implemented yet).
+- `web/ingestion.html` — staff-only ingestion run monitor and candidate review inbox; accepts/rejects leads without auto-publishing.
 - `supabase/functions/ingest-public-intelligence/index.ts` — server-side, service-role-only candidate collector for DefiLlama and GitHub, with optional DEX Screener and GeckoTerminal adapters behind explicit feature flags.
 - `docs/DATA-SOURCE-CATALOGUE.md` — source coverage, access models, licensing cautions and the A-to-Z data roadmap.
 
