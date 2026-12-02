@@ -102,3 +102,8 @@ rules are saved.
 ## EVM testnet candidate review
 
 The chain registry collector separates records marked `testnet=true` into `evm_testnet_registry`. Reviewers should verify current status, official documentation, faucet availability and explorer links. RPC endpoints are unverified references and must not be used as trusted infrastructure without independent checks. Missing registry status remains `unknown`; do not infer that a chain is active from its presence in the registry.
+
+
+### Intelligence alert severity filters
+
+For `intelligence_update` rules, `minimum_severity` accepts `low`, `moderate` (or `medium`), `high`, or `critical`. An invalid configured threshold is skipped and reported as an evaluation error; it is never interpreted as a permissive threshold. When a threshold is configured, missing or unrecognized source severity does not satisfy it. Severity remains source-provided metadata, not an independent NEXORA risk rating.
