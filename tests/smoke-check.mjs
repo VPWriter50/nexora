@@ -48,6 +48,7 @@ for (const path of [
 ]) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
   assert.ok(source.includes('claims.role === "service_role"'), 'Ingestion function must require service_role JWT claim');
+  assert.ok(source.includes('authorization.replace(/^Bearer\\s+/i'), 'Ingestion function must parse the standard Bearer header');
   assert.ok(source.includes('Forbidden: ingestion requires a service-role scheduler token.'), 'Ingestion function must reject ordinary users');
 }
 console.log('NEXORA dashboard, research, portfolio, workspace and ingestion-guard smoke checks passed.');
