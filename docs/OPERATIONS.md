@@ -115,3 +115,6 @@ The ingestion review desk requires an analyst note and an HTTPS primary-source e
 
 
 The proposed migration also adds a `NOT VALID` database check requiring an HTTPS evidence URL and non-empty analyst note whenever a candidate is newly inserted or updated as `accepted`. This preserves legacy rows for remediation while enforcing the rule on new writes; the verification query reports legacy accepted rows that still need evidence. Review the count before validating the constraint across all historical rows.
+
+
+Evidence URL validation in the browser also rejects credential-bearing URLs, IP-literal destinations, single-label hostnames and common local/test-only host suffixes. This reduces accidental acceptance of non-public links; it does not prove that a public URL is official or trustworthy. Analysts remain responsible for checking the destination and claim.
