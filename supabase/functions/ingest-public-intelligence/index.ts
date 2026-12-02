@@ -594,7 +594,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    await supabase.from("data_providers").upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
+    const { error: providerUpsertError } = await supabase.from("data_providers")
+      .upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
+    if (providerUpsertError) throw new Error(`Provider registry upsert failed: ${providerUpsertError.message}`);
     const { data: registered, error } = await supabase.from("data_providers")
       .select("id,slug").in("slug", providers.map((p) => p.slug));
     if (error) throw new Error(`Provider registry lookup failed: ${error.message}`);
