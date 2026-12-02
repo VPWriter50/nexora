@@ -28,6 +28,7 @@ create table if not exists public.provider_directory (
   published boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  constraint provider_published_must_be_verified check (not published or verification_status = 'verified'),
   constraint provider_verified_scope_required check (
     verification_status <> 'verified' or
     (verification_scope_country is not null and last_reviewed_at is not null and reviewed_by is not null)
@@ -169,7 +170,7 @@ create policy "NEXORA analysts append provider review events"
 
 revoke all on public.provider_directory, public.provider_evidence, public.provider_review_events from anon, authenticated;
 grant select on public.provider_directory to anon, authenticated;
-grant insert, update, delete on public.provider_directory to authenticated;
+grant insert, update on public.provider_directory to authenticated;
 grant select, insert on public.provider_evidence to authenticated;
 grant select, insert on public.provider_review_events to authenticated;
 
