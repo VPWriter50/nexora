@@ -28,12 +28,14 @@ $('candidates').innerHTML=items.map(r=>{const n=r.normalized_payload||{},provide
 $('pagination').textContent='Showing '+(items.length?start+1:0)+'–'+(start+items.length)+' of '+list.length+' candidates';
 }
 async function load(){
-const [p,r,c]=await Promise.all([
+const [p,r,c,pr,tok]=await Promise.all([
 db.from('data_providers').select('id,name,slug,is_active,access_type,api_documentation_url,notes').order('name'),
 db.from('ingestion_runs').select('id,provider_id,run_type,status,started_at,completed_at,records_discovered,records_processed,records_failed,error_details').order('started_at',{ascending:false}).limit(30),
-db.from('ingestion_records').select('id,run_id,provider_id,external_record_id,record_type,source_url,raw_payload,normalized_payload,processing_status,processing_notes,collected_at,processed_at').order('collected_at',{ascending:false}).limit(500)
-]);if(p.error)throw p.error;if(r.error)throw r.error;if(c.error)throw c.error;
-providers=p.data||[];runs=r.data||[];records=c.data||[];
+db.from('ingestion_records').select('id,run_id,provider_id,external_record_id,record_type,source_url,raw_payload,normalized_payload,processing_status,processing_notes,collected_at,processed_at').order('collected_at',{ascending:false}).limit(500),
+db.from('projects').select('id,name,slug,website_url').order('name').limit(5000),
+db.from('tokens').select('id,project_id,name,symbol,contract_address').order('name').limit(5000)
+]);if(p.error)throw p.error;if(r.error)throw r.error;if(c.error)throw c.error;if(pr.error)throw pr.error;if(tok.error)throw tok.error;
+providers=p.data||[];runs=r.data||[];records=c.data||[];projects=pr.data||[];tokens=tok.data||[];
 $('run-count').textContent=runs.length;$('record-count').textContent=records.length;$('pending-count').textContent=records.filter(x=>(x.processing_status||'pending')==='pending').length;
 $('sources').innerHTML=providers.map(x=>'<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><strong>'+esc(x.name)+'</strong><div class="muted">'+esc(x.access_type||'')+'</div></div><div>'+((x.is_active)?'<span class="status-accepted">Active</span>':'<span class="muted">Disabled / review required</span>')+(safeUrl(x.api_documentation_url)?' · <a href="'+esc(safeUrl(x.api_documentation_url))+'" target="_blank" rel="noopener noreferrer">Docs</a>':'')+'</div></div>').join('');
 $('runs').innerHTML=runs.map(x=>{const p=providers.find(y=>y.id===x.provider_id);return '<div class="item"><div class="row"><strong>'+esc(p?.name||'Provider')+' · '+esc(x.run_type)+'</strong><span class="tag">'+esc(x.status)+'</span></div><small class="muted">'+esc(new Date(x.started_at).toLocaleString())+' · discovered '+esc(x.records_discovered)+' · stored '+esc(x.records_processed)+' · failed tasks '+esc(x.records_failed)+'</small>'+(x.error_details?'<p class="muted">'+esc(x.error_details)+'</p>':'')+'</div>'}).join('')||'<p class="muted">No ingestion runs yet.</p>';
