@@ -5,6 +5,7 @@ import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-inte
 import { parseSolidityVersionBugIndex } from '../supabase/functions/ingest-public-intelligence/solidity-version-index.mjs';
 import { assessSolidityCompilerExposure } from '../web/solidity-exposure.mjs';
 import { normalizeSourcifyContractResponse } from '../web/sourcify-contract.mjs';
+import { analyzeProxySignals, EIP1967_SLOTS } from '../web/proxy-intelligence.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -430,3 +431,22 @@ assert.ok(contractLookupWorker.includes('url.searchParams.set("fields", FIELDS)'
 assert.ok(!contractLookupWorker.includes("/v2/contracts/"), 'Lookup function must not crawl the Sourcify bulk contract endpoint');
 assert.ok(contractLookupWorker.includes("response identity did not match"), 'Lookup function must validate upstream contract identity');
 assert.ok(home.includes('./contracts.html'), 'Main dashboard must link to contract intelligence');
+
+const cloneImplementation = '1234567890abcdef1234567890abcdef12345678';
+const cloneRuntime = '0x363d3d373d3d3d363d73' + cloneImplementation + '5af43d82803e903d91602b57fd5bf3';
+const cloneAssessment = analyzeProxySignals({ runtimeBytecode: cloneRuntime });
+assert.equal(cloneAssessment.is_proxy_candidate, true, 'Canonical EIP-1167 runtime must be detected');
+assert.equal(cloneAssessment.implementation_address, '0x' + cloneImplementation, 'EIP-1167 implementation address must be extracted');
+assert.ok(cloneAssessment.proxy_standards.includes('EIP-1167'));
+const storageWord = '0x' + '0'.repeat(24) + cloneImplementation;
+const eip1967Assessment = analyzeProxySignals({ implementationSlot: storageWord, adminSlot: storageWord });
+assert.equal(eip1967Assessment.implementation_address, '0x' + cloneImplementation, 'EIP-1967 implementation slot must be decoded');
+assert.equal(eip1967Assessment.admin_address, '0x' + cloneImplementation, 'EIP-1967 admin slot must be decoded');
+assert.ok(eip1967Assessment.proxy_standards.includes('EIP-1967'));
+assert.equal(EIP1967_SLOTS.implementation.length, 66, 'EIP-1967 implementation slot must be bytes32');
+assert.equal(EIP1967_SLOTS.beacon.length, 66, 'EIP-1967 beacon slot must be bytes32');
+assert.equal(EIP1967_SLOTS.admin.length, 66, 'EIP-1967 admin slot must be bytes32');
+const beaconAssessment = analyzeProxySignals({ beaconSlot: storageWord });
+assert.equal(beaconAssessment.beacon_address, '0x' + cloneImplementation, 'EIP-1967 beacon slot must be decoded');
+assert.ok(beaconAssessment.limitations.some(x => x.includes('implementation()')), 'Beacon implementation limitation must be explicit');
+assert.equal(analyzeProxySignals({ runtimeBytecode: '0x60006000' }).is_proxy_candidate, false, 'Unmatched bytecode must not be labelled a proxy');
