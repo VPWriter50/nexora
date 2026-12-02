@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
+import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
 const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
@@ -202,3 +203,14 @@ assert.ok(ingestionSql.includes('ingestion_records_verification_evidence_https_c
 assert.ok(ingestionSql.includes('ingestion_records_accepted_requires_evidence_check'), 'Database must enforce evidence-backed acceptance for new candidate updates');
 assert.ok(ingestionSql.includes(') not valid;'), 'Evidence acceptance constraint must preserve legacy rows for remediation while enforcing new writes');
 assert.ok(ingestionSql.includes('accepted_without_primary_evidence_or_note'), 'Migration verification must report accepted records missing evidence or analyst notes');
+
+const validEvidence = normalizePrimaryEvidenceUrl(' https://docs.example.org/security/advisory?q=1 ');
+assert.equal(validEvidence, 'https://docs.example.org/security/advisory?q=1', 'Evidence helper must normalize public HTTPS URLs');
+for (const invalid of [
+  '', 'http://docs.example.org/advisory', 'javascript:alert(1)',
+  'https://user:pass@docs.example.org/advisory', 'https://localhost/advisory',
+  'https://service.internal/advisory', 'https://service.local/advisory',
+  'https://127.0.0.1/advisory', 'https://192.168.1.10/advisory',
+  'https://intranet/advisory', 'not a URL'
+]) assert.equal(normalizePrimaryEvidenceUrl(invalid), null, `Evidence helper must reject unsafe URL: ${invalid}`);
+assert.ok(ingestionDesk.includes("import {normalizePrimaryEvidenceUrl} from './evidence-url.mjs'"), 'Review desk must use the tested evidence URL validator');
