@@ -453,24 +453,24 @@ Deno.serve(async (req: Request) => {
   const fatalErrors: string[] = [];
 
   const providers = [
-    { slug: "defillama", name: "DefiLlama", type: "DeFi protocol and ecosystem discovery", website: "https://defillama.com/", docs: "https://api-docs.defillama.com/", access: "public_no_key", notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
-    { slug: "github", name: "GitHub", type: "Public repository and developer discovery", website: "https://github.com/", docs: "https://docs.github.com/en/rest/search/search", access: "public_api", notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
-    { slug: "alternative-me", name: "Alternative.me", type: "Crypto market sentiment", website: "https://alternative.me/crypto/fear-and-greed-index/", docs: "https://alternative.me/crypto/api/", access: "public_no_key_commercial_with_attribution", notes: "Commercial use allowed when source attribution is shown next to the data. Attribute as Data from alternative.me." },
+    { slug: "defillama", name: "DefiLlama", provider_type: "DeFi protocol and ecosystem discovery", website_url: "https://defillama.com/", api_documentation_url: "https://api-docs.defillama.com/", access_type: "public_no_key", is_active: true, attribution_required: false, notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
+    { slug: "github", name: "GitHub", provider_type: "Public repository and developer discovery", website_url: "https://github.com/", api_documentation_url: "https://docs.github.com/en/rest/search/search", access_type: "public_api", is_active: true, attribution_required: false, notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
+    { slug: "alternative-me", name: "Alternative.me", provider_type: "Crypto market sentiment", website_url: "https://alternative.me/crypto/fear-and-greed-index/", api_documentation_url: "https://alternative.me/crypto/api/", access_type: "public_no_key_commercial_with_attribution", is_active: true, attribution_required: true, notes: "Commercial use allowed when source attribution is shown next to the data. Attribute as Data from alternative.me." },
   ];
   if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
-    providers.push({ slug: "dexscreener", name: "DEX Screener", type: "DEX token and community discovery", website: "https://dexscreener.com/", docs: "https://docs.dexscreener.com/api/reference", access: "public_api_terms_review", notes: "Enable only after terms and redistribution rights are reviewed." });
+    providers.push({ slug: "dexscreener", name: "DEX Screener", provider_type: "DEX token and community discovery", website_url: "https://dexscreener.com/", api_documentation_url: "https://docs.dexscreener.com/api/reference", access_type: "public_api_terms_review", is_active: true, attribution_required: true, notes: "Enable only after terms and redistribution rights are reviewed." });
   }
   if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") {
-    providers.push({ slug: "geckoterminal", name: "GeckoTerminal", type: "On-chain DEX pool discovery", website: "https://www.geckoterminal.com/", docs: "https://api.geckoterminal.com/docs/index.html", access: "public_beta_terms_review", notes: "One network per run; enable only after beta terms and redistribution rights are reviewed." });
+    providers.push({ slug: "geckoterminal", name: "GeckoTerminal", provider_type: "On-chain DEX pool discovery", website_url: "https://www.geckoterminal.com/", api_documentation_url: "https://api.geckoterminal.com/docs/index.html", access_type: "public_beta_terms_review", is_active: true, attribution_required: true, notes: "One network per run; enable only after beta terms and redistribution rights are reviewed." });
   }
   if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") {
-    providers.push({ slug: "mempool-space", name: "Mempool.space", type: "Bitcoin chain and fee intelligence", website: "https://mempool.space/", docs: "https://mempool.space/docs/api", access: "public_api_terms_review", notes: "Enable only after service usage and attribution terms are reviewed." });
+    providers.push({ slug: "mempool-space", name: "Mempool.space", provider_type: "Bitcoin chain and fee intelligence", website_url: "https://mempool.space/", api_documentation_url: "https://mempool.space/docs/api", access_type: "public_api_terms_review", is_active: true, attribution_required: true, notes: "Enable only after service usage and attribution terms are reviewed." });
   }
   if (Deno.env.get("ENABLE_BINANCE_MARKET_DISCOVERY") === "true") {
-    providers.push({ slug: "binance-public", name: "Binance Public Market Data", type: "Centralized exchange spot market data", website: "https://www.binance.com/", docs: "https://developers.binance.com/en/docs/products/spot/rest-api", access: "public_no_key_terms_review", notes: "Market-data-only host; enable only after applicable market-data terms and display rights are reviewed." });
+    providers.push({ slug: "binance-public", name: "Binance Public Market Data", provider_type: "Centralized exchange spot market data", website_url: "https://www.binance.com/", api_documentation_url: "https://developers.binance.com/en/docs/products/spot/rest-api", access_type: "public_no_key_terms_review", is_active: true, attribution_required: true, notes: "Market-data-only host; enable only after applicable market-data terms and display rights are reviewed." });
   }
   if (Deno.env.get("ENABLE_KRAKEN_MARKET_DISCOVERY") === "true") {
-    providers.push({ slug: "kraken-public", name: "Kraken Public Market Data", type: "Centralized exchange spot market data", website: "https://www.kraken.com/", docs: "https://docs.kraken.com/api/docs/rest-api/get-ticker-information", access: "public_no_key_terms_review", notes: "Public ticker endpoint; enable only after applicable market-data terms and display rights are reviewed." });
+    providers.push({ slug: "kraken-public", name: "Kraken Public Market Data", provider_type: "Centralized exchange spot market data", website_url: "https://www.kraken.com/", api_documentation_url: "https://docs.kraken.com/api/docs/rest-api/get-ticker-information", access_type: "public_no_key_terms_review", is_active: true, attribution_required: true, notes: "Public ticker endpoint; enable only after applicable market-data terms and display rights are reviewed." });
   }
 
   try {
