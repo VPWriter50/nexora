@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 
-const toolsData = [
+let toolsData = [
 {name:'Binance',kind:'Centralized exchange',category:'Exchange',icon:'🌐',description:'Centralized trading venue with spot and other crypto services; product access varies by region.',custody:'Custodial',network:'Regional availability',url:'https://www.binance.com/',tags:'spot trading markets exchange'},
 {name:'Coinbase',kind:'Centralized exchange',category:'Exchange',icon:'🔵',description:'Crypto exchange and custody ecosystem with consumer and institutional products.',custody:'Custodial',network:'Regional availability',url:'https://www.coinbase.com/',tags:'exchange buy sell custody'},
 {name:'Kraken',kind:'Centralized exchange',category:'Exchange',icon:'🐙',description:'Crypto exchange offering spot markets and additional trading products in supported locations.',custody:'Custodial',network:'Regional availability',url:'https://www.kraken.com/',tags:'exchange spot trading'},
@@ -45,7 +45,8 @@ const toolsData = [
 {name:'Messari',kind:'Crypto research platform',category:'Research',icon:'📚',description:'Digital-asset research, project profiles and market intelligence; some features require a subscription.',custody:'Read-only research',network:'Multi-ecosystem',url:'https://messari.io/',tags:'research reports token projects'},
 {name:'CoinMarketCap',kind:'Crypto market data',category:'Analytics',icon:'📈',description:'Market listings, asset profiles, rankings and crypto market reference data.',custody:'Read-only data',network:'Market coverage varies',url:'https://coinmarketcap.com/',tags:'market data prices rankings'},
 {name:'CryptoQuant',kind:'On-chain market analytics',category:'Analytics',icon:'🔬',description:'On-chain and exchange-flow analytics with feature availability depending on plan.',custody:'Read-only analytics',network:'Supported assets and chains',url:'https://cryptoquant.com/',tags:'onchain analytics exchange flows research'}
-];
+]; 
+const curatedToolsData = toolsData.map(tool => ({...tool}));
 // Catalogue metadata describes the directory record, not a fresh audit of each provider.
 const CATALOGUE_REVIEW_DATE='2026-12-02';
 for (const tool of toolsData) {
@@ -67,7 +68,7 @@ function renderCompare(){
  const panel=$('compare-panel');
  if(!chosen.length){panel.hidden=true;return;}
  panel.hidden=false;
- panel.innerHTML='<div class="compare-head"><div><strong>Compare selected tools</strong><span>'+chosen.length+' of 3 selected</span></div><button type="button" id="clear-compare">Clear</button></div><div class="compare-grid">'+chosen.map(tool=>'<article class="compare-card"><strong>'+esc(tool.name)+'</strong><span>'+esc(tool.kind)+'</span><dl><dt>Category</dt><dd>'+esc(tool.category)+'</dd><dt>Custody / interaction</dt><dd>'+esc(tool.custody)+'</dd><dt>Networks</dt><dd>'+esc(tool.network)+'</dd><dt>Use case</dt><dd>'+esc(tool.description)+'</dd><dt>Listing verification</dt><dd>'+esc(tool.verificationStatus)+'</dd><dt>Regional availability</dt><dd>'+esc(tool.regionalAvailability)+'</dd><dt>Catalogue review date</dt><dd>'+esc(tool.catalogueReviewedAt)+'</dd></dl><a href="'+esc(tool.url)+'" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>').join('')+'</div>';
+ panel.innerHTML='<div class="compare-head"><div><strong>Compare selected tools</strong><span>'+chosen.length+' of 3 selected</span></div><button type="button" id="clear-compare">Clear</button></div><div class="compare-grid">'+chosen.map(tool=>'<article class="compare-card"><strong>'+esc(tool.name)+'</strong><span>'+esc(tool.kind)+'</span><dl><dt>Category</dt><dd>'+esc(tool.category)+'</dd><dt>Custody / interaction</dt><dd>'+esc(tool.custody)+'</dd><dt>Networks</dt><dd>'+esc(tool.network)+'</dd><dt>Use case</dt><dd>'+esc(tool.description)+'</dd><dt>Listing verification</dt><dd>'+esc(tool.verificationStatus)+'</dd><dt>Regional availability</dt><dd>'+esc(tool.regionalAvailability)+'</dd><dt>Verification scope</dt><dd>'+esc(tool.verificationScopeCountry||'Not country-verified')+'</dd><dt>Catalogue review date</dt><dd>'+esc(tool.catalogueReviewedAt)+'</dd></dl><a href="'+esc(tool.url)+'" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>').join('')+'</div>';
  $('clear-compare').addEventListener('click',()=>{selectedForCompare.clear();renderTools();});
 }
 function renderFilters(){
@@ -76,7 +77,8 @@ function renderFilters(){
 }
 function renderTools(){
  const query=$('search').value.trim().toLowerCase();
- const matches=toolsData.filter(tool=>(active==='All'||tool.category===active)&&[tool.name,tool.kind,tool.category,tool.description,tool.custody,tool.network,tool.tags].join(' ').toLowerCase().includes(query));
+ const matches=toolsData.filter(tool=>(active==='All'||tool.category===active)&&[tool.name,tool.kind,tool.category,tool.description,tool.custody,tool.network,tool.tags,tool.verificationStatus,tool.regionalAvailability,tool.verificationScopeCountry||''].join(' ').toLowerCase().includes(query));
+ $('tool-count').textContent=toolsData.length.toLocaleString();
  $('tool-grid').innerHTML=matches.length?matches.map(tool=>'<article class="tool"><div class="tool-top"><div class="logo" aria-hidden="true">'+tool.icon+'</div><div><div class="kind">'+esc(tool.kind)+'</div><h3>'+esc(tool.name)+'</h3></div></div><p>'+esc(tool.description)+'</p><div class="tags"><span class="tag">'+esc(tool.custody)+'</span><span class="tag">'+esc(tool.network)+'</span><span class="tag status-tag">'+esc(tool.verificationStatus)+'</span></div><div class="source-meta">Catalogue record reviewed: '+esc(tool.catalogueReviewedAt)+' · Regional access: '+esc(tool.regionalAvailability)+' · <a href="'+esc(tool.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Source: '+esc(tool.sourceType)+'</a></div><div class="tool-bottom"><span class="custody">'+esc(tool.category)+'</span><label class="compare-choice"><input type="checkbox" data-compare="'+esc(tool.name)+'" '+(selectedForCompare.has(tool.name)?'checked':'')+' '+(!selectedForCompare.has(tool.name)&&selectedForCompare.size>=3?'disabled':'')+'> Compare</label><a href="'+esc(tool.url)+'" target="_blank" rel="noopener noreferrer">Official site ↗</a></div></article>').join(''):'<div class="empty">No tools match this search. Try another name or category.</div>';
  $('tool-grid').querySelectorAll('[data-compare]').forEach(input=>input.addEventListener('change',()=>{if(input.checked){if(selectedForCompare.size>=3){input.checked=false;return;}selectedForCompare.add(input.dataset.compare);}else selectedForCompare.delete(input.dataset.compare);renderTools();}));
  renderCompare();
@@ -88,6 +90,32 @@ const SUPABASE_URL='https://vbsfwjrezueougnjbtfe.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 let assets=[],priceById=new Map();
+const regionalLabel=value=>({available:'Available (reviewed scope)',restricted:'Restricted (reviewed scope)',unavailable:'Unavailable (reviewed scope)',varies:'Varies by product or location',not_assessed:'Not assessed'}[value]||'Not assessed');
+const verificationLabel=(status,country)=>status==='verified'?'Verified · '+(country||'country scope'):status==='in_review'?'In review':status==='disputed'?'Disputed':status==='stale'?'Review stale':'Not independently verified';
+async function loadProviderDirectory(){
+ const status=$('directory-status');
+ try{
+  const {data,error}=await db.from('provider_directory').select('slug,name,category,official_url,summary,custody_model,verification_status,verification_scope_country,regional_availability,last_reviewed_at,published').eq('published',true).order('name').limit(1000);
+  if(error)throw error;
+  const curatedBySlug=new Map(curatedToolsData.map(tool=>[tool.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),{...tool}]));
+  const publishedTools=(data||[]).map(row=>{
+   const base=curatedBySlug.get(row.slug)||curatedBySlug.get(String(row.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))||{};
+   const reviewed=row.last_reviewed_at?new Date(row.last_reviewed_at).toISOString().slice(0,10):'Not recorded';
+   return {...base,name:row.name,kind:base.kind||row.category+' provider',category:row.category,icon:base.icon||'🔹',description:row.summary||base.description||'Provider record published after a country-scoped evidence review.',custody:row.custody_model||'Unknown',network:base.network||'See provider documentation',url:row.official_url,sourceUrl:row.official_url,sourceType:'Provider homepage',verificationStatus:verificationLabel(row.verification_status,row.verification_scope_country),catalogueReviewedAt:reviewed,regionalAvailability:regionalLabel(row.regional_availability),verificationScopeCountry:row.verification_scope_country||'',tags:[base.tags,row.category,row.verification_status,row.verification_scope_country].filter(Boolean).join(' '),databasePublished:true};
+  });
+  const overrides=new Map(publishedTools.map(tool=>[tool.name.toLowerCase(),tool]));
+  const fallback=curatedToolsData.map(tool=>overrides.get(tool.name.toLowerCase())||tool);
+  const names=new Set(fallback.map(tool=>tool.name.toLowerCase()));
+  toolsData=[...fallback,...publishedTools.filter(tool=>!names.has(tool.name.toLowerCase()))];
+  renderTools();
+  status.textContent=publishedTools.length?publishedTools.length+' evidence-reviewed provider record(s) loaded from NEXORA. Other entries remain curated and not independently verified.':'No provider records have been published from the review workspace yet. Showing the curated fallback catalogue.';
+ }catch(error){
+  toolsData=curatedToolsData.map(tool=>({...tool}));
+  renderTools();
+  status.textContent='Live provider directory unavailable; showing curated fallback catalogue. '+(error.message||'');
+ }
+}
+
 const money=value=>new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:Math.abs(value)<1?8:2}).format(value);
 const fmtTime=value=>value?new Date(value).toLocaleString():'time unavailable';
 function populateAssetSelects(){
@@ -141,4 +169,5 @@ async function loadMarkets(){
  }
 }
 $('swap').addEventListener('click',()=>{const current=$('from').value;$('from').value=$('to').value;$('to').value=current;calculate();});
+loadProviderDirectory();
 loadMarkets();
