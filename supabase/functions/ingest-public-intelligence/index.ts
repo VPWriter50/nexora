@@ -140,6 +140,25 @@ function defillamaTasks() {
       },
     },
     {
+      endpoint: "https://api.llama.fi/overview/options",
+      recordType: "defi_options_volume",
+      map: (data: any) => {
+        const items = Array.isArray(data) ? data : data?.protocols;
+        if (!Array.isArray(items)) throw new Error("DefiLlama options overview response was not recognised");
+        return items.flatMap((x: any) => {
+          const name = text(x.name);
+          const id = text(x.slug) || text(x.id) || slugify(name);
+          if (!id || !name) return [];
+          return [toCandidate("defi_options_volume", id, "https://defillama.com/options", x, {
+            name, chains: Array.isArray(x.chains) ? x.chains : [],
+            volume_24h_usd: numberOrNull(x.total24h ?? x.totalVolume24h),
+            volume_7d_usd: numberOrNull(x.total7d ?? x.totalVolume7d),
+            change_1d: numberOrNull(x.change_1d),
+          })];
+        });
+      },
+    },
+    {
       endpoint: "https://api.llama.fi/overview/open-interest",
       recordType: "defi_open_interest",
       map: (data: any) => {
