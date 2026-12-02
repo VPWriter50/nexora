@@ -19,6 +19,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
 const $=id=>document.getElementById(id);let session=null,tokens=[],projects=[];
+const safeHttpsUrl=value=>{try{const url=new URL(String(value||''));return url.protocol==='https:'&&!url.username&&!url.password?url.href:null}catch{return null}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').className=bad?'error':'ok'};
 function loadTargetOptions(){const type=$('target-type').value,rows=type==='token'?tokens:projects;$('target-id').innerHTML=rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(type==='token'?(x.name+' ('+(x.symbol||'—')+')'):x.name)+'</option>').join('');}
@@ -30,7 +31,7 @@ db.from('alert_notifications').select('id,title,message,source_url,payload,read_
 ]);
 if(w.error)throw w.error;if(a.error)throw a.error;if(n.error)throw n.error;
 $('watch-list').innerHTML=(w.data||[]).map(x=>{const item=x.token_id?tokens.find(t=>t.id===x.token_id):projects.find(p=>p.id===x.project_id);return '<div class="item"><div class="row"><strong>'+esc(item?.name||'Record unavailable')+'</strong><button data-remove-watch="'+esc(x.id)+'">Remove</button></div><small class="muted">'+(x.token_id?'Token':'Project')+' · Added '+esc(new Date(x.created_at).toLocaleString())+'</small></div>'}).join('')||'<p class="muted">Your watchlist is empty.</p>';
-$('notification-list').innerHTML=(n.data||[]).map(x=>'<div class="item"><div class="row"><strong>'+esc(x.title)+'</strong>'+(x.read_at?'<small class="muted">Read</small>':'<button data-read-notification="'+esc(x.id)+'">Mark read</button>')+'</div><p>'+esc(x.message)+'</p>'+(x.source_url?'<a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">Source</a>':'')+'<small class="muted"> · '+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join('')||'<p class="muted">No notifications yet. Run the alert evaluator after the proposed notification migration is applied.</p>';
+$('notification-list').innerHTML=(n.data||[]).map(x=>'<div class="item"><div class="row"><strong>'+esc(x.title)+'</strong>'+(x.read_at?'<small class="muted">Read</small>':'<button data-read-notification="'+esc(x.id)+'">Mark read</button>')+'</div><p>'+esc(x.message)+'</p>'+(safeHttpsUrl(x.source_url)?'<a href="'+esc(safeHttpsUrl(x.source_url))+'" target="_blank" rel="noopener">Source</a>':'')+'<small class="muted"> · '+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join('')||'<p class="muted">No notifications yet. Run the alert evaluator after the proposed notification migration is applied.</p>';
 $('alert-list').innerHTML=(a.data||[]).map(x=>'<div class="item"><div class="row"><strong>'+esc(x.event_type.replaceAll('_',' '))+'</strong><button data-remove-alert="'+esc(x.id)+'">Delete</button></div><p class="muted">'+esc(JSON.stringify(x.filters))+'</p><small class="muted">'+(x.enabled?'Enabled rule':'Disabled rule')+' · Saved '+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join('')||'<p class="muted">No alert rules saved.</p>';
 }
 async function boot(){
