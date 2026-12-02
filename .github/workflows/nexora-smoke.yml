@@ -57,7 +57,8 @@ jobs:
             supabase/proposed/user-workspace.sql \
             supabase/proposed/intelligence-ingestion.sql \
             supabase/proposed/alert-notifications.sql \
-            supabase/proposed/provider-intelligence.sql
+            supabase/proposed/provider-intelligence.sql \
+            supabase/proposed/performance-indexes.sql
           do
             echo "Rehearsing $migration"
             psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f "$migration"
@@ -73,7 +74,8 @@ jobs:
             supabase/proposed/user-workspace.sql \
             supabase/proposed/intelligence-ingestion.sql \
             supabase/proposed/alert-notifications.sql \
-            supabase/proposed/provider-intelligence.sql
+            supabase/proposed/provider-intelligence.sql \
+            supabase/proposed/performance-indexes.sql
           do
             echo "Re-running idempotent migration $migration"
             psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f "$migration"
