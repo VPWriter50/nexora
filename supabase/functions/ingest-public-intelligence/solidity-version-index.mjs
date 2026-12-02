@@ -2,7 +2,7 @@ const VERSION_INDEX_URL = "https://raw.githubusercontent.com/argotorg/solidity/d
 const VERSION_REFERENCE = "https://docs.soliditylang.org/en/latest/bugs.html";
 const MAX_VERSIONS = 250;
 const MAX_BUGS_PER_VERSION = 250;
-const VERSION_RE = /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;
+const VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const BUG_NAME_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,119}$/;
 
 export function parseSolidityVersionBugIndex(data, sourceUrl = VERSION_INDEX_URL) {
@@ -23,7 +23,7 @@ export function parseSolidityVersionBugIndex(data, sourceUrl = VERSION_INDEX_URL
   return Object.entries(data).flatMap(([version, entry]) => {
     if (!VERSION_RE.test(version) || !entry || typeof entry !== "object" || Array.isArray(entry) ||
         !Array.isArray(entry.bugs) || entry.bugs.length > MAX_BUGS_PER_VERSION) return [];
-    const released = typeof entry.released === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(entry.released) ? entry.released : null;
+    const released = typeof entry.released === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.released) ? entry.released : null;
     const bugs = [...new Set(entry.bugs.filter((name) => typeof name === "string" && BUG_NAME_RE.test(name)))].slice(0, MAX_BUGS_PER_VERSION);
     if (bugs.length === 0) return [];
     return [{
