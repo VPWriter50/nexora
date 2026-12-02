@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { parseEthereumFoundationFeed } from "./rss-parser.mjs";
+import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from "./rss-parser.mjs";
 import { getJson, getText } from "./http-client.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
@@ -38,6 +38,17 @@ function hasServiceRoleClaim(req: Request): boolean {
   }
 }
 
+
+function bitcoinCoreAnnouncementTasks() {
+  const endpoint = "https://bitcoincore.org/en/announcements.xml";
+  return [{
+    endpoint,
+    recordType: "official_project_announcement",
+    map: (xml: string) => parseBitcoinCoreAnnouncementsFeed(xml, endpoint).map((item) =>
+      toCandidate("official_project_announcement", item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
+    ),
+  }];
+}
 
 function ethereumFoundationFeedTasks() {
   const feeds = [
@@ -684,6 +695,7 @@ Deno.serve(async (req: Request) => {
     { slug: "defillama", name: "DefiLlama", provider_type: "DeFi protocol and ecosystem discovery", website_url: "https://defillama.com/", api_documentation_url: "https://api-docs.defillama.com/", access_type: "public_no_key", is_active: true, attribution_required: false, notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
     { slug: "github", name: "GitHub", provider_type: "Public repository and developer discovery", website_url: "https://github.com/", api_documentation_url: "https://docs.github.com/en/rest/search/search", access_type: "public_api", is_active: true, attribution_required: false, notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
     { slug: "alternative-me", name: "Alternative.me", provider_type: "Crypto market sentiment", website_url: "https://alternative.me/crypto/fear-and-greed-index/", api_documentation_url: "https://alternative.me/crypto/api/", access_type: "public_no_key_commercial_with_attribution", is_active: true, attribution_required: true, notes: "Commercial use allowed when source attribution is shown next to the data. Attribute as Data from alternative.me." },
+    { slug: "bitcoin-core-announcements", name: "Bitcoin Core Announcements", provider_type: "Official security and release announcements", website_url: "https://bitcoincore.org/en/rss/", api_documentation_url: "https://bitcoincore.org/en/announcements.xml", access_type: "public_rss_primary_source_terms_review", is_active: true, attribution_required: true, notes: "Official RSS link for security and release announcements; candidate-only, verify original claims before publication." },
     { slug: "ethereum-foundation-blog", name: "Ethereum Foundation Blog", provider_type: "Official protocol research and ecosystem announcements", website_url: "https://blog.ethereum.org/", api_documentation_url: "https://blog.ethereum.org/en/feed.xml", access_type: "public_rss_primary_source_terms_review", is_active: true, attribution_required: true, notes: "Official RSS feed. Candidate announcements only; review source terms, classify each event and verify material claims before publication." },
     { slug: "ethereum-chain-registry", name: "Ethereum Chain Registry", provider_type: "EVM chain metadata and RPC/explorer directory", website_url: "https://chainid.network/", api_documentation_url: "https://github.com/ethereum-lists/chains", access_type: "public_static_mit", is_active: true, attribution_required: true, notes: "Open chain metadata registry under MIT licence. Preserve licence notice. RPC endpoints are stored as unverified references and must not be auto-trusted." },
   ];
@@ -725,6 +737,7 @@ Deno.serve(async (req: Request) => {
       { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
       { slug: "alternative-me", tasks: alternativeMeTasks() },
       { slug: "ethereum-foundation-blog", tasks: ethereumFoundationFeedTasks() },
+      { slug: "bitcoin-core-announcements", tasks: bitcoinCoreAnnouncementTasks() },
       { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks(), ...githubSecurityAdvisoryTasks()], headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}) } },
     ];
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
