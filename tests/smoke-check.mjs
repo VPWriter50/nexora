@@ -510,6 +510,11 @@ assert.ok(cryptoToolsModule.includes('databasePublished:true'), 'Published provi
 assert.ok(cryptoToolsModule.includes('verificationScopeCountry'), 'Published provider records must display country verification scope');
 
 
+const accessSql = readFileSync(new URL('../supabase/proposed/research-access.sql', import.meta.url), 'utf8');
+assert.ok(accessSql.includes("lower(coalesce(confidence_level,'')) in ('verified','corroborated','confirmed')"), 'Public projects must be limited to reviewed confidence levels');
+assert.ok(accessSql.includes('where p.id = funding_rounds.project_id'), 'Public funding rounds must inherit the verified-project visibility gate');
+assert.ok(accessSql.includes('where pf.founder_id = founders.id'), 'Founder directory visibility must be limited to founders linked to verified projects');
+assert.ok(accessSql.includes('where fr.id = funding_investors.funding_round_id'), 'Funding investor links must inherit the verified-project visibility gate');
 const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
 assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
 assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
@@ -524,6 +529,11 @@ assert.ok(providerSql.includes("'official_homepage','fees','supported_networks'"
 assert.ok(providerSql.includes("checked_at >= now() - interval '90 days'"), 'Verification evidence must be fresh');
 assert.ok(providerSql.includes("checked_at <= now() + interval '5 minutes'"), 'Future-dated evidence must not pass verification');
 assert.ok(providerSql.includes('verification_scope_country'), 'Verified status must be country-scoped');
+assert.ok(providerSql.includes("new.last_reviewed_at < now() - interval '90 days'"), 'Verified provider review timestamp must be fresh');
+assert.ok(providerSql.includes("new.reviewed_by is distinct from auth.uid()"), 'Verified reviewer identity must match the authenticated user');
+assert.ok(providerSql.includes('new.checked_at = now();'), 'Evidence check timestamps must be assigned by the database');
+assert.ok(providerSql.includes('provider_evidence_server_timestamp'), 'Provider evidence insertion must use a server timestamp trigger');
+
 assert.ok(providerSql.includes('enable row level security'), 'Provider intelligence tables must enable RLS');
 assert.ok(providerSql.includes('published = true'), 'Public provider access must be limited to published records');
 assert.ok(providerSql.includes("array['admin','analyst','reviewer']"), 'Evidence access must be role-gated');
