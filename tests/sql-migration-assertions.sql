@@ -12,6 +12,22 @@ begin
      or has_table_privilege('anon','public.projects','delete') then
     raise exception 'Anonymous write privilege remains on projects';
   end if;
+  if exists (
+    select 1 from information_schema.role_table_grants
+    where grantee='anon' and table_schema='public'
+      and privilege_type in ('INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER')
+  ) then
+    raise exception 'Anonymous write-related table grants remain in public schema';
+  end if;
+  if not has_table_privilege('service_role','public.ingestion_records','insert') then
+    raise exception 'Service-role ingestion write grant was not preserved';
+  end if;
+  if has_function_privilege('anon','public.rls_auto_enable()','execute') then
+    raise exception 'Anonymous role can execute the RLS event-trigger helper';
+  end if;
+  if not exists (select 1 from pg_event_trigger where evtname='ensure_rls' and evtenabled='O') then
+    raise exception 'RLS auto-enable event trigger was disabled or removed';
+  end if;
   if has_table_privilege('anon','public.ingestion_records','select') then
     raise exception 'Anonymous role can read internal ingestion records';
   end if;
