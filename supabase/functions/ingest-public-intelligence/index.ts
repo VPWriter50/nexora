@@ -298,12 +298,17 @@ function ethereumChainRegistryTasks() {
           .filter((e: any) => typeof e?.url === "string" && e.url.startsWith("https://"))
           .map((e: any) => ({ name: text(e.name) || null, url: e.url, standard: text(e.standard) || null }))
           : [];
-        return [toCandidate("evm_chain_registry", String(chainId),
+        const isTestnet = Boolean(x.testnet);
+        const registryStatus = text(x.status) || "unknown";
+        const recordType = isTestnet ? "evm_testnet_registry" : "evm_chain_registry";
+        return [toCandidate(recordType, String(chainId),
           `https://github.com/ethereum-lists/chains/blob/master/_data/chains/eip155-${chainId}.json`, x, {
             chain_id: chainId, name, ticker: text(x.chain) || null,
             network: text(x.network) || null, short_name: text(x.shortName) || null,
-            native_currency: x.nativeCurrency ?? null, testnet: Boolean(x.testnet),
-            status: text(x.status) || "active", info_url: text(x.infoURL) || null,
+            native_currency: x.nativeCurrency ?? null, testnet: isTestnet,
+            lifecycle_state: registryStatus, lifecycle_state_source: "ethereum-lists/chains registry",
+            lifecycle_state_note: "Registry status is source metadata, not an independent availability or maintenance check.",
+            info_url: text(x.infoURL) || null,
             rpc_endpoints_unverified: rpc, explorers, faucets: Array.isArray(x.faucets) ? x.faucets : [],
             parent: x.parent ?? null, source_license: "MIT", source_license_notice: "ethereum-lists/chains — MIT License; Copyright (c) 2026; see the upstream LICENSE file.",
           })];
