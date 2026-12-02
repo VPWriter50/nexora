@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
+import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -95,7 +96,7 @@ for (const token of [
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
   'https://chainid.network/chains.json', 'evm_testnet_registry', 'lifecycle_state_source', 'lifecycle_state_note',
-  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'https://blog.ethereum.org/en/protocol/feed.xml', 'https://blog.ethereum.org/en/research-and-development/feed.xml', 'https://blog.ethereum.org/en/ecosystem-support-program/feed.xml', 'https://bitcoincore.org/en/announcements.xml', 'bitcoin-core-announcements', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
+  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'https://blog.ethereum.org/en/protocol/feed.xml', 'https://blog.ethereum.org/en/research-and-development/feed.xml', 'https://blog.ethereum.org/en/ecosystem-support-program/feed.xml', 'https://bitcoincore.org/en/announcements.xml', 'bitcoin-core-announcements', 'official_project_announcement', 'solidity-known-bugs', 'compiler_vulnerability_reference', 'solidity-known-bugs', 'compiler_vulnerability_reference', 'https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs.json', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
   'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
@@ -178,6 +179,29 @@ assert.equal(bitcoinAnnouncementRecords[0].normalized_payload.source_feed, 'http
 assert.equal(bitcoinAnnouncementRecords[0].source_url, 'https://bitcoincore.org/en/announcements/2026-12/');
 assert.throws(() => parseBitcoinCoreAnnouncementsFeed('<rss><channel><item><title>x</title><link>https://bitcoincore.org/x</link></item></channel></rss>', 'https://bitcoincore.org/en/announcements.xml?mirror=1'), /not approved/, 'Reject feed URL query variations');
 assert.throws(() => parseBitcoinCoreAnnouncementsFeed('<rss><channel/></rss>'), /no item\/entry/, 'Reject empty Bitcoin Core feeds');
+
+
+const solidityBugFixture = [
+  { uid: "SOL-2026-8", name: "StorageCopyCorruption", summary: "Recursive storage struct copies could corrupt data.", description: "Detailed official compiler bug description.", introduced: "0.8.13", fixed: "0.8.39", publish: "2026-11-19", severity: "medium", conditions: { viaIR: true, optimizer: false, ignored: "unsafe" }, link: "https://blog.soliditylang.org/2026/11/19/example/" },
+  { uid: "SOL-2026-8", name: "StorageCopyCorruption", summary: "Recursive storage struct copies could corrupt data.", introduced: "0.4.9", fixed: "0.8.39", severity: "medium", conditions: { viaIR: false } },
+  { uid: "bad", name: "Invalid", summary: "Should be skipped", severity: "critical" },
+  { uid: "SOL-2026-9", name: "ExternalLink", summary: "Safe fallback URL", severity: "low", link: "https://attacker.example/fake" },
+  { uid: "SOL-2026-10", name: "Duplicate", summary: "Duplicate identity", severity: "low" },
+  { uid: "SOL-2026-10", name: "Duplicate", summary: "Duplicate identity", severity: "low" }
+];
+const solidityBugRecords = parseSolidityKnownBugs(solidityBugFixture);
+assert.equal(solidityBugRecords.length, 4, "Solidity parser must retain valid distinct compiler bug entries and skip invalid/duplicate rows");
+assert.equal(solidityBugRecords[0].record_type, undefined, "Parser output remains a source-normalized record before candidate mapping");
+assert.equal(solidityBugRecords[0].normalized_payload.compiler, "solc");
+assert.equal(solidityBugRecords[0].normalized_payload.vulnerability_id, "SOL-2026-8");
+assert.equal(solidityBugRecords[0].normalized_payload.conditions.viaIR, true);
+assert.equal(solidityBugRecords[0].normalized_payload.conditions.ignored, undefined, "Unknown trigger fields must be discarded");
+assert.equal(solidityBugRecords[0].source_url, "https://blog.soliditylang.org/2026/11/19/example/");
+assert.equal(solidityBugRecords[1].external_record_id.includes("0.4.9"), true, "Distinct affected-version records must retain separate identities");
+assert.equal(solidityBugRecords[2].source_url, "https://docs.soliditylang.org/en/develop/bugs.html", "Untrusted links must fall back to the official catalogue page");
+assert.throws(() => parseSolidityKnownBugs({}, "https://raw.githubusercontent.com/attacker/solidity/develop/docs/bugs.json"), /non-empty array/);
+assert.throws(() => parseSolidityKnownBugs(solidityBugFixture, "https://raw.githubusercontent.com/attacker/solidity/develop/docs/bugs.json"), /not approved/);
+assert.throws(() => parseSolidityKnownBugs(Array.from({ length: 501 }, () => solidityBugFixture[0])), /500-entry/);
 
 const invalidCodePointFixture = `<rss><channel><item><title>Bad scalar &#x110000; handled safely</title><link>https://blog.ethereum.org/safe</link></item></channel></rss>`;
 const safeScalarItems = parseEthereumFoundationFeed(invalidCodePointFixture);
