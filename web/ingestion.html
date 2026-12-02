@@ -21,7 +21,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
 const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').style.color=bad?'var(--red)':'var(--teal)'};
 function titleFor(r){const n=r.normalized_payload||{};return n.name||n.full_name||n.symbol||n.pool_address||r.external_record_id||'Unlabelled candidate'}
-function norm(v){return String(v??'').toLowerCase().trim().replace(/^https?:\\/\\//,'').replace(/^www\\./,'').replace(/[^a-z0-9]/g,'')}
+function norm(v){return String(v??'').toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/[^a-z0-9]/g,'')}
 function possibleMatches(r){
  const n=r.normalized_payload||{}, names=[n.name,n.full_name,n.symbol].map(norm).filter(x=>x.length>=3);
  const addresses=[n.contract_address,n.pool_address,n.base_token_address].map(norm).filter(x=>x.length>=12);
