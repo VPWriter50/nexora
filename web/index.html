@@ -59,7 +59,7 @@ const SUPABASE_URL='https://vbsfwjrezueougnjbtfe.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const $=id=>document.getElementById(id);
-let tokens=[],ecosystems=[],projects=[],snapshots=[],metrics=[];
+let tokens=[],ecosystems=[],projects=[],snapshots=[],metrics=[],sentiment=null;
 const fmt=(v,d=2)=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
 const money=v=>v==null?'—':Number(v).toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:Number(v)<1?6:2});
 const date=v=>v?new Date(v).toLocaleString(): '—';
@@ -73,7 +73,8 @@ $('stats').innerHTML=[
 ['Tracked tokens',tokens.length,'Public token registry'],
 ['Ecosystems',ecosystems.length,'Provider-indexed chains'],
 ['Market observations',snapshots.length,'Historical snapshots'],
-['Ecosystem observations',metrics.length,'TVL history']
+['Ecosystem observations',metrics.length,'TVL history'],
+['Fear & Greed',sentiment?.value??null,sentiment?`Data from alternative.me · ${sentiment.classification||'Daily sentiment'}`:'Sentiment unavailable']
 ].map(([l,v,h])=>`<div class="card"><div class="label">${l}</div><div class="value">${fmt(v,0)}</div><div class="hint">${h}</div></div>`).join('');
 showRows('overview-rows',sorted.slice(0,12),6,t=>{const s=byToken(t);return `<tr><td><strong>${esc(t.name)}</strong></td><td>${esc((t.symbol||'').toUpperCase())}</td><td>${money(s.price_usd)}</td><td>${money(s.market_cap_usd)}</td><td>${s.price_change_24h_percent==null?'—':fmt(s.price_change_24h_percent)+'%'}</td><td>${esc(t.blockchain||'—')}</td></tr>`;});
 const q=($('market-search').value||'').toLowerCase();
@@ -95,11 +96,14 @@ db.from('tokens').select('id,name,symbol,blockchain,coingecko_id').limit(1000),
 db.from('ecosystems').select('id,name,chain_id,token_symbol,gecko_id').limit(1000),
 db.from('token_market_snapshots').select('token_id,price_usd,market_cap_usd,volume_24h_usd,price_change_24h_percent,observed_at').order('observed_at',{ascending:false}).limit(1500),
 db.from('ecosystem_metrics_snapshots').select('ecosystem_id,metric_name,metric_value,metric_unit,observed_at').eq('metric_name','total_value_locked').order('observed_at',{ascending:false}).limit(4000),
-db.from('projects').select('id,name,sector,project_stage,status,risk_level,confidence_level').order('name').limit(500)
+db.from('projects').select('id,name,sector,project_stage,status,risk_level,confidence_level').order('name').limit(500),
+fetch('https://api.alternative.me/fng/?limit=1&format=json').then(async r=>{if(!r.ok)throw new Error('Sentiment provider unavailable');return r.json();}).catch(()=>null)
 ]);
 const names=['tokens','ecosystems','token_market_snapshots','ecosystem_metrics_snapshots','projects'];
-for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(names[i]+': '+results[i].error.message);}
-[tokens,ecosystems,snapshots,metrics,projects]=results.map(r=>r.data||[]);
+for(let i=0;i<names.length;i++){if(results[i].error)throw new Error(names[i]+': '+results[i].error.message);}
+[tokens,ecosystems,snapshots,metrics,projects]=results.slice(0,5).map(r=>r.data||[]);
+const sentimentResponse=results[5];const latestSentiment=sentimentResponse?.data?.[0];
+sentiment=latestSentiment?{value:Number(latestSentiment.value),classification:latestSentiment.value_classification||'Unclassified',timestamp:latestSentiment.timestamp}:null;
 render();$('connection').textContent='Connected · live Supabase data';$('health-dot').style.background='var(--teal)';$('last-updated').textContent='Updated '+new Date().toLocaleString();
 }catch(e){$('connection').textContent='Data connection issue';$('health-dot').style.background='var(--red)';$('overview-rows').innerHTML=`<tr><td colspan="6" class="empty error">${esc(e.message)}</td></tr>`;console.error(e);}
 }
