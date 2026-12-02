@@ -1,0 +1,82 @@
+-- Isolated PostgreSQL fixture for proposed NEXORA migration rehearsal.
+-- This is disposable test schema only; never run against the production project.
+create extension if not exists pgcrypto;
+
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname='service_role') then create role service_role nologin bypassrls; end if;
+end $$;
+
+create schema if not exists auth;
+create table auth.users(id uuid primary key, email text unique);
+create or replace function auth.uid() returns uuid
+language sql stable
+as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+grant usage on schema auth to anon, authenticated, service_role;
+grant execute on function auth.uid() to anon, authenticated, service_role;
+
+create or replace function public.rls_auto_enable() returns event_trigger
+language plpgsql
+as $$ begin null; end $$;
+
+create table public.ecosystems(id uuid primary key default gen_random_uuid(), name text);
+create table public.ecosystem_metrics_snapshots(id uuid primary key default gen_random_uuid(), ecosystem_id uuid, provider_id uuid);
+create table public.projects(id uuid primary key default gen_random_uuid(), name text, slug text, website_url text, confidence_level text);
+create table public.project_ecosystems(project_id uuid, ecosystem_id uuid);
+create table public.founders(id uuid primary key default gen_random_uuid(), name text);
+create table public.project_founders(project_id uuid, founder_id uuid);
+create table public.investors(id uuid primary key default gen_random_uuid(), name text);
+create table public.funding_rounds(id uuid primary key default gen_random_uuid(), project_id uuid, status text);
+create table public.funding_investors(funding_round_id uuid, investor_id uuid);
+create table public.campaigns(id uuid primary key default gen_random_uuid(), project_id uuid, confidence_level text);
+create table public.tokens(id uuid primary key default gen_random_uuid(), project_id uuid, name text, symbol text, contract_address text, listing_status text);
+create table public.research_sources(id uuid primary key default gen_random_uuid());
+create table public.evidence(id uuid primary key default gen_random_uuid());
+create table public.project_updates(id uuid primary key default gen_random_uuid());
+create table public.research_reports(id uuid primary key default gen_random_uuid(), publication_status text);
+create table public.narratives(id uuid primary key default gen_random_uuid());
+create table public.project_narratives(id uuid primary key default gen_random_uuid());
+create table public.token_unlocks(id uuid primary key default gen_random_uuid(), verification_status text);
+create table public.project_metrics_snapshots(id uuid primary key default gen_random_uuid());
+create table public.ingestion_runs(id uuid primary key default gen_random_uuid());
+create table public.data_providers(
+ id uuid primary key default gen_random_uuid(), name text not null, slug text not null unique,
+ provider_type text, website_url text, api_documentation_url text, access_type text,
+ is_active boolean, attribution_required boolean, notes text, created_at timestamptz default now(), updated_at timestamptz default now()
+);
+create table public.ingestion_records(
+ id uuid primary key default gen_random_uuid(), run_id uuid, provider_id uuid, external_record_id text,
+ record_type text not null, source_url text, raw_payload jsonb, normalized_payload jsonb,
+ processing_status text, processing_notes text, collected_at timestamptz default now(), processed_at timestamptz
+);
+create table public.token_market_snapshots(
+ id uuid primary key default gen_random_uuid(), token_id uuid, price_usd numeric, observed_at timestamptz default now()
+);
+
+alter table public.ecosystems enable row level security;
+alter table public.ecosystem_metrics_snapshots enable row level security;
+alter table public.projects enable row level security;
+alter table public.project_ecosystems enable row level security;
+alter table public.founders enable row level security;
+alter table public.project_founders enable row level security;
+alter table public.investors enable row level security;
+alter table public.funding_rounds enable row level security;
+alter table public.funding_investors enable row level security;
+alter table public.campaigns enable row level security;
+alter table public.tokens enable row level security;
+alter table public.research_sources enable row level security;
+alter table public.evidence enable row level security;
+alter table public.project_updates enable row level security;
+alter table public.research_reports enable row level security;
+alter table public.narratives enable row level security;
+alter table public.project_narratives enable row level security;
+alter table public.token_unlocks enable row level security;
+alter table public.project_metrics_snapshots enable row level security;
+alter table public.ingestion_runs enable row level security;
+alter table public.ingestion_records enable row level security;
+alter table public.data_providers enable row level security;
+alter table public.token_market_snapshots enable row level security;
+
+grant usage on schema public to anon, authenticated, service_role;
