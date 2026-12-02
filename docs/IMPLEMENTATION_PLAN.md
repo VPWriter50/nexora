@@ -1,0 +1,42 @@
+# NEXORA implementation plan
+
+## Stage 0 — preserve and establish a safe delivery path
+- Retain the November 27 recovery archive as the recovery baseline.
+- Keep all work on `build/nexora-production-foundation` until reviewed.
+- Generate database types from the live Supabase schema.
+- Record current provider jobs, deployed function versions and production schema.
+- No production SQL, function deployment or Cloudflare production change from this branch.
+
+## Stage 1 — backend security and data contracts
+- Reduce Data API grants to least privilege.
+- Preserve public read access only for the four market/ecosystem read tables.
+- Restrict research, funding and ingestion tables from anonymous client access.
+- Harden the event-trigger helper without disabling automatic RLS enforcement.
+- Introduce explicit administrator/analyst/reviewer authorization using trusted server-side role data, never user-editable metadata.
+- Add idempotent ingestion, per-record outcomes, provider freshness and source provenance.
+- Validate all provider payloads before writes and preserve raw payloads for audit.
+
+## Stage 2 — real application workflows
+- Replace static/sample research rows with database-backed views.
+- Add authentication and role-gated research administration.
+- Add project profiles, sources, evidence, review queues and report lifecycle.
+- Persist watchlists and saved filters.
+- Make all create/update/review actions transactional and auditable.
+- Add useful empty, loading, error, stale and partial-data states.
+
+## Stage 3 — intelligence coverage
+- Add and validate source connectors incrementally.
+- Separate discovery from verification and publication.
+- Add testnet, airdrop, token-sale and fundraising records with canonical evidence.
+- Add deduplication, entity resolution and change detection.
+- Add AI extraction/drafting behind a reviewer approval gate.
+
+## Stage 4 — production readiness
+- Automated tests for ingestion, authorization, evidence status transitions and UI workflows.
+- Accessibility, responsive behavior and performance checks.
+- CI checks and reproducible Cloudflare Pages preview builds.
+- Operational runbooks, backup verification and recovery drills.
+- Production rollout only after a reviewed PR, migration rehearsal and explicit approval.
+
+## Acceptance criteria
+A workflow is complete only when it can be performed through the UI, persisted to the intended database tables, reloaded in a fresh session, checked against RLS, and verified through logs or audit records. A visual mock or local-only state does not meet this criterion.
