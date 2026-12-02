@@ -1,6 +1,6 @@
 # Cloudflare Pages preview deployment
 
-The new application is a static, dependency-light dashboard in `web/index.html`. It loads the pinned Supabase JS client from esm.sh and reads only public datasets with the Supabase publishable key.
+The application is a static, dependency-light set of pages in `web/`. It loads the pinned Supabase JS client from esm.sh. Public dashboard data uses the publishable key; authenticated research, project/funding and personal workspace pages use Supabase Auth plus RLS.
 
 ## Preview without changing the current production site
 
@@ -12,7 +12,7 @@ The new application is a static, dependency-light dashboard in `web/index.html`.
 
 ## Promotion
 
-Do not change the current Pages production branch or merge this branch into `main` until the preview, security SQL and workflows have been reviewed and approved. The new dashboard currently reads live public datasets but does not yet provide authenticated research editing, report publication, alerts or opportunity workflows.
+Do not change the current Pages production branch or merge this branch into `main` until the preview, security SQL and workflows have been reviewed and approved. The branch contains authenticated research editing, project/funding records and private watchlist/alert-rule storage. These depend on the proposed SQL being reviewed and applied. Alert-rule evaluation and notification delivery are not implemented yet.
 
 ## Supabase Auth redirect configuration
 
@@ -23,3 +23,8 @@ Before testing the email magic-link sign-in:
 4. Confirm the magic link returns to the page and the app can call `nexora_my_roles()`.
 
 Do not allow broad arbitrary redirect patterns. The application must not be used for staff writes until both proposed SQL scripts have been reviewed and applied and the founder's admin role is assigned.
+
+
+## Ingestion function authorization
+
+The source for both existing scheduled Edge Functions is now versioned under `supabase/functions/`. The branch adds an application-level JWT claim check requiring `role=service_role`; Supabase gateway JWT verification must remain enabled. The current scheduled jobs use a Vault token whose JWT role was checked without exposing the token value and is `service_role`. The guarded function source is not deployed by this repository change. Deploying it is a separate production action; keep the existing schedules and Vault secrets unchanged until a controlled deployment is approved.
