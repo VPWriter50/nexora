@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { parseEthereumFoundationFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
+import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -95,7 +95,7 @@ for (const token of [
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
   'https://chainid.network/chains.json', 'evm_testnet_registry', 'lifecycle_state_source', 'lifecycle_state_note',
-  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'https://blog.ethereum.org/en/protocol/feed.xml', 'https://blog.ethereum.org/en/research-and-development/feed.xml', 'https://blog.ethereum.org/en/ecosystem-support-program/feed.xml', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
+  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'https://blog.ethereum.org/en/protocol/feed.xml', 'https://blog.ethereum.org/en/research-and-development/feed.xml', 'https://blog.ethereum.org/en/ecosystem-support-program/feed.xml', 'https://bitcoincore.org/en/announcements.xml', 'bitcoin-core-announcements', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
   'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
@@ -104,7 +104,7 @@ for (const token of [
   'run_id,provider_id,record_type,external_record_id', 'mapWithConcurrency(tasks', 'Promise.all(jobs.map', 'MAX_PROVIDER_CONCURRENCY', 'mapWithConcurrency', 'verifiedSourceUrl.protocol !== "https:"', 'Evidence URL must use HTTPS without embedded credentials',
   'No projects, tokens, opportunities or public claims are auto-published'
 ]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
-for (const token of ['CDATA', 'DOCTYPE', 'MAX_FEED_BYTES', 'MAX_ITEMS', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'source_feed', 'evidence_note'])
+for (const token of ['CDATA', 'DOCTYPE', 'MAX_FEED_BYTES', 'MAX_ITEMS', 'blog.ethereum.org', 'bitcoincore.org', 'parseEthereumFoundationFeed', 'parseBitcoinCoreAnnouncementsFeed', 'source_feed', 'evidence_note'])
   assert.ok(rssParser.includes(token), `Missing RSS parser safeguard or mapping: ${token}`);
 
 for (const token of ['AbortSignal.timeout(20_000)', 'MAX_TEXT_RESPONSE_BYTES', 'MAX_JSON_RESPONSE_BYTES', 'fetchWithRetry', 'readBoundedText', 'Response exceeded the', 'retry-after', 'retryAfterMs > 5000'])
@@ -163,6 +163,21 @@ assert.equal(namespacedAtomRecords[0].normalized_payload.title, 'Atom announceme
 
 const rejectedUrlFixture = `<rss><channel><item><title>Lookalike host</title><link>https://blog.ethereum.org.attacker.example/post</link></item><item><title>Credential URL</title><link>https://user:secret@blog.ethereum.org/post</link></item></channel></rss>`;
 assert.equal(parseEthereumFoundationFeed(rejectedUrlFixture).length, 0, 'Parser must reject lookalike hosts and credential-bearing URLs');
+
+
+const bitcoinAnnouncementFixture = `<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <item><title>Bitcoin Core security announcement</title><guid>bitcoin-core:security:2026-12</guid><link>https://bitcoincore.org/en/announcements/2026-12/</link><pubDate>Wed, 02 Dec 2026 10:00:00 GMT</pubDate><description>Official security and release notice</description></item>
+  <item><title>External impostor</title><guid>impostor</guid><link>https://evil.example/announcement</link></item>
+</channel></rss>`;
+const bitcoinAnnouncementRecords = parseBitcoinCoreAnnouncementsFeed(bitcoinAnnouncementFixture);
+assert.equal(bitcoinAnnouncementRecords.length, 1, 'Bitcoin Core feed must reject non-official entry URLs');
+assert.equal(bitcoinAnnouncementRecords[0].normalized_payload.publisher, 'Bitcoin Core');
+assert.equal(bitcoinAnnouncementRecords[0].normalized_payload.feed_category, 'security-and-release-announcements');
+assert.equal(bitcoinAnnouncementRecords[0].normalized_payload.source_feed, 'https://bitcoincore.org/en/announcements.xml');
+assert.equal(bitcoinAnnouncementRecords[0].source_url, 'https://bitcoincore.org/en/announcements/2026-12/');
+assert.throws(() => parseBitcoinCoreAnnouncementsFeed('<rss><channel><item><title>x</title><link>https://bitcoincore.org/x</link></item></channel></rss>', 'https://bitcoincore.org/en/announcements.xml?mirror=1'), /not approved/, 'Reject feed URL query variations');
+assert.throws(() => parseBitcoinCoreAnnouncementsFeed('<rss><channel/></rss>'), /no item\/entry/, 'Reject empty Bitcoin Core feeds');
 
 const invalidCodePointFixture = `<rss><channel><item><title>Bad scalar &#x110000; handled safely</title><link>https://blog.ethereum.org/safe</link></item></channel></rss>`;
 const safeScalarItems = parseEthereumFoundationFeed(invalidCodePointFixture);
