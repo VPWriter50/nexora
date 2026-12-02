@@ -525,5 +525,5 @@ assert.ok(providerReview.includes("p.verification_status!=='verified'"), 'Unveri
 assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified decisions must require a country scope');
 assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(providerReview), 'Privileged server key must never appear in provider review browser code');
-const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).replace(/^import\\s+.*?;\\s*/gm, '');
+const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).split('\\n').filter(line => !line.trimStart().startsWith('import ')).join('\\n');
 assert.doesNotThrow(() => new Function(providerReviewScript), 'Provider review browser module must parse');
