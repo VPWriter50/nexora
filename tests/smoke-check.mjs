@@ -501,3 +501,16 @@ assert.ok(cryptoToolsModule.includes('catalogueReviewedAt'), 'Directory entries 
 assert.ok(cryptoToolsModule.includes('regionalAvailability'), 'Directory entries must disclose regional availability assessment');
 assert.ok(cryptoToolsPage.includes('all entries are explicitly marked not independently verified'), 'Directory page must explain verification limitations');
 assert.ok(cryptoToolsModule.includes('Listing verification'), 'Comparison view must include verification status');
+
+const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
+assert.ok(providerSql.includes('create table if not exists public.provider_directory'), 'Provider intelligence proposal must define provider records');
+assert.ok(providerSql.includes('create table if not exists public.provider_evidence'), 'Provider intelligence proposal must store source evidence');
+assert.ok(providerSql.includes('create table if not exists public.provider_review_events'), 'Provider intelligence proposal must preserve review history');
+assert.ok(providerSql.includes("'official_homepage','fees','supported_networks'"), 'Verified status must require primary evidence categories');
+assert.ok(providerSql.includes("checked_at >= now() - interval '90 days'"), 'Verification evidence must be fresh');
+assert.ok(providerSql.includes("checked_at <= now() + interval '5 minutes'"), 'Future-dated evidence must not pass verification');
+assert.ok(providerSql.includes('verification_scope_country'), 'Verified status must be country-scoped');
+assert.ok(providerSql.includes('enable row level security'), 'Provider intelligence tables must enable RLS');
+assert.ok(providerSql.includes('published = true'), 'Public provider access must be limited to published records');
+assert.ok(providerSql.includes("array['admin','analyst','reviewer']"), 'Evidence access must be role-gated');
+assert.ok(providerSql.includes('grant select, insert on public.provider_review_events'), 'Review history must be append-only for authenticated users');
