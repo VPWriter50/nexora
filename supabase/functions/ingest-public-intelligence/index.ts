@@ -418,10 +418,13 @@ function mempoolTasks() {
 
 function githubSecurityAdvisoryTasks() {
   // GitHub's global advisory endpoint is public without authentication.
+  // Fetch a bounded recent window: 3 pages x 100 reviewed advisories per ecosystem.
+  // This is intentionally capped to control runtime and API load; older records
+  // outside this window are not represented by a single ingestion run.
   // These are dependency vulnerability records, not proof of a protocol exploit.
   const ecosystems = ["go", "rust", "npm", "maven", "actions", "other"];
-  return ecosystems.map((ecosystem) => ({
-    endpoint: `https://api.github.com/advisories?type=reviewed&ecosystem=${ecosystem}&sort=updated&direction=desc&per_page=100`,
+  return ecosystems.flatMap((ecosystem) => [1, 2, 3].map((page) => ({
+    endpoint: `https://api.github.com/advisories?type=reviewed&ecosystem=${ecosystem}&sort=updated&direction=desc&per_page=100&page=${page}`,
     recordType: "github_security_advisory",
     map: (data: any) => {
       if (!Array.isArray(data)) throw new Error("GitHub global security advisory response was not an array");
@@ -455,7 +458,7 @@ function githubSecurityAdvisoryTasks() {
         })];
       });
     },
-  }));
+  })));
 }
 
 function githubTasks() {
