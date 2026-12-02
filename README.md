@@ -55,3 +55,25 @@ Then open `http://localhost:8000`.
 
 ## Important
 NEXORA is a provisional working brand, not trademark-cleared. The project records in the starter UI are research candidates, not investment recommendations. This product is not financial advice.
+
+
+## Current build branch
+
+The active implementation work is on `build/nexora-production-foundation`; it is intentionally not merged into `main`.
+
+### New application surfaces
+
+- `web/index.html` — live, read-only dashboard for token markets, ecosystems/TVL and project records.
+- `web/research.html` — authenticated research desk for source collection, evidence review, report drafting/publication and testnet/airdrop/token-sale campaign records.
+
+### Required setup before the research desk can be used
+
+The research desk requires the proposed SQL in `supabase/proposed/security-hardening.sql` and `supabase/proposed/research-access.sql` to be reviewed, rehearsed on a restored database, and explicitly applied. These scripts are not applied to production. After applying the reviewed access model, the founder must create a Supabase Auth account and manually assign the first admin role using the bootstrap SQL comment in `research-access.sql`. Do not assign roles from user-editable metadata.
+
+### Deployment
+
+For an isolated Cloudflare Pages preview, use the `build/nexora-production-foundation` branch, root directory `web`, and no build command. See `docs/DEPLOYMENT.md`. The existing production site and database have not been changed.
+
+### Current limitations
+
+The dashboard is read-only. Research workflows are implemented in the client but depend on the reviewed SQL access model before they can persist. Automated intake for fundraising, project discovery, token unlocks, news, and third-party participation campaigns is still a later build stage. No AI API dependency is required for the current work.
