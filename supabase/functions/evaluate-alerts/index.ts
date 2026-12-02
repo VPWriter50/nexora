@@ -27,6 +27,29 @@ function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
+function isFreshSnapshot(snapshot: { observed_at?: string | null }, maxAgeHours: number, nowMs = Date.now()): boolean {
+  const observedAt = Date.parse(snapshot.observed_at ?? "");
+  if (!Number.isFinite(observedAt)) return false;
+  const ageMs = nowMs - observedAt;
+  return ageMs >= 0 && ageMs <= maxAgeHours * 60 * 60 * 1000;
+}
+
+async function fetchAllPages<T>(
+  makeQuery: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  pageSize = 500,
+  maxRows = 5000,
+): Promise<{ rows: T[]; truncated: boolean }> {
+  const rows: T[] = [];
+  for (let offset = 0; offset < maxRows; offset += pageSize) {
+    const { data, error } = await makeQuery(offset, offset + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return { rows, truncated: false };
+  }
+  return { rows, truncated: true };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -37,13 +60,18 @@ Deno.serve(async (req: Request) => {
   if (!url || !key) return jsonResponse({ error: "Missing Supabase function environment" }, 500);
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  const { data: rules, error: rulesError } = await db.from("alert_rules")
-    .select("id,user_id,event_type,filters,enabled").eq("enabled", true).limit(500);
-  if (rulesError) return jsonResponse({ error: "Could not load alert rules", detail: rulesError.message }, 500);
+  let loadedRules: { rows: Rule[]; truncated: boolean };
+  try {
+    loadedRules = await fetchAllPages<Rule>((from, to) => db.from("alert_rules")
+      .select("id,user_id,event_type,filters,enabled").eq("enabled", true)
+      .order("created_at", { ascending: true }).range(from, to));
+  } catch (error) {
+    return jsonResponse({ error: "Could not load alert rules", detail: error instanceof Error ? error.message : String(error) }, 500);
+  }
 
-  let evaluated = 0, created = 0, skipped = 0;
+  let evaluated = 0, created = 0, skipped = 0, unlockRowsTruncated = false;
   const errors: string[] = [];
-  for (const rule of (rules ?? []) as Rule[]) {
+  for (const rule of loadedRules.rows) {
     evaluated++;
     try {
       const filters = rule.filters ?? {};
@@ -51,6 +79,7 @@ Deno.serve(async (req: Request) => {
         const tokenId = asText(filters.token_id);
         const threshold = asFinite(filters.threshold_usd);
         const direction = asText(filters.direction);
+        const maxAgeHours = Math.min(168, Math.max(1, Math.floor(asFinite(filters.max_snapshot_age_hours) ?? 48)));
         if (!tokenId || threshold === null || !["above", "below"].includes(direction)) { skipped++; continue; }
 
         const { data: token, error: tokenError } = await db.from("tokens")
@@ -62,7 +91,8 @@ Deno.serve(async (req: Request) => {
           .not("price_usd", "is", null).order("observed_at", { ascending: false }).limit(1).maybeSingle();
         if (snapshotError) throw snapshotError;
         const price = asFinite(snapshot?.price_usd);
-        if (!snapshot || price === null || (direction === "above" ? price < threshold : price > threshold)) continue;
+        if (!snapshot || !isFreshSnapshot(snapshot, maxAgeHours) || price === null ||
+          (direction === "above" ? price < threshold : price > threshold)) continue;
 
         const eventKey = `price:${tokenId}:${direction}:${threshold}`;
         const { data: insertData, error: insertError } = await db.from("alert_notifications").upsert({
@@ -84,14 +114,19 @@ Deno.serve(async (req: Request) => {
           .eq("verification_status", "verified")
           .gte("unlock_date", new Date().toISOString())
           .lte("unlock_date", new Date(Date.now() + daysAhead * 86400000).toISOString())
-          .order("unlock_date", { ascending: true }).limit(100);
+          .order("unlock_date", { ascending: true });
         if (tokenId) query = query.eq("token_id", tokenId);
-        const { data: unlocks, error: unlockError } = await query;
-        if (unlockError) throw unlockError;
-        for (const unlock of unlocks ?? []) {
-          const { data: token, error: tokenError } = await db.from("tokens")
-            .select("name,symbol").eq("id", unlock.token_id).maybeSingle();
-          if (tokenError) throw tokenError;
+        const unlockPage = await fetchAllPages<any>((from, to) => query.range(from, to), 500, 5000);
+        unlockRowsTruncated ||= unlockPage.truncated;
+        const unlocks = unlockPage.rows;
+        const tokenIds = [...new Set(unlocks.map((unlock: any) => unlock.token_id).filter(Boolean))];
+        const { data: tokenRows, error: tokenError } = tokenIds.length
+          ? await db.from("tokens").select("id,name,symbol").in("id", tokenIds)
+          : { data: [], error: null };
+        if (tokenError) throw tokenError;
+        const tokenById = new Map((tokenRows ?? []).map((token: any) => [token.id, token]));
+        for (const unlock of unlocks) {
+          const token = tokenById.get(unlock.token_id) as { name: string; symbol: string | null } | undefined;
           if (!token) continue;
           const eventKey = `unlock:${unlock.id}`;
           const when = new Date(unlock.unlock_date).toISOString();
@@ -116,5 +151,13 @@ Deno.serve(async (req: Request) => {
       errors.push(`${rule.id}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  return jsonResponse({ ok: errors.length === 0, rules_evaluated: evaluated, notifications_inserted: created, rules_skipped: skipped, errors });
+  return jsonResponse({
+    ok: errors.length === 0 && !loadedRules.truncated && !unlockRowsTruncated,
+    rules_evaluated: evaluated,
+    notifications_inserted: created,
+    rules_skipped: skipped,
+    rules_truncated: loadedRules.truncated,
+    unlock_rows_truncated: unlockRowsTruncated,
+    errors,
+  });
 });
