@@ -9,6 +9,8 @@ const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url)
 const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
 const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
+const alertSql = readFileSync(new URL('../supabase/proposed/alert-notifications.sql', import.meta.url), 'utf8');
+const alertWorker = readFileSync(new URL('../supabase/functions/evaluate-alerts/index.ts', import.meta.url), 'utf8');
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
 const rssParser = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/rss-parser.mjs', import.meta.url), 'utf8');
@@ -21,6 +23,12 @@ for (const token of [
 ]) assert.ok(home.includes(token), `Missing dashboard feature: ${token}`);
 
 assert.ok(home.includes('sb_publishable_'), 'Expected public publishable key');
+for (const token of ['alert_notifications', 'notification-list', 'data-read-notification', 'Mark read', 'No email or push delivery'])
+  assert.ok(workspace.includes(token), `Missing in-app notification UI: ${token}`);
+for (const token of ['create table if not exists public.alert_notifications', 'enable row level security', 'Users read own alert notifications', 'Users mark own alert notifications read', 'grant update (read_at)', 'alert_notifications_rule_event_unique'])
+  assert.ok(alertSql.includes(token), `Missing notification SQL safeguard: ${token}`);
+for (const token of ['isServiceRole', 'price_threshold', 'token_unlock', 'verification_status', 'alert_notifications', 'ignoreDuplicates', 'daysAhead'])
+  assert.ok(alertWorker.includes(token), `Missing alert evaluator capability: ${token}`);
 for (const html of [home, research, portfolio, workspace, ingestionDesk]) {
   assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'Privileged server key must never appear in browser code');
   const openTag = '<script type="module">';
@@ -153,4 +161,4 @@ for (const token of [
 ]) assert.ok(ingestionSql.includes(token), `Missing ingestion SQL safeguard/source: ${token}`);
 for (const token of ['personal-use only', 'beta API', 'terms review', 'candidate_collection_only'])
   assert.ok(sourceCatalogue.includes(token), `Missing source policy: ${token}`);
-console.log('NEXORA dashboard, research, portfolio, workspace and multi-source ingestion smoke checks passed.');
+console.log('NEXORA dashboard, research, portfolio, workspace, alert evaluator and multi-source ingestion smoke checks passed.');
