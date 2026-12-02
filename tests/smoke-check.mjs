@@ -73,8 +73,10 @@ for (const token of [
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
   'api.github.com/search/repositories', 'https://api.alternative.me/fng/?limit=1&format=json',
-  'mempool.space/api/v1/fees/recommended',
+  'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
+  'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
+  'ENABLE_BINANCE_MARKET_DISCOVERY', 'ENABLE_KRAKEN_MARKET_DISCOVERY',
   'processing_status: "pending"', 'candidate_collection_only',
   'run_id,provider_id,record_type,external_record_id',
   'No projects, tokens, opportunities or public claims are auto-published'
@@ -82,7 +84,7 @@ for (const token of [
 for (const token of [
   'ingestion_records_run_provider_type_external_uidx',
   'run_id, provider_id, record_type, external_record_id',
-  'CoinPaprika', 'GeckoTerminal', 'DEX Screener', 'Alternative.me'
+  'CoinPaprika', 'GeckoTerminal', 'DEX Screener', 'Alternative.me', 'Binance Public Market Data', 'Kraken Public Market Data'
 ]) assert.ok(ingestionSql.includes(token), `Missing ingestion SQL safeguard/source: ${token}`);
 for (const token of ['personal-use only', 'beta API', 'terms review', 'candidate_collection_only'])
   assert.ok(sourceCatalogue.includes(token), `Missing source policy: ${token}`);
