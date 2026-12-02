@@ -167,5 +167,10 @@ assert.ok(alertWorker.includes('ageMs >= 0'), 'Future-dated market snapshots mus
 assert.ok(alertWorker.includes('ageMs <= maxAgeHours * 60 * 60 * 1000'), 'Stale market snapshots must not trigger price alerts');
 assert.ok(alertWorker.includes('.range(from, to)'), 'Alert evaluation must page through rule and unlock records');
 assert.ok(alertWorker.includes('.in("id", tokenIds)'), 'Unlock token names should be fetched in batches, not one request per unlock');
+assert.ok(alertWorker.includes('rule.event_type === "intelligence_update"'), 'Accepted intelligence updates must be evaluated');
+assert.ok(alertWorker.includes('.eq("processing_status", "accepted")'), 'Intelligence alerts must require analyst acceptance');
+assert.ok(alertWorker.includes("minimum_severity"), 'Intelligence alerts must support severity filters');
+assert.ok(alertWorker.includes("source_url: record.source_url"), 'Intelligence notifications must retain source links');
+assert.ok(watchlists.includes('value="intelligence_update"'), 'Workspace must expose the supported intelligence alert type');
 
 console.log('NEXORA dashboard, research, portfolio, workspace, alert evaluator and multi-source ingestion smoke checks passed.');
