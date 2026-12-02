@@ -58,7 +58,7 @@ function atomLink(block) {
 
 export function parseEthereumFoundationFeed(xml, feedUrl = FEED_URL, feedCategory = "all") {
   if (typeof xml !== "string" || !xml.trim()) throw new Error("Ethereum Foundation feed was empty");
-  if (xml.length > MAX_FEED_BYTES) throw new Error("Ethereum Foundation feed exceeded the 2 MiB safety limit");
+  if (new TextEncoder().encode(xml).byteLength > MAX_FEED_BYTES) throw new Error("Ethereum Foundation feed exceeded the 2 MiB safety limit");
   if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error("DTD and entity declarations are not accepted");
   if (!/<(?:[\w.-]+:)?(?:rss|feed)\b/i.test(xml)) {
     throw new Error("Ethereum Foundation feed was not recognised as RSS/Atom XML");
