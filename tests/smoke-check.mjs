@@ -174,6 +174,9 @@ assert.throws(() => parseEthereumFoundationFeed('<!DOCTYPE rss [<!ENTITY x "boom
 assert.throws(() => parseEthereumFoundationFeed('x'.repeat(2 * 1024 * 1024 + 1)), /2 MiB/);
 assert.throws(() => parseEthereumFoundationFeed('<html/>'), /not recognised/);
 
+const oversizedItemCountFixture = `<rss><channel>${Array.from({length:205},(_,i)=>`<item><title>Item ${i}</title><guid>bounded:${i}</guid><link>https://blog.ethereum.org/bounded/${i}</link></item>`).join("")}</channel></rss>`;
+assert.equal(parseEthereumFoundationFeed(oversizedItemCountFixture).length, 200, 'RSS parser must cap accepted entries at 200 per feed');
+
 for (const token of [
   'ingestion_records_run_provider_type_external_uidx', 'market_sentiment_snapshots', 'Public read market sentiment',
   'run_id, provider_id, record_type, external_record_id',
