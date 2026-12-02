@@ -1,0 +1,182 @@
+-- Behavioral assertions for the disposable PostgreSQL migration rehearsal.
+\set ON_ERROR_STOP on
+
+do $$
+declare n integer;
+begin
+  select count(*) into n from pg_class c join pg_namespace s on s.oid=c.relnamespace
+  where s.nspname='public' and c.relkind in ('r','p') and not c.relrowsecurity;
+  if n <> 0 then raise exception 'RLS is disabled on % public tables', n; end if;
+  if has_table_privilege('anon','public.projects','insert')
+     or has_table_privilege('anon','public.projects','update')
+     or has_table_privilege('anon','public.projects','delete') then
+    raise exception 'Anonymous write privilege remains on projects';
+  end if;
+  if has_table_privilege('anon','public.ingestion_records','select') then
+    raise exception 'Anonymous role can read internal ingestion records';
+  end if;
+  if has_table_privilege('anon','public.provider_evidence','select') then
+    raise exception 'Anonymous role can read provider evidence';
+  end if;
+  if has_table_privilege('authenticated','public.provider_directory','delete') then
+    raise exception 'Authenticated role can delete provider directory records';
+  end if;
+  if not has_table_privilege('authenticated','public.watchlists','insert')
+     or not has_table_privilege('authenticated','public.alert_rules','insert') then
+    raise exception 'Authenticated workspace write grants are missing';
+  end if;
+  select count(*) into n from public.provider_directory
+   where published=false and verification_status='unverified';
+  if n <> 44 then raise exception 'Expected 44 private unverified provider drafts, found %',n; end if;
+end $$;
+
+-- Test publication inheritance for project-related records.
+insert into public.projects(id,name,slug,confidence_level) values
+ ('10000000-0000-0000-0000-000000000001','Public reviewed project','public-reviewed','verified'),
+ ('10000000-0000-0000-0000-000000000002','Private draft project','private-draft','unverified');
+insert into public.founders(id,name) values
+ ('20000000-0000-0000-0000-000000000001','Reviewed founder'),
+ ('20000000-0000-0000-0000-000000000002','Draft founder');
+insert into public.project_founders(project_id,founder_id) values
+ ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001'),
+ ('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000002');
+insert into public.funding_rounds(id,project_id,status) values
+ ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','reported'),
+ ('30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','reported');
+insert into public.funding_investors(funding_round_id,investor_id) values
+ ('30000000-0000-0000-0000-000000000001',gen_random_uuid()),
+ ('30000000-0000-0000-0000-000000000002',gen_random_uuid());
+insert into public.campaigns(id,project_id,confidence_level) values
+ ('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','confirmed'),
+ ('40000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','unverified');
+insert into public.research_reports(id,publication_status) values
+ ('50000000-0000-0000-0000-000000000001','published'),
+ ('50000000-0000-0000-0000-000000000002','draft');
+insert into public.token_unlocks(id,verification_status) values
+ ('60000000-0000-0000-0000-000000000001','verified'),
+ ('60000000-0000-0000-0000-000000000002','unverified');
+
+set role anon;
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.projects;
+  if n <> 1 then raise exception 'Anonymous project visibility should contain only one verified project, found %',n; end if;
+  select count(*) into n from public.founders;
+  if n <> 1 then raise exception 'Anonymous founder visibility should inherit project review, found %',n; end if;
+  select count(*) into n from public.funding_rounds;
+  if n <> 1 then raise exception 'Anonymous funding visibility should inherit project review, found %',n; end if;
+  select count(*) into n from public.funding_investors;
+  if n <> 1 then raise exception 'Anonymous funding-investor visibility should inherit project review, found %',n; end if;
+  select count(*) into n from public.campaigns;
+  if n <> 1 then raise exception 'Anonymous campaign visibility should contain only confirmed rows, found %',n; end if;
+  select count(*) into n from public.research_reports;
+  if n <> 1 then raise exception 'Anonymous report visibility should contain only published rows, found %',n; end if;
+  select count(*) into n from public.token_unlocks;
+  if n <> 1 then raise exception 'Anonymous unlock visibility should contain only verified rows, found %',n; end if;
+end $$;
+reset role;
+
+-- Set up two isolated auth users and one admin role.
+insert into auth.users(id,email) values
+ ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','admin@example.test'),
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','member@example.test');
+insert into nexora_private.user_roles(user_id,role) values
+ ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','admin'),
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','reviewer');
+insert into public.projects(id,name,slug,confidence_level) values
+ ('70000000-0000-0000-0000-000000000001','Workspace project','workspace-project','verified');
+insert into public.tokens(id,name,symbol) values
+ ('80000000-0000-0000-0000-000000000001','Workspace token','WST');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
+do $$
+declare roles text[];
+begin
+  roles := public.nexora_my_roles();
+  if not ('admin'=any(roles)) then raise exception 'Admin role introspection failed'; end if;
+end $$;
+insert into public.watchlists(user_id,project_id)
+ values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','70000000-0000-0000-0000-000000000001');
+insert into public.alert_rules(user_id,event_type,filters)
+ values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','price_threshold','{"token_id":"80000000-0000-0000-0000-000000000001","threshold_usd":1,"direction":"above"}');
+reset role;
+
+-- A second authenticated user must not see the first user's workspace.
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.watchlists;
+  if n <> 0 then raise exception 'Cross-user watchlist visibility detected'; end if;
+  select count(*) into n from public.alert_rules;
+  if n <> 0 then raise exception 'Cross-user alert-rule visibility detected'; end if;
+end $$;
+reset role;
+
+-- Service role may create notifications; only the owner may read and mark them read.
+insert into public.alert_notifications(user_id,alert_rule_id,event_key,title,message)
+select 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',id,'fixture-event','Fixture notification','Test message'
+from public.alert_rules where user_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.alert_notifications;
+  if n <> 1 then raise exception 'Notification owner cannot read own notification'; end if;
+end $$;
+update public.alert_notifications set read_at=now();
+reset role;
+
+-- Exercise country-scoped provider verification. Client-supplied checked_at is ignored.
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
+insert into public.provider_directory(slug,name,category,official_url,summary)
+ values ('fixture-provider','Fixture Provider','Wallet','https://fixture.example/','Test fixture');
+insert into public.provider_evidence(provider_id,evidence_type,evidence_outcome,country_code,source_url,source_title,checked_at,checked_by)
+select id, evidence_type, 'supports','IN','https://fixture.example/evidence','Fixture evidence', '2000-01-01'::timestamptz,
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid
+from public.provider_directory cross join (values
+ ('official_homepage'),('fees'),('supported_networks'),('regional_availability'),('custody_model')
+) e(evidence_type) where slug='fixture-provider';
+update public.provider_directory set
+ verification_status='verified',verification_scope_country='IN',
+ last_reviewed_at=now(),reviewed_by='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+where slug='fixture-provider';
+update public.provider_directory set published=true where slug='fixture-provider';
+reset role;
+
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.provider_evidence e
+  join public.provider_directory p on p.id=e.provider_id
+  where p.slug='fixture-provider'
+    and e.checked_at >= now()-interval '1 minute';
+  if n <> 5 then raise exception 'Evidence timestamps were not stamped by database trigger'; end if;
+end $$;
+
+set role anon;
+do $$
+declare n integer;
+begin
+  select count(*) into n from public.provider_directory where slug='fixture-provider';
+  if n <> 1 then raise exception 'Fresh published verified provider is not publicly visible'; end if;
+end $$;
+reset role;
+
+do $$
+begin
+  begin
+    insert into public.provider_directory(slug,name,category,official_url,published)
+    values ('invalid-publish','Invalid Publish','Wallet','https://invalid.example/',true);
+    raise exception 'Database allowed an unverified provider to be published';
+  exception when check_violation then
+    null;
+  end;
+end $$;
+
+select 'NEXORA SQL migration rehearsal passed' as result;
