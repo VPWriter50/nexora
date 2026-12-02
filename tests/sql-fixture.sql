@@ -25,22 +25,22 @@ create event trigger ensure_rls on ddl_command_end execute function public.rls_a
 create table public.ecosystems(id uuid primary key default gen_random_uuid(), name text);
 create table public.ecosystem_metrics_snapshots(id uuid primary key default gen_random_uuid(), ecosystem_id uuid, provider_id uuid);
 create table public.projects(id uuid primary key default gen_random_uuid(), name text, slug text, website_url text, confidence_level text);
-create table public.project_ecosystems(project_id uuid, ecosystem_id uuid);
+create table public.project_ecosystems(project_id uuid references public.projects(id) on delete cascade, ecosystem_id uuid references public.ecosystems(id) on delete cascade);
 create table public.founders(id uuid primary key default gen_random_uuid(), name text);
-create table public.project_founders(project_id uuid, founder_id uuid);
+create table public.project_founders(project_id uuid references public.projects(id) on delete cascade, founder_id uuid references public.founders(id) on delete cascade);
 create table public.investors(id uuid primary key default gen_random_uuid(), name text);
 create table public.funding_rounds(id uuid primary key default gen_random_uuid(), project_id uuid, status text);
-create table public.funding_investors(funding_round_id uuid, investor_id uuid);
+create table public.funding_investors(funding_round_id uuid references public.funding_rounds(id) on delete cascade, investor_id uuid references public.investors(id) on delete cascade);
 create table public.campaigns(id uuid primary key default gen_random_uuid(), project_id uuid, confidence_level text);
 create table public.tokens(id uuid primary key default gen_random_uuid(), project_id uuid, name text, symbol text, contract_address text, listing_status text);
 create table public.research_sources(id uuid primary key default gen_random_uuid());
 create table public.evidence(id uuid primary key default gen_random_uuid());
-create table public.project_updates(id uuid primary key default gen_random_uuid());
+create table public.project_updates(id uuid primary key default gen_random_uuid(), project_id uuid references public.projects(id) on delete cascade, source_id uuid references public.research_sources(id));
 create table public.research_reports(id uuid primary key default gen_random_uuid(), publication_status text);
-create table public.narratives(id uuid primary key default gen_random_uuid());
+create table public.narratives(id uuid primary key default gen_random_uuid(), parent_narrative_id uuid references public.narratives(id) on delete set null);
 create table public.project_narratives(id uuid primary key default gen_random_uuid());
-create table public.token_unlocks(id uuid primary key default gen_random_uuid(), verification_status text);
-create table public.project_metrics_snapshots(id uuid primary key default gen_random_uuid());
+create table public.token_unlocks(id uuid primary key default gen_random_uuid(), token_id uuid references public.tokens(id) on delete cascade, source_id uuid references public.research_sources(id) on delete set null, verification_status text);
+create table public.project_metrics_snapshots(id uuid primary key default gen_random_uuid(), project_id uuid references public.projects(id) on delete cascade, token_id uuid references public.tokens(id) on delete set null, provider_id uuid references public.data_providers(id) on delete set null);
 create table public.ingestion_runs(id uuid primary key default gen_random_uuid());
 create table public.data_providers(
  id uuid primary key default gen_random_uuid(), name text not null, slug text not null unique,
