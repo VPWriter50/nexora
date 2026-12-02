@@ -10,6 +10,8 @@ This is the working source registry for the NEXORA intelligence platform. “Fre
 | CoinGecko | Asset catalogue, prices, market caps, history, categories, on-chain DEX data | Demo key/free quota; plan and commercial terms apply | Existing scheduled market ingestion | Canonical market reference and token metadata |
 | GitHub REST API | Public repositories, releases, contributors, issues and activity | Public unauthenticated limits; token raises quota | Discovery adapter implemented | Developer activity and project evidence |
 | Alternative.me | Daily Crypto Fear & Greed Index and history | Public no-key API; commercial use allowed with attribution beside displayed data | Integrated in candidate collector | Market sentiment context, not a standalone trading signal |
+| Binance Spot | Exchange spot tickers, trades, order books and candles | Public market-data-only API; no key; terms review required | Optional adapter, disabled pending terms review | Exchange-level price/volume cross-check |
+| Kraken | Exchange tickers, order books, trades and asset pairs | Public market-data API; no key; terms review required | Optional adapter, disabled pending terms review | Independent exchange-level price/volume cross-check |
 | DEX Screener | Token profiles, community takeovers, boosts, pairs, liquidity, volume | Public endpoints; endpoint-specific limits | Registered, disabled pending terms review | New-token and DEX market discovery |
 | GeckoTerminal | Networks, pools, token/pool market data and OHLCV | Public beta API; low request budget | Registered, disabled pending terms review | Long-tail on-chain token/pool discovery |
 | Blockscout | Explorer data, transactions, contracts, token transfers, stats | Public API varies by deployed instance | Registered, disabled per-instance review | EVM chain and contract intelligence |
@@ -30,9 +32,10 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 2. **Alternative.me:** daily Crypto Fear & Greed reading; commercial use requires visible attribution immediately beside the displayed data.
 3. **GitHub:** a small, scheduled set of repository searches for blockchain, DeFi and zero-knowledge projects. Search results are leads, not proof that a repository represents a legitimate operating project.
 4. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
-5. **DEX Screener and GeckoTerminal:** adapters are implemented behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
-6. **Mempool.space:** optional Bitcoin fee, mempool and chain-tip snapshots behind a feature flag; enable only after service terms and acceptable-use review.
-7. **Official sources:** add project-owned websites, documentation, governance forums, audited disclosures and announcement feeds to a reviewed source registry. Do not scrape gated or access-controlled pages.
+5. **Binance Spot and Kraken:** public exchange market-data endpoints are implemented behind explicit feature flags; keep disabled until market-data terms and customer display rights are reviewed.
+6. **DEX Screener and GeckoTerminal:** adapters are implemented behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
+7. **Mempool.space:** optional Bitcoin fee, mempool and chain-tip snapshots behind a feature flag; enable only after service terms and acceptable-use review.
+8. **Official sources:** add project-owned websites, documentation, governance forums, audited disclosures and announcement feeds to a reviewed source registry. Do not scrape gated or access-controlled pages.
 
 ## Data domains NEXORA will cover
 
