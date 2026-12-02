@@ -85,5 +85,6 @@ The row values below are the counts returned by the Supabase table-inspection AP
 4. `supabase/proposed/intelligence-ingestion.sql`
 5. `supabase/proposed/alert-notifications.sql`
 6. `supabase/proposed/provider-intelligence.sql`
+7. `supabase/proposed/performance-indexes.sql`
 
 CI currently rehearses this chain twice against a disposable PostgreSQL 17 fixture. That is useful regression coverage, but not a substitute for restoring the current production database.
