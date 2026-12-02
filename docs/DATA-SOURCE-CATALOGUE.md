@@ -28,7 +28,8 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 1. **DefiLlama:** protocol catalogue, chain catalogue, stablecoins, DEX volume, fees and open-interest overview endpoints. The official API documentation says the free hosts require no key, but newer yield endpoints are API-plan-only; do not build on deprecated free yield routes.
 2. **GitHub:** a small, scheduled set of repository searches for blockchain, DeFi and zero-knowledge projects. Search results are leads, not proof that a repository represents a legitimate operating project.
 3. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
-4. **DEX Screener and GeckoTerminal:** adapters are planned behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
+4. **DEX Screener and GeckoTerminal:** adapters are implemented behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
+5. **Mempool.space:** optional Bitcoin fee, mempool and chain-tip snapshots behind a feature flag; enable only after service terms and acceptable-use review.
 6. **Official sources:** add project-owned websites, documentation, governance forums, audited disclosures and announcement feeds to a reviewed source registry. Do not scrape gated or access-controlled pages.
 
 ## Data domains NEXORA will cover
