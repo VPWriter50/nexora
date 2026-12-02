@@ -571,75 +571,42 @@ Deno.serve(async (req: Request) => {
       return typeof row?.id === "string" ? row.id : "";
     };
 
-    const defillamaId = providerIdFor("defillama");
-    if (defillamaId) {
-      try { results.push(await runProvider(supabase, defillamaId, "defillama", defillamaTasks())); }
-      catch (e) { fatalErrors.push(`defillama: ${e instanceof Error ? e.message : "unknown error"}`); }
-    } else fatalErrors.push("DefiLlama provider is not registered.");
+    const jobs: Array<{
+      slug: string;
+      tasks: Array<{ endpoint: string; recordType: string; map: (data: any) => Candidate[] }>;
+      headers?: Record<string, string>;
+      activate?: boolean;
+    }> = [
+      { slug: "defillama", tasks: defillamaTasks() },
+      { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
+      { slug: "alternative-me", tasks: alternativeMeTasks() },
+      { slug: "github", tasks: githubTasks(), headers: githubToken ? { Authorization: `Bearer ${githubToken}` } : {} },
+    ];
+    if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
+    if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") jobs.push({ slug: "geckoterminal", tasks: geckoTerminalTasks(), activate: true });
+    if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") jobs.push({ slug: "mempool-space", tasks: mempoolTasks(), activate: true });
+    if (Deno.env.get("ENABLE_BINANCE_MARKET_DISCOVERY") === "true") jobs.push({ slug: "binance-public", tasks: binanceTasks(), activate: true });
+    if (Deno.env.get("ENABLE_KRAKEN_MARKET_DISCOVERY") === "true") jobs.push({ slug: "kraken-public", tasks: krakenTasks(), activate: true });
 
-    const chainRegistryId = providerIdFor("ethereum-chain-registry");
-    if (chainRegistryId) {
-      try { results.push(await runProvider(supabase, chainRegistryId, "ethereum-chain-registry", ethereumChainRegistryTasks())); }
-      catch (e) { fatalErrors.push(`ethereum-chain-registry: ${e instanceof Error ? e.message : "unknown error"}`); }
-    } else fatalErrors.push("Ethereum chain registry provider is not registered.");
-
-    const sentimentId = providerIdFor("alternative-me");
-    if (sentimentId) {
-      try { results.push(await runProvider(supabase, sentimentId, "alternative-me", alternativeMeTasks())); }
-      catch (e) { fatalErrors.push(`alternative-me: ${e instanceof Error ? e.message : "unknown error"}`); }
-    } else fatalErrors.push("Alternative.me provider is not registered.");
-
-    const githubId = providerIdFor("github");
-    if (githubId) {
+    // Providers and their independent endpoints run concurrently with bounded
+    // fetch timeouts so one slow source does not consume the whole Edge budget.
+    const outcomes = await Promise.all(jobs.map(async (job) => {
+      const id = providerIdFor(job.slug);
+      if (!id) return { error: `${job.slug}: provider is not registered.` };
+      if (job.activate) {
+        const { error } = await supabase.from("data_providers").update({ is_active: true }).eq("slug", job.slug);
+        if (error) return { error: `${job.slug}: could not activate provider: ${error.message}` };
+      }
       try {
-        const headers: Record<string, string> = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
-        results.push(await runProvider(supabase, githubId, "github", githubTasks(), headers));
-      } catch (e) { fatalErrors.push(`github: ${e instanceof Error ? e.message : "unknown error"}`); }
-    } else fatalErrors.push("GitHub provider is not registered.");
-
-    if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
-      const dexId = providerIdFor("dexscreener");
-      if (dexId) {
-        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "dexscreener");
-        try { results.push(await runProvider(supabase, dexId, "dexscreener", dexScreenerTasks())); }
-        catch (e) { fatalErrors.push(`dexscreener: ${e instanceof Error ? e.message : "unknown error"}`); }
+        const result = await runProvider(supabase, id, job.slug, job.tasks, job.headers ?? {});
+        return { result };
+      } catch (error) {
+        return { error: `${job.slug}: ${error instanceof Error ? error.message : "unknown error"}` };
       }
-    }
-
-    if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") {
-      const geckoId = providerIdFor("geckoterminal");
-      if (geckoId) {
-        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "geckoterminal");
-        try { results.push(await runProvider(supabase, geckoId, "geckoterminal", geckoTerminalTasks())); }
-        catch (e) { fatalErrors.push(`geckoterminal: ${e instanceof Error ? e.message : "unknown error"}`); }
-      }
-    }
-
-    if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") {
-      const mempoolId = providerIdFor("mempool-space");
-      if (mempoolId) {
-        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "mempool-space");
-        try { results.push(await runProvider(supabase, mempoolId, "mempool-space", mempoolTasks())); }
-        catch (e) { fatalErrors.push(`mempool-space: ${e instanceof Error ? e.message : "unknown error"}`); }
-      }
-    }
-
-    if (Deno.env.get("ENABLE_BINANCE_MARKET_DISCOVERY") === "true") {
-      const binanceId = providerIdFor("binance-public");
-      if (binanceId) {
-        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "binance-public");
-        try { results.push(await runProvider(supabase, binanceId, "binance-public", binanceTasks())); }
-        catch (e) { fatalErrors.push(`binance-public: ${e instanceof Error ? e.message : "unknown error"}`); }
-      }
-    }
-
-    if (Deno.env.get("ENABLE_KRAKEN_MARKET_DISCOVERY") === "true") {
-      const krakenId = providerIdFor("kraken-public");
-      if (krakenId) {
-        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "kraken-public");
-        try { results.push(await runProvider(supabase, krakenId, "kraken-public", krakenTasks())); }
-        catch (e) { fatalErrors.push(`kraken-public: ${e instanceof Error ? e.message : "unknown error"}`); }
-      }
+    }));
+    for (const outcome of outcomes) {
+      if (outcome.result) results.push(outcome.result);
+      if (outcome.error) fatalErrors.push(outcome.error);
     }
 
     const successCount = results.filter((x: any) => x.status === "completed").length;
