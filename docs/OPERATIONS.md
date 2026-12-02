@@ -81,8 +81,9 @@ Supported rules:
   from 1 to 168 hours. Missing, stale or future-dated snapshots do not trigger notifications.
 - `token_unlock`: optional `token_id`; `days_ahead` defaults to 7 and is clamped to 1–90.
   Only unlock rows whose `verification_status` is exactly `verified` can notify.
+- `intelligence_update`: checks accepted `github_security_advisory` and `official_project_announcement` records from the last 24 hours by default (`since_hours` 1–168). Optional `record_types` and `minimum_severity` filters are supported. Only records whose `processing_status` is `accepted` trigger; pending candidates never notify. Notifications retain the source URL and are deduplicated per rule/record. The query caps at 5,000 records and reports an error if truncated.
 
-Other saved rule types are skipped. Rules and unlock records are paginated (up to 5,000 of
+Other saved rule types, including project/funding/campaign events, are skipped. Rules and unlock records are paginated (up to 5,000 of
 each per evaluation); the response explicitly reports `rules_truncated` or
 `unlock_rows_truncated` if that safety cap is reached. Unlock token names are batch-loaded
 rather than fetched one row at a time. Notifications are private under RLS and idempotent per
