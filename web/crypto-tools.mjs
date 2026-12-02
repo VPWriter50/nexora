@@ -138,11 +138,12 @@ function calculate(){
  $('conversion-value').textContent=to==='USD'?money(result):result.toLocaleString(undefined,{maximumSignificantDigits:10})+' '+toName;
  const fromTime=from==='USD'?null:priceById.get(from)?.observed_at;
  const toTime=to==='USD'?null:priceById.get(to)?.observed_at;
- const stamps=[fromTime,toTime].filter(Boolean).map(value=>new Date(value).getTime()).filter(Number.isFinite);
+ const stamps=[fromTime,toTime].filter(Boolean).map(value=>Date.parse(value)).filter(Number.isFinite);
+ const future=stamps.some(value=>value>Date.now()+5*60*1000);
  const oldest=stamps.length?Math.min(...stamps):0;
  const stale=oldest>0&&Date.now()-oldest>48*60*60*1000;
- $('conversion-sub').textContent=stale?'One or more price observations are older than 48 hours.':'Indicative conversion using latest available snapshot(s).';
- $('convert-foot').textContent='Observed: '+(fromTime?fmtTime(fromTime):'USD reference')+' · '+(toTime?fmtTime(toTime):'USD reference')+' · '+(stale?'STALE':'snapshot age within 48 hours')+'. Not an executable exchange quote.';
+ $('conversion-sub').textContent=future?'A price observation is future-dated; do not rely on this conversion.':stale?'One or more price observations are older than 48 hours.':'Indicative conversion using latest available snapshot(s).';
+ $('convert-foot').textContent='Observed: '+(fromTime?fmtTime(fromTime):'USD reference')+' · '+(toTime?fmtTime(toTime):'USD reference')+' · '+(future?'INVALID FUTURE TIMESTAMP':stale?'STALE':'snapshot age within 48 hours')+'. Not an executable exchange quote.';
 }
 async function loadMarkets(){
  try{
@@ -153,12 +154,20 @@ async function loadMarkets(){
   if(tokensResult.error)throw tokensResult.error;
   if(snapshotsResult.error)throw snapshotsResult.error;
   const latest=new Map();
-  for(const row of snapshotsResult.data||[])if(!latest.has(row.token_id)&&Number(row.price_usd)>0)latest.set(row.token_id,row);
+  let invalidSnapshots=0,futureSnapshots=0;
+  const now=Date.now();
+  for(const row of snapshotsResult.data||[]){
+   if(latest.has(row.token_id))continue;
+   const price=Number(row.price_usd),observed=Date.parse(row.observed_at||'');
+   if(!Number.isFinite(price)||price<=0||!Number.isFinite(observed)){invalidSnapshots++;continue;}
+   if(observed>now+5*60*1000){futureSnapshots++;continue;}
+   latest.set(row.token_id,row);
+  }
   assets=(tokensResult.data||[]).filter(token=>token.id&&token.symbol&&latest.has(token.id)).map(token=>({...token,price:latest.get(token.id).price_usd,observed_at:latest.get(token.id).observed_at})).sort((a,b)=>a.symbol.localeCompare(b.symbol));
   priceById=new Map(assets.map(asset=>[asset.id,{price_usd:Number(asset.price),observed_at:asset.observed_at}]));
   populateAssetSelects();
   $('market-count').textContent=assets.length.toLocaleString();
-  $('market-status').textContent=assets.length+' assets have usable price snapshots. Latest observations may be delayed; check the timestamp before relying on a conversion.';
+  $('market-status').textContent=assets.length+' assets have usable price snapshots.'+(futureSnapshots?' Excluded '+futureSnapshots+' future-dated snapshot(s).':'')+(invalidSnapshots?' Ignored '+invalidSnapshots+' invalid snapshot row(s).':'')+' Latest observations may be delayed; check the timestamp before relying on a conversion.';
   ['amount','from','to'].forEach(id=>$(id).addEventListener(id==='amount'?'input':'change',calculate));
   calculate();
  }catch(error){
