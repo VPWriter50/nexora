@@ -274,7 +274,7 @@ function ethereumChainRegistryTasks() {
             native_currency: x.nativeCurrency ?? null, testnet: Boolean(x.testnet),
             status: text(x.status) || "active", info_url: text(x.infoURL) || null,
             rpc_endpoints_unverified: rpc, explorers, faucets: Array.isArray(x.faucets) ? x.faucets : [],
-            parent: x.parent ?? null, source_license: "MIT",
+            parent: x.parent ?? null, source_license: "MIT", source_license_notice: "ethereum-lists/chains — MIT License; Copyright (c) 2026; see the upstream LICENSE file.",
           })];
       });
     },
