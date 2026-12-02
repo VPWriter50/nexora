@@ -582,7 +582,7 @@ assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be rea
 
 for (const [page,label] of [[research,'research'],[portfolio,'portfolio'],[ingestionDesk,'ingestion'],[providerReview,'provider review'],[contractDesk,'contract desk'],[workspace,'watchlists']]) {
  assert.ok(page.includes("protocol==='https:'"), label+' external evidence links must require HTTPS');
- assert.ok(page.includes('!url.username&&!url.password'), label+' external links must reject embedded URL credentials');
+ assert.ok(page.includes('!u.username&&!u.password')||page.includes('!url.username&&!url.password'), label+' external links must reject embedded URL credentials');
 }
 assert.ok(contractDesk.includes('safeHttpsUrl(m.evidence_url)'), 'Sourcify evidence links must be HTTPS validated');
 assert.ok(contractDesk.includes('safeHttpsUrl(c.source_link)'), 'Solidity bug catalogue links must be HTTPS validated');
