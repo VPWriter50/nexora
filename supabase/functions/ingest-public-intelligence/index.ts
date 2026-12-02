@@ -255,11 +255,14 @@ function ethereumChainRegistryTasks() {
         const chainId = numberOrNull(x.chainId);
         const name = text(x.name);
         if (chainId === null || !name) return [];
-        const rpc = Array.isArray(x.rpc) ? x.rpc
-          .filter((r: any) => typeof r?.url === "string" && r.url.startsWith("https://")
-            && !/[\$][{]|\{\{|API[_-]?KEY/i.test(r.url))
-          .map((r: any) => ({ url: r.url, tracking: text(r.tracking) || null, is_default: Boolean(r.isDefault) }))
-          : [];
+        const rpc = Array.isArray(x.rpc) ? x.rpc.flatMap((entry: any) => {
+          const url = typeof entry === "string" ? entry : text(entry?.url);
+          if (!url.startsWith("https://") || /[\$][{]|\{\{|API[_-]?KEY/i.test(url)) return [];
+          return [{
+            url, tracking: typeof entry === "object" ? text(entry.tracking) || null : null,
+            is_default: typeof entry === "object" ? Boolean(entry.isDefault) : false,
+          }];
+        }) : [];
         const explorers = Array.isArray(x.explorers) ? x.explorers
           .filter((e: any) => typeof e?.url === "string" && e.url.startsWith("https://"))
           .map((e: any) => ({ name: text(e.name) || null, url: e.url, standard: text(e.standard) || null }))
