@@ -10,7 +10,7 @@ The original v0.2 static preview used browser-side DefiLlama and DEX Screener en
 |---|---|---|
 | DefiLlama | Protocols, chains, TVL, stablecoins, DEX volume, fees and open interest | Existing deployed chain sync; expanded collector source prepared |
 | CoinGecko | Asset catalogue, prices, market cap, supply and market snapshots | Existing deployed scheduled market sync |
-| Alternative.me | Daily Crypto Fear & Greed index | Included in candidate collector; attribution required beside display |
+| Alternative.me | Daily Crypto Fear & Greed index | Materialized to a cached public snapshot; attribution shown beside display |
 | GitHub | Public repositories and developer discovery leads | Included in candidate collector; unauthenticated limits apply |
 | DEX Screener | Token profiles, boosts, community takeovers, pairs and liquidity | Adapter implemented but disabled pending terms review |
 | GeckoTerminal | New pools and on-chain DEX markets | Adapter implemented but disabled pending beta/terms review |
