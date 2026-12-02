@@ -513,7 +513,7 @@ assert.ok(cryptoToolsModule.includes('verificationScopeCountry'), 'Published pro
 const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
 assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
 assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
-const providerSeedRows = providerSql.match(/^  \\('[a-z0-9-]+', '/gm) || [];
+const providerSeedRows = providerSql.match(/^  \('[a-z0-9-]+', '/gm) || [];
 assert.equal(providerSeedRows.length,44,'Provider intelligence migration must seed all 44 curated tools as review drafts');
 assert.ok(providerSql.includes('-- Seed the existing curated catalogue as private, unverified review drafts.'),'Seeded providers must be explicitly described as unverified private drafts');
 assert.ok(providerSql.includes('on conflict (slug) do nothing;'),'Provider catalogue seeding must be safe to rerun without overwriting reviewed records');
