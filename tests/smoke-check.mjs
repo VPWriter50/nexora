@@ -93,7 +93,7 @@ for (const token of [
   'https://api.llama.fi/protocols', 'https://api.llama.fi/v2/chains',
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
-  'https://chainid.network/chains.json',
+  'https://chainid.network/chains.json', 'evm_testnet_registry', 'lifecycle_state_source', 'lifecycle_state_note',
   'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
   'api.kraken.com/0/public/Ticker',
@@ -177,3 +177,7 @@ assert.ok(alertWorker.includes("source_url: record.source_url"), 'Intelligence n
 assert.ok(workspace.includes('value="intelligence_update"'), 'Workspace must expose the supported intelligence alert type');
 
 console.log('NEXORA dashboard, research, portfolio, workspace, alert evaluator and multi-source ingestion smoke checks passed.');
+
+assert.ok(ingestion.includes('const isTestnet = Boolean(x.testnet)'), 'Chain registry must explicitly distinguish testnets');
+assert.ok(ingestion.includes('isTestnet ? "evm_testnet_registry" : "evm_chain_registry"'), 'Testnets must have a dedicated candidate record type');
+assert.ok(ingestion.includes('text(x.status) || "unknown"'), 'Unknown registry lifecycle must not be misreported as active');
