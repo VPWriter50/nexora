@@ -65,14 +65,14 @@ Deno.serve(async (req: Request) => {
         if (!snapshot || price === null || (direction === "above" ? price < threshold : price > threshold)) continue;
 
         const eventKey = `price:${tokenId}:${direction}:${threshold}`;
-        const { error: insertError } = await db.from("alert_notifications").upsert({
+        const { data: insertData, error: insertError } = await db.from("alert_notifications").upsert({
           user_id: rule.user_id, alert_rule_id: rule.id, event_key: eventKey,
           title: `${token.name} price threshold reached`,
-          message: `${token.symbol || token.name} is ${direction} $ ${threshold}; latest recorded price is $${price} USD.`,
+          message: `${token.symbol || token.name} is ${direction} ${threshold}; latest recorded price is ${price} USD.`,
           payload: { token_id: tokenId, snapshot_id: snapshot.id, price_usd: price, threshold_usd: threshold, direction, observed_at: snapshot.observed_at },
-        }, { onConflict: "alert_rule_id,event_key", ignoreDuplicates: true });
+        }, { onConflict: "alert_rule_id,event_key", ignoreDuplicates: true }).select("id");
         if (insertError) throw insertError;
-        created++;
+        if (Array.isArray(insertData) && insertData.length > 0) created++;
         continue;
       }
 
@@ -98,14 +98,14 @@ Deno.serve(async (req: Request) => {
           const pct = asFinite(unlock.percentage_of_total_supply);
           const amount = asFinite(unlock.unlock_amount);
           const details = [pct === null ? null : `${pct}% of total supply`, amount === null ? null : `${amount} tokens`, asText(unlock.allocation_category) || null].filter(Boolean).join(" · ");
-          const { error: insertError } = await db.from("alert_notifications").upsert({
+          const { data: insertData, error: insertError } = await db.from("alert_notifications").upsert({
             user_id: rule.user_id, alert_rule_id: rule.id, event_key,
             title: `${token.name} verified unlock approaching`,
             message: `A verified token unlock is scheduled for ${when}.${details ? " " + details + "." : ""}`,
             payload: { unlock_id: unlock.id, token_id: unlock.token_id, unlock_date: unlock.unlock_date, verification_status: unlock.verification_status },
-          }, { onConflict: "alert_rule_id,event_key", ignoreDuplicates: true });
+          }, { onConflict: "alert_rule_id,event_key", ignoreDuplicates: true }).select("id");
           if (insertError) throw insertError;
-          created++;
+          if (Array.isArray(insertData) && insertData.length > 0) created++;
         }
         continue;
       }
