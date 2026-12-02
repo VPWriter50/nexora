@@ -65,3 +65,13 @@ A workflow is complete only when it can be performed through the UI, persisted t
 ## Discovery categorization update
 
 GitHub repository search results are now separated into typed candidate leads for testnets, airdrops/claim campaigns, grants, accelerators, hackathons and token launches. The original query and source evidence note are retained. This improves triage and future matching but does not replace official source connectors or verify that any opportunity is currently live.
+
+
+## Security and migration validation update (2 December 2026)
+
+- A fresh read-only Supabase privilege audit confirms broad table-level grants currently exist for both `anon` and `authenticated` across the public schema. RLS is enabled on the existing 23 tables, but least-privilege grants remain an outstanding production security task.
+- The proposed public project, founder, ecosystem-link, funding-round and funding-investor policies now inherit a project confidence gate: only `verified`, `corroborated` or `confirmed` project records are public. Current production project data has no records in those states, so these public directory views will be empty until staff review.
+- Provider verification now enforces current evidence, a 90-day review window, country scope, authenticated reviewer identity and database-stamped evidence timestamps. Public RLS hides expired or future-dated reviews.
+- All 44 curated provider resources are seeded as private, unpublished, unverified drafts. No provider is automatically promoted or published.
+- CI now rehearses the complete proposed SQL migration chain against a disposable PostgreSQL 17 Supabase-compatible fixture and tests least-privilege anonymous grants, preservation of the RLS event trigger and service-role permissions, publication gates, per-user workspace isolation, notifications, reviewer read-only access and provider evidence enforcement.
+- The disposable fixture rehearsal is passing on the latest branch commit. A fresh restore/rehearsal against the actual production backup and full browser/Auth preview validation remain required before production rollout.
