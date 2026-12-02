@@ -520,6 +520,9 @@ assert.ok(accessSql.includes('where pf.founder_id = founders.id'), 'Founder dire
 assert.ok(accessSql.includes('where fr.id = funding_investors.funding_round_id'), 'Funding investor links must inherit the verified-project visibility gate');
 
 assert.ok(sqlFixture.includes('create schema if not exists auth'), 'SQL rehearsal must provide an isolated Supabase auth schema');
+assert.ok(sqlFixture.includes('create event trigger ensure_rls'), 'SQL rehearsal must verify that security hardening preserves the RLS event trigger');
+assert.ok(sqlAssertions.includes('Anonymous write-related table grants remain in public schema'), 'SQL rehearsal must verify least-privilege anonymous grants');
+assert.ok(sqlAssertions.includes('Service-role ingestion write grant was not preserved'), 'SQL rehearsal must verify service-role ingestion privileges remain intact');
 assert.ok(sqlFixture.includes('create role service_role nologin bypassrls'), 'SQL rehearsal must model the service role');
 assert.ok(sqlAssertions.includes('Cross-user watchlist visibility detected'), 'SQL rehearsal must test per-user workspace isolation');
 assert.ok(sqlAssertions.includes('Anonymous project visibility should contain only one verified project'), 'SQL rehearsal must test publication RLS');
