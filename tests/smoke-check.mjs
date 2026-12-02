@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
 const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url), 'utf8');
+const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
 
 for (const token of [
   "createClient", "tokens", "ecosystems", "token_market_snapshots",
@@ -12,7 +13,7 @@ for (const token of [
 ]) assert.ok(home.includes(token), `Missing dashboard feature: ${token}`);
 
 assert.ok(home.includes('sb_publishable_'), 'Expected public publishable key');
-for (const html of [home, research, portfolio]) {
+for (const html of [home, research, portfolio, workspace]) {
   assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'Privileged server key must never appear in browser code');
   const openTag = '<script type="module">';
   const start = html.indexOf(openTag);
@@ -35,4 +36,18 @@ for (const token of [
   "const safeUrl="
 ]) assert.ok(portfolio.includes(token), `Missing portfolio workflow feature: ${token}`);
 
-console.log('NEXORA dashboard, research and portfolio smoke checks passed.');
+
+for (const token of [
+  "signInWithOtp", "watchlists", "alert_rules", "target-type",
+  "Users manage own watchlists", "Delivery is not active yet"
+]) assert.ok(workspace.includes(token), `Missing personal workspace feature: ${token}`);
+
+for (const path of [
+  '../supabase/functions/sync-coingecko-markets/index.ts',
+  '../supabase/functions/sync-defillama-chains/index.ts'
+]) {
+  const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+  assert.ok(source.includes('claims.role === "service_role"'), 'Ingestion function must require service_role JWT claim');
+  assert.ok(source.includes('Forbidden: ingestion requires a service-role scheduler token.'), 'Ingestion function must reject ordinary users');
+}
+console.log('NEXORA dashboard, research, portfolio, workspace and ingestion-guard smoke checks passed.');
