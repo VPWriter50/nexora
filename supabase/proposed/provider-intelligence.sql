@@ -34,6 +34,56 @@ create table if not exists public.provider_directory (
     (verification_scope_country is not null and last_reviewed_at is not null and reviewed_by is not null)
   )
 );
+-- Seed the existing curated catalogue as private, unverified review drafts.
+-- No seeded provider is published, endorsed, or independently verified.
+insert into public.provider_directory
+  (slug, name, category, official_url, summary, custody_model, verification_status, regional_availability, published)
+values
+  ('binance', 'Binance', 'Exchange', 'https://www.binance.com/', 'Centralized trading venue with spot and other crypto services; product access varies by region.', 'custodial'),
+  ('coinbase', 'Coinbase', 'Exchange', 'https://www.coinbase.com/', 'Crypto exchange and custody ecosystem with consumer and institutional products.', 'custodial'),
+  ('kraken', 'Kraken', 'Exchange', 'https://www.kraken.com/', 'Crypto exchange offering spot markets and additional trading products in supported locations.', 'custodial'),
+  ('okx', 'OKX', 'Exchange', 'https://www.okx.com/', 'Exchange and Web3 ecosystem spanning trading and wallet products.', 'custodial'),
+  ('bybit', 'Bybit', 'Exchange', 'https://www.bybit.com/', 'Crypto trading platform with product access subject to local rules and eligibility.', 'custodial'),
+  ('uniswap', 'Uniswap', 'DEX', 'https://app.uniswap.org/', 'On-chain token swap protocol and interface across supported networks.', 'non_custodial'),
+  ('jupiter', 'Jupiter', 'DEX', 'https://jup.ag/', 'Solana ecosystem swap aggregation and DeFi routing tools.', 'non_custodial'),
+  ('metamask', 'MetaMask', 'Wallet', 'https://metamask.io/', 'Self-custody wallet for interacting with Ethereum and supported EVM networks.', 'non_custodial'),
+  ('rabby-wallet', 'Rabby Wallet', 'Wallet', 'https://rabby.io/', 'EVM-focused self-custody wallet with transaction simulation and network context features.', 'non_custodial'),
+  ('trust-wallet', 'Trust Wallet', 'Wallet', 'https://trustwallet.com/', 'Multichain self-custody wallet for managing supported crypto assets.', 'non_custodial'),
+  ('phantom', 'Phantom', 'Wallet', 'https://phantom.com/', 'Self-custody wallet for Solana and other supported blockchain ecosystems.', 'non_custodial'),
+  ('ledger', 'Ledger', 'Wallet', 'https://www.ledger.com/', 'Hardware wallet products designed to keep private keys isolated from internet-connected devices.', 'non_custodial'),
+  ('trezor', 'Trezor', 'Wallet', 'https://trezor.io/', 'Hardware wallet ecosystem for offline key management and transaction signing.', 'non_custodial'),
+  ('coingecko', 'CoinGecko', 'Analytics', 'https://www.coingecko.com/', 'Crypto asset discovery, market data, categories and historical market information.', 'unknown'),
+  ('defillama', 'DefiLlama', 'Analytics', 'https://defillama.com/', 'Open DeFi dashboards covering protocol TVL, chains, stablecoins and related metrics.', 'unknown'),
+  ('dune', 'Dune', 'Analytics', 'https://dune.com/', 'Community-built blockchain analytics and SQL-powered dashboards.', 'unknown'),
+  ('debank', 'DeBank', 'Analytics', 'https://debank.com/', 'On-chain portfolio and DeFi position discovery across supported networks.', 'unknown'),
+  ('etherscan', 'Etherscan', 'Explorer', 'https://etherscan.io/', 'Ethereum explorer for transactions, addresses, contracts, tokens and network activity.', 'unknown'),
+  ('solscan', 'Solscan', 'Explorer', 'https://solscan.io/', 'Solana explorer for accounts, transactions, tokens and program activity.', 'unknown'),
+  ('blockscout', 'Blockscout', 'Explorer', 'https://www.blockscout.com/', 'Open-source explorer infrastructure used by multiple EVM networks.', 'unknown'),
+  ('revoke-cash', 'Revoke.cash', 'Security', 'https://revoke.cash/', 'Review and revoke token approvals and permissions on supported networks.', 'unknown'),
+  ('de-fi-scanner', 'De.Fi Scanner', 'Security', 'https://de.fi/', 'Token and contract risk scanning tools; automated results need independent review.', 'unknown'),
+  ('chainlist', 'Chainlist', 'Infrastructure', 'https://chainlist.org/', 'Community-maintained directory for adding EVM networks to compatible wallets.', 'unknown'),
+  ('l2beat', 'L2BEAT', 'Analytics', 'https://l2beat.com/', 'Research and monitoring of Ethereum scaling systems and their risk assumptions.', 'unknown'),
+  ('wormhole', 'Wormhole', 'Bridge', 'https://wormhole.com/', 'Cross-chain messaging and token transfer infrastructure across supported ecosystems.', 'protocol_interface'),
+  ('across', 'Across', 'Bridge', 'https://across.to/', 'Cross-chain bridge protocol with routes and liquidity across supported networks.', 'protocol_interface'),
+  ('changenow', 'ChangeNOW', 'Converter', 'https://changenow.io/', 'Third-party crypto swap service; exchange rates, limits and custody terms vary.', 'unknown'),
+  ('cryptocompare', 'CryptoCompare', 'Converter', 'https://www.cryptocompare.com/', 'Crypto market data resources and conversion tools.', 'unknown'),
+  ('zerion', 'Zerion', 'Portfolio', 'https://zerion.io/', 'Track wallets, tokens and DeFi positions across supported blockchain networks.', 'unknown'),
+  ('zapper', 'Zapper', 'Portfolio', 'https://zapper.xyz/', 'Explore wallet activity, token balances and DeFi positions across supported chains.', 'unknown'),
+  ('lido', 'Lido', 'Staking', 'https://lido.fi/', 'Liquid staking protocol for supported proof-of-stake assets; understand smart-contract and depeg risks.', 'protocol_interface'),
+  ('rocket-pool', 'Rocket Pool', 'Staking', 'https://rocketpool.net/', 'Ethereum staking protocol with node-operator and liquid-staking participation paths.', 'protocol_interface'),
+  ('tenderly', 'Tenderly', 'Developer', 'https://tenderly.co/', 'Debug, simulate and monitor smart-contract transactions and development workflows.', 'unknown'),
+  ('alchemy', 'Alchemy', 'Developer', 'https://www.alchemy.com/', 'Blockchain APIs and developer infrastructure with plan limits and network coverage to verify.', 'unknown'),
+  ('quicknode', 'QuickNode', 'Developer', 'https://www.quicknode.com/', 'Node and RPC infrastructure for building applications on supported blockchain networks.', 'unknown'),
+  ('koinly', 'Koinly', 'Tax', 'https://koinly.io/', 'Crypto tax reporting and transaction aggregation; jurisdiction coverage and tax treatment vary.', 'unknown'),
+  ('cointracker', 'CoinTracker', 'Tax', 'https://www.cointracker.io/', 'Crypto portfolio and tax reporting tools with supported integrations by region.', 'unknown'),
+  ('opensea', 'OpenSea', 'NFT', 'https://opensea.io/', 'Marketplace for discovering and trading supported digital collectibles and NFTs.', 'unknown'),
+  ('magic-eden', 'Magic Eden', 'NFT', 'https://magiceden.io/', 'Marketplace ecosystem for NFTs and digital assets across supported chains.', 'unknown'),
+  ('snapshot', 'Snapshot', 'Governance', 'https://snapshot.org/', 'Explore community proposals and token-holder governance voting for supported organizations.', 'unknown'),
+  ('tally', 'Tally', 'Governance', 'https://www.tally.xyz/', 'Explore governance proposals, delegates and on-chain voting for supported protocols.', 'unknown'),
+  ('messari', 'Messari', 'Research', 'https://messari.io/', 'Digital-asset research, project profiles and market intelligence; some features require a subscription.', 'unknown'),
+  ('coinmarketcap', 'CoinMarketCap', 'Analytics', 'https://coinmarketcap.com/', 'Market listings, asset profiles, rankings and crypto market reference data.', 'unknown'),
+  ('cryptoquant', 'CryptoQuant', 'Analytics', 'https://cryptoquant.com/', 'On-chain and exchange-flow analytics with feature availability depending on plan.', 'unknown')
+on conflict (slug) do nothing;
 
 create table if not exists public.provider_evidence (
   id uuid primary key default gen_random_uuid(),
