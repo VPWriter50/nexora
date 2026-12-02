@@ -104,3 +104,18 @@ Even an exact source/bytecode match plus a compiler version overlap is only a sc
 The Edge Function caches successful responses for six hours in its isolate memory when that isolate is reused. This is a best-effort cache, not durable shared storage: it can be lost on cold starts and is not a substitute for a persistent cache. No contract payload is written to Supabase tables. The UI loads the official Solidity compiler bug catalogue and version index only after a verified Solidity contract is returned, then performs local screening using the compiler metadata that Sourcify actually supplied.
 
 The lookup requires a signed-in Supabase user and the Edge Function's default JWT verification. The in-memory rate limit is best-effort per isolate; it is not a global abuse-prevention boundary. Before public launch, add durable shared rate limiting and a persistent cache (or a provider-approved shared cache) and verify the deployment's JWT configuration. The function has not been deployed in this branch-only change.
+
+
+## Contract proxy inspection
+
+The contract desk can query an analyst-supplied HTTPS JSON-RPC endpoint directly from the browser using read-only `eth_chainId`, `eth_getCode`, `eth_getStorageAt`, and (for a detected beacon) `eth_call` requests. It checks the canonical EIP-1167 45-byte minimal-proxy runtime pattern and the EIP-1967 implementation, beacon and admin slots. For beacon proxies it calls the standard `implementation()` selector to resolve the current logic address, then checks whether implementation bytecode exists. The browser validates the returned chain ID against the requested chain and does not send wallet credentials or sign transactions.
+
+RPC endpoints and any query-string API keys are supplied by the analyst, are sent directly to that RPC provider, and are not saved by NEXORA. Use an endpoint you trust; provider CORS policy may prevent browser requests. The current check does not resolve every proxy family (including all UUPS, diamond/facet, custom storage, or metamorphic patterns), does not prove execution paths, and does not inspect historical implementation changes. An admin slot alone is not treated as proof of a proxy. The result is a proxy signal, not a security audit.
+
+Specification reference: [Ethereum ERC-1967](https://eips.ethereum.org/EIPS/eip-1967). The implementation and beacon slots are standardized; beacon proxies require a call to `implementation()` to resolve the logic contract.
+
+## Crypto tools directory
+
+`web/crypto-tools.html` and `web/crypto-tools.mjs` provide an informational, manually curated directory of exchanges, DEX interfaces, software/hardware wallets, analytics, explorers, security utilities, infrastructure and bridges. Links point to provider homepages and the directory is not an endorsement or a guarantee of jurisdictional availability, custody, safety, or fees. Directory details must be re-reviewed before each public release.
+
+The market converter reads the latest available `tokens` and `token_market_snapshots` rows visible to the public client. It converts between listed assets and USD from those snapshots, displays observation timestamps, and warns when the older input observation exceeds 48 hours. It is not an executable quote, does not fetch a live exchange order book, and depends on the existing database read policies and ingestion freshness. No paid API or new credential is required.
