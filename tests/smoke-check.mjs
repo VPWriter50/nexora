@@ -78,6 +78,8 @@ for (const path of [
 }
 
 for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', 'Accept for enrichment', 'No public record was created', 'canWrite()', 'roles=userRoles']) assert.ok(ingestionDesk.includes(token), `Missing ingestion review capability: ${token}`);
+for (const token of ["possibleMatches", "Exact name/slug", "Exact contract address", "from('projects')", "from('tokens')", "Possible existing entities — review before creating"])
+  assert.ok(ingestionDesk.includes(token), `Missing conservative entity-resolution hint: ${token}`);
 
 const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
 const providerBlock = ingestion.slice(ingestion.indexOf('const providers = ['), ingestion.indexOf('  try {', ingestion.indexOf('const providers = [')));
