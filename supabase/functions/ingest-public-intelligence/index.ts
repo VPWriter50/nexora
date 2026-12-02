@@ -491,7 +491,7 @@ function mempoolTasks() {
 }
 
 function githubTasks() {
-  const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge", "testnet blockchain", "airdrop crypto", "topic:depin", "topic:real-world-assets"];
+  const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge", "testnet blockchain", "airdrop crypto", "topic:depin", "topic:real-world-assets", "blockchain grants", "web3 ecosystem grants", "web3 accelerator", "crypto hackathon"];
   return queries.map((query) => ({
     endpoint: `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=30`,
     recordType: "github_repository",
