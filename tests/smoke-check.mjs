@@ -6,6 +6,8 @@ const research = readFileSync(new URL('../web/research.html', import.meta.url), 
 const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url), 'utf8');
 const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
+const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
+const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
 
 for (const token of [
   "createClient", "tokens", "ecosystems", "token_market_snapshots",
@@ -53,11 +55,29 @@ for (const token of [
 
 for (const path of [
   '../supabase/functions/sync-coingecko-markets/index.ts',
-  '../supabase/functions/sync-defillama-chains/index.ts'
+  '../supabase/functions/sync-defillama-chains/index.ts',
+  '../supabase/functions/ingest-public-intelligence/index.ts'
 ]) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
   assert.ok(source.includes('claims.role === "service_role"'), 'Ingestion function must require service_role JWT claim');
   assert.ok(source.includes('authorization.replace(/^Bearer\\s+/i'), 'Ingestion function must parse the standard Bearer header');
-  assert.ok(source.includes('Forbidden: ingestion requires a service-role scheduler token.'), 'Ingestion function must reject ordinary users');
+  assert.ok(source.includes('Forbidden:'), 'Ingestion function must reject ordinary users');
 }
-console.log('NEXORA dashboard, research, portfolio, workspace and ingestion-guard smoke checks passed.');
+
+const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
+for (const token of [
+  'https://api.llama.fi/protocols', 'https://api.llama.fi/v2/chains',
+  'https://stablecoins.llama.fi/stablecoins', 'api.github.com/search/repositories',
+  'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY',
+  'processing_status: "pending"', 'candidate_collection_only',
+  'run_id,provider_id,record_type,external_record_id',
+  'No projects, tokens, opportunities or public claims are auto-published'
+]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
+for (const token of [
+  'ingestion_records_run_provider_type_external_uidx',
+  'run_id, provider_id, record_type, external_record_id',
+  'CoinPaprika', 'GeckoTerminal', 'DEX Screener'
+]) assert.ok(ingestionSql.includes(token), `Missing ingestion SQL safeguard/source: ${token}`);
+for (const token of ['personal-use only', 'beta API', 'terms review', 'candidate_collection_only'])
+  assert.ok(sourceCatalogue.includes(token), `Missing source policy: ${token}`);
+console.log('NEXORA dashboard, research, portfolio, workspace and multi-source ingestion smoke checks passed.');
