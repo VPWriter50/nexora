@@ -38,5 +38,13 @@
 - Operational runbooks, backup verification and recovery drills.
 - Production rollout only after a reviewed PR, migration rehearsal and explicit approval.
 
+## Current branch progress (2 December 2026)
+
+- The live read-only dashboard and authenticated research, project/funding, personal workspace and ingestion-review pages are implemented in the feature branch.
+- The branch contains a multi-source candidate collector for DefiLlama protocols/chains/stablecoins/DEX/fees/open interest, Alternative.me sentiment and GitHub repository discovery.
+- Optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are implemented behind disabled-by-default flags pending terms review.
+- A run-scoped unique key and staff-only ingestion review access are proposed in SQL; the migrations remain unapplied.
+- CI now runs browser smoke checks and Deno type-checks for the Edge Function sources. Production deployment and full authenticated runtime validation remain separate steps.
+
 ## Acceptance criteria
 A workflow is complete only when it can be performed through the UI, persisted to the intended database tables, reloaded in a fresh session, checked against RLS, and verified through logs or audit records. A visual mock or local-only state does not meet this criterion.
