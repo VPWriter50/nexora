@@ -35,6 +35,10 @@ insert into public.data_providers
   (name, slug, provider_type, website_url, api_documentation_url,
    access_type, is_active, attribution_required, notes)
 values
+  ('Alternative.me', 'alternative-me', 'Crypto market sentiment',
+   'https://alternative.me/crypto/fear-and-greed-index/', 'https://alternative.me/crypto/api/',
+   'public_no_key_commercial_with_attribution', true, true,
+   'Commercial use allowed when source attribution is displayed next to the index. Attribute as Data from alternative.me.'),
   ('GeckoTerminal', 'geckoterminal', 'On-chain DEX pools and token discovery',
    'https://www.geckoterminal.com/', 'https://api.geckoterminal.com/docs/index.html',
    'public_beta_terms_review', false, true,
@@ -88,6 +92,6 @@ where n.nspname='public' and c.relname='ingestion_records';
 
 select slug, name, access_type, is_active, attribution_required
 from public.data_providers
-where slug in ('defillama','github','geckoterminal','blockscout','etherscan',
+where slug in ('defillama','github','alternative-me','geckoterminal','blockscout','etherscan',
                'coinpaprika','coinlore','mempool-space','dexscreener')
 order by slug;
