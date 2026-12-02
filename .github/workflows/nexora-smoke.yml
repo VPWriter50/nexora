@@ -20,3 +20,48 @@ jobs:
           deno-version: v2.x
       - name: Type-check Edge Functions
         run: deno check supabase/functions/sync-coingecko-markets/index.ts supabase/functions/sync-defillama-chains/index.ts supabase/functions/ingest-public-intelligence/index.ts supabase/functions/evaluate-alerts/index.ts
+
+  sql-migration-rehearsal:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nexora
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nexora"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build disposable Supabase-compatible schema fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f tests/sql-fixture.sql
+      - name: Rehearse proposed migrations in dependency order
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          for migration in \
+            supabase/proposed/security-hardening.sql \
+            supabase/proposed/research-access.sql \
+            supabase/proposed/user-workspace.sql \
+            supabase/proposed/intelligence-ingestion.sql \
+            supabase/proposed/alert-notifications.sql \
+            supabase/proposed/provider-intelligence.sql
+          do
+            echo "Rehearsing $migration"
+            psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Verify RLS, publication gates, user isolation and provider evidence
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f tests/sql-migration-assertions.sql
