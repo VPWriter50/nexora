@@ -18,7 +18,7 @@ Do not change the current Pages production branch or merge this branch into `mai
 
 Before testing the email magic-link sign-in:
 1. In Supabase Dashboard, open Authentication → URL Configuration.
-2. Add the exact Cloudflare Pages preview origin plus `/research.html`, `/portfolio.html` and `/watchlists.html` to the allowed redirect URLs. If the preview hostname changes per deployment, use a narrowly scoped supported wildcard for the preview hostname, or use a stable separate preview project/domain.
+2. Add the exact Cloudflare Pages preview origin plus `/research.html`, `/portfolio.html`, `/watchlists.html` and `/ingestion.html` to the allowed redirect URLs. If the preview hostname changes per deployment, use a narrowly scoped supported wildcard for the preview hostname, or use a stable separate preview project/domain.
 3. Set the site URL to the stable public app origin when one exists.
 4. Confirm the magic link returns to the page and the app can call `nexora_my_roles()`.
 
@@ -46,5 +46,7 @@ Before enabling:
 3. Deploy the new function only after explicit approval, keeping gateway JWT verification enabled.
 4. Keep `ENABLE_DEXSCREENER_DISCOVERY` and `ENABLE_GECKOTERMINAL_DISCOVERY` unset/false until their terms have been reviewed and approved. A `GITHUB_TOKEN` is optional and must be stored as an Edge Function secret; unauthenticated search has stricter limits.
 5. Configure a schedule only after controlled deployment and a successful manual test. Do not change existing CoinGecko/DefiLlama cron jobs as part of this branch work.
+
+The staff review desk at `web/ingestion.html` requires the updated `research-access.sql` to grant role-scoped access to `ingestion_runs` and `ingestion_records`. Analysts can accept/reject/mark duplicates and add notes; reviewers can read but do not have candidate update rights.
 
 The collector is a candidate-ingestion foundation, not a complete A-to-Z data service. Fundraising, official airdrop/testnet sources, audits/security, token unlocks, news and broader chain RPC integrations require separate source adapters and review workflows.
