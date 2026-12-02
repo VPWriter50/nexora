@@ -65,6 +65,7 @@ The active implementation work is on `build/nexora-production-foundation`; it is
 
 - `web/index.html` — live, read-only dashboard for token markets, ecosystems/TVL and project records.
 - `web/research.html` — authenticated research desk for source collection, evidence review, report drafting/publication and testnet/airdrop/token-sale campaign records.
+- `web/portfolio.html` — authenticated project registry, funding-round records, investor directory and token-unlock records.
 
 ### Required setup before the research desk can be used
 
