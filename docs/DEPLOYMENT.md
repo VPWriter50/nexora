@@ -67,6 +67,6 @@ The branch now has a disposable PostgreSQL 17 migration rehearsal in CI. It buil
 5. `supabase/proposed/alert-notifications.sql`
 6. `supabase/proposed/provider-intelligence.sql`
 
-The rehearsal tests RLS enablement, removal of anonymous write grants, preservation of service-role ingestion access and the RLS event trigger, publication filtering, user-owned watchlist/alert isolation, notification ownership, provider evidence timestamps, country-scoped verification and reviewer read-only permissions.
+The rehearsal runs the complete migration chain twice to check idempotency, then tests RLS enablement, removal of anonymous write grants, preservation of service-role ingestion access and the RLS event trigger, publication filtering, user-owned watchlist/alert isolation, notification ownership, provider evidence timestamps, country-scoped verification and reviewer read-only permissions.
 
 This is a behavioral test against a purpose-built fixture, not a substitute for rehearsing against the November 27 production backup. The fixture cannot prove that every existing production constraint, extension, grant, event trigger, default privilege, data value or deployed function behaves identically. Export and restore a fresh production schema/data backup, rehearse the exact scripts there, compare pre/post grants and row visibility, and obtain explicit approval before applying anything to production.
