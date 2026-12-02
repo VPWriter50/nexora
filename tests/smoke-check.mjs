@@ -489,3 +489,8 @@ for (const page of [home,contractDesk,cryptoToolsPage,research,portfolio,workspa
 
 const cryptoToolsScript = cryptoToolsModule.replace(/^import .*;\s*/m,'');
 assert.doesNotThrow(()=>new Function(cryptoToolsScript),'Crypto tools module must parse as valid browser JavaScript');
+
+assert.ok(cryptoToolsModule.includes('selectedForCompare'), 'Crypto tools must support comparison selection');
+assert.ok(cryptoToolsModule.includes('Compare selected tools'), 'Crypto tools must render side-by-side comparison details');
+assert.ok(cryptoToolsPage.includes('id="compare-panel"'), 'Crypto tools page must include the comparison panel');
+assert.ok(cryptoToolsPage.includes('.compare-grid'), 'Comparison layout must have responsive styling');
