@@ -6,7 +6,9 @@ export function normalizePrimaryEvidenceUrl(value) {
     const url = new URL(value.trim());
     const host = url.hostname.toLowerCase();
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    if (!host.includes('.') || host.includes(':') || /^\\d+(?:\\.\\d+){3}$/.test(host)) return null;
+    const labels = host.split('.');
+    const isIpv4 = labels.length === 4 && labels.every(part => part !== '' && Number.isFinite(Number(part)));
+    if (!host.includes('.') || host.includes(':') || isIpv4) return null;
     if (['localhost', 'localhost.', 'local', 'internal', 'test', 'invalid', 'example'].some(suffix => host === suffix || host.endsWith('.' + suffix))) return null;
     return url.href;
   } catch {
