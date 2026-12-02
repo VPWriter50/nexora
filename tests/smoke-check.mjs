@@ -5,6 +5,7 @@ const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
 const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url), 'utf8');
 const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
+const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 
 for (const token of [
   "createClient", "tokens", "ecosystems", "token_market_snapshots",
@@ -39,7 +40,7 @@ for (const token of [
 
 for (const token of [
   "signInWithOtp", "watchlists", "alert_rules", "target-type",
-  "Users manage own watchlists", "Delivery is not active yet"
+  "Delivery is not active yet"
 ]) assert.ok(workspace.includes(token), `Missing personal workspace feature: ${token}`);
 
 for (const path of [
