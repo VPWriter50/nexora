@@ -181,3 +181,10 @@ console.log('NEXORA dashboard, research, portfolio, workspace, alert evaluator a
 assert.ok(ingestion.includes('const isTestnet = Boolean(x.testnet)'), 'Chain registry must explicitly distinguish testnets');
 assert.ok(ingestion.includes('isTestnet ? "evm_testnet_registry" : "evm_chain_registry"'), 'Testnets must have a dedicated candidate record type');
 assert.ok(ingestion.includes('text(x.status) || "unknown"'), 'Unknown registry lifecycle must not be misreported as active');
+
+assert.ok(ingestion.includes('airdrop_discovery_lead'), 'GitHub discovery must classify airdrop leads separately');
+assert.ok(ingestion.includes('testnet_discovery_lead'), 'GitHub discovery must classify testnet leads separately');
+assert.ok(ingestion.includes('grant_discovery_lead'), 'GitHub discovery must classify grant leads separately');
+assert.ok(ingestion.includes('accelerator_discovery_lead'), 'GitHub discovery must classify accelerator leads separately');
+assert.ok(ingestion.includes('token_launch_discovery_lead'), 'GitHub discovery must classify token-launch leads separately');
+assert.ok(ingestion.includes('discovery_query: query'), 'Discovery records must retain the originating search query');
