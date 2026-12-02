@@ -117,9 +117,11 @@ end $$;
 reset role;
 
 -- Service role may create notifications; only the owner may read and mark them read.
+set role service_role;
 insert into public.alert_notifications(user_id,alert_rule_id,event_key,title,message)
 select 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',id,'fixture-event','Fixture notification','Test message'
 from public.alert_rules where user_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
 do $$
@@ -178,5 +180,21 @@ begin
     null;
   end;
 end $$;
+
+
+-- Reviewers can inspect provider records but cannot create or edit them.
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
+do $
+begin
+  begin
+    insert into public.provider_directory(slug,name,category,official_url)
+    values ('reviewer-write-denied','Reviewer Write Denied','Wallet','https://reviewer.example/');
+    raise exception 'Reviewer unexpectedly inserted provider record';
+  exception when insufficient_privilege then
+    null;
+  end;
+end $;
+reset role;
 
 select 'NEXORA SQL migration rehearsal passed' as result;
