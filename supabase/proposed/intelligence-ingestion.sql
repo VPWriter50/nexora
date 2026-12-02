@@ -35,6 +35,14 @@ insert into public.data_providers
   (name, slug, provider_type, website_url, api_documentation_url,
    access_type, is_active, attribution_required, notes)
 values
+  ('Binance Public Market Data', 'binance-public', 'Centralized exchange spot market data',
+   'https://www.binance.com/', 'https://developers.binance.com/en/docs/products/spot/rest-api',
+   'public_no_key_terms_review', false, true,
+   'Public market-data-only API. Keep disabled until applicable market-data terms and customer display rights are reviewed.'),
+  ('Kraken Public Market Data', 'kraken-public', 'Centralized exchange spot market data',
+   'https://www.kraken.com/', 'https://docs.kraken.com/api/docs/rest-api/get-ticker-information',
+   'public_no_key_terms_review', false, true,
+   'Public ticker API. Keep disabled until applicable market-data terms and customer display rights are reviewed.'),
   ('Alternative.me', 'alternative-me', 'Crypto market sentiment',
    'https://alternative.me/crypto/fear-and-greed-index/', 'https://alternative.me/crypto/api/',
    'public_no_key_commercial_with_attribution', true, true,
@@ -92,6 +100,6 @@ where n.nspname='public' and c.relname='ingestion_records';
 
 select slug, name, access_type, is_active, attribution_required
 from public.data_providers
-where slug in ('defillama','github','alternative-me','geckoterminal','blockscout','etherscan',
+where slug in ('defillama','github','alternative-me','binance-public','kraken-public','geckoterminal','blockscout','etherscan',
                'coinpaprika','coinlore','mempool-space','dexscreener')
 order by slug;
