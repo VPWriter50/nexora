@@ -34,7 +34,8 @@ create policy "Users mark own alert notifications read"
   with check ((select auth.uid()) = user_id);
 
 revoke all on public.alert_notifications from anon, authenticated;
-grant select, update on public.alert_notifications to authenticated;
+grant select on public.alert_notifications to authenticated;
+grant update (read_at) on public.alert_notifications to authenticated;
 grant select, insert on public.alert_notifications to service_role;
 
 commit;
