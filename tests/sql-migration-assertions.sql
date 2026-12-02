@@ -213,4 +213,25 @@ begin
 end $reviewer$;
 reset role;
 
+do $
+declare n integer;
+begin
+  select count(*) into n
+  from pg_indexes
+  where schemaname='public'
+    and indexname in (
+      'funding_investors_investor_id_idx',
+      'narratives_parent_narrative_id_idx',
+      'project_ecosystems_ecosystem_id_idx',
+      'project_founders_founder_id_idx',
+      'project_metrics_snapshots_provider_id_idx',
+      'project_metrics_snapshots_token_id_idx',
+      'project_updates_source_id_idx',
+      'token_unlocks_source_id_idx'
+    );
+  if n <> 8 then
+    raise exception 'Expected eight foreign-key support indexes, found %', n;
+  end if;
+end $;
+
 select 'NEXORA SQL migration rehearsal passed' as result;
