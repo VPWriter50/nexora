@@ -65,7 +65,9 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  let supabase: ReturnType<typeof createClient> | null = null;
+  // The live Supabase Database type is not generated in this branch yet.
+  type SupabaseAdmin = any;
+  let supabase: SupabaseAdmin | null = null;
   let ingestionRunId: string | null = null;
   let recordsDiscovered = 0;
   let recordsProcessed = 0;
@@ -80,7 +82,7 @@ Deno.serve(async (req: Request) => {
       throw new Error("Required server configuration is missing.");
     }
 
-    supabase = createClient(supabaseUrl, serviceKey);
+    supabase = createClient(supabaseUrl, serviceKey) as SupabaseAdmin;
 
     // 2. Find CoinGecko provider
     const { data: provider, error: providerError } =
