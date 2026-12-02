@@ -18,6 +18,7 @@ const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.
 const contractDesk = readFileSync(new URL('../web/contracts.html', import.meta.url), 'utf8');
 const cryptoToolsPage = readFileSync(new URL('../web/crypto-tools.html', import.meta.url), 'utf8');
 const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import.meta.url), 'utf8');
+const providerReview = readFileSync(new URL('../web/provider-review.html', import.meta.url), 'utf8');
 const sharedUiCss = readFileSync(new URL('../web/nexora-ui.css', import.meta.url), 'utf8');
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
@@ -514,3 +515,15 @@ assert.ok(providerSql.includes('enable row level security'), 'Provider intellige
 assert.ok(providerSql.includes('published = true'), 'Public provider access must be limited to published records');
 assert.ok(providerSql.includes("array['admin','analyst','reviewer']"), 'Evidence access must be role-gated');
 assert.ok(providerSql.includes('grant select, insert on public.provider_review_events'), 'Review history must be append-only for authenticated users');
+
+assert.ok(providerReview.includes('Provider intelligence'), 'Provider review workspace must be discoverable by its title');
+assert.ok(providerReview.includes("db.rpc('nexora_my_roles')"), 'Provider review workspace must enforce staff roles');
+assert.ok(providerReview.includes("db.from('provider_directory')"), 'Provider review workspace must use provider directory records');
+assert.ok(providerReview.includes("db.from('provider_evidence')"), 'Provider review workspace must record source evidence');
+assert.ok(providerReview.includes("db.from('provider_review_events')"), 'Provider review workspace must write review history');
+assert.ok(providerReview.includes("status!=='verified'"), 'Unverified provider records must not be publishable');
+assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified decisions must require a country scope');
+assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
+assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(providerReview), 'Privileged server key must never appear in provider review browser code');
+const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).replace(/^import\\s+.*?;\\s*/gm, '');
+assert.doesNotThrow(() => new Function(providerReviewScript), 'Provider review browser module must parse');
