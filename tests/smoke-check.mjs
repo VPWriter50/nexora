@@ -192,3 +192,9 @@ assert.ok(ingestion.includes('discovery_query: query'), 'Discovery records must 
 assert.ok(alertWorker.includes('!Object.hasOwn(rank, requestedSeverity)'), 'Invalid minimum severity must be rejected');
 assert.ok(alertWorker.includes('invalid minimum_severity; use low, moderate, high or critical.'), 'Invalid severity threshold must be reported');
 assert.ok(alertWorker.includes('(rank[severity] ?? 0) < rank[requestedSeverity]'), 'Unknown source severity must not satisfy a minimum severity filter');
+
+assert.ok(ingestionDesk.includes('verification_evidence_url'), 'Review desk must load and display primary-source verification evidence');
+assert.ok(ingestionDesk.includes('Acceptance requires a valid HTTPS primary-source evidence URL.'), 'Acceptance must require an HTTPS evidence URL');
+assert.ok(ingestionDesk.includes('Add an analyst note explaining what was verified before accepting.'), 'Acceptance must require an analyst verification note');
+assert.ok(ingestionDesk.includes('verification_evidence_url:evidence||null'), 'Review decisions must persist verification evidence');
+assert.ok(ingestionSql.includes('ingestion_records_verification_evidence_https_check'), 'Proposed migration must constrain evidence URLs to HTTPS');
