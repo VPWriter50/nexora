@@ -18,7 +18,7 @@ Do not change the current Pages production branch or merge this branch into `mai
 
 Before testing the email magic-link sign-in:
 1. In Supabase Dashboard, open Authentication → URL Configuration.
-2. Add the exact Cloudflare Pages preview origin plus `/research.html` and `/portfolio.html` to the allowed redirect URLs. If the preview hostname changes per deployment, use a narrowly scoped supported wildcard for the preview hostname, or use a stable separate preview project/domain.
+2. Add the exact Cloudflare Pages preview origin plus `/research.html`, `/portfolio.html` and `/watchlists.html` to the allowed redirect URLs. If the preview hostname changes per deployment, use a narrowly scoped supported wildcard for the preview hostname, or use a stable separate preview project/domain.
 3. Set the site URL to the stable public app origin when one exists.
 4. Confirm the magic link returns to the page and the app can call `nexora_my_roles()`.
 
