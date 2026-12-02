@@ -74,7 +74,7 @@ $('stats').innerHTML=[
 ['Ecosystems',ecosystems.length,'Provider-indexed chains'],
 ['Market observations',snapshots.length,'Historical snapshots'],
 ['Ecosystem observations',metrics.length,'TVL history'],
-['Fear & Greed',sentiment?.value??null,sentiment?`Data from alternative.me · ${sentiment.classification||'Daily sentiment'}`:'Sentiment unavailable']
+['Fear & Greed',sentiment?.value??null,sentiment?`Data from alternative.me · ${sentiment.classification||'Daily sentiment'} · context only`:'Sentiment unavailable']
 ].map(([l,v,h])=>`<div class="card"><div class="label">${l}</div><div class="value">${fmt(v,0)}</div><div class="hint">${h}</div></div>`).join('');
 showRows('overview-rows',sorted.slice(0,12),6,t=>{const s=byToken(t);return `<tr><td><strong>${esc(t.name)}</strong></td><td>${esc((t.symbol||'').toUpperCase())}</td><td>${money(s.price_usd)}</td><td>${money(s.market_cap_usd)}</td><td>${s.price_change_24h_percent==null?'—':fmt(s.price_change_24h_percent)+'%'}</td><td>${esc(t.blockchain||'—')}</td></tr>`;});
 const q=($('market-search').value||'').toLowerCase();
