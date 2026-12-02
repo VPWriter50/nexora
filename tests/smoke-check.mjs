@@ -106,6 +106,14 @@ assert.equal(atomItems.length, 1, 'Atom parser must select the alternate entry l
 assert.equal(atomItems[0].source_url, 'https://blog.ethereum.org/atom-entry');
 assert.equal(atomItems[0].normalized_payload.title, 'Atom announcement');
 
+const rejectedUrlFixture = `<rss><channel><item><title>Lookalike host</title><link>https://blog.ethereum.org.attacker.example/post</link></item><item><title>Credential URL</title><link>https://user:secret@blog.ethereum.org/post</link></item></channel></rss>`;
+assert.equal(parseEthereumFoundationFeed(rejectedUrlFixture).length, 0, 'Parser must reject lookalike hosts and credential-bearing URLs');
+
+const invalidCodePointFixture = `<rss><channel><item><title>Bad scalar &#x110000; handled safely</title><link>https://blog.ethereum.org/safe</link></item></channel></rss>`;
+const safeScalarItems = parseEthereumFoundationFeed(invalidCodePointFixture);
+assert.equal(safeScalarItems.length, 1);
+assert.ok(safeScalarItems[0].normalized_payload.title.includes('�'), 'Invalid XML code points must be replaced, not crash parsing');
+
 assert.throws(() => parseEthereumFoundationFeed('<rss><channel/></rss>'), /no item\/entry/);
 assert.throws(() => parseEthereumFoundationFeed('<!DOCTYPE rss [<!ENTITY x "boom">]><rss/>'), /DTD and entity/);
 assert.throws(() => parseEthereumFoundationFeed('x'.repeat(2 * 1024 * 1024 + 1)), /2 MiB/);
