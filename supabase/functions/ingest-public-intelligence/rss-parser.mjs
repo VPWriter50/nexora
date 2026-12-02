@@ -64,9 +64,17 @@ export function parseEthereumFoundationFeed(xml, feedUrl = FEED_URL, feedCategor
     throw new Error("Ethereum Foundation feed was not recognised as RSS/Atom XML");
   }
 
-  const configuredFeed = new URL(feedUrl);
-  if (configuredFeed.protocol !== "https:" || configuredFeed.hostname !== FEED_HOST || configuredFeed.username || configuredFeed.password) {
-    throw new Error("Ethereum Foundation feed URL is not on the approved HTTPS host");
+  let configuredFeed;
+  try {
+    configuredFeed = new URL(feedUrl);
+  } catch {
+    throw new Error("Ethereum Foundation feed URL is invalid");
+  }
+  const allowedCategories = new Set(["all", "protocol", "research-and-development", "ecosystem-support-program"]);
+  if (configuredFeed.protocol !== "https:" || configuredFeed.hostname !== FEED_HOST ||
+      configuredFeed.username || configuredFeed.password || configuredFeed.port ||
+      configuredFeed.search || configuredFeed.hash || !allowedCategories.has(feedCategory)) {
+    throw new Error("Ethereum Foundation feed URL or category is not approved");
   }
   const blocks = itemBlocks(xml);
   if (!blocks.length) throw new Error("Ethereum Foundation feed contained no item/entry records");
@@ -81,11 +89,15 @@ export function parseEthereumFoundationFeed(xml, feedUrl = FEED_URL, feedCategor
     const published = cleanText(xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated"));
     const description = cleanText(xmlTag(block, "description") || xmlTag(block, "summary") || xmlTag(block, "content"));
     return [{
-      external_record_id: (guid || sourceUrl).slice(0, 500),
+      // The same article may appear in the root and a category feed. Scope
+      // the ingestion key to the feed so concurrent collection cannot discard
+      // provenance based on whichever request happens to finish first.
+      external_record_id: `${feedCategory}:${(guid || sourceUrl).slice(0, 480)}`,
       source_url: sourceUrl,
       raw_payload: block.slice(0, 100_000),
       normalized_payload: {
         publisher: "Ethereum Foundation",
+        source_record_id: (guid || sourceUrl).slice(0, 500),
         feed_category: feedCategory,
         title: title.slice(0, 500),
         published_at: published ? published.slice(0, 100) : null,
