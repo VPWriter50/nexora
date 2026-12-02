@@ -1,5 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// The live Supabase schema has not yet been generated into a Database type.
+// Keep the admin client boundary explicit until that type-generation step is complete.
+type SupabaseAdmin = any;
 type Json = Record<string, unknown>;
 type Candidate = {
   external_record_id: string;
@@ -377,7 +380,7 @@ function dexScreenerTasks() {
 }
 
 async function runProvider(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseAdmin,
   providerId: string,
   providerSlug: string,
   tasks: Array<{ endpoint: string; recordType: string; map: (data: any) => Candidate[] }>,
@@ -447,7 +450,7 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return Response.json({ error: "Server configuration is missing." }, { status: 500, headers: corsHeaders });
 
-  const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } }) as SupabaseAdmin;
   const githubToken = Deno.env.get("GITHUB_TOKEN");
   const results: unknown[] = [];
   const fatalErrors: string[] = [];
