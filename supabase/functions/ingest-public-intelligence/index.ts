@@ -592,16 +592,16 @@ Deno.serve(async (req: Request) => {
     // fetch timeouts so one slow source does not consume the whole Edge budget.
     const outcomes = await Promise.all(jobs.map(async (job) => {
       const id = providerIdFor(job.slug);
-      if (!id) return { error: `${job.slug}: provider is not registered.` };
+      if (!id) return { result: null, error: `${job.slug}: provider is not registered.` };
       if (job.activate) {
         const { error } = await supabase.from("data_providers").update({ is_active: true }).eq("slug", job.slug);
-        if (error) return { error: `${job.slug}: could not activate provider: ${error.message}` };
+        if (error) return { result: null, error: `${job.slug}: could not activate provider: ${error.message}` };
       }
       try {
         const result = await runProvider(supabase, id, job.slug, job.tasks, job.headers ?? {});
-        return { result };
+        return { result, error: null as string | null };
       } catch (error) {
-        return { error: `${job.slug}: ${error instanceof Error ? error.message : "unknown error"}` };
+        return { result: null, error: `${job.slug}: ${error instanceof Error ? error.message : "unknown error"}` };
       }
     }));
     for (const outcome of outcomes) {
