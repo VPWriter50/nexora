@@ -1,0 +1,303 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+type Json = Record<string, unknown>;
+type Candidate = {
+  external_record_id: string;
+  record_type: string;
+  source_url: string;
+  raw_payload: unknown;
+  normalized_payload: Json;
+};
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function hasServiceRoleClaim(req: Request): boolean {
+  // The Supabase Edge gateway verifies the JWT signature (verify_jwt=true).
+  // This additional claim check blocks ordinary user JWTs from invoking a
+  // function that writes with the service-role key.
+  const authorization = req.headers.get("Authorization") ?? "";
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const encoded = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(padded));
+    return claims.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function slugify(value: string): string {
+  return value.toLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
+}
+
+async function getJson(url: string, headers: Record<string, string> = {}) {
+  const response = await fetch(url, {
+    headers: { "Accept": "application/json", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers },
+    signal: AbortSignal.timeout(25_000),
+  });
+  if (!response.ok) {
+    const retryAfter = response.headers.get("retry-after");
+    throw new Error(`HTTP ${response.status} from ${new URL(url).host}${retryAfter ? `; retry-after=${retryAfter}` : ""}`);
+  }
+  return await response.json();
+}
+
+function toCandidate(
+  recordType: string,
+  externalId: string,
+  sourceUrl: string,
+  raw: unknown,
+  normalized: Json,
+): Candidate {
+  if (!externalId) throw new Error(`Missing external ID for ${recordType}`);
+  return {
+    record_type: recordType,
+    external_record_id: externalId.slice(0, 500),
+    source_url: sourceUrl,
+    raw_payload: raw,
+    normalized_payload: normalized,
+  };
+}
+
+function defillamaTasks() {
+  return [
+    {
+      endpoint: "https://api.llama.fi/protocols",
+      recordType: "defi_protocol",
+      map: (data: any) => {
+        if (!Array.isArray(data)) throw new Error("DefiLlama protocols response was not an array");
+        return data.flatMap((x: any) => {
+          const id = text(x.slug) || text(x.id) || slugify(text(x.name));
+          if (!id || !text(x.name)) return [];
+          return [toCandidate("defi_protocol", id,
+            `https://defillama.com/protocol/${encodeURIComponent(id)}`, x, {
+              name: text(x.name), category: text(x.category) || null,
+              symbol: text(x.symbol) || null, chains: Array.isArray(x.chains) ? x.chains : [],
+              tvl_usd: Number.isFinite(Number(x.tvl)) ? Number(x.tvl) : null,
+              change_1d: Number.isFinite(Number(x.change_1d)) ? Number(x.change_1d) : null,
+              change_7d: Number.isFinite(Number(x.change_7d)) ? Number(x.change_7d) : null,
+              mcap: Number.isFinite(Number(x.mcap)) ? Number(x.mcap) : null,
+            })];
+        });
+      },
+    },
+    {
+      endpoint: "https://api.llama.fi/v2/chains",
+      recordType: "defi_chain",
+      map: (data: any) => {
+        if (!Array.isArray(data)) throw new Error("DefiLlama chains response was not an array");
+        return data.flatMap((x: any) => {
+          const name = text(x.name);
+          if (!name) return [];
+          const id = String(x.chainId ?? slugify(name));
+          return [toCandidate("defi_chain", id, "https://defillama.com/chains", x, {
+            name, chain_id: x.chainId == null ? null : String(x.chainId),
+            gecko_id: text(x.gecko_id) || null, token_symbol: text(x.tokenSymbol) || null,
+            tvl_usd: Number.isFinite(Number(x.tvl)) ? Number(x.tvl) : null,
+          })];
+        });
+      },
+    },
+    {
+      endpoint: "https://stablecoins.llama.fi/stablecoins?includePrices=true",
+      recordType: "stablecoin",
+      map: (data: any) => {
+        const items = Array.isArray(data) ? data : data?.peggedAssets;
+        if (!Array.isArray(items)) throw new Error("DefiLlama stablecoins response shape was not recognised");
+        return items.flatMap((x: any) => {
+          const id = String(x.id ?? "");
+          const name = text(x.name);
+          if (!id || !name) return [];
+          return [toCandidate("stablecoin", id, "https://defillama.com/stablecoins", x, {
+            name, symbol: text(x.symbol) || null, gecko_id: text(x.gecko_id) || null,
+            peg_type: text(x.pegType) || null, peg_mechanism: text(x.pegMechanism) || null,
+            circulating_usd: Number.isFinite(Number(x.circulating?.peggedUSD)) ? Number(x.circulating.peggedUSD) : null,
+          })];
+        });
+      },
+    },
+  ];
+}
+
+function githubTasks() {
+  const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge"];
+  return queries.map((query) => ({
+    endpoint: `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=30`,
+    recordType: "github_repository",
+    map: (data: any) => {
+      if (!Array.isArray(data?.items)) throw new Error("GitHub repository search response was not recognised");
+      return data.items.flatMap((x: any) => {
+        const fullName = text(x.full_name);
+        if (!fullName) return [];
+        return [toCandidate("github_repository", fullName.toLowerCase(), text(x.html_url), x, {
+          full_name: fullName, description: text(x.description) || null,
+          language: text(x.language) || null, stars: Number(x.stargazers_count) || 0,
+          forks: Number(x.forks_count) || 0, open_issues: Number(x.open_issues_count) || 0,
+          pushed_at: text(x.pushed_at) || null, created_at: text(x.created_at) || null,
+          topics: Array.isArray(x.topics) ? x.topics : [],
+          owner: text(x.owner?.login) || null, archived: Boolean(x.archived),
+        })];
+      });
+    },
+  }));
+}
+
+function dexScreenerTasks() {
+  const endpoints = [
+    ["https://api.dexscreener.com/token-profiles/latest/v1", "dex_token_profile"],
+    ["https://api.dexscreener.com/community-takeovers/latest/v1", "dex_community_takeover"],
+    ["https://api.dexscreener.com/token-boosts/latest/v1", "dex_token_boost"],
+  ] as const;
+  return endpoints.map(([endpoint, recordType]) => ({
+    endpoint, recordType,
+    map: (data: any) => {
+      if (!Array.isArray(data)) throw new Error(`DEX Screener ${recordType} response was not an array`);
+      return data.flatMap((x: any) => {
+        const chain = text(x.chainId), address = text(x.tokenAddress);
+        if (!chain || !address) return [];
+        const sourceUrl = text(x.url) || `https://dexscreener.com/${encodeURIComponent(chain)}/${encodeURIComponent(address)}`;
+        return [toCandidate(recordType, `${chain}:${address.toLowerCase()}`, sourceUrl, x, {
+          chain_id: chain, token_address: address, description: text(x.description) || null,
+          amount: Number.isFinite(Number(x.amount)) ? Number(x.amount) : null,
+          total_amount: Number.isFinite(Number(x.totalAmount)) ? Number(x.totalAmount) : null,
+          claim_date: text(x.claimDate) || null,
+          links: Array.isArray(x.links) ? x.links : [],
+        })];
+      });
+    },
+  }));
+}
+
+async function runProvider(
+  supabase: ReturnType<typeof createClient>,
+  providerId: string,
+  providerSlug: string,
+  tasks: ReturnType<typeof defillamaTasks>,
+  extraHeaders: Record<string, string> = {},
+) {
+  const startedAt = new Date().toISOString();
+  const { data: run, error: runError } = await supabase.from("ingestion_runs")
+    .insert({
+      provider_id: providerId, run_type: "public_intelligence_discovery",
+      status: "running", started_at: startedAt, records_discovered: 0,
+      records_processed: 0, records_failed: 0,
+      metadata: { provider: providerSlug, pipeline_version: "1.0.0", mode: "candidate_collection" },
+    }).select("id").single();
+  if (runError || !run) throw new Error(`Could not start ${providerSlug} run: ${runError?.message}`);
+
+  let discovered = 0, stored = 0, failedTasks = 0;
+  const errors: string[] = [];
+  for (const task of tasks) {
+    try {
+      const payload = await getJson(task.endpoint, extraHeaders);
+      const candidates = task.map(payload) as Candidate[];
+      discovered += candidates.length;
+      const rows = candidates.map((candidate) => ({
+        run_id: run.id, provider_id: providerId,
+        external_record_id: candidate.external_record_id,
+        record_type: candidate.record_type, source_url: candidate.source_url,
+        raw_payload: candidate.raw_payload, normalized_payload: candidate.normalized_payload,
+        processing_status: "pending", collected_at: new Date().toISOString(),
+      }));
+      for (let offset = 0; offset < rows.length; offset += 100) {
+        const batch = rows.slice(offset, offset + 100);
+        const { data, error } = await supabase.from("ingestion_records")
+          .upsert(batch, { onConflict: "run_id,provider_id,record_type,external_record_id" })
+          .select("id");
+        if (error) throw new Error(`Storage failed: ${error.message}`);
+        stored += data?.length ?? 0;
+      }
+    } catch (error) {
+      failedTasks += 1;
+      errors.push(`${task.recordType}: ${error instanceof Error ? error.message : "unknown error"}`);
+    }
+  }
+  const completedAt = new Date().toISOString();
+  const status = failedTasks === 0 ? "completed" : stored > 0 ? "partial" : "failed";
+  const { error: finishError } = await supabase.from("ingestion_runs").update({
+    status, completed_at: completedAt, records_discovered: discovered,
+    records_processed: stored, records_failed: failedTasks,
+    error_details: errors.length ? errors.join(" | ").slice(0, 4000) : null,
+    metadata: { provider: providerSlug, pipeline_version: "1.0.0", mode: "candidate_collection", task_errors: errors },
+  }).eq("id", run.id);
+  if (finishError) throw new Error(`Could not finish ${providerSlug} run: ${finishError.message}`);
+  return { provider: providerSlug, run_id: run.id, status, discovered, stored, failed_tasks: failedTasks, errors };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return Response.json({ error: "Only POST is supported." }, { status: 405, headers: corsHeaders });
+  if (!hasServiceRoleClaim(req)) return Response.json({ error: "Forbidden: service-role scheduler token required." }, { status: 403, headers: corsHeaders });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return Response.json({ error: "Server configuration is missing." }, { status: 500, headers: corsHeaders });
+
+  const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const githubToken = Deno.env.get("GITHUB_TOKEN");
+  const results: unknown[] = [];
+  const fatalErrors: string[] = [];
+
+  const providers = [
+    { slug: "defillama", name: "DefiLlama", type: "DeFi protocol and ecosystem discovery", website: "https://defillama.com/", docs: "https://api-docs.defillama.com/", access: "public_no_key", notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
+    { slug: "github", name: "GitHub", type: "Public repository and developer discovery", website: "https://github.com/", docs: "https://docs.github.com/en/rest/search/search", access: "public_api", notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
+  ];
+  if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
+    providers.push({ slug: "dexscreener", name: "DEX Screener", type: "DEX token and community discovery", website: "https://dexscreener.com/", docs: "https://docs.dexscreener.com/api/reference", access: "public_api_terms_review", notes: "Enable only after terms and redistribution rights are reviewed." });
+  }
+
+  try {
+    await supabase.from("data_providers").upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
+    const { data: registered, error } = await supabase.from("data_providers")
+      .select("id,slug").in("slug", providers.map((p) => p.slug));
+    if (error) throw new Error(`Provider registry lookup failed: ${error.message}`);
+    const ids = new Map((registered ?? []).map((p: any) => [p.slug, p.id]));
+
+    const defillamaId = ids.get("defillama");
+    if (defillamaId) {
+      try { results.push(await runProvider(supabase, defillamaId, "defillama", defillamaTasks())); }
+      catch (e) { fatalErrors.push(`defillama: ${e instanceof Error ? e.message : "unknown error"}`); }
+    } else fatalErrors.push("DefiLlama provider is not registered.");
+
+    const githubId = ids.get("github");
+    if (githubId) {
+      try {
+        const headers = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
+        results.push(await runProvider(supabase, githubId, "github", githubTasks(), headers));
+      } catch (e) { fatalErrors.push(`github: ${e instanceof Error ? e.message : "unknown error"}`); }
+    } else fatalErrors.push("GitHub provider is not registered.");
+
+    if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
+      const dexId = ids.get("dexscreener");
+      if (dexId) {
+        try { results.push(await runProvider(supabase, dexId, "dexscreener", dexScreenerTasks())); }
+        catch (e) { fatalErrors.push(`dexscreener: ${e instanceof Error ? e.message : "unknown error"}`); }
+      }
+    }
+
+    const successCount = results.filter((x: any) => x.status === "completed").length;
+    const partialCount = results.filter((x: any) => x.status === "partial").length;
+    return Response.json({
+      success: fatalErrors.length === 0 && partialCount === 0 && successCount === results.length,
+      mode: "candidate_collection_only",
+      providers: results, errors: fatalErrors,
+      note: "Collected records remain pending in ingestion_records. No projects, tokens, opportunities or public claims are auto-published.",
+      completed_at: new Date().toISOString(),
+    }, { status: fatalErrors.length ? 207 : 200, headers: corsHeaders });
+  } catch (error) {
+    return Response.json({ error: error instanceof Error ? error.message : "Unknown ingestion error" }, { status: 500, headers: corsHeaders });
+  }
+});
