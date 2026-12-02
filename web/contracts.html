@@ -51,7 +51,7 @@ async function rpcRequest(endpoint, method, params) {
 }
 $('proxy-run').addEventListener('click',async()=>{
  const chainId=$('chain').value.trim(),address=$('address').value.trim(),rawUrl=$('rpc-url').value.trim();
- if(!/^\\d{1,20}$/.test(chainId)||!/^0x[a-fA-F0-9]{40}$/.test(address)){ $('proxy-status').textContent='Enter a valid EVM chain ID and contract address above.';return; }
+ if(!/^\d{1,20}$/.test(chainId)||!/^0x[a-fA-F0-9]{40}$/.test(address)){ $('proxy-status').textContent='Enter a valid EVM chain ID and contract address above.';return; }
  let endpoint;try{endpoint=new URL(rawUrl);}catch{$('proxy-status').textContent='Enter a valid HTTPS RPC endpoint URL.';return;}
  if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password){$('proxy-status').textContent='Use an HTTPS RPC endpoint without embedded username or password.';return;}
  $('proxy-run').disabled=true;$('proxy-output').innerHTML='';$('proxy-status').textContent='Reading chain ID, runtime bytecode and EIP-1967 slots…';
