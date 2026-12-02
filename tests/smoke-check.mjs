@@ -5,6 +5,7 @@ const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
 const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url), 'utf8');
 const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
+const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
@@ -16,7 +17,7 @@ for (const token of [
 ]) assert.ok(home.includes(token), `Missing dashboard feature: ${token}`);
 
 assert.ok(home.includes('sb_publishable_'), 'Expected public publishable key');
-for (const html of [home, research, portfolio, workspace]) {
+for (const html of [home, research, portfolio, workspace, ingestionDesk]) {
   assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'Privileged server key must never appear in browser code');
   const openTag = '<script type="module">';
   const start = html.indexOf(openTag);
@@ -63,6 +64,8 @@ for (const path of [
   assert.ok(source.includes('authorization.replace(/^Bearer\\s+/i'), 'Ingestion function must parse the standard Bearer header');
   assert.ok(source.includes('Forbidden:'), 'Ingestion function must reject ordinary users');
 }
+
+for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', 'Accept for enrichment', 'No public record was created']) assert.ok(ingestionDesk.includes(token), `Missing ingestion review capability: ${token}`);
 
 const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
 for (const token of [
