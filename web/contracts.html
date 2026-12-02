@@ -22,6 +22,7 @@ const SUPABASE_URL='https://vbsfwjrezueougnjbtfe.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
+const safeHttpsUrl=value=>{try{const url=new URL(String(value||''));return url.protocol==='https:'&&!url.username&&!url.password?url.href:null}catch{return null}};
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setStatus(message,kind=''){ $('status').textContent=message;$('status').className='status '+kind; }
 async function sessionChanged(){
@@ -92,12 +93,12 @@ $('proxy-run').addEventListener('click',async()=>{
 
 function renderCompiler(m){
  const rows=[['Compiler',m.compiler],['Version',m.version],['Language',m.language],['Contract',m.contract_name],['Fully qualified name',m.fully_qualified_name],['Optimizer',m.optimizer],['Yul optimizer',m.yulOptimizer],['IR compilation',m.viaIR],['EVM target',m.evmVersion],['ABI coder mode',m.ABIEncoderV2],['Verified at',m.verified_at]];
- $('compiler').innerHTML='<div class="kv">'+rows.map(([k,v])=>'<div>'+esc(k)+'</div><div>'+esc(v===undefined?'Unknown':v)+'</div>').join('')+'</div><p><a target="_blank" rel="noopener" href="'+esc(m.evidence_url)+'">Open Sourcify verification evidence ↗</a></p>';
+ $('compiler').innerHTML='<div class="kv">'+rows.map(([k,v])=>'<div>'+esc(k)+'</div><div>'+esc(v===undefined?'Unknown':v)+'</div>').join('')+'</div><p><a target="_blank" rel="noopener" href="'+esc(safeHttpsUrl(m.evidence_url)||'#')+'">Open Sourcify verification evidence ↗</a></p>';
 }
 function renderAssessment(a){
  if(!a){$('assessment').innerHTML='<p class="muted">Compiler catalogue could not be loaded. Verification evidence is shown above; no vulnerability conclusion was made.</p>';return;}
  if(!a.candidate_count){$('assessment').innerHTML='<div class="item"><span class="pill">No known version match</span><p class="muted">No catalogue entry matched the supplied compiler version and available settings. This does not mean the contract is secure.</p></div>';return;}
- $('assessment').innerHTML=a.candidates.map(c=>'<div class="item"><div class="row"><strong>'+esc(c.bug_name)+'</strong><span class="pill">'+esc(c.severity)+' · '+esc(c.status)+'</span></div><p>'+esc(c.introduced_version)+' → '+esc(c.fixed_version)+'</p><p class="muted">Unknown trigger settings: '+esc(c.unknown_conditions.join(', ')||'None reported')+'</p><p>'+esc(c.assessment_note)+'</p>'+(c.source_link?'<a target="_blank" rel="noopener" href="'+esc(c.source_link)+'">Official bug details ↗</a>':'')+'</div>').join('');
+ $('assessment').innerHTML=a.candidates.map(c=>'<div class="item"><div class="row"><strong>'+esc(c.bug_name)+'</strong><span class="pill">'+esc(c.severity)+' · '+esc(c.status)+'</span></div><p>'+esc(c.introduced_version)+' → '+esc(c.fixed_version)+'</p><p class="muted">Unknown trigger settings: '+esc(c.unknown_conditions.join(', ')||'None reported')+'</p><p>'+esc(c.assessment_note)+'</p>'+(safeHttpsUrl(c.source_link)?'<a target="_blank" rel="noopener" href="'+esc(safeHttpsUrl(c.source_link))+'">Official bug details ↗</a>':'')+'</div>').join('');
 }
 $('run').addEventListener('click',async()=>{
  const chainId=$('chain').value.trim(),address=$('address').value.trim();
