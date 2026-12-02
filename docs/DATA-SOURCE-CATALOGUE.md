@@ -33,11 +33,11 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 2. **Alternative.me:** daily Crypto Fear & Greed reading; commercial use requires visible attribution immediately beside the displayed data.
 3. **Ethereum Chain Registry:** ingest the open EVM chain metadata list; preserve its MIT notice and treat listed RPC endpoints as unverified references only.
 4. **Ethereum Foundation Blog:** official RSS feed ingestion for dated research, protocol and ecosystem announcements. Items remain candidates; an analyst must classify them before any are treated as testnet, funding, grant, launch or security events.\n5. **GitHub:** scheduled repository searches for blockchain, DeFi, zero-knowledge, testnet, airdrop, DePIN and RWA leads, plus release metadata from a small curated list of major upstream protocol/tool repositories. Repository hits and releases are development evidence only, never proof of project legitimacy, audit status, security, a token launch or an active campaign.
-5. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
-6. **Binance Spot and Kraken:** public exchange market-data endpoints are implemented behind explicit feature flags; keep disabled until market-data terms and customer display rights are reviewed.
-7. **DEX Screener and GeckoTerminal:** adapters are implemented behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
-8. **Mempool.space:** optional Bitcoin fee, mempool and chain-tip snapshots behind a feature flag; enable only after service terms and acceptable-use review.
-9. **Official sources:** add project-owned websites, documentation, governance forums, audited disclosures and announcement feeds to a reviewed source registry. Do not scrape gated or access-controlled pages.
+6. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
+7. **Binance Spot and Kraken:** public exchange market-data endpoints are implemented behind explicit feature flags; keep disabled until market-data terms and customer display rights are reviewed.
+8. **DEX Screener and GeckoTerminal:** adapters are implemented behind explicit feature flags; remain disabled until terms, rate limits and data display rights are reviewed.
+9. **Mempool.space:** optional Bitcoin fee, mempool and chain-tip snapshots behind a feature flag; enable only after service terms and acceptable-use review.
+10. **Official sources:** add project-owned websites, documentation, governance forums, audited disclosures and announcement feeds to a reviewed source registry. Do not scrape gated or access-controlled pages.
 
 ## Data domains NEXORA will cover
 
