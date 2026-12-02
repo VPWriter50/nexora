@@ -43,7 +43,7 @@ These schedules were observed in the live Supabase project. Confirm status and r
 
 When separately approved and deployed:
 - Start with one manual run using the verified service-role scheduler JWT.
-- Confirm each provider run has a terminal status and inspect `ingestion_records` for expected `pending` candidates.
+- Confirm each provider run has a terminal status and inspect `ingestion_records` for expected `pending` candidates. The current collector writes endpoint-task failures into `ingestion_runs.records_failed`; the operations UI labels this count as failed tasks.
 - Confirm duplicate query results are collapsed within a run and new runs preserve observation history.
 - Review provider errors, rate-limit responses and payload shape changes before scheduling.
 - Do not publish or convert candidate records into project facts without primary-source review.
