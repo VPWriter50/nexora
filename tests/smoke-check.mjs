@@ -484,3 +484,6 @@ assert.ok(sharedUiCss.includes(':focus-visible'), 'Shared UI system must provide
 for (const page of [home,contractDesk,cryptoToolsPage,research,portfolio,workspace,ingestionDesk]) {
  assert.ok(page.includes('nexora-ui.css'), 'All core NEXORA pages must load the shared design system');
 }
+
+const cryptoToolsScript = cryptoToolsModule.replace(/^import .*;\\s*/m,'');
+assert.doesNotThrow(()=>new Function(cryptoToolsScript),'Crypto tools module must parse as valid browser JavaScript');
