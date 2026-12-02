@@ -85,7 +85,7 @@ for (const token of [
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
   'ENABLE_BINANCE_MARKET_DISCOVERY', 'ENABLE_KRAKEN_MARKET_DISCOVERY',
   'processing_status: "pending"', 'market_sentiment_snapshots', 'Data from alternative.me', 'rpc_endpoints_unverified', 'source_license: "MIT"', 'source_license_notice', 'typeof entry === "string"', 'candidate_collection_only',
-  'run_id,provider_id,record_type,external_record_id', 'Promise.all(tasks.map', 'Promise.all(jobs.map', 'AbortSignal.timeout(20_000)', 'MAX_TEXT_RESPONSE_BYTES', 'MAX_JSON_RESPONSE_BYTES', 'fetchWithRetry', 'readBoundedText', 'Response exceeded the', 'retry-after',
+  'run_id,provider_id,record_type,external_record_id', 'Promise.all(tasks.map', 'Promise.all(jobs.map', 'AbortSignal.timeout(20_000)', 'MAX_TEXT_RESPONSE_BYTES', 'MAX_JSON_RESPONSE_BYTES', 'fetchWithRetry', 'readBoundedText', 'Response exceeded the', 'retry-after', 'MAX_PROVIDER_CONCURRENCY', 'mapWithConcurrency', 'retryAfterMs > 5000'
   'No projects, tokens, opportunities or public claims are auto-published'
 ]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
 for (const token of ['CDATA', 'DOCTYPE', 'MAX_FEED_BYTES', 'MAX_ITEMS', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'source_feed', 'evidence_note'])
