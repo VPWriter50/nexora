@@ -41,7 +41,7 @@
 ## Current branch progress (2 December 2026)
 
 - The live read-only dashboard and authenticated research, project/funding, personal workspace and ingestion-review pages are implemented in the feature branch.
-- The branch contains a multi-source candidate collector for DefiLlama protocols/chains/stablecoins/DEX/options/fees/open interest, Alternative.me sentiment and GitHub repository discovery.
+- The branch contains a multi-source candidate collector for DefiLlama protocols/chains/stablecoins/DEX/options/fees/open interest, Alternative.me sentiment, Ethereum Chain Registry metadata and GitHub repository discovery.
 - Alternative.me sentiment is materialized to a separate RLS-protected public snapshot table; the dashboard reads cached snapshots and displays the required adjacent attribution rather than calling the provider on every page view.
 - Optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are implemented behind disabled-by-default flags pending terms review.
 - A run-scoped unique key and staff-only ingestion review access are proposed in SQL; the migrations remain unapplied.
