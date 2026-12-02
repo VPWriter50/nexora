@@ -4,7 +4,7 @@
 
 - Public schema contains 23 tables; RLS is enabled on all 23.
 - Four anonymous SELECT policies exist for `ecosystems`, `ecosystem_metrics_snapshots`, `tokens` and `token_market_snapshots`.
-- Broad table privileges are currently granted to `anon` and `authenticated`. RLS is an independent row-level control; broad grants should still be reduced.
+- A fresh read-only privilege audit confirms both `anon` and `authenticated` have grants on all 23 public tables, including all seven table privileges: `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES` and `TRIGGER`. RLS is an independent row-level control; these broad grants are a concrete least-privilege gap and should be reduced before public release.
 - `public.rls_auto_enable()` is SECURITY DEFINER and currently has EXECUTE granted to PUBLIC/anon/authenticated. It is an event-trigger function that enables RLS on newly created public tables. Preserve the `ensure_rls` event trigger while removing unnecessary API execution rights.
 - The currently deployed ingestion functions use the service-role key on the server and have gateway JWT verification enabled. The feature-branch versions add an independent `role=service_role` claim check; that code is not deployed yet.
 - Scheduled jobs call the functions using a Vault-held bearer/apikey value. Do not rotate or replace it without validating the deployed scheduler path.
