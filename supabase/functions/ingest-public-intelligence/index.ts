@@ -167,11 +167,20 @@ function toCandidate(
   raw: unknown,
   normalized: Json,
 ): Candidate {
-  if (!externalId) throw new Error(`Missing external ID for ${recordType}`);
+  if (!externalId.trim()) throw new Error(`Missing external ID for ${recordType}`);
+  let verifiedSourceUrl: URL;
+  try {
+    verifiedSourceUrl = new URL(sourceUrl);
+  } catch {
+    throw new Error(`Invalid evidence URL for ${recordType}`);
+  }
+  if (verifiedSourceUrl.protocol !== "https:" || verifiedSourceUrl.username || verifiedSourceUrl.password) {
+    throw new Error(`Evidence URL must use HTTPS without embedded credentials for ${recordType}`);
+  }
   return {
     record_type: recordType,
-    external_record_id: externalId.slice(0, 500),
-    source_url: sourceUrl,
+    external_record_id: externalId.trim().slice(0, 500),
+    source_url: verifiedSourceUrl.toString(),
     raw_payload: raw,
     normalized_payload: normalized,
   };
