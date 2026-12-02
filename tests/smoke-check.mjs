@@ -230,7 +230,8 @@ assert.throws(() => parseSolidityVersionBugIndex(Object.fromEntries(Array.from({
 const compilerBugCatalogue = [
   { uid: "SOL-TEST-1", name: "OptimizerSensitiveBug", severity: "medium", introduced: "0.8.10", fixed: "0.8.20", conditions: { optimizer: true, viaIR: false }, link: "https://blog.soliditylang.org/example/" },
   { uid: "SOL-TEST-2", name: "IROnlyBug", severity: "high", introduced: "0.8.12", fixed: "0.8.25", conditions: { viaIR: true } },
-  { uid: "SOL-TEST-3", name: "UnconditionalBug", severity: "low", introduced: "0.8.0", fixed: "0.8.30", conditions: {} }
+  { uid: "SOL-TEST-3", name: "UnconditionalBug", severity: "low", introduced: "0.8.0", fixed: "0.8.30", conditions: {} },
+  { uid: "SOL-TEST-4", name: "AbiCoderUnknown", severity: "medium", introduced: "0.8.0", fixed: "0.8.30", conditions: { ABIEncoderV2: false } }
 ];
 const verifiedCompilerMetadata = {
   compiler: "solc", version: "0.8.18", verified: true,
