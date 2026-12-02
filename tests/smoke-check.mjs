@@ -6,6 +6,7 @@ import { parseSolidityVersionBugIndex } from '../supabase/functions/ingest-publi
 import { assessSolidityCompilerExposure } from '../web/solidity-exposure.mjs';
 import { normalizeSourcifyContractResponse } from '../web/sourcify-contract.mjs';
 import { analyzeProxySignals, EIP1967_SLOTS } from '../web/proxy-intelligence.mjs';
+import { parseSolidityKnownBugs as parseBrowserSolidityBugs, parseSolidityVersionBugIndex as parseBrowserSolidityIndex } from '../web/solidity-catalogue.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -18,6 +19,7 @@ const contractDesk = readFileSync(new URL('../web/contracts.html', import.meta.u
 const cryptoToolsPage = readFileSync(new URL('../web/crypto-tools.html', import.meta.url), 'utf8');
 const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import.meta.url), 'utf8');
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
+const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
 const contractLookupWorker = readFileSync(new URL('../supabase/functions/lookup-verified-contract/index.ts', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 const alertSql = readFileSync(new URL('../supabase/proposed/alert-notifications.sql', import.meta.url), 'utf8');
@@ -465,3 +467,12 @@ assert.ok(cryptoToolsModule.includes("48*60*60*1000"), 'Converter must label obs
 assert.ok(cryptoToolsModule.includes("noopener noreferrer"), 'External directory links must use safe target attributes');
 assert.ok(proxyModule.includes("0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"), 'Proxy analyzer must use the canonical EIP-1967 admin slot');
 assert.ok(home.includes('./crypto-tools.html'), 'Main dashboard must link to the crypto tools directory');
+
+const browserBugs = parseBrowserSolidityBugs([{uid:'SOL-2024-1',name:'ExampleBug',summary:'Test bug',severity:'high',introduced:'0.8.0',fixed:'0.8.20',conditions:{optimizer:true},link:'https://docs.soliditylang.org/en/latest/bugs.html'}]);
+assert.equal(browserBugs.length,1,'Browser Solidity catalogue parser must accept a valid official-format record');
+assert.equal(browserBugs[0].uid,'SOL-2024-1');
+assert.equal(browserBugs[0].conditions.optimizer,true);
+const browserIndex = parseBrowserSolidityIndex({'0.8.18':{released:'2023-01-01',bugs:['ExampleBug','ExampleBug']}});
+assert.deepEqual(browserIndex['0.8.18'].bugs,['ExampleBug'],'Browser version index must deduplicate bug names');
+assert.ok(!contractDesk.includes('../supabase/functions/'), 'Static contract page must not import modules from outside the web publish root');
+assert.ok(solidityBrowserModule.includes('docs.soliditylang.org'), 'Browser catalogue parser must restrict explanatory links to official Solidity documentation');
