@@ -52,6 +52,15 @@ const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('tool-count').textContent=toolsData.length;
 let active='All';
+const selectedForCompare=new Set();
+function renderCompare(){
+ const chosen=toolsData.filter(tool=>selectedForCompare.has(tool.name));
+ const panel=$('compare-panel');
+ if(!chosen.length){panel.hidden=true;return;}
+ panel.hidden=false;
+ panel.innerHTML='<div class="compare-head"><div><strong>Compare selected tools</strong><span>'+chosen.length+' of 3 selected</span></div><button type="button" id="clear-compare">Clear</button></div><div class="compare-grid">'+chosen.map(tool=>'<article class="compare-card"><strong>'+esc(tool.name)+'</strong><span>'+esc(tool.kind)+'</span><dl><dt>Category</dt><dd>'+esc(tool.category)+'</dd><dt>Custody / interaction</dt><dd>'+esc(tool.custody)+'</dd><dt>Networks</dt><dd>'+esc(tool.network)+'</dd><dt>Use case</dt><dd>'+esc(tool.description)+'</dd></dl><a href="'+esc(tool.url)+'" target="_blank" rel="noopener noreferrer">Official website ↗</a></article>').join('')+'</div>';
+ $('clear-compare').addEventListener('click',()=>{selectedForCompare.clear();renderTools();});
+}
 function renderFilters(){
  $('filters').innerHTML=categories.map(category=>'<button type="button" class="'+(active===category?'active':'')+'" data-category="'+category+'">'+category+'</button>').join('');
  $('filters').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{active=button.dataset.category;renderFilters();renderTools();}));
@@ -59,7 +68,9 @@ function renderFilters(){
 function renderTools(){
  const query=$('search').value.trim().toLowerCase();
  const matches=toolsData.filter(tool=>(active==='All'||tool.category===active)&&[tool.name,tool.kind,tool.category,tool.description,tool.custody,tool.network,tool.tags].join(' ').toLowerCase().includes(query));
- $('tool-grid').innerHTML=matches.length?matches.map(tool=>'<article class="tool"><div class="tool-top"><div class="logo" aria-hidden="true">'+tool.icon+'</div><div><div class="kind">'+esc(tool.kind)+'</div><h3>'+esc(tool.name)+'</h3></div></div><p>'+esc(tool.description)+'</p><div class="tags"><span class="tag">'+esc(tool.custody)+'</span><span class="tag">'+esc(tool.network)+'</span></div><div class="tool-bottom"><span class="custody">'+esc(tool.category)+'</span><a href="'+esc(tool.url)+'" target="_blank" rel="noopener noreferrer">Official site ↗</a></div></article>').join(''):'<div class="empty">No tools match this search. Try another name or category.</div>';
+ $('tool-grid').innerHTML=matches.length?matches.map(tool=>'<article class="tool"><div class="tool-top"><div class="logo" aria-hidden="true">'+tool.icon+'</div><div><div class="kind">'+esc(tool.kind)+'</div><h3>'+esc(tool.name)+'</h3></div></div><p>'+esc(tool.description)+'</p><div class="tags"><span class="tag">'+esc(tool.custody)+'</span><span class="tag">'+esc(tool.network)+'</span></div><div class="tool-bottom"><span class="custody">'+esc(tool.category)+'</span><label class="compare-choice"><input type="checkbox" data-compare="'+esc(tool.name)+'" '+(selectedForCompare.has(tool.name)?'checked':'')+' '+(!selectedForCompare.has(tool.name)&&selectedForCompare.size>=3?'disabled':'')+'> Compare</label><a href="'+esc(tool.url)+'" target="_blank" rel="noopener noreferrer">Official site ↗</a></div></article>').join(''):'<div class="empty">No tools match this search. Try another name or category.</div>';
+ $('tool-grid').querySelectorAll('[data-compare]').forEach(input=>input.addEventListener('change',()=>{if(input.checked){if(selectedForCompare.size>=3){input.checked=false;return;}selectedForCompare.add(input.dataset.compare);}else selectedForCompare.delete(input.dataset.compare);renderTools();}));
+ renderCompare();
 }
 $('search').addEventListener('input',renderTools);
 renderFilters();renderTools();
