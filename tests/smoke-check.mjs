@@ -4,6 +4,7 @@ import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '
 import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
 import { parseSolidityVersionBugIndex } from '../supabase/functions/ingest-public-intelligence/solidity-version-index.mjs';
 import { assessSolidityCompilerExposure } from '../web/solidity-exposure.mjs';
+import { normalizeSourcifyContractResponse } from '../web/sourcify-contract.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -262,6 +263,48 @@ assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedComp
 assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, evidence_url: "http://example.com" }, bugs: compilerBugCatalogue }), /HTTPS evidence/);
 assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, version: "latest" }, bugs: compilerBugCatalogue }), /stable numeric/);
 assert.throws(() => assessSolidityCompilerExposure({ metadata: { ...verifiedCompilerMetadata, compiler: "vyper" }, bugs: compilerBugCatalogue }), /Only Solidity/);
+
+
+const sourcifyContractFixture = {
+  match: "exact_match", runtimeMatch: "exact_match", creationMatch: "match",
+  chainId: "1", address: "0x0000000000000000000000000000000000000001",
+  verifiedAt: "2026-12-01T12:00:00Z",
+  compilation: {
+    language: "Solidity", compiler: "solc", compilerVersion: "0.8.18+commit.87f61d96",
+    name: "Vault", fullyQualifiedName: "contracts/Vault.sol:Vault",
+    compilerSettings: { optimizer: { enabled: true, details: { yul: true } }, viaIR: false, evmVersion: "paris" }
+  },
+  metadata: { language: "Solidity", settings: { optimizer: { enabled: true } } }
+};
+const normalizedSourcify = normalizeSourcifyContractResponse(sourcifyContractFixture, {
+  chainId: "1", address: "0x0000000000000000000000000000000000000001"
+});
+assert.equal(normalizedSourcify.status, "verified_solidity");
+assert.equal(normalizedSourcify.version, "0.8.18");
+assert.equal(normalizedSourcify.verified, true);
+assert.equal(normalizedSourcify.optimizer, true);
+assert.equal(normalizedSourcify.yulOptimizer, true);
+assert.equal(normalizedSourcify.viaIR, false);
+assert.equal(normalizedSourcify.evmVersion, "paris");
+assert.equal(normalizedSourcify.evidence_url, "https://sourcify.dev/server/v2/contract/1/0x0000000000000000000000000000000000000001");
+const sourcifyNoMatch = normalizeSourcifyContractResponse({
+  ...sourcifyContractFixture, match: null, runtimeMatch: null
+}, { chainId: "1", address: sourcifyContractFixture.address });
+assert.equal(sourcifyNoMatch.status, "not_verified");
+assert.equal(sourcifyNoMatch.note.includes("not assessed"), true);
+assert.throws(() => normalizeSourcifyContractResponse(sourcifyContractFixture, {
+  chainId: "10", address: sourcifyContractFixture.address
+}), /identity does not match/);
+assert.throws(() => normalizeSourcifyContractResponse(sourcifyContractFixture, {
+  chainId: "bad", address: sourcifyContractFixture.address
+}), /numeric EVM chain ID/);
+assert.throws(() => normalizeSourcifyContractResponse(sourcifyContractFixture, {
+  chainId: "1", address: "0x1234"
+}), /valid 20-byte/);
+const sourcifyVyper = normalizeSourcifyContractResponse({
+  ...sourcifyContractFixture, compilation: { language: "Vyper", compiler: "vyper", compilerVersion: "0.4.1" }
+}, { chainId: "1", address: sourcifyContractFixture.address });
+assert.equal(sourcifyVyper.status, "verified_other_language");
 
 const invalidCodePointFixture = `<rss><channel><item><title>Bad scalar &#x110000; handled safely</title><link>https://blog.ethereum.org/safe</link></item></channel></rss>`;
 const safeScalarItems = parseEthereumFoundationFeed(invalidCodePointFixture);
