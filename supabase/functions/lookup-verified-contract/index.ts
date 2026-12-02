@@ -106,6 +106,10 @@ Deno.serve(async (req) => {
     return json({ error: "Sourcify response identity did not match the requested contract" }, 502);
   }
 
-  if (cache.size >= 1000) {\n    for (const [cacheKey, entry] of cache) if (entry.expires <= Date.now()) cache.delete(cacheKey);\n    if (cache.size >= 1000) cache.delete(cache.keys().next().value!);\n  }\n  cache.set(key, { expires: Date.now() + CACHE_TTL_MS, body: data });
+  if (cache.size >= 1000) {
+    for (const [cacheKey, entry] of cache) if (entry.expires <= Date.now()) cache.delete(cacheKey);
+    if (cache.size >= 1000) cache.delete(cache.keys().next().value!);
+  }
+  cache.set(key, { expires: Date.now() + CACHE_TTL_MS, body: data });
   return json({ data, cached: false, provider: "Sourcify API v2" });
 });
