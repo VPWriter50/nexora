@@ -105,19 +105,36 @@ to anon, authenticated;
 
 drop policy if exists "NEXORA public projects" on public.projects;
 create policy "NEXORA public projects" on public.projects
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (lower(coalesce(confidence_level,'')) in ('verified','corroborated','confirmed'));
 
 drop policy if exists "NEXORA public project ecosystems" on public.project_ecosystems;
 create policy "NEXORA public project ecosystems" on public.project_ecosystems
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (exists (
+    select 1 from public.projects p
+    where p.id = project_ecosystems.project_id
+      and lower(coalesce(p.confidence_level,'')) in ('verified','corroborated','confirmed')
+  ));
 
 drop policy if exists "NEXORA public founders" on public.founders;
 create policy "NEXORA public founders" on public.founders
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (exists (
+    select 1 from public.project_founders pf
+    join public.projects p on p.id = pf.project_id
+    where pf.founder_id = founders.id
+      and lower(coalesce(p.confidence_level,'')) in ('verified','corroborated','confirmed')
+  ));
 
 drop policy if exists "NEXORA public project founders" on public.project_founders;
 create policy "NEXORA public project founders" on public.project_founders
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (exists (
+    select 1 from public.projects p
+    where p.id = project_founders.project_id
+      and lower(coalesce(p.confidence_level,'')) in ('verified','corroborated','confirmed')
+  ));
 
 drop policy if exists "NEXORA public investors" on public.investors;
 create policy "NEXORA public investors" on public.investors
@@ -125,11 +142,22 @@ create policy "NEXORA public investors" on public.investors
 
 drop policy if exists "NEXORA public funding rounds" on public.funding_rounds;
 create policy "NEXORA public funding rounds" on public.funding_rounds
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (exists (
+    select 1 from public.projects p
+    where p.id = funding_rounds.project_id
+      and lower(coalesce(p.confidence_level,'')) in ('verified','corroborated','confirmed')
+  ));
 
 drop policy if exists "NEXORA public funding investors" on public.funding_investors;
 create policy "NEXORA public funding investors" on public.funding_investors
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated
+  using (exists (
+    select 1 from public.funding_rounds fr
+    join public.projects p on p.id = fr.project_id
+    where fr.id = funding_investors.funding_round_id
+      and lower(coalesce(p.confidence_level,'')) in ('verified','corroborated','confirmed')
+  ));
 
 drop policy if exists "NEXORA public tokens" on public.tokens;
 create policy "NEXORA public tokens" on public.tokens
