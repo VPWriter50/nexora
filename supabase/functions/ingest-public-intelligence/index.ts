@@ -501,7 +501,7 @@ Deno.serve(async (req: Request) => {
     const githubId = providerIdFor("github");
     if (githubId) {
       try {
-        const headers = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
+        const headers: Record<string, string> = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
         results.push(await runProvider(supabase, githubId, "github", githubTasks(), headers));
       } catch (e) { fatalErrors.push(`github: ${e instanceof Error ? e.message : "unknown error"}`); }
     } else fatalErrors.push("GitHub provider is not registered.");
