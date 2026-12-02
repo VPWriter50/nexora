@@ -494,3 +494,10 @@ assert.ok(cryptoToolsModule.includes('selectedForCompare'), 'Crypto tools must s
 assert.ok(cryptoToolsModule.includes('Compare selected tools'), 'Crypto tools must render side-by-side comparison details');
 assert.ok(cryptoToolsPage.includes('id="compare-panel"'), 'Crypto tools page must include the comparison panel');
 assert.ok(cryptoToolsPage.includes('.compare-grid'), 'Comparison layout must have responsive styling');
+
+assert.ok(cryptoToolsModule.includes("verificationStatus='Not independently verified'"), 'Directory entries must clearly disclose verification status');
+assert.ok(cryptoToolsModule.includes("sourceType='Provider homepage'"), 'Directory entries must expose source type');
+assert.ok(cryptoToolsModule.includes('catalogueReviewedAt'), 'Directory entries must expose catalogue review date');
+assert.ok(cryptoToolsModule.includes('regionalAvailability'), 'Directory entries must disclose regional availability assessment');
+assert.ok(cryptoToolsPage.includes('all entries are explicitly marked not independently verified'), 'Directory page must explain verification limitations');
+assert.ok(cryptoToolsModule.includes('Listing verification'), 'Comparison view must include verification status');
