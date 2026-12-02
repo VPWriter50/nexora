@@ -84,7 +84,7 @@ The active implementation work is on `build/nexora-production-foundation`; it is
 - `web/portfolio.html` — authenticated project registry, funding-round records, investor directory and token-unlock records.
 - `web/watchlists.html` — authenticated per-user watchlists and saved alert-rule configurations (notification delivery is not implemented yet).
 - `web/ingestion.html` — staff-only ingestion run monitor and candidate review inbox; accepts/rejects leads without auto-publishing.
-- `supabase/functions/ingest-public-intelligence/index.ts` — server-side, service-role-only candidate collector for DefiLlama protocol/chain/stablecoin/DEX/fees/open-interest data, Alternative.me sentiment and GitHub repository discovery, with optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters behind explicit feature flags.
+- `supabase/functions/ingest-public-intelligence/index.ts` — server-side, service-role-only candidate collector for DefiLlama protocol/chain/stablecoin/DEX/options/fees/open-interest data, Alternative.me sentiment and GitHub repository discovery, with optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters behind explicit feature flags.
 - `docs/DATA-SOURCE-CATALOGUE.md` — source coverage, access models, licensing cautions and the A-to-Z data roadmap.
 
 ### Required setup before the research desk can be used
