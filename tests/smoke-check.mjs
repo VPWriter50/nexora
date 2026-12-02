@@ -27,7 +27,7 @@ for (const token of ['alert_notifications', 'notification-list', 'data-read-noti
   assert.ok(workspace.includes(token), `Missing in-app notification UI: ${token}`);
 for (const token of ['create table if not exists public.alert_notifications', 'enable row level security', 'Users read own alert notifications', 'Users mark own alert notifications read', 'grant update (read_at)', 'alert_notifications_rule_event_unique'])
   assert.ok(alertSql.includes(token), `Missing notification SQL safeguard: ${token}`);
-for (const token of ['isServiceRole', 'price_threshold', 'token_unlock', 'verification_status', 'alert_notifications', 'ignoreDuplicates', 'daysAhead'])
+for (const token of ['isServiceRole', 'price_threshold', 'token_unlock', 'verification_status', 'alert_notifications', 'ignoreDuplicates', 'daysAhead', 'isFreshSnapshot', 'max_snapshot_age_hours', 'fetchAllPages', 'rules_truncated', 'unlock_rows_truncated'])
   assert.ok(alertWorker.includes(token), `Missing alert evaluator capability: ${token}`);
 for (const html of [home, research, portfolio, workspace, ingestionDesk]) {
   assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'Privileged server key must never appear in browser code');
@@ -163,4 +163,9 @@ for (const token of [
 ]) assert.ok(ingestionSql.includes(token), `Missing ingestion SQL safeguard/source: ${token}`);
 for (const token of ['personal-use only', 'beta API', 'terms review', 'candidate_collection_only'])
   assert.ok(sourceCatalogue.includes(token), `Missing source policy: ${token}`);
+assert.ok(alertWorker.includes('ageMs >= 0'), 'Future-dated market snapshots must not trigger price alerts');
+assert.ok(alertWorker.includes('ageMs <= maxAgeHours * 60 * 60 * 1000'), 'Stale market snapshots must not trigger price alerts');
+assert.ok(alertWorker.includes('.range(from, to)'), 'Alert evaluation must page through rule and unlock records');
+assert.ok(alertWorker.includes('.in("id", tokenIds)'), 'Unlock token names should be fetched in batches, not one request per unlock');
+
 console.log('NEXORA dashboard, research, portfolio, workspace, alert evaluator and multi-source ingestion smoke checks passed.');
