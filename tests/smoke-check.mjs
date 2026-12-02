@@ -95,7 +95,7 @@ for (const token of [
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
   'https://chainid.network/chains.json', 'evm_testnet_registry', 'lifecycle_state_source', 'lifecycle_state_note',
-  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
+  'api.github.com/search/repositories', 'api.github.com/repos/${repository}/releases?per_page=10', 'github_release', 'githubSecurityAdvisoryTasks', 'api.github.com/advisories?type=reviewed', 'per_page=100&page=${page}', 'pip: 2', 'nuget: 2', 'composer: 2', 'rubygems: 2', 'erlang: 2', 'pub: 2', 'swift: 2', 'github_security_advisory', 'GHSA-', 'GitHub-reviewed open-source dependency advisory', 'https://blog.ethereum.org/en/feed.xml', 'https://blog.ethereum.org/en/protocol/feed.xml', 'https://blog.ethereum.org/en/research-and-development/feed.xml', 'https://blog.ethereum.org/en/ecosystem-support-program/feed.xml', 'official_project_announcement', 'getText(task.endpoint, extraHeaders)', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'ethereum/go-ethereum', 'bitcoin/bitcoin', 'solana-labs/solana', 'testnet blockchain', 'airdrop crypto', 'topic:depin', 'topic:real-world-assets', 'blockchain grants', 'web3 ecosystem grants', 'web3 accelerator', 'crypto hackathon', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
   'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
@@ -140,6 +140,12 @@ assert.equal(rssItems[0].source_url, 'https://blog.ethereum.org/2026/12/example'
 assert.equal(rssItems[0].normalized_payload.title, 'Research & Development');
 assert.equal(rssItems[0].normalized_payload.summary, 'A & B');
 assert.equal(rssItems[0].normalized_payload.publisher, 'Ethereum Foundation');
+assert.equal(rssItems[0].normalized_payload.feed_category, 'all');
+assert.equal(rssItems[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/feed.xml');
+const protocolItems = parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/protocol/feed.xml', 'protocol');
+assert.equal(protocolItems[0].normalized_payload.feed_category, 'protocol');
+assert.equal(protocolItems[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/protocol/feed.xml');
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://attacker.example/feed.xml', 'protocol'), /approved HTTPS host/);
 
 const atomFixture = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom announcement</title><id>https://blog.ethereum.org/atom-entry</id><link rel="self" href="https://blog.ethereum.org/self"/><link rel="alternate" href="https://blog.ethereum.org/atom-entry"/><updated>2026-12-01T12:00:00Z</updated><summary>Atom summary</summary></entry></feed>`;
 const atomItems = parseEthereumFoundationFeed(atomFixture);
