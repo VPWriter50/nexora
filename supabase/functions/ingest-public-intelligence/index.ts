@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { parseEthereumFoundationFeed } from "./rss-parser.mjs";
+import { getJson, getText } from "./http-client.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
@@ -37,70 +38,6 @@ function hasServiceRoleClaim(req: Request): boolean {
   }
 }
 
-const MAX_TEXT_RESPONSE_BYTES = 2 * 1024 * 1024;
-const MAX_JSON_RESPONSE_BYTES = 12 * 1024 * 1024;
-
-async function fetchWithRetry(url: string, headers: Record<string, string>): Promise<Response> {
-  const host = new URL(url).host;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
-    if (response.ok) return response;
-    const retryable = [429, 500, 502, 503, 504].includes(response.status);
-    const retryAfterHeader = response.headers.get("retry-after");
-    const retryAfterNumber = Number(retryAfterHeader ?? "");
-    const retryAfterMs = retryAfterHeader
-      ? (Number.isFinite(retryAfterNumber) && retryAfterNumber > 0
-        ? retryAfterNumber * 1000
-        : Math.max(0, Date.parse(retryAfterHeader) - Date.now()))
-      : 0;
-    if (!retryable || attempt === 2 || retryAfterMs > 5000) {
-      await response.body?.cancel().catch(() => {});
-      throw new Error("HTTP " + response.status + " from " + host +
-        (retryAfterHeader ? "; retry-after=" + retryAfterHeader : ""));
-    }
-    const delayMs = retryAfterMs > 0 ? retryAfterMs : 500 * (attempt + 1);
-    await response.body?.cancel().catch(() => {});
-    await new Promise((resolve) => setTimeout(resolve, delayMs));
-  }
-  throw new Error("Request failed from " + host);
-}
-
-async function readBoundedText(response: Response, maxBytes: number): Promise<string> {
-  const declaredLength = Number(response.headers.get("content-length") ?? "");
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    await response.body?.cancel().catch(() => {});
-    throw new Error("Response exceeded the " + maxBytes + " byte safety limit");
-  }
-  if (!response.body) return "";
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let total = 0;
-  let output = "";
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        throw new Error("Response exceeded the " + maxBytes + " byte safety limit");
-      }
-      output += decoder.decode(value, { stream: true });
-    }
-    output += decoder.decode();
-    return output;
-  } finally {
-    reader.releaseLock();
-  }
-}
-
-async function getText(url: string, headers: Record<string, string> = {}): Promise<string> {
-  const response = await fetchWithRetry(url, {
-    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
-    "User-Agent": "NEXORA-Research-Platform/1.0", ...headers,
-  });
-  return await readBoundedText(response, MAX_TEXT_RESPONSE_BYTES);
-}
 
 function ethereumFoundationFeedTasks() {
   return [{
@@ -128,37 +65,6 @@ function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
 }
 
-async function getJson(url: string, headers: Record<string, string> = {}) {
-  const response = await fetchWithRetry(url, {
-    "Accept": "application/json", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers,
-  });
-  const body = await readBoundedText(response, MAX_JSON_RESPONSE_BYTES);
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new Error("Invalid JSON response from " + new URL(url).host);
-  }
-}
-
-const MAX_PROVIDER_CONCURRENCY = 4;
-
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  concurrency: number,
-  worker: (item: T, index: number) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let nextIndex = 0;
-  const workerCount = Math.min(Math.max(1, concurrency), items.length);
-  await Promise.all(Array.from({ length: workerCount }, async () => {
-    while (true) {
-      const index = nextIndex++;
-      if (index >= items.length) return;
-      results[index] = await worker(items[index], index);
-    }
-  }));
-  return results;
-}
 
 function toCandidate(
   recordType: string,
