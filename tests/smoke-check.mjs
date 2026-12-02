@@ -520,6 +520,7 @@ assert.ok(providerSql.includes('constraint provider_published_must_be_verified c
 assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
 const providerSeedRows = providerSql.match(/^  \('[a-z0-9-]+', '/gm) || [];
 assert.equal(providerSeedRows.length,44,'Provider intelligence migration must seed all 44 curated tools as review drafts');
+assert.ok(providerSql.includes('(slug, name, category, official_url, summary, custody_model)\nvalues'), 'Provider seed insert must use the six explicitly supplied columns and rely on safe unverified defaults');
 assert.ok(providerSql.includes('-- Seed the existing curated catalogue as private, unverified review drafts.'),'Seeded providers must be explicitly described as unverified private drafts');
 assert.ok(providerSql.includes('on conflict (slug) do nothing;'),'Provider catalogue seeding must be safe to rerun without overwriting reviewed records');
 assert.ok(providerSql.includes('create table if not exists public.provider_directory'), 'Provider intelligence proposal must define provider records');
