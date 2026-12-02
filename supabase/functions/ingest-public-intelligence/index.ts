@@ -54,7 +54,7 @@ function decodeXml(value: string): string {
 }
 
 function xmlTag(block: string, tag: string): string {
-  const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + tag + "\\\\b[^>]*>([\\\\s\\\\S]*?)<\\\\/(?:[\\\\w.-]+:)?" + tag + "\\\\s*>", "i");
+  const pattern = new RegExp("<(?:[\\w.-]+:)?" + tag + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + tag + "\\s*>", "i");
   const match = block.match(pattern);
   return match ? decodeXml(match[1].trim()) : "";
 }
@@ -542,7 +542,9 @@ async function runProvider(
   const taskResults = await Promise.all(tasks.map(async (task) => {
     let taskDiscovered = 0, taskStored = 0;
     try {
-      const payload = await getJson(task.endpoint, extraHeaders);
+      const payload = task.recordType === "official_project_announcement"
+        ? await getText(task.endpoint, extraHeaders)
+        : await getJson(task.endpoint, extraHeaders);
       const candidates = (task.map(payload) as Candidate[]).filter((candidate) => {
         const key = `${candidate.record_type}:${candidate.external_record_id}`;
         if (seenKeys.has(key)) return false;
