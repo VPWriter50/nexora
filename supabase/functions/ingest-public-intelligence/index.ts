@@ -132,6 +132,35 @@ function defillamaTasks() {
   ];
 }
 
+function geckoTerminalTasks() {
+  const networks = ["eth", "solana", "base", "bsc", "arbitrum", "polygon_pos", "optimism", "avax"];
+  // One network per daily run keeps requests comfortably below the public API's
+  // approximate 10 requests/minute budget.
+  const network = networks[Math.floor(Date.now() / 86_400_000) % networks.length];
+  return [{
+    endpoint: `https://api.geckoterminal.com/api/v2/networks/${network}/new_pools?page=1`,
+    recordType: "geckoterminal_new_pool",
+    map: (data: any) => {
+      if (!Array.isArray(data?.data)) throw new Error("GeckoTerminal new-pools response was not recognised");
+      return data.data.flatMap((item: any) => {
+        const a = item?.attributes ?? {};
+        const address = text(a.address) || text(item.id).split("_").slice(1).join("_");
+        if (!address) return [];
+        return [toCandidate("geckoterminal_new_pool", `${network}:${address.toLowerCase()}`,
+          `https://www.geckoterminal.com/${network}/pools/${address}`, item, {
+            network, pool_address: address, name: text(a.name) || null,
+            base_token_price_usd: Number.isFinite(Number(a.base_token_price_usd)) ? Number(a.base_token_price_usd) : null,
+            reserve_in_usd: Number.isFinite(Number(a.reserve_in_usd)) ? Number(a.reserve_in_usd) : null,
+            volume_24h_usd: Number.isFinite(Number(a.volume_usd?.h24)) ? Number(a.volume_usd.h24) : null,
+            pool_created_at: text(a.pool_created_at) || null,
+            base_token_address: text(a.base_token_address) || null,
+            quote_token_address: text(a.quote_token_address) || null,
+          })];
+      });
+    },
+  }];
+}
+
 function githubTasks() {
   const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge"];
   return queries.map((query) => ({
@@ -185,7 +214,7 @@ async function runProvider(
   supabase: ReturnType<typeof createClient>,
   providerId: string,
   providerSlug: string,
-  tasks: ReturnType<typeof defillamaTasks>,
+  tasks: Array<{ endpoint: string; recordType: string; map: (data: any) => Candidate[] }>,
   extraHeaders: Record<string, string> = {},
 ) {
   const startedAt = new Date().toISOString();
@@ -258,6 +287,9 @@ Deno.serve(async (req: Request) => {
   if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
     providers.push({ slug: "dexscreener", name: "DEX Screener", type: "DEX token and community discovery", website: "https://dexscreener.com/", docs: "https://docs.dexscreener.com/api/reference", access: "public_api_terms_review", notes: "Enable only after terms and redistribution rights are reviewed." });
   }
+  if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") {
+    providers.push({ slug: "geckoterminal", name: "GeckoTerminal", type: "On-chain DEX pool discovery", website: "https://www.geckoterminal.com/", docs: "https://api.geckoterminal.com/docs/index.html", access: "public_beta_terms_review", notes: "One network per run; enable only after beta terms and redistribution rights are reviewed." });
+  }
 
   try {
     await supabase.from("data_providers").upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
@@ -283,8 +315,18 @@ Deno.serve(async (req: Request) => {
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
       const dexId = ids.get("dexscreener");
       if (dexId) {
+        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "dexscreener");
         try { results.push(await runProvider(supabase, dexId, "dexscreener", dexScreenerTasks())); }
         catch (e) { fatalErrors.push(`dexscreener: ${e instanceof Error ? e.message : "unknown error"}`); }
+      }
+    }
+
+    if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") {
+      const geckoId = ids.get("geckoterminal");
+      if (geckoId) {
+        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "geckoterminal");
+        try { results.push(await runProvider(supabase, geckoId, "geckoterminal", geckoTerminalTasks())); }
+        catch (e) { fatalErrors.push(`geckoterminal: ${e instanceof Error ? e.message : "unknown error"}`); }
       }
     }
 
