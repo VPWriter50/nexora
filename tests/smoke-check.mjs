@@ -76,19 +76,20 @@ for (const token of [
   'https://api.llama.fi/protocols', 'https://api.llama.fi/v2/chains',
   'https://stablecoins.llama.fi/stablecoins', 'https://api.llama.fi/overview/dexs', 'https://api.llama.fi/overview/options',
   'https://api.llama.fi/overview/open-interest', 'https://api.llama.fi/overview/fees',
+  'https://chainid.network/chains.json',
   'api.github.com/search/repositories', 'https://api.alternative.me/fng/?limit=1&format=json',
   'mempool.space/api/v1/fees/recommended', 'data-api.binance.vision/api/v3/ticker/24hr',
   'api.kraken.com/0/public/Ticker',
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
   'ENABLE_BINANCE_MARKET_DISCOVERY', 'ENABLE_KRAKEN_MARKET_DISCOVERY',
-  'processing_status: "pending"', 'market_sentiment_snapshots', 'Data from alternative.me', 'candidate_collection_only',
+  'processing_status: "pending"', 'market_sentiment_snapshots', 'Data from alternative.me', 'rpc_endpoints_unverified', 'source_license: "MIT"', 'candidate_collection_only',
   'run_id,provider_id,record_type,external_record_id',
   'No projects, tokens, opportunities or public claims are auto-published'
 ]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
 for (const token of [
   'ingestion_records_run_provider_type_external_uidx', 'market_sentiment_snapshots', 'Public read market sentiment',
   'run_id, provider_id, record_type, external_record_id',
-  'CoinPaprika', 'GeckoTerminal', 'DEX Screener', 'Alternative.me', 'Binance Public Market Data', 'Kraken Public Market Data'
+  'CoinPaprika', 'GeckoTerminal', 'DEX Screener', 'Alternative.me', 'Ethereum Chain Registry', 'Binance Public Market Data', 'Kraken Public Market Data'
 ]) assert.ok(ingestionSql.includes(token), `Missing ingestion SQL safeguard/source: ${token}`);
 for (const token of ['personal-use only', 'beta API', 'terms review', 'candidate_collection_only'])
   assert.ok(sourceCatalogue.includes(token), `Missing source policy: ${token}`);
