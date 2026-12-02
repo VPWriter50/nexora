@@ -95,3 +95,12 @@ Sourcify API v2 is the intended source-verification evidence provider. The adapt
 The adapter is currently a tested normalization layer, not a deployed API integration. Do not crawl Sourcify's single-contract endpoint or paginate its contract lists to build a bulk mirror. A future lookup surface must be user-initiated, request only `compilation,metadata,match,creationMatch,runtimeMatch,verifiedAt`, reuse cached results, identify the calling service with a descriptive User-Agent, and honor `Retry-After` on 429/5xx responses. For bulk analysis, Sourcify directs users to its daily Parquet dataset or public BigQuery dataset; those routes need a separate licensing, quota, storage and cost review before adoption.
 
 Even an exact source/bytecode match plus a compiler version overlap is only a screening lead. ABI coder mode and other settings may be unavailable; bug-specific source patterns, reachable execution paths, proxy implementations and runtime behavior still require analyst review. No automatic vulnerability verdict or public security claim is generated.
+
+
+## On-demand contract lookup
+
+`web/contracts.html` provides an analyst-authenticated, single-contract lookup. It invokes the `lookup-verified-contract` Edge Function, which validates the user session, accepts only a numeric EVM chain ID and 20-byte address, requests only the selected Sourcify API v2 fields, identifies itself with a descriptive User-Agent, validates response identity, and enforces an in-memory per-user request ceiling. Sourcify 429/5xx responses are not retried automatically; any Retry-After value is passed back to the caller.
+
+The Edge Function caches successful responses for six hours in its isolate memory when that isolate is reused. This is a best-effort cache, not durable shared storage: it can be lost on cold starts and is not a substitute for a persistent cache. No contract payload is written to Supabase tables. The UI loads the official Solidity compiler bug catalogue and version index only after a verified Solidity contract is returned, then performs local screening using the compiler metadata that Sourcify actually supplied.
+
+The lookup requires a signed-in Supabase user and the Edge Function's default JWT verification. The in-memory rate limit is best-effort per isolate; it is not a global abuse-prevention boundary. Before public launch, add durable shared rate limiting and a persistent cache (or a provider-approved shared cache) and verify the deployment's JWT configuration. The function has not been deployed in this branch-only change.
