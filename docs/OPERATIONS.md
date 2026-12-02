@@ -112,3 +112,6 @@ For `intelligence_update` rules, `minimum_severity` accepts `low`, `moderate` (o
 ### Candidate acceptance and primary-source evidence
 
 The ingestion review desk requires an analyst note and an HTTPS primary-source evidence URL before a candidate can be marked accepted. The discovered source URL remains separate from the corroborating evidence URL. The proposed ingestion migration adds `verification_evidence_url` with an HTTPS constraint and a verification query for accepted records missing evidence. This is a guardrail, not an automated truth check: analysts must ensure the evidence is official, relevant, current and actually supports the claim. Do not apply the proposed migration to production without backup rehearsal and explicit approval.
+
+
+The proposed migration also adds a `NOT VALID` database check requiring an HTTPS evidence URL and non-empty analyst note whenever a candidate is newly inserted or updated as `accepted`. This preserves legacy rows for remediation while enforcing the rule on new writes; the verification query reports legacy accepted rows that still need evidence. Review the count before validating the constraint across all historical rows.
