@@ -66,10 +66,11 @@ The active implementation work is on `build/nexora-production-foundation`; it is
 - `web/index.html` — live, read-only dashboard for token markets, ecosystems/TVL and project records.
 - `web/research.html` — authenticated research desk for source collection, evidence review, report drafting/publication and testnet/airdrop/token-sale campaign records.
 - `web/portfolio.html` — authenticated project registry, funding-round records, investor directory and token-unlock records.
+- `web/watchlists.html` — authenticated per-user watchlists and saved alert-rule configurations (notification delivery is not implemented yet).
 
 ### Required setup before the research desk can be used
 
-The research desk requires the proposed SQL in `supabase/proposed/security-hardening.sql` and `supabase/proposed/research-access.sql` to be reviewed, rehearsed on a restored database, and explicitly applied. These scripts are not applied to production. After applying the reviewed access model, the founder must create a Supabase Auth account and manually assign the first admin role using the bootstrap SQL comment in `research-access.sql`. Do not assign roles from user-editable metadata.
+The authenticated desks require the proposed SQL in this order: `supabase/proposed/security-hardening.sql`, `supabase/proposed/research-access.sql`, then `supabase/proposed/user-workspace.sql`. Review and rehearse on a restored database before any production application. These scripts are not applied to production. After applying the reviewed access model, the founder must create a Supabase Auth account and manually assign the first admin role using the bootstrap SQL comment in `research-access.sql`. Do not assign roles from user-editable metadata.
 
 ### Deployment
 
@@ -77,4 +78,4 @@ For an isolated Cloudflare Pages preview, use the `build/nexora-production-found
 
 ### Current limitations
 
-The dashboard is read-only. Research workflows are implemented in the client but depend on the reviewed SQL access model before they can persist. Automated intake for fundraising, project discovery, token unlocks, news, and third-party participation campaigns is still a later build stage. No AI API dependency is required for the current work.
+The dashboard is read-only. Research workflows are implemented in the client but depend on the reviewed SQL access model before they can persist. Automated intake for fundraising, project discovery, token unlocks, news, and third-party participation campaigns is still a later build stage. Saved alert rules do not yet run an evaluator or send notifications. The scheduled ingestion Edge Function source is versioned and includes a service-role-only caller check, but has not been deployed. No AI API dependency is required for the current work.
