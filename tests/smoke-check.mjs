@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
+import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 
 const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
@@ -11,6 +12,7 @@ const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.s
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
 const rssParser = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/rss-parser.mjs', import.meta.url), 'utf8');
+const httpClient = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/http-client.mjs', import.meta.url), 'utf8');
 
 for (const token of [
   "createClient", "tokens", "ecosystems", "token_market_snapshots",
@@ -85,11 +87,36 @@ for (const token of [
   'ENABLE_DEXSCREENER_DISCOVERY', 'ENABLE_GECKOTERMINAL_DISCOVERY', 'ENABLE_MEMPOOL_DISCOVERY',
   'ENABLE_BINANCE_MARKET_DISCOVERY', 'ENABLE_KRAKEN_MARKET_DISCOVERY',
   'processing_status: "pending"', 'market_sentiment_snapshots', 'Data from alternative.me', 'rpc_endpoints_unverified', 'source_license: "MIT"', 'source_license_notice', 'typeof entry === "string"', 'candidate_collection_only',
-  'run_id,provider_id,record_type,external_record_id', 'Promise.all(tasks.map', 'Promise.all(jobs.map', 'AbortSignal.timeout(20_000)', 'MAX_TEXT_RESPONSE_BYTES', 'MAX_JSON_RESPONSE_BYTES', 'fetchWithRetry', 'readBoundedText', 'Response exceeded the', 'retry-after', 'MAX_PROVIDER_CONCURRENCY', 'mapWithConcurrency', 'retryAfterMs > 5000', 'verifiedSourceUrl.protocol !== "https:"', 'Evidence URL must use HTTPS without embedded credentials',
+  'run_id,provider_id,record_type,external_record_id', 'Promise.all(tasks.map', 'Promise.all(jobs.map', 'MAX_PROVIDER_CONCURRENCY', 'mapWithConcurrency', 'verifiedSourceUrl.protocol !== "https:"', 'Evidence URL must use HTTPS without embedded credentials',
   'No projects, tokens, opportunities or public claims are auto-published'
 ]) assert.ok(ingestion.includes(token), `Missing ingestion pipeline capability: ${token}`);
 for (const token of ['CDATA', 'DOCTYPE', 'MAX_FEED_BYTES', 'MAX_ITEMS', 'blog.ethereum.org', 'parseEthereumFoundationFeed', 'source_feed', 'evidence_note'])
   assert.ok(rssParser.includes(token), `Missing RSS parser safeguard or mapping: ${token}`);
+
+for (const token of ['AbortSignal.timeout(20_000)', 'MAX_TEXT_RESPONSE_BYTES', 'MAX_JSON_RESPONSE_BYTES', 'fetchWithRetry', 'readBoundedText', 'Response exceeded the', 'retry-after', 'retryAfterMs > 5000'])
+  assert.ok(httpClient.includes(token), `Missing bounded HTTP client safeguard: ${token}`);
+
+let retryCalls = 0;
+const transientFetcher = async () => {
+  retryCalls++;
+  return retryCalls === 1 ? new Response('temporary failure', { status: 503 }) : new Response('feed body', { status: 200 });
+};
+assert.equal(await getText('https://example.test/feed.xml', {}, transientFetcher, async () => {}), 'feed body');
+assert.equal(retryCalls, 2, 'HTTP client should retry a transient 503 once before success');
+
+let limitedCalls = 0;
+const limitedFetcher = async () => {
+  limitedCalls++;
+  return new Response('rate limited', { status: 429, headers: { 'retry-after': '10' } });
+};
+await assert.rejects(() => getText('https://example.test/feed.xml', {}, limitedFetcher, async () => {}), /retry-after=10/);
+assert.equal(limitedCalls, 1, 'HTTP client must not retry before a long Retry-After window');
+
+const oversizedFetcher = async () => new Response('x'.repeat(MAX_TEXT_RESPONSE_BYTES + 1));
+await assert.rejects(() => getText('https://example.test/large.xml', {}, oversizedFetcher, async () => {}), /safety limit/);
+
+const jsonFetcher = async () => new Response('{"ok":true,"count":3}', { status: 200 });
+assert.deepEqual(await getJson('https://example.test/data.json', {}, jsonFetcher, async () => {}), { ok: true, count: 3 });
 
 const rssFixture = `<?xml version="1.0"?><rss version="2.0"><channel><item><title><![CDATA[Research &amp; Development]]></title><guid>ef:post:1</guid><link>https://blog.ethereum.org/2026/12/example</link><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;A &amp; B&lt;/p&gt;</description></item><item><title>External impostor</title><guid>bad</guid><link>https://evil.example/post</link></item><item><title>Insecure link</title><link>http://blog.ethereum.org/post</link></item></channel></rss>`;
 const rssItems = parseEthereumFoundationFeed(rssFixture);
