@@ -157,7 +157,7 @@ assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethere
 
 const atomFixture = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom announcement</title><id>https://blog.ethereum.org/atom-entry</id><link rel="self" href="https://blog.ethereum.org/self"/><link rel="alternate" href="https://blog.ethereum.org/atom-entry"/><updated>2026-12-01T12:00:00Z</updated><summary>Atom summary</summary></entry></feed>`;
 const namespacedAtomRecords = parseEthereumFoundationFeed(atomFixture);
-assert.equal(atomItems.length, 1, 'Atom parser must select the alternate entry link');
+assert.equal(namespacedAtomRecords.length, 1, 'Atom parser must select the alternate entry link');
 assert.equal(namespacedAtomRecords[0].source_url, 'https://blog.ethereum.org/atom-entry');
 assert.equal(namespacedAtomRecords[0].normalized_payload.title, 'Atom announcement');
 
@@ -188,16 +188,16 @@ const namespacedAtomFixture = `<?xml version="1.0"?>
     <atom:summary>Protocol research update</atom:summary>
   </atom:entry>
 </atom:feed>`;
-const namespacedAtomRecords = parseEthereumFoundationFeed(
+const categoryAtomRecords = parseEthereumFoundationFeed(
   namespacedAtomFixture,
   'https://blog.ethereum.org/en/protocol/feed.xml',
   'protocol'
 );
-assert.equal(namespacedAtomRecords.length, 1, 'Namespaced Atom entries must be parsed');
-assert.equal(namespacedAtomRecords[0].normalized_payload.title, 'Protocol & Client Update');
-assert.equal(namespacedAtomRecords[0].source_url, 'https://blog.ethereum.org/2026/12/protocol-update');
-assert.equal(namespacedAtomRecords[0].normalized_payload.feed_category, 'protocol');
-assert.equal(namespacedAtomRecords[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/protocol/feed.xml');
+assert.equal(categoryAtomRecords.length, 1, 'Namespaced Atom entries must be parsed');
+assert.equal(categoryAtomRecords[0].normalized_payload.title, 'Protocol & Client Update');
+assert.equal(categoryAtomRecords[0].source_url, 'https://blog.ethereum.org/2026/12/protocol-update');
+assert.equal(categoryAtomRecords[0].normalized_payload.feed_category, 'protocol');
+assert.equal(categoryAtomRecords[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/protocol/feed.xml');
 
 const multibyteOversizeFixture = `<rss><channel><item><title>${'é'.repeat(1_100_000)}</title><link>https://blog.ethereum.org/large</link></item></channel></rss>`;
 assert.throws(
