@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19"><title>NEXORA — Crypto Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--panel2:#142137;--line:#23334b;--text:#e8eef8;--muted:#91a2bb;--blue:#66a8ff;--teal:#55d6c2;--amber:#e8bd72;--red:#f08080}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -20%,#142849 0,transparent 45%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#16243a;color:var(--text);border-radius:9px;padding:9px 13px}button:hover{border-color:var(--blue)}button.primary{background:#245ca5;border-color:#3679ca}input,select{background:#0b1423;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}.side{padding:24px 16px;border-right:1px solid var(--line);background:#0b1321}.brand{font-weight:800;letter-spacing:.16em;font-size:18px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:3px}.nav{margin-top:34px;display:grid;gap:6px}.nav button{text-align:left;background:transparent;border-color:transparent;color:var(--muted)}.nav button.active,.nav button:hover{background:#14243b;color:var(--text);border-color:#263d5c}.side-note{margin-top:34px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+main{padding:30px clamp(18px,4vw,54px);max-width:1600px;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.eyebrow{color:var(--teal);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}h1{font-size:clamp(25px,3vw,36px);margin:6px 0 4px;letter-spacing:-.03em}.sub{color:var(--muted);margin:0}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0}.card,.panel{background:linear-gradient(145deg,#111e31,#0d1727);border:1px solid var(--line);border-radius:14px}.card{padding:18px}.card .label{color:var(--muted);font-size:12px}.value{font-size:28px;font-weight:750;margin-top:8px;letter-spacing:-.04em}.hint{color:var(--muted);font-size:11px;margin-top:4px}.panel{padding:20px;margin-top:18px}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.panel h2{font-size:16px;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls input{width:min(300px,65vw)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #1e2c40;white-space:nowrap}th{font-size:11px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.08em}td{font-size:13px}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.pill{display:inline-flex;border:1px solid #29425d;background:#13243a;color:#9fc6ff;border-radius:99px;padding:3px 8px;font-size:11px}.empty{padding:28px;text-align:center;color:var(--muted)}.foot{margin:18px 0;color:var(--muted);font-size:11px}.section{display:none}.section.active{display:block}.error{color:var(--red)}.notice{padding:11px 13px;border:1px solid #4b3d25;background:#211b12;color:#e8c990;border-radius:10px;margin-top:15px;font-size:12px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:14px 18px}.brand small{display:inline;margin-left:8px}.nav{display:flex;overflow:auto;margin-top:12px}.nav button{white-space:nowrap}.side-note{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:22px 16px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}.value{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+<div class="brand">NEXORA <small>CRYPTO INTELLIGENCE</small></div>
+<nav class="nav" aria-label="Main navigation">
+<button class="active" data-view="overview">◈ Overview</button>
+<button data-view="markets">▤ Token markets</button>
+<button data-view="ecosystems">◎ Ecosystems</button>
+<button data-view="projects">⌕ Projects</button>
+</nav>
+<div class="side-note">Evidence-first intelligence.<br>Source data is labelled by provider and observation time. Missing coverage is not inferred.</div>
+</aside>
+<main>
+<header class="top">
+<div><div class="eyebrow">Intelligence workspace</div><h1 id="page-title">Market overview</h1><p class="sub" id="page-sub">A live view of NEXORA's connected public datasets.</p></div>
+<div class="status"><span class="dot" id="health-dot"></span><span id="connection">Connecting to NEXORA data…</span><button id="refresh" class="primary">Refresh</button></div>
+</header>
+<div class="grid" id="stats">
+<div class="card"><div class="label">Tracked tokens</div><div class="value">—</div><div class="hint">Public token registry</div></div>
+<div class="card"><div class="label">Ecosystems</div><div class="value">—</div><div class="hint">Provider-indexed chains</div></div>
+<div class="card"><div class="label">Market observations</div><div class="value">—</div><div class="hint">Historical snapshots</div></div>
+<div class="card"><div class="label">Ecosystem observations</div><div class="value">—</div><div class="hint">TVL history</div></div>
+</div>
+<section class="section active" id="overview">
+<div class="panel"><div class="panel-head"><h2>Latest market coverage</h2><span class="pill">CoinGecko · USD</span></div><div class="table-wrap"><table><thead><tr><th>Asset</th><th>Symbol</th><th>Price</th><th>Market cap</th><th>24h change</th><th>Blockchain</th></tr></thead><tbody id="overview-rows"><tr><td colspan="6" class="empty">Loading live records…</td></tr></tbody></table></div></div>
+<div class="notice">Data note: provider-reported zero values are displayed as zero; unavailable values are shown as —. Market data may be delayed and is not investment advice.</div>
+</section>
+<section class="section" id="markets">
+<div class="panel"><div class="panel-head"><h2>Token market registry</h2><div class="controls"><input id="market-search" placeholder="Search name, symbol or chain…" aria-label="Search tokens"></div></div><div class="table-wrap"><table><thead><tr><th>Asset</th><th>Symbol</th><th>Price USD</th><th>Market cap</th><th>24h volume</th><th>24h change</th><th>Blockchain</th></tr></thead><tbody id="market-rows"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody></table></div></div>
+</section>
+<section class="section" id="ecosystems">
+<div class="panel"><div class="panel-head"><h2>Ecosystem directory</h2><div class="controls"><input id="ecosystem-search" placeholder="Search ecosystem…" aria-label="Search ecosystems"></div></div><div class="table-wrap"><table><thead><tr><th>Ecosystem</th><th>Chain ID</th><th>Token</th><th>TVL (USD)</th><th>Observed</th></tr></thead><tbody id="ecosystem-rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div></div>
+</section>
+<section class="section" id="projects">
+<div class="panel"><div class="panel-head"><h2>Project intelligence</h2><div class="controls"><input id="project-search" placeholder="Search projects…" aria-label="Search projects"></div></div><div class="table-wrap"><table><thead><tr><th>Project</th><th>Sector</th><th>Stage</th><th>Status</th><th>Risk</th><th>Confidence</th></tr></thead><tbody id="project-rows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>
+<div class="foot">Project records are shown only when present in the connected database. This release does not fabricate project profiles, fundraising rounds or participation campaigns.</div>
+</section>
+<p class="foot">NEXORA · Connected to Supabase public datasets · <span id="last-updated">Not yet refreshed</span></p>
+</main>
+</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const SUPABASE_URL='https://vbsfwjrezueougnjbtfe.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm';
+const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const $=id=>document.getElementById(id);
+let tokens=[],ecosystems=[],projects=[],snapshots=[],metrics=[];
+const fmt=(v,d=2)=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
+const money=v=>v==null?'—':Number(v).toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:Number(v)<1?6:2});
+const date=v=>v?new Date(v).toLocaleString(): '—';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showRows(id,rows,cols,render){$(id).innerHTML=rows.length?rows.map(render).join(''):`<tr><td colspan="${cols}" class="empty">No matching records found.</td></tr>`;}
+function render(){
+const latest=new Map();for(const s of snapshots){const old=latest.get(s.token_id);if(!old||new Date(s.observed_at)>new Date(old.observed_at))latest.set(s.token_id,s);}
+const byToken=t=>latest.get(t.id)||{};
+const sorted=[...tokens].sort((a,b)=>(byToken(b)?.market_cap_usd||0)-(byToken(a)?.market_cap_usd||0));
+$('stats').innerHTML=[
+['Tracked tokens',tokens.length,'Public token registry'],
+['Ecosystems',ecosystems.length,'Provider-indexed chains'],
+['Market observations',snapshots.length,'Historical snapshots'],
+['Ecosystem observations',metrics.length,'TVL history']
+].map(([l,v,h])=>`<div class="card"><div class="label">${l}</div><div class="value">${fmt(v,0)}</div><div class="hint">${h}</div></div>`).join('');
+showRows('overview-rows',sorted.slice(0,12),6,t=>{const s=byToken(t);return `<tr><td><strong>${esc(t.name)}</strong></td><td>${esc((t.symbol||'').toUpperCase())}</td><td>${money(s.price_usd)}</td><td>${money(s.market_cap_usd)}</td><td>${s.price_change_24h_percent==null?'—':fmt(s.price_change_24h_percent)+'%'}</td><td>${esc(t.blockchain||'—')}</td></tr>`;});
+const q=($('market-search').value||'').toLowerCase();
+const filtered=sorted.filter(t=>[t.name,t.symbol,t.blockchain].join(' ').toLowerCase().includes(q));
+showRows('market-rows',filtered,7,t=>{const s=byToken(t);return `<tr><td><strong>${esc(t.name)}</strong></td><td>${esc((t.symbol||'').toUpperCase())}</td><td>${money(s.price_usd)}</td><td>${money(s.market_cap_usd)}</td><td>${money(s.volume_24h_usd)}</td><td>${s.price_change_24h_percent==null?'—':fmt(s.price_change_24h_percent)+'%'}</td><td>${esc(t.blockchain||'—')}</td></tr>`;});
+const eq=($('ecosystem-search').value||'').toLowerCase();
+const latestMetric=new Map();for(const m of metrics){if(m.metric_name!=='total_value_locked')continue;const old=latestMetric.get(m.ecosystem_id);if(!old||new Date(m.observed_at)>new Date(old.observed_at))latestMetric.set(m.ecosystem_id,m);}
+const ecoSorted=[...ecosystems].filter(e=>e.name.toLowerCase().includes(eq)).sort((a,b)=>a.name.localeCompare(b.name));
+showRows('ecosystem-rows',ecoSorted,5,e=>{const m=latestMetric.get(e.id);return `<tr><td><strong>${esc(e.name)}</strong></td><td>${esc(e.chain_id||'—')}</td><td>${esc(e.token_symbol||'—')}</td><td>${m?money(m.metric_value):'—'}</td><td>${m?date(m.observed_at):'—'}</td></tr>`;});
+const pq=($('project-search').value||'').toLowerCase();
+const pSorted=projects.filter(p=>[p.name,p.sector,p.project_stage,p.status].join(' ').toLowerCase().includes(pq));
+showRows('project-rows',pSorted,6,p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sector||'—')}</td><td>${esc(p.project_stage||'—')}</td><td>${esc(p.status||'—')}</td><td>${esc(p.risk_level||'—')}</td><td>${esc(p.confidence_level||'—')}</td></tr>`);
+}
+async function load(){
+$('connection').textContent='Loading verified database records…';$('health-dot').style.background='var(--amber)';
+try{
+const results=await Promise.all([
+db.from('tokens').select('id,name,symbol,blockchain,coingecko_id').limit(1000),
+db.from('ecosystems').select('id,name,chain_id,token_symbol,gecko_id').limit(1000),
+db.from('token_market_snapshots').select('token_id,price_usd,market_cap_usd,volume_24h_usd,price_change_24h_percent,observed_at').order('observed_at',{ascending:false}).limit(1500),
+db.from('ecosystem_metrics_snapshots').select('ecosystem_id,metric_name,metric_value,metric_unit,observed_at').eq('metric_name','total_value_locked').order('observed_at',{ascending:false}).limit(4000),
+db.from('projects').select('id,name,sector,project_stage,status,risk_level,confidence_level').order('name').limit(500)
+]);
+const names=['tokens','ecosystems','token_market_snapshots','ecosystem_metrics_snapshots','projects'];
+for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(names[i]+': '+results[i].error.message);}
+[tokens,ecosystems,snapshots,metrics,projects]=results.map(r=>r.data||[]);
+render();$('connection').textContent='Connected · live Supabase data';$('health-dot').style.background='var(--teal)';$('last-updated').textContent='Updated '+new Date().toLocaleString();
+}catch(e){$('connection').textContent='Data connection issue';$('health-dot').style.background='var(--red)';$('overview-rows').innerHTML=`<tr><td colspan="6" class="empty error">${esc(e.message)}</td></tr>`;console.error(e);}
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));$('page-title').textContent=({overview:'Market overview',markets:'Token markets',ecosystems:'Ecosystem intelligence',projects:'Project intelligence'})[b.dataset.view];$('page-sub').textContent=({overview:'A live view of NEXORA’s connected public datasets.',markets:'Historical observations from the connected market provider.',ecosystems:'TVL observations and chain metadata, with gaps shown explicitly.',projects:'Research records currently present in the database.'})[b.dataset.view];}));
+['market-search','ecosystem-search','project-search'].forEach(id=>$(id).addEventListener('input',render));
+$('refresh').addEventListener('click',load);load();
+</script>
+</body></html>
