@@ -408,6 +408,38 @@ function githubTasks() {
   }));
 }
 
+// Curated upstream release feeds provide timestamped development evidence.
+// A release is a project-activity lead, never proof of security or legitimacy.
+function githubReleaseTasks() {
+  const repositories = [
+    "ethereum/go-ethereum", "bitcoin/bitcoin", "solana-labs/solana",
+    "ethereum-optimism/optimism", "OffchainLabs/nitro", "paradigmxyz/reth",
+    "foundry-rs/foundry", "cosmos/gaia",
+  ];
+  return repositories.map((repository) => ({
+    endpoint: `https://api.github.com/repos/${repository}/releases?per_page=10`,
+    recordType: "github_release",
+    map: (data: any) => {
+      if (!Array.isArray(data)) throw new Error(`GitHub releases response was not an array for ${repository}`);
+      return data.flatMap((release: any) => {
+        const tag = text(release.tag_name);
+        const url = text(release.html_url);
+        if (!tag || !url || release.draft || release.prerelease) return [];
+        const id = `${repository.toLowerCase()}:${tag.toLowerCase()}`;
+        return [toCandidate("github_release", id, url, release, {
+          repository, tag_name: tag, name: text(release.name) || tag,
+          published_at: text(release.published_at) || null,
+          target_commitish: text(release.target_commitish) || null,
+          author: text(release.author?.login) || null,
+          body_excerpt: text(release.body).slice(0, 4000),
+          prerelease: Boolean(release.prerelease), draft: Boolean(release.draft),
+          evidence_note: "Upstream software release; does not establish audit status, security, token launch or project legitimacy.",
+        })];
+      });
+    },
+  }));
+}
+
 function dexScreenerTasks() {
   const endpoints = [
     ["https://api.dexscreener.com/token-profiles/latest/v1", "dex_token_profile"],
@@ -580,7 +612,7 @@ Deno.serve(async (req: Request) => {
       { slug: "defillama", tasks: defillamaTasks() },
       { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
       { slug: "alternative-me", tasks: alternativeMeTasks() },
-      { slug: "github", tasks: githubTasks(), headers: githubToken ? { Authorization: `Bearer ${githubToken}` } : {} },
+      { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks()], headers: githubToken ? { Authorization: `Bearer ${githubToken}` } : {} },
     ];
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
     if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") jobs.push({ slug: "geckoterminal", tasks: geckoTerminalTasks(), activate: true });
