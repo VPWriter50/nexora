@@ -107,3 +107,8 @@ The chain registry collector separates records marked `testnet=true` into `evm_t
 ### Intelligence alert severity filters
 
 For `intelligence_update` rules, `minimum_severity` accepts `low`, `moderate` (or `medium`), `high`, or `critical`. An invalid configured threshold is skipped and reported as an evaluation error; it is never interpreted as a permissive threshold. When a threshold is configured, missing or unrecognized source severity does not satisfy it. Severity remains source-provided metadata, not an independent NEXORA risk rating.
+
+
+### Candidate acceptance and primary-source evidence
+
+The ingestion review desk requires an analyst note and an HTTPS primary-source evidence URL before a candidate can be marked accepted. The discovered source URL remains separate from the corroborating evidence URL. The proposed ingestion migration adds `verification_evidence_url` with an HTTPS constraint and a verification query for accepted records missing evidence. This is a guardrail, not an automated truth check: analysts must ensure the evidence is official, relevant, current and actually supports the claim. Do not apply the proposed migration to production without backup rehearsal and explicit approval.
