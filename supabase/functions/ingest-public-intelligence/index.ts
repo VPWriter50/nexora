@@ -481,21 +481,24 @@ Deno.serve(async (req: Request) => {
     const { data: registered, error } = await supabase.from("data_providers")
       .select("id,slug").in("slug", providers.map((p) => p.slug));
     if (error) throw new Error(`Provider registry lookup failed: ${error.message}`);
-    const ids = new Map<string, string>((registered ?? []).map((p: any): [string, string] => [p.slug, p.id]));
+    const providerIdFor = (slug: string): string => {
+      const row = (registered ?? []).find((p: any) => p.slug === slug);
+      return typeof row?.id === "string" ? row.id : "";
+    };
 
-    const defillamaId = ids.get("defillama");
+    const defillamaId = providerIdFor("defillama");
     if (defillamaId) {
       try { results.push(await runProvider(supabase, defillamaId, "defillama", defillamaTasks())); }
       catch (e) { fatalErrors.push(`defillama: ${e instanceof Error ? e.message : "unknown error"}`); }
     } else fatalErrors.push("DefiLlama provider is not registered.");
 
-    const sentimentId = ids.get("alternative-me");
+    const sentimentId = providerIdFor("alternative-me");
     if (sentimentId) {
       try { results.push(await runProvider(supabase, sentimentId, "alternative-me", alternativeMeTasks())); }
       catch (e) { fatalErrors.push(`alternative-me: ${e instanceof Error ? e.message : "unknown error"}`); }
     } else fatalErrors.push("Alternative.me provider is not registered.");
 
-    const githubId = ids.get("github");
+    const githubId = providerIdFor("github");
     if (githubId) {
       try {
         const headers = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
@@ -504,7 +507,7 @@ Deno.serve(async (req: Request) => {
     } else fatalErrors.push("GitHub provider is not registered.");
 
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
-      const dexId = ids.get("dexscreener");
+      const dexId = providerIdFor("dexscreener");
       if (dexId) {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "dexscreener");
         try { results.push(await runProvider(supabase, dexId, "dexscreener", dexScreenerTasks())); }
@@ -513,7 +516,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") {
-      const geckoId = ids.get("geckoterminal");
+      const geckoId = providerIdFor("geckoterminal");
       if (geckoId) {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "geckoterminal");
         try { results.push(await runProvider(supabase, geckoId, "geckoterminal", geckoTerminalTasks())); }
@@ -522,7 +525,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") {
-      const mempoolId = ids.get("mempool-space");
+      const mempoolId = providerIdFor("mempool-space");
       if (mempoolId) {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "mempool-space");
         try { results.push(await runProvider(supabase, mempoolId, "mempool-space", mempoolTasks())); }
@@ -531,7 +534,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (Deno.env.get("ENABLE_BINANCE_MARKET_DISCOVERY") === "true") {
-      const binanceId = ids.get("binance-public");
+      const binanceId = providerIdFor("binance-public");
       if (binanceId) {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "binance-public");
         try { results.push(await runProvider(supabase, binanceId, "binance-public", binanceTasks())); }
@@ -540,7 +543,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (Deno.env.get("ENABLE_KRAKEN_MARKET_DISCOVERY") === "true") {
-      const krakenId = ids.get("kraken-public");
+      const krakenId = providerIdFor("kraken-public");
       if (krakenId) {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "kraken-public");
         try { results.push(await runProvider(supabase, krakenId, "kraken-public", krakenTasks())); }
