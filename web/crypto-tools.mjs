@@ -45,8 +45,7 @@ let toolsData = [
 {name:'Messari',kind:'Crypto research platform',category:'Research',icon:'📚',description:'Digital-asset research, project profiles and market intelligence; some features require a subscription.',custody:'Read-only research',network:'Multi-ecosystem',url:'https://messari.io/',tags:'research reports token projects'},
 {name:'CoinMarketCap',kind:'Crypto market data',category:'Analytics',icon:'📈',description:'Market listings, asset profiles, rankings and crypto market reference data.',custody:'Read-only data',network:'Market coverage varies',url:'https://coinmarketcap.com/',tags:'market data prices rankings'},
 {name:'CryptoQuant',kind:'On-chain market analytics',category:'Analytics',icon:'🔬',description:'On-chain and exchange-flow analytics with feature availability depending on plan.',custody:'Read-only analytics',network:'Supported assets and chains',url:'https://cryptoquant.com/',tags:'onchain analytics exchange flows research'}
-]; 
-const curatedToolsData = toolsData.map(tool => ({...tool}));
+];
 // Catalogue metadata describes the directory record, not a fresh audit of each provider.
 const CATALOGUE_REVIEW_DATE='2026-12-02';
 for (const tool of toolsData) {
@@ -56,6 +55,7 @@ for (const tool of toolsData) {
  tool.catalogueReviewedAt=CATALOGUE_REVIEW_DATE;
  tool.regionalAvailability='Not assessed — check provider';
 }
+const curatedToolsData = toolsData.map(tool => ({...tool}));
 
 const categories=['All','Exchange','DEX','Wallet','Analytics','Explorer','Security','Infrastructure','Bridge','Converter','Portfolio','Staking','Developer','Tax','NFT','Governance','Research'];
 const $=id=>document.getElementById(id);
