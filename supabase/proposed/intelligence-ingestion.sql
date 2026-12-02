@@ -79,6 +79,35 @@ on conflict (slug) do nothing;
 
 commit;
 
+-- Publicly displayable Alternative.me sentiment is materialized separately
+-- from the staff-only candidate inbox so the dashboard does not call the provider
+-- on every visitor page load.
+create table if not exists public.market_sentiment_snapshots (
+  id uuid primary key default gen_random_uuid(),
+  provider_id uuid not null references public.data_providers(id) on delete restrict,
+  sentiment_index smallint not null check (sentiment_index between 0 and 100),
+  classification text not null,
+  observed_at timestamptz not null,
+  source_url text not null,
+  attribution text not null default 'Data from alternative.me',
+  raw_payload jsonb,
+  collected_at timestamptz not null default now(),
+  constraint market_sentiment_provider_observation_unique unique (provider_id, observed_at)
+);
+
+create index if not exists market_sentiment_observed_idx
+  on public.market_sentiment_snapshots(observed_at desc);
+
+alter table public.market_sentiment_snapshots enable row level security;
+drop policy if exists "Public read market sentiment" on public.market_sentiment_snapshots;
+create policy "Public read market sentiment"
+  on public.market_sentiment_snapshots for select to anon, authenticated
+  using (true);
+
+revoke insert, update, delete on public.market_sentiment_snapshots from anon, authenticated;
+grant select on public.market_sentiment_snapshots to anon, authenticated;
+grant select, insert, update on public.market_sentiment_snapshots to service_role;
+
 -- Verification: natural-key duplicates must be zero; RLS must remain enabled.
 select count(*) as duplicate_run_record_groups
 from (
@@ -96,7 +125,7 @@ select
   has_table_privilege('authenticated', c.oid, 'select') as authenticated_can_select
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
-where n.nspname='public' and c.relname='ingestion_records';
+where n.nspname='public' and c.relname in ('ingestion_records','market_sentiment_snapshots');
 
 select slug, name, access_type, is_active, attribution_required
 from public.data_providers
