@@ -135,7 +135,8 @@ assert.deepEqual(await getJson('https://example.test/data.json', {}, jsonFetcher
 const rssFixture = `<?xml version="1.0"?><rss version="2.0"><channel><item><title><![CDATA[Research &amp; Development]]></title><guid>ef:post:1</guid><link>https://blog.ethereum.org/2026/12/example</link><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;A &amp; B&lt;/p&gt;</description></item><item><title>External impostor</title><guid>bad</guid><link>https://evil.example/post</link></item><item><title>Insecure link</title><link>http://blog.ethereum.org/post</link></item></channel></rss>`;
 const rssItems = parseEthereumFoundationFeed(rssFixture);
 assert.equal(rssItems.length, 1, 'RSS parser must reject non-HTTPS and off-domain links');
-assert.equal(rssItems[0].external_record_id, 'ef:post:1');
+assert.equal(rssItems[0].external_record_id, 'all:ef:post:1');
+assert.equal(rssItems[0].normalized_payload.source_record_id, 'ef:post:1');
 assert.equal(rssItems[0].source_url, 'https://blog.ethereum.org/2026/12/example');
 assert.equal(rssItems[0].normalized_payload.title, 'Research & Development');
 assert.equal(rssItems[0].normalized_payload.summary, 'A & B');
@@ -143,9 +144,13 @@ assert.equal(rssItems[0].normalized_payload.publisher, 'Ethereum Foundation');
 assert.equal(rssItems[0].normalized_payload.feed_category, 'all');
 assert.equal(rssItems[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/feed.xml');
 const protocolItems = parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/protocol/feed.xml', 'protocol');
+assert.equal(protocolItems[0].external_record_id, 'protocol:ef:post:1');
+assert.equal(protocolItems[0].normalized_payload.source_record_id, 'ef:post:1');
 assert.equal(protocolItems[0].normalized_payload.feed_category, 'protocol');
 assert.equal(protocolItems[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/protocol/feed.xml');
-assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://attacker.example/feed.xml', 'protocol'), /approved HTTPS host/);
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://attacker.example/feed.xml', 'protocol'), /not approved/);
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/feed.xml?redirect=1', 'all'), /not approved/);
+assert.throws(() => parseEthereumFoundationFeed(rssFixture, 'https://blog.ethereum.org/en/feed.xml', 'unreviewed'), /not approved/);
 
 const atomFixture = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom announcement</title><id>https://blog.ethereum.org/atom-entry</id><link rel="self" href="https://blog.ethereum.org/self"/><link rel="alternate" href="https://blog.ethereum.org/atom-entry"/><updated>2026-12-01T12:00:00Z</updated><summary>Atom summary</summary></entry></feed>`;
 const atomItems = parseEthereumFoundationFeed(atomFixture);
