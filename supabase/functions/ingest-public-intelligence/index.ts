@@ -36,6 +36,61 @@ function hasServiceRoleClaim(req: Request): boolean {
   }
 }
 
+async function getText(url: string, headers: Record<string, string> = {}): Promise<string> {
+  const response = await fetch(url, {
+    headers: { "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml", "User-Agent": "NEXORA-Research-Platform/1.0", ...headers },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error("HTTP " + response.status + " from " + new URL(url).host);
+  return await response.text();
+}
+
+function decodeXml(value: string): string {
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+}
+
+function xmlTag(block: string, tag: string): string {
+  const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + tag + "\\\\b[^>]*>([\\\\s\\\\S]*?)<\\\\/(?:[\\\\w.-]+:)?" + tag + "\\\\s*>", "i");
+  const match = block.match(pattern);
+  return match ? decodeXml(match[1].trim()) : "";
+}
+
+function ethereumFoundationFeedTasks() {
+  return [{
+    endpoint: "https://blog.ethereum.org/en/feed.xml",
+    recordType: "official_project_announcement",
+    map: (xml: string) => {
+      if (typeof xml !== "string" || !/<(?:rss|feed)\b/i.test(xml)) throw new Error("Ethereum Foundation feed was not recognised as RSS/Atom XML");
+      const blocks = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => m[2]);
+      if (!blocks.length) throw new Error("Ethereum Foundation feed contained no item/entry records");
+      return blocks.flatMap((block) => {
+        const title = xmlTag(block, "title").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+        const guid = xmlTag(block, "guid") || xmlTag(block, "id");
+        const linkText = xmlTag(block, "link");
+        const linkAttr = block.match(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\/?\s*>/i)?.[1] ?? "";
+        const link = (linkText || linkAttr || guid).trim();
+        if (!title || !link) return [];
+        let safeUrl: URL;
+        try { safeUrl = new URL(link, "https://blog.ethereum.org/"); } catch { return []; }
+        if (safeUrl.protocol !== "https:" || safeUrl.hostname !== "blog.ethereum.org") return [];
+        const published = xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated");
+        const description = xmlTag(block, "description") || xmlTag(block, "summary") || xmlTag(block, "content");
+        const externalId = guid || safeUrl.toString();
+        return [toCandidate("official_project_announcement", externalId, safeUrl.toString(), block, {
+          publisher: "Ethereum Foundation", title, published_at: published || null,
+          summary: description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 3000),
+          source_feed: "https://blog.ethereum.org/en/feed.xml",
+          evidence_note: "Official foundation publication; classify the announcement manually before treating it as a testnet, grant, funding, launch or security event.",
+        })];
+      });
+    },
+  }];
+}
+
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -575,6 +630,7 @@ Deno.serve(async (req: Request) => {
     { slug: "defillama", name: "DefiLlama", provider_type: "DeFi protocol and ecosystem discovery", website_url: "https://defillama.com/", api_documentation_url: "https://api-docs.defillama.com/", access_type: "public_no_key", is_active: true, attribution_required: false, notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
     { slug: "github", name: "GitHub", provider_type: "Public repository and developer discovery", website_url: "https://github.com/", api_documentation_url: "https://docs.github.com/en/rest/search/search", access_type: "public_api", is_active: true, attribution_required: false, notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
     { slug: "alternative-me", name: "Alternative.me", provider_type: "Crypto market sentiment", website_url: "https://alternative.me/crypto/fear-and-greed-index/", api_documentation_url: "https://alternative.me/crypto/api/", access_type: "public_no_key_commercial_with_attribution", is_active: true, attribution_required: true, notes: "Commercial use allowed when source attribution is shown next to the data. Attribute as Data from alternative.me." },
+    { slug: "ethereum-foundation-blog", name: "Ethereum Foundation Blog", provider_type: "Official protocol research and ecosystem announcements", website_url: "https://blog.ethereum.org/", api_documentation_url: "https://blog.ethereum.org/en/feed.xml", access_type: "public_rss_primary_source_terms_review", is_active: true, attribution_required: true, notes: "Official RSS feed. Candidate announcements only; review source terms, classify each event and verify material claims before publication." },
     { slug: "ethereum-chain-registry", name: "Ethereum Chain Registry", provider_type: "EVM chain metadata and RPC/explorer directory", website_url: "https://chainid.network/", api_documentation_url: "https://github.com/ethereum-lists/chains", access_type: "public_static_mit", is_active: true, attribution_required: true, notes: "Open chain metadata registry under MIT licence. Preserve licence notice. RPC endpoints are stored as unverified references and must not be auto-trusted." },
   ];
   if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
@@ -614,6 +670,7 @@ Deno.serve(async (req: Request) => {
       { slug: "defillama", tasks: defillamaTasks() },
       { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
       { slug: "alternative-me", tasks: alternativeMeTasks() },
+      { slug: "ethereum-foundation-blog", tasks: ethereumFoundationFeedTasks() },
       { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks()], headers: githubToken ? { Authorization: `Bearer ${githubToken}` } : {} },
     ];
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
