@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
+import { parseSolidityVersionBugIndex } from '../supabase/functions/ingest-public-intelligence/solidity-version-index.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
@@ -202,6 +203,26 @@ assert.equal(solidityBugRecords[2].source_url, "https://docs.soliditylang.org/en
 assert.throws(() => parseSolidityKnownBugs({}, "https://raw.githubusercontent.com/attacker/solidity/develop/docs/bugs.json"), /non-empty array/);
 assert.throws(() => parseSolidityKnownBugs(solidityBugFixture, "https://raw.githubusercontent.com/attacker/solidity/develop/docs/bugs.json"), /not approved/);
 assert.throws(() => parseSolidityKnownBugs(Array.from({ length: 501 }, () => solidityBugFixture[0])), /500-entry/);
+
+
+const solidityVersionFixture = {
+  "0.8.39": { released: "2025-08-05", bugs: ["StorageCopyCorruption", "MemoryArrayBug", "StorageCopyCorruption"] },
+  "0.8.38": { released: "2025-07-01", bugs: ["MemoryArrayBug"] },
+  "not-a-version": { released: "2025-01-01", bugs: ["Ignored"] },
+  "0.8.37": { released: "bad-date", bugs: ["GoodName", "../unsafe", "bad name"] },
+  "0.8.36": { released: "2025-06-01", bugs: [] }
+};
+const solidityVersionRecords = parseSolidityVersionBugIndex(solidityVersionFixture);
+assert.equal(solidityVersionRecords.length, 3, "Solidity version index must retain only valid version entries with known bug names");
+assert.equal(solidityVersionRecords[0].external_record_id, "solc-version:0.8.39");
+assert.equal(solidityVersionRecords[0].normalized_payload.known_bug_count, 2, "Duplicate bug names must be removed");
+assert.deepEqual(solidityVersionRecords[0].normalized_payload.known_bug_names, ["StorageCopyCorruption", "MemoryArrayBug"]);
+assert.equal(solidityVersionRecords[0].normalized_payload.release_date, "2025-08-05");
+assert.equal(solidityVersionRecords[2].normalized_payload.release_date, null, "Invalid release dates must not be trusted");
+assert.equal(solidityVersionRecords[2].normalized_payload.known_bug_names.includes("../unsafe"), false);
+assert.throws(() => parseSolidityVersionBugIndex([], "https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs_by_version.json"), /not an object/);
+assert.throws(() => parseSolidityVersionBugIndex(solidityVersionFixture, "https://raw.githubusercontent.com/attacker/solidity/develop/docs/bugs_by_version.json"), /not approved/);
+assert.throws(() => parseSolidityVersionBugIndex(Object.fromEntries(Array.from({ length: 251 }, (_, i) => [`0.1.${i}`, { bugs: ["KnownBug"] }])), "https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs_by_version.json"), /250-version/);
 
 const invalidCodePointFixture = `<rss><channel><item><title>Bad scalar &#x110000; handled safely</title><link>https://blog.ethereum.org/safe</link></item></channel></rss>`;
 const safeScalarItems = parseEthereumFoundationFeed(invalidCodePointFixture);
