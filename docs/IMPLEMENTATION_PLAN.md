@@ -46,7 +46,8 @@
 - Optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are implemented behind disabled-by-default flags pending terms review.
 - A run-scoped unique key and staff-only ingestion review access are proposed in SQL; the migrations remain unapplied.
 - CI now runs browser smoke checks and Deno type-checks for the Edge Function sources. The Ethereum Foundation RSS/Atom parser has executable regression fixtures for malformed feeds, external/HTTP URLs, credential URLs, invalid Unicode, DTD declarations and size limits.
-- Provider transport now enforces 2 MiB text and 12 MiB JSON response limits, retries transient HTTP failures, defers when Retry-After exceeds five seconds, and limits each provider's endpoint concurrency to four.
+- Provider transport now enforces 2 MiB text and 12 MiB JSON response limits, retries transient HTTP failures, defers when Retry-After exceeds five seconds, limits each provider's endpoint concurrency to four, and rejects non-HTTPS or credential-bearing evidence URLs.
+- GitHub lead discovery now also searches public repositories for blockchain grants, Web3 ecosystem grants, accelerators and hackathons. These remain unverified leads, not confirmed opportunities.
 - The latest transport/concurrency changes are committed on the feature branch; the full CI result for the newest head is still pending. Production deployment and full authenticated runtime validation remain separate steps.
 
 ## Acceptance criteria
