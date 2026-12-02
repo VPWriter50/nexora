@@ -39,7 +39,7 @@ These schedules were observed in the live Supabase project. Confirm status and r
 
 ## New multi-source collector (branch only)
 
-`ingest-public-intelligence` is implemented in the feature branch but is **not deployed**. It currently collects candidate records from DefiLlama, Alternative.me and GitHub. DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are feature-flagged and disabled by default pending provider terms/usage review.
+`ingest-public-intelligence` is implemented in the feature branch but is **not deployed**. It currently collects candidate records from DefiLlama, Alternative.me and GitHub. The Alternative.me daily observation is also upserted into `market_sentiment_snapshots` for cached public dashboard display with adjacent attribution. DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are feature-flagged and disabled by default pending provider terms/usage review.
 
 When separately approved and deployed:
 - Start with one manual run using the verified service-role scheduler JWT.
