@@ -16,8 +16,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import { normalizeSourcifyContractResponse } from './sourcify-contract.mjs';
 import { analyzeProxySignals, EIP1967_SLOTS } from './proxy-intelligence.mjs';
 import { assessSolidityCompilerExposure } from './solidity-exposure.mjs';
-import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
-import { parseSolidityVersionBugIndex } from '../supabase/functions/ingest-public-intelligence/solidity-version-index.mjs';
+import { parseSolidityKnownBugs, parseSolidityVersionBugIndex } from './solidity-catalogue.mjs';
 const SUPABASE_URL='https://vbsfwjrezueougnjbtfe.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -111,9 +110,8 @@ $('run').addEventListener('click',async()=>{
     ]);
     if(!bugsResponse.ok||!indexResponse.ok) throw new Error('Official catalogue request failed');
     const [bugsJson,indexJson]=await Promise.all([bugsResponse.json(),indexResponse.json()]);
-    const bugs=parseSolidityKnownBugs(bugsJson).map(x=>({...x.normalized_payload,name:x.normalized_payload.bug_name,uid:x.normalized_payload.vulnerability_id,introduced:x.normalized_payload.introduced_version,fixed:x.normalized_payload.fixed_version,link:x.normalized_payload.source_link,conditions:x.normalized_payload.conditions,severity:x.normalized_payload.severity}));
-    const parsedIndex=parseSolidityVersionBugIndex(indexJson);
-    const versionIndex=Object.fromEntries(parsedIndex.map(x=>[x.normalized_payload.compiler_version,{bugs:x.normalized_payload.known_bug_names}]));
+    const bugs=parseSolidityKnownBugs(bugsJson);
+    const versionIndex=parseSolidityVersionBugIndex(indexJson);
     assessment=assessSolidityCompilerExposure({metadata,bugs,versionIndex});
    }catch(e){console.warn('Compiler catalogue unavailable',e);}
   }
