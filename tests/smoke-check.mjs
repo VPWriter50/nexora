@@ -68,7 +68,7 @@ for (const path of [
 for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', 'Accept for enrichment', 'No public record was created']) assert.ok(ingestionDesk.includes(token), `Missing ingestion review capability: ${token}`);
 
 const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
-const providerBlock = ingestion.slice(ingestion.indexOf('const providers = ['), ingestion.indexOf('\\n\\n  try {', ingestion.indexOf('const providers = [')));
+const providerBlock = ingestion.slice(ingestion.indexOf('const providers = ['), ingestion.indexOf('  try {', ingestion.indexOf('const providers = [')));
 for (const column of ['provider_type:', 'website_url:', 'api_documentation_url:', 'access_type:', 'attribution_required:'])
   assert.ok(providerBlock.includes(column), `Provider upsert must match the live data_providers schema: ${column}`);
 
