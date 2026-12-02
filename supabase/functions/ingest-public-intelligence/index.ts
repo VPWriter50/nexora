@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { parseEthereumFoundationFeed } from "./rss-parser.js";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
@@ -45,49 +46,13 @@ async function getText(url: string, headers: Record<string, string> = {}): Promi
   return await response.text();
 }
 
-function decodeXml(value: string): string {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'");
-}
-
-function xmlTag(block: string, tag: string): string {
-  const pattern = new RegExp("<(?:[\\w.-]+:)?" + tag + "\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + tag + "\\s*>", "i");
-  const match = block.match(pattern);
-  return match ? decodeXml(match[1].trim()) : "";
-}
-
 function ethereumFoundationFeedTasks() {
   return [{
     endpoint: "https://blog.ethereum.org/en/feed.xml",
     recordType: "official_project_announcement",
-    map: (xml: string) => {
-      if (typeof xml !== "string" || !/<(?:rss|feed)\b/i.test(xml)) throw new Error("Ethereum Foundation feed was not recognised as RSS/Atom XML");
-      const blocks = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => m[2]);
-      if (!blocks.length) throw new Error("Ethereum Foundation feed contained no item/entry records");
-      return blocks.flatMap((block) => {
-        const title = xmlTag(block, "title").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-        const guid = xmlTag(block, "guid") || xmlTag(block, "id");
-        const linkText = xmlTag(block, "link");
-        const linkAttr = block.match(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\/?\s*>/i)?.[1] ?? "";
-        const link = (linkText || linkAttr || guid).trim();
-        if (!title || !link) return [];
-        let safeUrl: URL;
-        try { safeUrl = new URL(link, "https://blog.ethereum.org/"); } catch { return []; }
-        if (safeUrl.protocol !== "https:" || safeUrl.hostname !== "blog.ethereum.org") return [];
-        const published = xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated");
-        const description = xmlTag(block, "description") || xmlTag(block, "summary") || xmlTag(block, "content");
-        const externalId = guid || safeUrl.toString();
-        return [toCandidate("official_project_announcement", externalId, safeUrl.toString(), block, {
-          publisher: "Ethereum Foundation", title, published_at: published || null,
-          summary: description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 3000),
-          source_feed: "https://blog.ethereum.org/en/feed.xml",
-          evidence_note: "Official foundation publication; classify the announcement manually before treating it as a testnet, grant, funding, launch or security event.",
-        })];
-      });
-    },
+    map: (xml: string) => parseEthereumFoundationFeed(xml).map((item) =>
+      toCandidate("official_project_announcement", item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
+    ),
   }];
 }
 
