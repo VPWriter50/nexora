@@ -13,6 +13,8 @@ const research = readFileSync(new URL('../web/research.html', import.meta.url), 
 const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url), 'utf8');
 const workspace = readFileSync(new URL('../web/watchlists.html', import.meta.url), 'utf8');
 const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.url), 'utf8');
+const contractDesk = readFileSync(new URL('../web/contracts.html', import.meta.url), 'utf8');
+const contractLookupWorker = readFileSync(new URL('../supabase/functions/lookup-verified-contract/index.ts', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 const alertSql = readFileSync(new URL('../supabase/proposed/alert-notifications.sql', import.meta.url), 'utf8');
 const alertWorker = readFileSync(new URL('../supabase/functions/evaluate-alerts/index.ts', import.meta.url), 'utf8');
@@ -412,3 +414,19 @@ for (const invalid of [
   'https://intranet/advisory', 'not a URL'
 ]) assert.equal(normalizePrimaryEvidenceUrl(invalid), null, `Evidence helper must reject unsafe URL: ${invalid}`);
 assert.ok(ingestionDesk.includes("import {normalizePrimaryEvidenceUrl} from './evidence-url.mjs'"), 'Review desk must use the tested evidence URL validator');
+
+
+assert.ok(contractDesk.includes("lookup-verified-contract"), 'Contract desk must invoke the authenticated on-demand lookup function');
+assert.ok(contractDesk.includes("normalizeSourcifyContractResponse"), 'Contract desk must validate Sourcify contract identity');
+assert.ok(contractDesk.includes("assessSolidityCompilerExposure"), 'Contract desk must run compiler-bug screening');
+assert.ok(contractDesk.includes("signInWithOtp"), 'Contract lookup must require analyst sign-in');
+assert.ok(contractDesk.includes("one EVM chain ID and contract address"), 'Contract desk must describe single-contract lookup scope');
+assert.ok(contractLookupWorker.includes("supabase.auth.getUser(token)"), 'Lookup function must validate a signed-in user');
+assert.ok(contractLookupWorker.includes("RATE_LIMIT = 8"), 'Lookup function must enforce a per-user request ceiling');
+assert.ok(contractLookupWorker.includes("CACHE_TTL_MS = 6 * 60 * 60 * 1000"), 'Lookup function must cache repeated contract requests in the edge runtime');
+assert.ok(contractLookupWorker.includes("User-Agent"), 'Sourcify requests must identify the NEXORA client');
+assert.ok(contractLookupWorker.includes("Retry-After"), 'Upstream rate limits must be propagated to the client');
+assert.ok(contractLookupWorker.includes('url.searchParams.set("fields", FIELDS)'), 'Lookup must request only the required Sourcify fields');
+assert.ok(!contractLookupWorker.includes("/v2/contracts/"), 'Lookup function must not crawl the Sourcify bulk contract endpoint');
+assert.ok(contractLookupWorker.includes("response identity did not match"), 'Lookup function must validate upstream contract identity');
+assert.ok(f.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8').includes('./contracts.html'), 'Main dashboard must link to contract intelligence');
