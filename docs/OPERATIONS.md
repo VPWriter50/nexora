@@ -65,3 +65,28 @@ The Ethereum Foundation feed adapter delegates parsing to
 - treats all parsed entries as candidate announcements requiring human classification.
 
 Regression fixtures for RSS, Atom, external-host rejection, insecure links, empty feeds, DTD/entity declarations and oversized feeds run through `tests/smoke-check.mjs`. These are parser regression tests, not a substitute for checking the live feed, source terms or a deployed Edge Function.
+
+
+## In-app alert evaluator (branch only)
+
+`evaluate-alerts` is implemented but is **not deployed or scheduled**. It requires the proposed
+`alert_notifications` table, created by `supabase/proposed/alert-notifications.sql` after
+`user-workspace.sql`. Rehearse both migrations on a restored backup before any production use.
+
+Supported rules:
+- `price_threshold`: filters must include `token_id`, `direction` (`above` or `below`),
+  and numeric `threshold_usd`. The evaluator checks the latest non-null price snapshot.
+- `token_unlock`: optional `token_id`; `days_ahead` defaults to 7 and is clamped to 1–90.
+  Only unlock rows whose `verification_status` is exactly `verified` can notify.
+
+Other saved rule types are skipped. Notifications are private under RLS and idempotent per
+rule/event. A price threshold creates one notification for that rule/threshold; it does not
+re-arm after the price later crosses back. Unlock notifications are unique per unlock row and
+rule. The evaluator uses only a service-role JWT and must be called server-to-server; never
+place the service-role key in browser code. There is no email or push delivery.
+
+After separately approved deployment and SQL rehearsal, manually invoke the evaluator first,
+inspect its `rules_evaluated`, `notifications_inserted`, `rules_skipped` and `errors`
+response, and verify the authenticated inbox can read and mark notifications as read. Add a
+schedule only after this manual check; do not assume the evaluator is running merely because
+rules are saved.
