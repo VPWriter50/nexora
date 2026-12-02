@@ -223,6 +223,50 @@ function geckoTerminalTasks() {
   }];
 }
 
+function binanceTasks() {
+  return [{
+    endpoint: "https://data-api.binance.vision/api/v3/ticker/24hr",
+    recordType: "binance_spot_ticker",
+    map: (data: any) => {
+      if (!Array.isArray(data)) throw new Error("Binance 24-hour ticker response was not an array");
+      return data.flatMap((x: any) => {
+        const symbol = text(x.symbol);
+        if (!symbol) return [];
+        return [toCandidate("binance_spot_ticker", symbol, `https://www.binance.com/en/trade/${encodeURIComponent(symbol)}`, x, {
+          symbol, last_price: numberOrNull(x.lastPrice),
+          price_change_percent_24h: numberOrNull(x.priceChangePercent),
+          base_volume_24h: numberOrNull(x.volume),
+          quote_volume_24h: numberOrNull(x.quoteVolume),
+          high_24h: numberOrNull(x.highPrice), low_24h: numberOrNull(x.lowPrice),
+          trade_count_24h: numberOrNull(x.count), weighted_average_price: numberOrNull(x.weightedAvgPrice),
+        })];
+      });
+    },
+  }];
+}
+
+function krakenTasks() {
+  return [{
+    endpoint: "https://api.kraken.com/0/public/Ticker",
+    recordType: "kraken_spot_ticker",
+    map: (data: any) => {
+      if (Array.isArray(data?.error) && data.error.length) throw new Error(`Kraken API error: ${data.error.join(", ")}`);
+      if (!data?.result || typeof data.result !== "object") throw new Error("Kraken ticker response was not recognised");
+      return Object.entries(data.result).flatMap(([pair, x]: [string, any]) => {
+        if (!pair) return [];
+        const arr = (v: unknown) => Array.isArray(v) ? v : [];
+        return [toCandidate("kraken_spot_ticker", pair, "https://www.kraken.com/features/api", x, {
+          pair, ask: numberOrNull(arr(x.a)[0]), bid: numberOrNull(arr(x.b)[0]),
+          last_price: numberOrNull(arr(x.c)[0]), volume_24h: numberOrNull(arr(x.v)[1]),
+          vwap_24h: numberOrNull(arr(x.p)[1]), trades_24h: numberOrNull(arr(x.t)[1]),
+          low_24h: numberOrNull(arr(x.l)[1]), high_24h: numberOrNull(arr(x.h)[1]),
+          open_price: numberOrNull(x.o),
+        })];
+      });
+    },
+  }];
+}
+
 function alternativeMeTasks() {
   return [{
     endpoint: "https://api.alternative.me/fng/?limit=1&format=json",
@@ -422,6 +466,12 @@ Deno.serve(async (req: Request) => {
   if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") {
     providers.push({ slug: "mempool-space", name: "Mempool.space", type: "Bitcoin chain and fee intelligence", website: "https://mempool.space/", docs: "https://mempool.space/docs/api", access: "public_api_terms_review", notes: "Enable only after service usage and attribution terms are reviewed." });
   }
+  if (Deno.env.get("ENABLE_BINANCE_MARKET_DISCOVERY") === "true") {
+    providers.push({ slug: "binance-public", name: "Binance Public Market Data", type: "Centralized exchange spot market data", website: "https://www.binance.com/", docs: "https://developers.binance.com/en/docs/products/spot/rest-api", access: "public_no_key_terms_review", notes: "Market-data-only host; enable only after applicable market-data terms and display rights are reviewed." });
+  }
+  if (Deno.env.get("ENABLE_KRAKEN_MARKET_DISCOVERY") === "true") {
+    providers.push({ slug: "kraken-public", name: "Kraken Public Market Data", type: "Centralized exchange spot market data", website: "https://www.kraken.com/", docs: "https://docs.kraken.com/api/docs/rest-api/get-ticker-information", access: "public_no_key_terms_review", notes: "Public ticker endpoint; enable only after applicable market-data terms and display rights are reviewed." });
+  }
 
   try {
     await supabase.from("data_providers").upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
@@ -474,6 +524,24 @@ Deno.serve(async (req: Request) => {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "mempool-space");
         try { results.push(await runProvider(supabase, mempoolId, "mempool-space", mempoolTasks())); }
         catch (e) { fatalErrors.push(`mempool-space: ${e instanceof Error ? e.message : "unknown error"}`); }
+      }
+    }
+
+    if (Deno.env.get("ENABLE_BINANCE_MARKET_DISCOVERY") === "true") {
+      const binanceId = ids.get("binance-public");
+      if (binanceId) {
+        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "binance-public");
+        try { results.push(await runProvider(supabase, binanceId, "binance-public", binanceTasks())); }
+        catch (e) { fatalErrors.push(`binance-public: ${e instanceof Error ? e.message : "unknown error"}`); }
+      }
+    }
+
+    if (Deno.env.get("ENABLE_KRAKEN_MARKET_DISCOVERY") === "true") {
+      const krakenId = ids.get("kraken-public");
+      if (krakenId) {
+        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "kraken-public");
+        try { results.push(await runProvider(supabase, krakenId, "kraken-public", krakenTasks())); }
+        catch (e) { fatalErrors.push(`kraken-public: ${e instanceof Error ? e.message : "unknown error"}`); }
       }
     }
 
