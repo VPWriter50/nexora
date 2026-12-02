@@ -99,7 +99,7 @@ Deno.serve(async (req: Request) => {
           const amount = asFinite(unlock.unlock_amount);
           const details = [pct === null ? null : `${pct}% of total supply`, amount === null ? null : `${amount} tokens`, asText(unlock.allocation_category) || null].filter(Boolean).join(" · ");
           const { data: insertData, error: insertError } = await db.from("alert_notifications").upsert({
-            user_id: rule.user_id, alert_rule_id: rule.id, event_key,
+            user_id: rule.user_id, alert_rule_id: rule.id, event_key: eventKey,
             title: `${token.name} verified unlock approaching`,
             message: `A verified token unlock is scheduled for ${when}.${details ? " " + details + "." : ""}`,
             payload: { unlock_id: unlock.id, token_id: unlock.token_id, unlock_date: unlock.unlock_date, verification_status: unlock.verification_status },
@@ -116,5 +116,5 @@ Deno.serve(async (req: Request) => {
       errors.push(`${rule.id}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  return jsonResponse({ ok: errors.length === 0, rules_evaluated: evaluated, notifications_inserted_or_already_present: created, rules_skipped: skipped, errors });
+  return jsonResponse({ ok: errors.length === 0, rules_evaluated: evaluated, notifications_inserted: created, rules_skipped: skipped, errors });
 });
