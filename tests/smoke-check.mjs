@@ -534,9 +534,17 @@ assert.ok(sqlAssertions.includes('Anonymous project visibility should contain on
 assert.ok(sqlAssertions.includes('Evidence timestamps were not stamped by database trigger'), 'SQL rehearsal must test provider evidence timestamp enforcement');
 assert.ok(workflow.includes('sql-migration-rehearsal:'), 'CI must execute proposed SQL migrations against disposable PostgreSQL');
 assert.ok(workflow.includes('Verify migration idempotency'), 'CI must verify the complete migration chain can be safely rerun');
-for (const migration of ['security-hardening.sql','research-access.sql','user-workspace.sql','intelligence-ingestion.sql','alert-notifications.sql','provider-intelligence.sql']) {
+for (const migration of ['security-hardening.sql','research-access.sql','user-workspace.sql','intelligence-ingestion.sql','alert-notifications.sql','provider-intelligence.sql','performance-indexes.sql']) {
  assert.ok(workflow.includes(migration), 'SQL rehearsal must include '+migration);
 }
+const performanceSql = readFileSync(new URL('../supabase/proposed/performance-indexes.sql', import.meta.url), 'utf8');
+for (const indexName of [
+  'funding_investors_investor_id_idx','narratives_parent_narrative_id_idx',
+  'project_ecosystems_ecosystem_id_idx','project_founders_founder_id_idx',
+  'project_metrics_snapshots_provider_id_idx','project_metrics_snapshots_token_id_idx',
+  'project_updates_source_id_idx','token_unlocks_source_id_idx'
+]) assert.ok(performanceSql.includes(indexName), 'Performance migration must create '+indexName);
+assert.ok(sqlAssertions.includes('Expected eight foreign-key support indexes'), 'SQL rehearsal must assert the full foreign-key index set');
 const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
 assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
 assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
