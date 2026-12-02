@@ -216,7 +216,7 @@ begin
 end $reviewer$;
 reset role;
 
-do $
+do $nexora_index_assert$
 declare n integer;
 begin
   select count(*) into n
@@ -235,6 +235,6 @@ begin
   if n <> 8 then
     raise exception 'Expected eight foreign-key support indexes, found %', n;
   end if;
-end $;
+end $nexora_index_assert$;
 
 select 'NEXORA SQL migration rehearsal passed' as result;
