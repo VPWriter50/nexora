@@ -45,7 +45,9 @@
 - Alternative.me sentiment is materialized to a separate RLS-protected public snapshot table; the dashboard reads cached snapshots and displays the required adjacent attribution rather than calling the provider on every page view.
 - Optional DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are implemented behind disabled-by-default flags pending terms review.
 - A run-scoped unique key and staff-only ingestion review access are proposed in SQL; the migrations remain unapplied.
-- CI now runs browser smoke checks and Deno type-checks for the Edge Function sources. Production deployment and full authenticated runtime validation remain separate steps.
+- CI now runs browser smoke checks and Deno type-checks for the Edge Function sources. The Ethereum Foundation RSS/Atom parser has executable regression fixtures for malformed feeds, external/HTTP URLs, credential URLs, invalid Unicode, DTD declarations and size limits.
+- Provider transport now enforces 2 MiB text and 12 MiB JSON response limits, retries transient HTTP failures, defers when Retry-After exceeds five seconds, and limits each provider's endpoint concurrency to four.
+- The latest transport/concurrency changes are committed on the feature branch; the full CI result for the newest head is still pending. Production deployment and full authenticated runtime validation remain separate steps.
 
 ## Acceptance criteria
 A workflow is complete only when it can be performed through the UI, persisted to the intended database tables, reloaded in a fresh session, checked against RLS, and verified through logs or audit records. A visual mock or local-only state does not meet this criterion.
