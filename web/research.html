@@ -15,7 +15,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
 const $=id=>document.getElementById(id);let roles=[],projects=[],sources=[];
-const safeUrl=v=>{try{const u=new URL(String(v??''));return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
+const safeUrl=v=>{try{const u=new URL(String(v??''));return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=(f,k)=>f.elements[k]?.value?.trim()||null;
 const say=(m,err=false)=>{$('message').textContent=m;$('message').className=err?'error':'status'};
