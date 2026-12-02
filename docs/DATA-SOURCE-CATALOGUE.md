@@ -138,3 +138,12 @@ The migration seeds no providers and grants no automatic verification. The curre
 `web/provider-review.html` is the authenticated staff interface for the proposed provider intelligence tables. It supports private draft creation, evidence capture, country-scoped status decisions, publication toggles and review-event history. The page checks the existing `nexora_my_roles` RPC and separates analyst/admin write controls from reviewer read-only access. It uses the public publishable key only; authorization remains enforced by Supabase RLS and the proposed database trigger.
 
 The workspace requires the proposed `provider-intelligence.sql` migration and the existing staff-role schema to have been applied in a reviewed environment. It is not expected to function against the current production schema before that migration. No migration was applied and no staff role was assigned as part of this work.
+
+
+## Public provider directory integration
+
+The public Crypto Tools page now attempts to read only `provider_directory` rows where `published = true`. It displays the country-scoped verification status, last review date, regional availability label and provider homepage from each published row. Internal evidence URLs, reviewer identities and review-event notes are not queried by the public page. Unpublished drafts and all evidence/review-history tables remain inaccessible to anonymous users under the proposed RLS policies.
+
+The existing 44-entry manually curated catalogue remains the fallback and is still explicitly labelled not independently verified. When a published database record matches a curated provider name, the published record overrides that card; additional approved providers are appended. If the provider table or its public policy is unavailable, the page reports that it is showing the fallback catalogue instead of failing the entire tools page.
+
+The provider-intelligence proposal also enforces `published = false OR verification_status = 'verified'` as a database constraint and removes authenticated DELETE grants on provider records. This is defense in depth: the public page never writes provider data, and the database rejects attempts to publish unverified records even if the review UI is bypassed. These changes remain proposals and have not been applied to production.
