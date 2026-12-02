@@ -28,7 +28,7 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 
 ## First implementation wave
 
-1. **DefiLlama:** protocol catalogue, chain catalogue, stablecoins, DEX volume, fees and open-interest overview endpoints. The official API documentation says the free hosts require no key. Do not build on deprecated free yield routes. Fundraising raises, hacks/exploits and token-unlock datasets are Pro/API-plan-only, so they are not part of the zero-cost ingestion worker.
+1. **DefiLlama:** protocol catalogue, chain catalogue, stablecoins, DEX and options volume, fees and open-interest overview endpoints. The official API documentation says the free hosts require no key. Do not build on deprecated free yield routes. Fundraising raises, hacks/exploits and token-unlock datasets are Pro/API-plan-only, so they are not part of the zero-cost ingestion worker.
 2. **Alternative.me:** daily Crypto Fear & Greed reading; commercial use requires visible attribution immediately beside the displayed data.
 3. **GitHub:** a small, scheduled set of repository searches for blockchain, DeFi and zero-knowledge projects. Search results are leads, not proof that a repository represents a legitimate operating project.
 4. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
