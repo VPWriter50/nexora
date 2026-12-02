@@ -537,6 +537,7 @@ assert.ok(providerSql.includes('provider_evidence_server_timestamp'), 'Provider 
 
 assert.ok(providerSql.includes('enable row level security'), 'Provider intelligence tables must enable RLS');
 assert.ok(providerSql.includes('published = true'), 'Public provider access must be limited to published records');
+assert.ok(providerSql.includes("last_reviewed_at >= now() - interval '90 days'"), 'Public provider directory must hide expired country reviews');
 assert.ok(providerSql.includes("array['admin','analyst','reviewer']"), 'Evidence access must be role-gated');
 assert.ok(providerSql.includes('grant select, insert on public.provider_review_events'), 'Review history must be append-only for authenticated users');
 
