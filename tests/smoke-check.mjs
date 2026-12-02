@@ -37,7 +37,7 @@ for (const html of [home, research, portfolio, workspace, ingestionDesk]) {
   const end = html.indexOf('</script>', start);
   assert.ok(start >= 0 && end > start, 'Expected module script');
   const moduleSource = html.slice(start + openTag.length, end);
-  const compilable = moduleSource.replace(/import\s+\{\s*createClient\s*\}\s+from\s+['"][^'"]+['"];\s*/, '');
+  const compilable = moduleSource.replace(/^import\s+.*?;\s*/gm, '');
   assert.doesNotThrow(() => new Function(compilable), 'Browser module JavaScript must parse');
 }
 
