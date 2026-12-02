@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><title>NEXORA — Intelligence Operations</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#263852;--text:#e9f0fb;--muted:#92a5bf;--blue:#6aaaff;--teal:#58d8c1;--amber:#e9c27d;--red:#f08080}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{max-width:1200px;margin:auto;padding:26px 18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{font-size:24px;font-weight:700}.muted{color:var(--muted)}input,select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px;background:#0b1423;color:var(--text)}input,select{max-width:100%}button{cursor:pointer;background:#193354}button.good{background:#145447}button.bad{background:#572c36}button:disabled{opacity:.45;cursor:not-allowed}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input{flex:1;min-width:180px}.item{border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0}.item h3{margin:0 0 5px}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:2px 8px;font-size:11px;color:var(--muted);margin-right:5px}.status-pending{color:var(--amber)}.status-accepted{color:var(--teal)}.status-rejected,.status-duplicate{color:var(--red)}a{color:#9fc6ff}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#0a1220;padding:10px;border-radius:8px;color:#c4d4e9}details{margin-top:8px}label{color:var(--muted);font-size:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div><strong>NEXORA / OPERATIONS</strong><h1>Intelligence ingestion & review</h1><p class="muted">Internal candidate inbox · evidence first · nothing auto-publishes</p></div><div class="row"><a href="./index.html">Dashboard</a><a href="./research.html">Research desk</a><button id="signout" hidden>Sign out</button></div></header>
+<section class="panel" id="auth"><h2>Staff sign in</h2><div class="row"><input id="email" type="email" placeholder="Staff email" style="max-width:350px"><button id="send">Send sign-in link</button></div><p id="authmsg" class="muted"></p></section>
+<section id="app" hidden>
+<div class="grid"><div class="panel"><div class="muted">Discovery runs</div><div id="run-count" class="metric">—</div></div><div class="panel"><div class="muted">Collected records</div><div id="record-count" class="metric">—</div></div><div class="panel"><div class="muted">Awaiting review</div><div id="pending-count" class="metric">—</div></div></div>
+<section class="panel"><div class="row"><h2>Source health</h2><button id="reload">Refresh</button></div><div id="sources"></div></section>
+<section class="panel"><h2>Recent ingestion runs</h2><div id="runs"></div></section>
+<section class="panel"><h2>Candidate review inbox</h2><div class="filters"><input id="search" placeholder="Search name, symbol, chain, repository or ID"><select id="provider"><option value="">All providers</option></select><select id="status"><option value="">All statuses</option><option>pending</option><option>accepted</option><option>rejected</option><option>duplicate</option><option>needs_review</option></select><select id="kind"><option value="">All record types</option></select></div><div id="candidates"></div><p id="pagination" class="muted"></p></section>
+<p class="muted">Accepted means accepted for analyst enrichment only. It does not create a public project, token, funding round or opportunity. Verify primary sources before publishing any claim.</p>
+</section><p id="msg" role="status" class="muted"></p></div>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
+const $=id=>document.getElementById(id);let session=null,providers=[],records=[],runs=[],page=0;const pageSize=50;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
+const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').style.color=bad?'var(--red)':'var(--teal)'};
+function titleFor(r){const n=r.normalized_payload||{};return n.name||n.full_name||n.symbol||n.pool_address||r.external_record_id||'Unlabelled candidate'}
+function filtered(){const q=$('search').value.trim().toLowerCase(),p=$('provider').value,st=$('status').value,k=$('kind').value;return records.filter(r=>{const n=r.normalized_payload||{};const hay=[titleFor(r),r.external_record_id,r.record_type,n.description,n.symbol,n.chain_id,n.full_name].join(' ').toLowerCase();return(!q||hay.includes(q))&&(!p||r.provider_id===p)&&(!st||r.processing_status===st)&&(!k||r.record_type===k)})}
+function render(){
+const list=filtered(),start=page*pageSize,items=list.slice(start,start+pageSize);
+$('candidates').innerHTML=items.map(r=>{const n=r.normalized_payload||{},provider=providers.find(p=>p.id===r.provider_id),url=safeUrl(r.source_url);return '<article class="item" data-id="'+esc(r.id)+'"><div class="row"><div><h3>'+esc(titleFor(r))+'</h3><span class="tag">'+esc(r.record_type)+'</span><span class="tag">'+esc(provider?.name||'Unknown source')+'</span><span class="tag status-'+esc(r.processing_status||'pending')+'">'+esc(r.processing_status||'pending')+'</span></div><small class="muted">'+esc(new Date(r.collected_at).toLocaleString())+'</small></div><p class="muted">'+esc(n.description||n.category||n.name||n.full_name||'No summary supplied by source')+'</p><p class="muted">External ID: '+esc(r.external_record_id)+'</p>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open source ↗</a>':'')+'<details><summary>Normalized fields and raw source payload</summary><pre>'+esc(JSON.stringify({normalized:n,raw:r.raw_payload},null,2))+'</pre></details><label>Analyst note</label><input data-note value="'+esc(r.processing_notes||'')+'" placeholder="Why accepted, rejected or needs further verification" style="width:100%;margin-top:4px"><div class="actions"><button class="good" data-state="accepted">Accept for enrichment</button><button data-state="needs_review">Needs review</button><button class="bad" data-state="rejected">Reject</button><button data-state="duplicate">Mark duplicate</button></div></article>'}).join('')||'<p class="muted">No candidates match these filters.</p>';
+$('pagination').textContent='Showing '+(items.length?start+1:0)+'–'+(start+items.length)+' of '+list.length+' candidates';
+}
+async function load(){
+const [p,r,c]=await Promise.all([
+db.from('data_providers').select('id,name,slug,is_active,access_type,api_documentation_url,notes').order('name'),
+db.from('ingestion_runs').select('id,provider_id,run_type,status,started_at,completed_at,records_discovered,records_processed,records_failed,error_details').order('started_at',{ascending:false}).limit(30),
+db.from('ingestion_records').select('id,run_id,provider_id,external_record_id,record_type,source_url,raw_payload,normalized_payload,processing_status,processing_notes,collected_at,processed_at').order('collected_at',{ascending:false}).limit(500)
+]);if(p.error)throw p.error;if(r.error)throw r.error;if(c.error)throw c.error;
+providers=p.data||[];runs=r.data||[];records=c.data||[];
+$('run-count').textContent=runs.length;$('record-count').textContent=records.length;$('pending-count').textContent=records.filter(x=>(x.processing_status||'pending')==='pending').length;
+$('sources').innerHTML=providers.map(x=>'<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><strong>'+esc(x.name)+'</strong><div class="muted">'+esc(x.access_type||'')+'</div></div><div>'+((x.is_active)?'<span class="status-accepted">Active</span>':'<span class="muted">Disabled / review required</span>')+(safeUrl(x.api_documentation_url)?' · <a href="'+esc(safeUrl(x.api_documentation_url))+'" target="_blank" rel="noopener noreferrer">Docs</a>':'')+'</div></div>').join('');
+$('runs').innerHTML=runs.map(x=>{const p=providers.find(y=>y.id===x.provider_id);return '<div class="item"><div class="row"><strong>'+esc(p?.name||'Provider')+' · '+esc(x.run_type)+'</strong><span class="tag">'+esc(x.status)+'</span></div><small class="muted">'+esc(new Date(x.started_at).toLocaleString())+' · discovered '+esc(x.records_discovered)+' · stored '+esc(x.records_processed)+' · failed '+esc(x.records_failed)+'</small>'+(x.error_details?'<p class="muted">'+esc(x.error_details)+'</p>':'')+'</div>'}).join('')||'<p class="muted">No ingestion runs yet.</p>';
+$('provider').innerHTML='<option value="">All providers</option>'+providers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+$('kind').innerHTML='<option value="">All record types</option>'+[...new Set(records.map(x=>x.record_type))].sort().map(x=>'<option>'+esc(x)+'</option>').join('');
+page=0;render();
+}
+async function boot(){
+const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;
+if(!session){$('auth').hidden=false;$('app').hidden=true;return;}
+const {data:roles,error:roleError}=await db.rpc('nexora_my_roles');if(roleError)throw roleError;
+if(!Array.isArray(roles)||!roles.some(x=>['admin','analyst','reviewer'].includes(x))){$('auth').hidden=false;$('app').hidden=true;$('authmsg').textContent='This account does not have an approved NEXORA staff role.';return;}
+$('auth').hidden=true;$('app').hidden=false;$('signout').hidden=false;await load();
+}
+$('send').onclick=async()=>{const email=$('email').value.trim();if(!email)return $('authmsg').textContent='Enter your staff email.';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('authmsg').textContent=error?error.message:'Sign-in link sent. Check your inbox.'};
+$('signout').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('reload').onclick=()=>load().then(()=>say('Ingestion data refreshed.')).catch(e=>say(e.message,true));
+for(const id of ['search','provider','status','kind'])$(id).addEventListener(id==='search'?'input':'change',()=>{page=0;render()});
+$('candidates').addEventListener('click',async e=>{const b=e.target.closest('[data-state]');if(!b)return;const card=b.closest('[data-id]'),id=card?.dataset.id,note=card.querySelector('[data-note]').value.trim();b.disabled=true;const {error}=await db.from('ingestion_records').update({processing_status:b.dataset.state,processing_notes:note,processed_at:new Date().toISOString()}).eq('id',id);b.disabled=false;if(error)return say(error.message,true);const row=records.find(x=>x.id===id);if(row){row.processing_status=b.dataset.state;row.processing_notes=note;row.processed_at=new Date().toISOString()}render();say('Candidate status saved. No public record was created.')});
+db.auth.onAuthStateChange(()=>boot().catch(e=>say(e.message,true)));
+boot().catch(e=>say(e.message,true));
+</script></body></html>
