@@ -44,9 +44,9 @@ page=0;render();
 async function boot(){
 const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;
 if(!session){$('auth').hidden=false;$('app').hidden=true;return;}
-const {data:roles,error:roleError}=await db.rpc('nexora_my_roles');if(roleError)throw roleError;
-if(!Array.isArray(roles)||!roles.some(x=>['admin','analyst','reviewer'].includes(x))){$('auth').hidden=false;$('app').hidden=true;$('authmsg').textContent='This account does not have an approved NEXORA staff role.';return;}
-roles=roles;
+const {data:userRoles,error:roleError}=await db.rpc('nexora_my_roles');if(roleError)throw roleError;
+if(!Array.isArray(userRoles)||!userRoles.some(x=>['admin','analyst','reviewer'].includes(x))){$('auth').hidden=false;$('app').hidden=true;$('authmsg').textContent='This account does not have an approved NEXORA staff role.';return;}
+roles=userRoles;
 $('auth').hidden=true;$('app').hidden=false;$('signout').hidden=false;await load();
 }
 $('send').onclick=async()=>{const email=$('email').value.trim();if(!email)return $('authmsg').textContent='Enter your staff email.';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('authmsg').textContent=error?error.message:'Sign-in link sent. Check your inbox.'};
