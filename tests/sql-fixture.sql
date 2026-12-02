@@ -19,7 +19,7 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 
 create or replace function public.rls_auto_enable() returns event_trigger
 language plpgsql
-as $ begin null; end $;
+as $rls$ begin null; end $rls$;
 create event trigger ensure_rls on ddl_command_end execute function public.rls_auto_enable();
 
 create table public.ecosystems(id uuid primary key default gen_random_uuid(), name text);
