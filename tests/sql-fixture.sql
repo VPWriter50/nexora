@@ -80,3 +80,7 @@ alter table public.data_providers enable row level security;
 alter table public.token_market_snapshots enable row level security;
 
 grant usage on schema public to anon, authenticated, service_role;
+alter default privileges for role postgres in schema public grant all on tables to service_role;
+alter default privileges for role postgres in schema public grant all on sequences to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
