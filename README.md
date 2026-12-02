@@ -2,11 +2,25 @@
 
 A free-first, research-led crypto intelligence web application. The supplied `index.html` is a static frontend that can be previewed immediately. It includes project discovery, candidate profiles, local watchlists, research desk, methodology, funding structure, lifecycle tracking, markets/DeFi, testnet, airdrop, token sale, token intelligence, research/report, alerts and admin/source pages.
 
-## Live integrations included
-- DefiLlama public endpoint: `https://api.llama.fi/protocols` (protocol catalogue and TVL).
-- DEX Screener public endpoint: `https://api.dexscreener.com/latest/dex/search` (pair search, price, liquidity and volume).
+## Data integrations
 
-These are browser-side public integrations for the initial static preview. API availability, CORS, rate limits and provider terms may change. Market data is not independently verified research. Other sections are structured product modules, not falsely represented as live populated data.
+The original v0.2 static preview used browser-side DefiLlama and DEX Screener endpoints. The current feature branch moves scheduled collection to server-side Supabase Edge Functions and keeps privileged credentials out of the browser.
+
+| Source | Data domains | Branch status |
+|---|---|---|
+| DefiLlama | Protocols, chains, TVL, stablecoins, DEX volume, fees and open interest | Existing deployed chain sync; expanded collector source prepared |
+| CoinGecko | Asset catalogue, prices, market cap, supply and market snapshots | Existing deployed scheduled market sync |
+| Alternative.me | Daily Crypto Fear & Greed index | Included in candidate collector; attribution required beside display |
+| GitHub | Public repositories and developer discovery leads | Included in candidate collector; unauthenticated limits apply |
+| DEX Screener | Token profiles, boosts, community takeovers, pairs and liquidity | Adapter implemented but disabled pending terms review |
+| GeckoTerminal | New pools and on-chain DEX markets | Adapter implemented but disabled pending beta/terms review |
+| Mempool.space | Bitcoin fee estimates, mempool and chain tip | Adapter implemented but disabled pending acceptable-use review |
+| Binance Spot / Kraken | Exchange-level market tickers | Adapters implemented but disabled pending market-data terms review |
+| Blockscout / Etherscan | Explorer, contract and transaction intelligence | Registered as future connectors; per-chain access review required |
+| CoinPaprika | Asset profiles, people and events | Free plan is personal-use only; not enabled for commercial use |
+| Official project sources | Fundraising, teams, milestones, audits, testnets, airdrops and token launches | Curated, source-linked research; no universal free API |
+
+See [the data-source catalogue](docs/DATA-SOURCE-CATALOGUE.md) for API access models, rate limits and licensing controls. “Free to call” does not mean unrestricted commercial redistribution.
 
 ## Database
 `schema.sql` is a Supabase/PostgreSQL starting schema covering projects, sectors, ecosystems, people, sources, claims/evidence, milestones, funding, investors, campaigns, token sales, tokens, unlocks, market snapshots, protocol snapshots, events, reports, API sources, ingestion runs, watchlists and alerts.
@@ -47,11 +61,13 @@ Then open `http://localhost:8000`.
 | Official project sources | Testnets, airdrops, token sales, milestones | Curated source registry and reviewed ingestion; no universal reliable free API exists |
 
 ## What is not yet production-ready
-- Supabase connection, authentication, admin roles and database-backed forms.
-- Scheduled ingestion, persistent historical snapshots, retries and alert delivery.
-- RootData/CoinGecko/GitHub/Etherscan credentialed connectors.
-- A verified global testnet/airdrop/IDO/ICO dataset. Candidate records must be collected and checked; the prototype intentionally does not fabricate active opportunities.
-- Security review, privacy policy, terms, monitoring, backups and domain/trademark clearance.
+
+- The proposed SQL migrations are not applied to production; authenticated pages depend on the reviewed access model.
+- The new multi-source collector and guarded function source are not deployed; the two existing production sync functions and cron schedules remain unchanged.
+- Fundraising, investor, testnet, airdrop, token-sale, token-unlock, news and security/exploit source connectors still need implementation and verification.
+- Alert rules are saved but no evaluator or email/push notification delivery is active.
+- The candidate inbox does not auto-publish data. Every project/opportunity claim still requires source verification and human review.
+- Full end-to-end testing with an authenticated staff account, operational monitoring, privacy/terms review and production rollout remain outstanding.
 
 ## Important
 NEXORA is a provisional working brand, not trademark-cleared. The project records in the starter UI are research candidates, not investment recommendations. This product is not financial advice.
