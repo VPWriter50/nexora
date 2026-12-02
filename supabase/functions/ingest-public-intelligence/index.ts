@@ -223,6 +223,46 @@ function geckoTerminalTasks() {
   }];
 }
 
+function mempoolTasks() {
+  return [
+    {
+      endpoint: "https://mempool.space/api/v1/fees/recommended",
+      recordType: "bitcoin_fee_estimates",
+      map: (data: any) => {
+        if (!data || typeof data !== "object") throw new Error("Mempool fee response was not recognised");
+        return [toCandidate("bitcoin_fee_estimates", "recommended", "https://mempool.space/fees", data, {
+          fastest_fee_sat_vb: numberOrNull(data.fastestFee),
+          half_hour_fee_sat_vb: numberOrNull(data.halfHourFee),
+          hour_fee_sat_vb: numberOrNull(data.hourFee),
+          economy_fee_sat_vb: numberOrNull(data.economyFee),
+          minimum_fee_sat_vb: numberOrNull(data.minimumFee),
+        })];
+      },
+    },
+    {
+      endpoint: "https://mempool.space/api/mempool",
+      recordType: "bitcoin_mempool_snapshot",
+      map: (data: any) => {
+        if (!data || typeof data !== "object") throw new Error("Mempool snapshot response was not recognised");
+        return [toCandidate("bitcoin_mempool_snapshot", "current", "https://mempool.space/mempool", data, {
+          transaction_count: numberOrNull(data.count),
+          virtual_size_bytes: numberOrNull(data.vsize),
+          total_fee_sat: numberOrNull(data.total_fee),
+        })];
+      },
+    },
+    {
+      endpoint: "https://mempool.space/api/blocks/tip/height",
+      recordType: "bitcoin_chain_tip",
+      map: (data: any) => {
+        const height = numberOrNull(data);
+        if (height === null) throw new Error("Bitcoin tip height response was not numeric");
+        return [toCandidate("bitcoin_chain_tip", "tip", "https://mempool.space/", data, { block_height: height })];
+      },
+    },
+  ];
+}
+
 function githubTasks() {
   const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge"];
   return queries.map((query) => ({
@@ -358,6 +398,9 @@ Deno.serve(async (req: Request) => {
   if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") {
     providers.push({ slug: "geckoterminal", name: "GeckoTerminal", type: "On-chain DEX pool discovery", website: "https://www.geckoterminal.com/", docs: "https://api.geckoterminal.com/docs/index.html", access: "public_beta_terms_review", notes: "One network per run; enable only after beta terms and redistribution rights are reviewed." });
   }
+  if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") {
+    providers.push({ slug: "mempool-space", name: "Mempool.space", type: "Bitcoin chain and fee intelligence", website: "https://mempool.space/", docs: "https://mempool.space/docs/api", access: "public_api_terms_review", notes: "Enable only after service usage and attribution terms are reviewed." });
+  }
 
   try {
     await supabase.from("data_providers").upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
@@ -395,6 +438,15 @@ Deno.serve(async (req: Request) => {
         await supabase.from("data_providers").update({ is_active: true }).eq("slug", "geckoterminal");
         try { results.push(await runProvider(supabase, geckoId, "geckoterminal", geckoTerminalTasks())); }
         catch (e) { fatalErrors.push(`geckoterminal: ${e instanceof Error ? e.message : "unknown error"}`); }
+      }
+    }
+
+    if (Deno.env.get("ENABLE_MEMPOOL_DISCOVERY") === "true") {
+      const mempoolId = ids.get("mempool-space");
+      if (mempoolId) {
+        await supabase.from("data_providers").update({ is_active: true }).eq("slug", "mempool-space");
+        try { results.push(await runProvider(supabase, mempoolId, "mempool-space", mempoolTasks())); }
+        catch (e) { fatalErrors.push(`mempool-space: ${e instanceof Error ? e.message : "unknown error"}`); }
       }
     }
 
