@@ -468,6 +468,11 @@ assert.ok(contractDesk.includes("endpoint.protocol!=='https:'"), 'RPC inspection
 assert.ok(cryptoToolsPage.includes('id="converter"') && cryptoToolsPage.includes('id="directory"'), 'Crypto tools page must expose converter and directory sections');
 assert.ok(cryptoToolsPage.includes('id="filters"') && cryptoToolsPage.includes('id="search"'), 'Crypto tools page must provide search and category filters');
 assert.ok(cryptoToolsModule.includes("token_market_snapshots"), 'Converter must use NEXORA market snapshots');
+assert.ok(cryptoToolsModule.includes('futureSnapshots'), 'Converter must count and report future-dated market observations');
+assert.ok(cryptoToolsModule.includes('invalidSnapshots'), 'Converter must ignore malformed or non-positive market observations');
+assert.ok(cryptoToolsModule.includes('observed>now+5*60*1000'), 'Converter must reject snapshots more than five minutes in the future');
+assert.ok(cryptoToolsModule.includes('INVALID FUTURE TIMESTAMP'), 'Converter must warn when a selected observation is future-dated');
+
 assert.ok(cryptoToolsModule.includes("48*60*60*1000"), 'Converter must label observations older than 48 hours');
 assert.ok(cryptoToolsModule.includes("noopener noreferrer"), 'External directory links must use safe target attributes');
 assert.ok(proxyModule.includes("0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"), 'Proxy analyzer must use the canonical EIP-1967 admin slot');
