@@ -188,3 +188,7 @@ assert.ok(ingestion.includes('grant_discovery_lead'), 'GitHub discovery must cla
 assert.ok(ingestion.includes('accelerator_discovery_lead'), 'GitHub discovery must classify accelerator leads separately');
 assert.ok(ingestion.includes('token_launch_discovery_lead'), 'GitHub discovery must classify token-launch leads separately');
 assert.ok(ingestion.includes('discovery_query: query'), 'Discovery records must retain the originating search query');
+
+assert.ok(alerts.includes('!Object.hasOwn(rank, requestedSeverity)'), 'Invalid minimum severity must be rejected');
+assert.ok(alerts.includes('invalid minimum_severity; use low, moderate, high or critical.'), 'Invalid severity threshold must be reported');
+assert.ok(alerts.includes('(rank[severity] ?? 0) < rank[requestedSeverity]'), 'Unknown source severity must not satisfy a minimum severity filter');
