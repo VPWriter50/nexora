@@ -1,7 +1,7 @@
 -- NEXORA public intelligence ingestion foundation
 -- REVIEW ONLY. Do not apply to production until rehearsed against a restored backup.
--- Existing ingestion_records has no natural-key uniqueness constraint. This index
--- makes provider records idempotent across scheduled runs.
+-- Preserve one observation per source record per run. This is intentionally
+-- run-scoped: it retains history across later runs instead of overwriting it.
 begin;
 
 do $$
@@ -9,9 +9,10 @@ begin
   if exists (
     select 1
     from public.ingestion_records
-    where provider_id is not null
+    where run_id is not null
+      and provider_id is not null
       and external_record_id is not null
-    group by provider_id, record_type, external_record_id
+    group by run_id, provider_id, record_type, external_record_id
     having count(*) > 1
   ) then
     raise exception 'Duplicate ingestion_records natural keys exist; reconcile them before creating the unique index.';
@@ -19,8 +20,8 @@ begin
 end
 $$;
 
-create unique index if not exists ingestion_records_provider_type_external_uidx
-  on public.ingestion_records(provider_id, record_type, external_record_id);
+create unique index if not exists ingestion_records_run_provider_type_external_uidx
+  on public.ingestion_records(run_id, provider_id, record_type, external_record_id);
 
 create index if not exists ingestion_records_status_collected_idx
   on public.ingestion_records(processing_status, collected_at desc);
@@ -67,12 +68,12 @@ on conflict (slug) do nothing;
 commit;
 
 -- Verification: natural-key duplicates must be zero; RLS must remain enabled.
-select count(*) as duplicate_natural_key_groups
+select count(*) as duplicate_run_record_groups
 from (
   select provider_id, record_type, external_record_id
   from public.ingestion_records
-  where provider_id is not null and external_record_id is not null
-  group by provider_id, record_type, external_record_id
+  where run_id is not null and provider_id is not null and external_record_id is not null
+  group by run_id, provider_id, record_type, external_record_id
   having count(*) > 1
 ) d;
 
