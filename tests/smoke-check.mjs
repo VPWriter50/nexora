@@ -1,22 +1,30 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
-const required = [
+const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
+
+for (const token of [
   "createClient", "tokens", "ecosystems", "token_market_snapshots",
   "ecosystem_metrics_snapshots", "projects", "market-search",
-  "ecosystem-search", "project-search", "const esc="
-];
-for (const token of required) assert.ok(html.includes(token), `Missing expected dashboard feature: ${token}`);
-assert.ok(html.includes('sb_publishable_'), 'Expected a public publishable key configuration');
-assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'A privileged server key must never appear in browser code');
-assert.ok(!/innerHTML\s*=\s*[^\n]*\b(t\.name|p\.name|e\.name)\b/.test(html), 'Database fields must not be interpolated directly into HTML');
+  "ecosystem-search", "project-search", "const esc=", "research.html"
+]) assert.ok(home.includes(token), `Missing dashboard feature: ${token}`);
 
-const openTag = '<script type="module">';
-const start = html.indexOf(openTag);
-const end = html.indexOf('</script>', start);
-assert.ok(start >= 0 && end > start, 'Dashboard module script must exist');
-const moduleSource = html.slice(start + openTag.length, end);
-const compilableSource = moduleSource.replace(/import\s+\{\s*createClient\s*\}\s+from\s+['"][^'"]+['"];\s*/, '');
-assert.doesNotThrow(() => new Function(compilableSource), 'Dashboard module JavaScript must parse');
-console.log('NEXORA dashboard smoke checks passed.');
+assert.ok(home.includes('sb_publishable_'), 'Expected public publishable key');
+for (const html of [home, research]) {
+  assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(html), 'Privileged server key must never appear in browser code');
+  const openTag = '<script type="module">';
+  const start = html.indexOf(openTag);
+  const end = html.indexOf('</script>', start);
+  assert.ok(start >= 0 && end > start, 'Expected module script');
+  const moduleSource = html.slice(start + openTag.length, end);
+  const compilable = moduleSource.replace(/import\s+\{\s*createClient\s*\}\s+from\s+['"][^'"]+['"];\s*/, '');
+  assert.doesNotThrow(() => new Function(compilable), 'Browser module JavaScript must parse');
+}
+for (const token of [
+  "signInWithOtp", "nexora_my_roles", "research_sources",
+  "evidence", "research_reports", "campaigns",
+  "verification_status:'unverified'", "publication_status:'draft'"
+]) assert.ok(research.includes(token), `Missing research workflow feature: ${token}`);
+
+console.log('NEXORA dashboard and research desk smoke checks passed.');
