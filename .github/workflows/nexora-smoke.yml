@@ -1,6 +1,7 @@
 name: NEXORA smoke checks
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, "build/**"]
   pull_request:
@@ -19,7 +20,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Edge Functions
-        run: deno check supabase/functions/sync-coingecko-markets/index.ts supabase/functions/sync-defillama-chains/index.ts supabase/functions/ingest-public-intelligence/index.ts supabase/functions/evaluate-alerts/index.ts
+        run: deno check supabase/functions/sync-coingecko-markets/index.ts supabase/functions/sync-defillama-chains/index.ts supabase/functions/ingest-public-intelligence/index.ts supabase/functions/evaluate-alerts/index.ts supabase/functions/lookup-verified-contract/index.ts
 
   sql-migration-rehearsal:
     runs-on: ubuntu-latest
