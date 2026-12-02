@@ -50,7 +50,7 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 ## Ingestion rules
 
 - Store every collected item first in `ingestion_records` with provider, external ID, record type, source URL, raw payload, normalized payload and run ID.
-- Use a unique natural key of provider + record type + external record ID so retries are idempotent.
+- Use a run-scoped natural key of run ID + provider + record type + external record ID. Retries within a run are idempotent, while later runs preserve new observations for audit/history.
 - Keep candidates pending until validation and review; do not automatically publish every API result as a NEXORA project or opportunity.
 - Never equate an exchange listing, boost, social post, GitHub repository, or paid promotion with project legitimacy.
 - Preserve source timestamps and retrieval timestamps separately.
