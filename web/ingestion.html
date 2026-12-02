@@ -15,7 +15,8 @@
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
-const $=id=>document.getElementById(id);let session=null,providers=[],records=[],runs=[],page=0;const pageSize=50;
+const $=id=>document.getElementById(id);let session=null,roles=[],providers=[],records=[],runs=[],page=0;const pageSize=50;
+const canWrite=()=>roles.some(x=>['admin','analyst'].includes(x));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
 const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').style.color=bad?'var(--red)':'var(--teal)'};
@@ -45,6 +46,7 @@ const {data,error}=await db.auth.getSession();if(error)throw error;session=data.
 if(!session){$('auth').hidden=false;$('app').hidden=true;return;}
 const {data:roles,error:roleError}=await db.rpc('nexora_my_roles');if(roleError)throw roleError;
 if(!Array.isArray(roles)||!roles.some(x=>['admin','analyst','reviewer'].includes(x))){$('auth').hidden=false;$('app').hidden=true;$('authmsg').textContent='This account does not have an approved NEXORA staff role.';return;}
+roles=roles;
 $('auth').hidden=true;$('app').hidden=false;$('signout').hidden=false;await load();
 }
 $('send').onclick=async()=>{const email=$('email').value.trim();if(!email)return $('authmsg').textContent='Enter your staff email.';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('authmsg').textContent=error?error.message:'Sign-in link sent. Check your inbox.'};
