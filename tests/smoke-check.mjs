@@ -584,4 +584,8 @@ const providerReviewScript = providerReview.slice(providerReview.indexOf('<scrip
 assert.doesNotThrow(() => new Function(providerReviewScript), 'Provider review browser module must parse');
 const cryptoToolsModuleScript = cryptoToolsModule.replace(/^import\s+.*?;\s*/m, '');
 assert.doesNotThrow(() => new Function(cryptoToolsModuleScript), 'Crypto tools browser module must parse');
+assert.ok(cryptoToolsModule.includes('function safeHttpsUrl(value)'), 'Published provider URLs must pass strict HTTPS validation');
+assert.ok(cryptoToolsModule.includes('url.protocol===\'https:\'&&!url.username&&!url.password'), 'Provider URLs must reject non-HTTPS schemes and embedded credentials');
+assert.ok(cryptoToolsModule.includes('!Number.isFinite(reviewedAt)||reviewedAt>Date.now()+5*60*1000'), 'Published provider rows must reject invalid and future review timestamps');
+
 
