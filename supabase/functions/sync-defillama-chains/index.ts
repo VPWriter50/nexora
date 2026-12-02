@@ -13,7 +13,7 @@ function hasServiceRoleClaim(req: Request): boolean {
   // This additional claim check prevents ordinary authenticated users from
   // invoking a privileged ingestion function that writes with service_role.
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   try {
