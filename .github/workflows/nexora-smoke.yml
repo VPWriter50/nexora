@@ -15,3 +15,8 @@ jobs:
         with:
           node-version: 22
       - run: node tests/smoke-check.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Functions
+        run: deno check supabase/functions/sync-coingecko-markets/index.ts supabase/functions/sync-defillama-chains/index.ts supabase/functions/ingest-public-intelligence/index.ts
