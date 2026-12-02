@@ -443,6 +443,29 @@ async function runProvider(
         if (error) throw new Error(`Storage failed: ${error.message}`);
         stored += data?.length ?? 0;
       }
+
+      if (providerSlug === "alternative-me" && task.recordType === "crypto_fear_greed") {
+        const sentimentRows = candidates.flatMap((candidate) => {
+          const value = numberOrNull(candidate.normalized_payload.value);
+          const observedAt = text(candidate.normalized_payload.observed_at);
+          if (value === null || !observedAt) return [];
+          return [{
+            provider_id: providerId,
+            sentiment_index: Math.round(value),
+            classification: text(candidate.normalized_payload.classification) || "Unclassified",
+            observed_at: observedAt,
+            source_url: candidate.source_url,
+            attribution: "Data from alternative.me",
+            raw_payload: candidate.raw_payload,
+            collected_at: new Date().toISOString(),
+          }];
+        });
+        if (sentimentRows.length) {
+          const { error: sentimentError } = await supabase.from("market_sentiment_snapshots")
+            .upsert(sentimentRows, { onConflict: "provider_id,observed_at" });
+          if (sentimentError) throw new Error(`Sentiment snapshot storage failed: ${sentimentError.message}`);
+        }
+      }
     } catch (error) {
       failedTasks += 1;
       errors.push(`${task.recordType}: ${error instanceof Error ? error.message : "unknown error"}`);
