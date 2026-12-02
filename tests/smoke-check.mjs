@@ -18,6 +18,7 @@ const ingestionDesk = readFileSync(new URL('../web/ingestion.html', import.meta.
 const contractDesk = readFileSync(new URL('../web/contracts.html', import.meta.url), 'utf8');
 const cryptoToolsPage = readFileSync(new URL('../web/crypto-tools.html', import.meta.url), 'utf8');
 const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import.meta.url), 'utf8');
+const sharedUiCss = readFileSync(new URL('../web/nexora-ui.css', import.meta.url), 'utf8');
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
 const contractLookupWorker = readFileSync(new URL('../supabase/functions/lookup-verified-contract/index.ts', import.meta.url), 'utf8');
@@ -476,3 +477,10 @@ const browserIndex = parseBrowserSolidityIndex({'0.8.18':{released:'2023-01-01',
 assert.deepEqual(browserIndex['0.8.18'].bugs,['ExampleBug'],'Browser version index must deduplicate bug names');
 assert.ok(!contractDesk.includes('../supabase/functions/'), 'Static contract page must not import modules from outside the web publish root');
 assert.ok(solidityBrowserModule.includes('docs.soliditylang.org'), 'Browser catalogue parser must restrict explanatory links to official Solidity documentation');
+
+assert.ok(cryptoToolsPage.includes('<strong>9</strong><span>Tool categories</span>'), 'Crypto tools page must accurately display its category count');
+assert.ok(sharedUiCss.includes('prefers-reduced-motion'), 'Shared UI system must respect reduced-motion preferences');
+assert.ok(sharedUiCss.includes(':focus-visible'), 'Shared UI system must provide visible keyboard focus');
+for (const page of [home,contractDesk,cryptoToolsPage,research,portfolio,watchlists,ingestionDesk]) {
+ assert.ok(page.includes('nexora-ui.css'), 'All core NEXORA pages must load the shared design system');
+}
