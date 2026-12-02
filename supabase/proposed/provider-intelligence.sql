@@ -211,7 +211,12 @@ alter table public.provider_review_events enable row level security;
 drop policy if exists "Public read published provider directory" on public.provider_directory;
 create policy "Public read published provider directory"
   on public.provider_directory for select to anon, authenticated
-  using (published = true);
+  using (
+    published = true
+    and verification_status = 'verified'
+    and last_reviewed_at >= now() - interval '90 days'
+    and last_reviewed_at <= now() + interval '5 minutes'
+  );
 drop policy if exists "NEXORA staff read provider directory" on public.provider_directory;
 create policy "NEXORA staff read provider directory"
   on public.provider_directory for select to authenticated
