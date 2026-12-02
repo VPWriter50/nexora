@@ -171,6 +171,6 @@ assert.ok(alertWorker.includes('rule.event_type === "intelligence_update"'), 'Ac
 assert.ok(alertWorker.includes('.eq("processing_status", "accepted")'), 'Intelligence alerts must require analyst acceptance');
 assert.ok(alertWorker.includes("minimum_severity"), 'Intelligence alerts must support severity filters');
 assert.ok(alertWorker.includes("source_url: record.source_url"), 'Intelligence notifications must retain source links');
-assert.ok(watchlists.includes('value="intelligence_update"'), 'Workspace must expose the supported intelligence alert type');
+assert.ok(workspace.includes('value="intelligence_update"'), 'Workspace must expose the supported intelligence alert type');
 
 console.log('NEXORA dashboard, research, portfolio, workspace, alert evaluator and multi-source ingestion smoke checks passed.');
