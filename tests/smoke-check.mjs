@@ -579,6 +579,17 @@ assert.ok(providerReview.includes("db.from('provider_review_events')"), 'Provide
 assert.ok(providerReview.includes("p.verification_status!=='verified'"), 'Unverified provider records must not be publishable');
 assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified decisions must require a country scope');
 assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
+
+for (const [page,label] of [[research,'research'],[portfolio,'portfolio'],[ingestionDesk,'ingestion'],[providerReview,'provider review'],[contractDesk,'contract desk'],[workspace,'watchlists']]) {
+ assert.ok(page.includes('protocol===\\'https:\\''), label+' external evidence links must require HTTPS');
+ assert.ok(page.includes('!url.username&&!url.password'), label+' external links must reject embedded URL credentials');
+}
+assert.ok(contractDesk.includes('safeHttpsUrl(m.evidence_url)'), 'Sourcify evidence links must be HTTPS validated');
+assert.ok(contractDesk.includes('safeHttpsUrl(c.source_link)'), 'Solidity bug catalogue links must be HTTPS validated');
+assert.ok(workspace.includes('safeHttpsUrl(x.source_url)'), 'Notification source links must be HTTPS validated');
+assert.ok(providerReview.includes('safeHttpsUrl(x.source_url)'), 'Provider evidence links must be HTTPS validated');
+assert.ok(providerReview.includes('safeHttpsUrl(p.official_url)'), 'Provider homepage links must be HTTPS validated');
+
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(providerReview), 'Privileged server key must never appear in provider review browser code');
 const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).replace("import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';", '');;
 assert.doesNotThrow(() => new Function(providerReviewScript), 'Provider review browser module must parse');
