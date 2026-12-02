@@ -88,7 +88,7 @@ const pSorted=projects.filter(p=>[p.name,p.sector,p.project_stage,p.status].join
 showRows('project-rows',pSorted,6,p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.sector||'—')}</td><td>${esc(p.project_stage||'—')}</td><td>${esc(p.status||'—')}</td><td>${esc(p.risk_level||'—')}</td><td>${esc(p.confidence_level||'—')}</td></tr>`);
 }
 async function load(){
-$('connection').textContent='Loading verified database records…';$('health-dot').style.background='var(--amber)';
+$('connection').textContent='Loading live database records…';$('health-dot').style.background='var(--amber)';
 try{
 const results=await Promise.all([
 db.from('tokens').select('id,name,symbol,blockchain,coingecko_id').limit(1000),
