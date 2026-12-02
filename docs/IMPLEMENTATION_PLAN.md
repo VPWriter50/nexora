@@ -75,3 +75,8 @@ GitHub repository search results are now separated into typed candidate leads fo
 - All 44 curated provider resources are seeded as private, unpublished, unverified drafts. No provider is automatically promoted or published.
 - CI now rehearses the complete proposed SQL migration chain against a disposable PostgreSQL 17 Supabase-compatible fixture and tests least-privilege anonymous grants, preservation of the RLS event trigger and service-role permissions, publication gates, per-user workspace isolation, notifications, reviewer read-only access and provider evidence enforcement.
 - The disposable fixture rehearsal is passing on the latest branch commit. A fresh restore/rehearsal against the actual production backup and full browser/Auth preview validation remain required before production rollout.
+
+
+## Live database inventory captured (2 December 2026)
+
+A read-only schema/access inventory is recorded in [`LIVE-DATABASE-INVENTORY-2026-12-02.md`](./LIVE-DATABASE-INVENTORY-2026-12-02.md). It captures the 23-table/233-column public schema, current row estimates, constraints, indexes, RLS coverage, policies, Data API grant breadth and event-trigger baseline. It is metadata documentation only—not a restorable backup. The inventory confirms that both `anon` and `authenticated` have table-level grant rows on all 23 public tables (161 privilege rows each), so the least-privilege remediation remains important. No production data or permissions were changed during capture.
