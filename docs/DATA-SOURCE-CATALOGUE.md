@@ -6,7 +6,7 @@ This is the working source registry for the NEXORA intelligence platform. “Fre
 
 | Source | Coverage | Access model | Current NEXORA status | Integration role |
 |---|---|---|---|---|
-| DefiLlama | Protocols, TVL, chains, stablecoins, bridges, fees/yields where endpoint permits | Several public no-key hosts; some newer yield/analytics routes are API-plan-only | Existing ingestion; expand cautiously | DeFi/protocol and ecosystem intelligence |
+| DefiLlama | Protocols, TVL, chains, stablecoins, bridges, fees/yields where endpoint permits | Several public no-key hosts; advanced datasets including raises, hacks/exploits and token unlocks are Pro/API-plan-only | Existing ingestion; expand cautiously | DeFi/protocol and ecosystem intelligence |
 | CoinGecko | Asset catalogue, prices, market caps, history, categories, on-chain DEX data | Demo key/free quota; plan and commercial terms apply | Existing scheduled market ingestion | Canonical market reference and token metadata |
 | GitHub REST API | Public repositories, releases, contributors, issues and activity | Public unauthenticated limits; token raises quota | Discovery adapter implemented | Developer activity and project evidence |
 | Alternative.me | Daily Crypto Fear & Greed Index and history | Public no-key API; commercial use allowed with attribution beside displayed data | Integrated in candidate collector | Market sentiment context, not a standalone trading signal |
@@ -28,7 +28,7 @@ The first worker runs in `candidate_collection_only` mode: it stores source obse
 
 ## First implementation wave
 
-1. **DefiLlama:** protocol catalogue, chain catalogue, stablecoins, DEX volume, fees and open-interest overview endpoints. The official API documentation says the free hosts require no key, but newer yield endpoints are API-plan-only; do not build on deprecated free yield routes.
+1. **DefiLlama:** protocol catalogue, chain catalogue, stablecoins, DEX volume, fees and open-interest overview endpoints. The official API documentation says the free hosts require no key. Do not build on deprecated free yield routes. Fundraising raises, hacks/exploits and token-unlock datasets are Pro/API-plan-only, so they are not part of the zero-cost ingestion worker.
 2. **Alternative.me:** daily Crypto Fear & Greed reading; commercial use requires visible attribution immediately beside the displayed data.
 3. **GitHub:** a small, scheduled set of repository searches for blockchain, DeFi and zero-knowledge projects. Search results are leads, not proof that a repository represents a legitimate operating project.
 4. **CoinGecko:** continue the existing server-side market snapshot pipeline. Keep the API key in Supabase Edge Function secrets only.
