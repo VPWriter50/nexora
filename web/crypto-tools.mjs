@@ -91,6 +91,12 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 let assets=[],priceById=new Map();
 const regionalLabel=value=>({available:'Available (reviewed scope)',restricted:'Restricted (reviewed scope)',unavailable:'Unavailable (reviewed scope)',varies:'Varies by product or location',not_assessed:'Not assessed'}[value]||'Not assessed');
+function safeHttpsUrl(value){
+ try{
+  const url=new URL(String(value||''));
+  return url.protocol==='https:'&&!url.username&&!url.password?url.href:null;
+ }catch{return null;}
+}
 const verificationLabel=(status,country)=>status==='verified'?'Verified · '+(country||'country scope'):status==='in_review'?'In review':status==='disputed'?'Disputed':status==='stale'?'Review stale':'Not independently verified';
 async function loadProviderDirectory(){
  const status=$('directory-status');
@@ -98,17 +104,21 @@ async function loadProviderDirectory(){
   const {data,error}=await db.from('provider_directory').select('slug,name,category,official_url,summary,custody_model,verification_status,verification_scope_country,regional_availability,last_reviewed_at,published').eq('published',true).order('name').limit(1000);
   if(error)throw error;
   const curatedBySlug=new Map(curatedToolsData.map(tool=>[tool.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),{...tool}]));
+  let rejectedPublishedRecords=0;
   const publishedTools=(data||[]).map(row=>{
+   const officialUrl=safeHttpsUrl(row.official_url);
+   const reviewedAt=row.last_reviewed_at?Date.parse(row.last_reviewed_at):NaN;
+   if(!officialUrl||!Number.isFinite(reviewedAt)||reviewedAt>Date.now()+5*60*1000){rejectedPublishedRecords++;return null;}
    const base=curatedBySlug.get(row.slug)||curatedBySlug.get(String(row.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))||{};
-   const reviewed=row.last_reviewed_at?new Date(row.last_reviewed_at).toISOString().slice(0,10):'Not recorded';
-   return {...base,name:row.name,kind:base.kind||row.category+' provider',category:row.category,icon:base.icon||'🔹',description:row.summary||base.description||'Provider record published after a country-scoped evidence review.',custody:row.custody_model||'Unknown',network:base.network||'See provider documentation',url:row.official_url,sourceUrl:row.official_url,sourceType:'Provider homepage',verificationStatus:verificationLabel(row.verification_status,row.verification_scope_country),catalogueReviewedAt:reviewed,regionalAvailability:regionalLabel(row.regional_availability),verificationScopeCountry:row.verification_scope_country||'',tags:[base.tags,row.category,row.verification_status,row.verification_scope_country].filter(Boolean).join(' '),databasePublished:true};
-  });
+   const reviewed=new Date(reviewedAt).toISOString().slice(0,10);
+   return {...base,name:row.name,kind:base.kind||row.category+' provider',category:row.category,icon:base.icon||'🔹',description:row.summary||base.description||'Provider record published after a country-scoped evidence review.',custody:row.custody_model||'Unknown',network:base.network||'See provider documentation',url:officialUrl,sourceUrl:officialUrl,sourceType:'Provider homepage',verificationStatus:verificationLabel(row.verification_status,row.verification_scope_country),catalogueReviewedAt:reviewed,regionalAvailability:regionalLabel(row.regional_availability),verificationScopeCountry:row.verification_scope_country||'',tags:[base.tags,row.category,row.verification_status,row.verification_scope_country].filter(Boolean).join(' '),databasePublished:true};
+  }).filter(Boolean);
   const overrides=new Map(publishedTools.map(tool=>[tool.name.toLowerCase(),tool]));
   const fallback=curatedToolsData.map(tool=>overrides.get(tool.name.toLowerCase())||tool);
   const names=new Set(fallback.map(tool=>tool.name.toLowerCase()));
   toolsData=[...fallback,...publishedTools.filter(tool=>!names.has(tool.name.toLowerCase()))];
   renderTools();
-  status.textContent=publishedTools.length?publishedTools.length+' evidence-reviewed provider record(s) loaded from NEXORA. Other entries remain curated and not independently verified.':'No provider records have been published from the review workspace yet. Showing the curated fallback catalogue.';
+  status.textContent=publishedTools.length?publishedTools.length+' evidence-reviewed provider record(s) loaded from NEXORA. Other entries remain curated and not independently verified.': 'No eligible provider records are currently published. Showing the curated fallback catalogue.';if(rejectedPublishedRecords)status.textContent+=' Excluded '+rejectedPublishedRecords+' published row(s) with unsafe URLs or invalid/future review dates.';
  }catch(error){
   toolsData=curatedToolsData.map(tool=>({...tool}));
   renderTools();
