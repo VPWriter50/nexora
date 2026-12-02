@@ -177,6 +177,35 @@ assert.throws(() => parseEthereumFoundationFeed('<html/>'), /not recognised/);
 const oversizedItemCountFixture = `<rss><channel>${Array.from({length:205},(_,i)=>`<item><title>Item ${i}</title><guid>bounded:${i}</guid><link>https://blog.ethereum.org/bounded/${i}</link></item>`).join("")}</channel></rss>`;
 assert.equal(parseEthereumFoundationFeed(oversizedItemCountFixture).length, 200, 'RSS parser must cap accepted entries at 200 per feed');
 
+const namespacedAtomFixture = `<?xml version="1.0"?>
+<atom:feed xmlns:atom="http://www.w3.org/2005/Atom">
+  <atom:entry>
+    <atom:title><![CDATA[Protocol & Client Update]]></atom:title>
+    <atom:id>https://blog.ethereum.org/2026/12/protocol-update</atom:id>
+    <atom:link rel="edit" href="https://blog.ethereum.org/internal/edit"/>
+    <atom:link rel="alternate" href="https://blog.ethereum.org/2026/12/protocol-update"/>
+    <atom:published>2026-12-02T10:00:00Z</atom:published>
+    <atom:summary>Protocol research update</atom:summary>
+  </atom:entry>
+</atom:feed>`;
+const atomItems = parseEthereumFoundationFeed(
+  namespacedAtomFixture,
+  'https://blog.ethereum.org/en/protocol/feed.xml',
+  'protocol'
+);
+assert.equal(atomItems.length, 1, 'Namespaced Atom entries must be parsed');
+assert.equal(atomItems[0].normalized_payload.title, 'Protocol & Client Update');
+assert.equal(atomItems[0].source_url, 'https://blog.ethereum.org/2026/12/protocol-update');
+assert.equal(atomItems[0].normalized_payload.feed_category, 'protocol');
+assert.equal(atomItems[0].normalized_payload.source_feed, 'https://blog.ethereum.org/en/protocol/feed.xml');
+
+const multibyteOversizeFixture = `<rss><channel><item><title>${'é'.repeat(1_100_000)}</title><link>https://blog.ethereum.org/large</link></item></channel></rss>`;
+assert.throws(
+  () => parseEthereumFoundationFeed(multibyteOversizeFixture),
+  /2 MiB/,
+  'RSS parser must enforce its response limit using UTF-8 bytes, not JavaScript character count'
+);
+
 for (const token of [
   'ingestion_records_run_provider_type_external_uidx', 'market_sentiment_snapshots', 'Public read market sentiment',
   'run_id, provider_id, record_type, external_record_id',
