@@ -145,6 +145,38 @@ Deno.serve(async (req: Request) => {
         continue;
       }
 
+      if (rule.event_type === "intelligence_update") {
+        const hours = Math.min(168, Math.max(1, Math.floor(asFinite(filters.since_hours) ?? 24)));
+        const allowedTypes = ["github_security_advisory", "official_project_announcement"];
+        const requestedTypes = Array.isArray(filters.record_types) ? filters.record_types.map(asText).filter((x) => allowedTypes.includes(x)) : allowedTypes;
+        if (!requestedTypes.length) { skipped++; continue; }
+        const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+        const page = await fetchAllPages<any>((from, to) => db.from("ingestion_records")
+          .select("id,provider_id,external_record_id,record_type,source_url,normalized_payload,collected_at,processing_status")
+          .in("record_type", requestedTypes).eq("processing_status", "accepted")
+          .gte("collected_at", cutoff).order("collected_at", { ascending: false }).range(from, to), 500, 5000);
+        for (const record of page.rows) {
+          const payload = record.normalized_payload ?? {};
+          const severity = asText(payload.severity).toLowerCase();
+          const requestedSeverity = asText(filters.minimum_severity).toLowerCase();
+          const rank: Record<string, number> = { low: 1, moderate: 2, medium: 2, high: 3, critical: 4 };
+          if (requestedSeverity && (rank[severity] ?? 0) < (rank[requestedSeverity] ?? 0)) continue;
+          const eventKey = "intelligence:" + record.id;
+          const label = record.record_type === "github_security_advisory" ? "Reviewed security advisory" : "Official project announcement";
+          const headline = asText(payload.summary) || asText(payload.title) || asText(payload.name) || record.external_record_id;
+          const { data: insertData, error: insertError } = await db.from("alert_notifications").upsert({
+            user_id: rule.user_id, alert_rule_id: rule.id, event_key: eventKey,
+            title: label + (severity ? " · " + severity.toUpperCase() : ""),
+            message: headline.slice(0, 1000) + " This candidate was accepted by a NEXORA analyst.",
+            source_url: record.source_url,
+            payload: { ingestion_record_id: record.id, record_type: record.record_type, external_record_id: record.external_record_id, severity: severity || null, collected_at: record.collected_at },
+          }, { onConflict: "alert_rule_id,event_key", ignoreDuplicates: true }).select("id");
+          if (insertError) throw insertError;
+          if (Array.isArray(insertData) && insertData.length > 0) created++;
+        }
+        if (page.truncated) errors.push(rule.id + ": intelligence candidate limit reached (5,000); narrow the time window.");
+        continue;
+      }
       // Other UI rule types are stored but intentionally not evaluated yet.
       skipped++;
     } catch (error) {
