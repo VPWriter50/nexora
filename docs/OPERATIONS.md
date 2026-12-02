@@ -35,3 +35,18 @@ These schedules were observed in the live Supabase project. Confirm status and r
 - Preserve the raw provider payload and run metadata.
 - Do not delete historical snapshots to make counts appear consistent.
 - If a credential may be exposed, rotate it through the secret manager and update the scheduler atomically after verifying the replacement.
+
+
+## New multi-source collector (branch only)
+
+`ingest-public-intelligence` is implemented in the feature branch but is **not deployed**. It currently collects candidate records from DefiLlama, Alternative.me and GitHub. DEX Screener, GeckoTerminal, Mempool.space, Binance Spot and Kraken adapters are feature-flagged and disabled by default pending provider terms/usage review.
+
+When separately approved and deployed:
+- Start with one manual run using the verified service-role scheduler JWT.
+- Confirm each provider run has a terminal status and inspect `ingestion_records` for expected `pending` candidates.
+- Confirm duplicate query results are collapsed within a run and new runs preserve observation history.
+- Review provider errors, rate-limit responses and payload shape changes before scheduling.
+- Do not publish or convert candidate records into project facts without primary-source review.
+- Add a daily schedule only after manual validation. Do not modify the existing DefiLlama/CoinGecko schedules as part of this rollout.
+
+Feature flags (all unset/false by default): `ENABLE_DEXSCREENER_DISCOVERY`, `ENABLE_GECKOTERMINAL_DISCOVERY`, `ENABLE_MEMPOOL_DISCOVERY`, `ENABLE_BINANCE_MARKET_DISCOVERY`, `ENABLE_KRAKEN_MARKET_DISCOVERY`. Optional `GITHUB_TOKEN` is server-side only.
