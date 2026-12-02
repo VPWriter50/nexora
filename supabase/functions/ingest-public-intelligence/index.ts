@@ -471,22 +471,38 @@ function githubSecurityAdvisoryTasks() {
 }
 
 function githubTasks() {
-  const queries = ["topic:defi", "topic:blockchain", "topic:zero-knowledge", "testnet blockchain", "airdrop crypto", "topic:depin", "topic:real-world-assets", "blockchain grants", "web3 ecosystem grants", "web3 accelerator", "crypto hackathon"];
-  return queries.map((query) => ({
+  const searches = [
+    { query: "topic:defi", recordType: "github_repository" },
+    { query: "topic:blockchain", recordType: "github_repository" },
+    { query: "topic:zero-knowledge", recordType: "github_repository" },
+    { query: "testnet blockchain", recordType: "testnet_discovery_lead" },
+    { query: "airdrop crypto", recordType: "airdrop_discovery_lead" },
+    { query: "token claim campaign web3", recordType: "airdrop_discovery_lead" },
+    { query: "topic:depin", recordType: "github_repository" },
+    { query: "topic:real-world-assets", recordType: "github_repository" },
+    { query: "blockchain grants", recordType: "grant_discovery_lead" },
+    { query: "web3 ecosystem grants", recordType: "grant_discovery_lead" },
+    { query: "web3 accelerator", recordType: "accelerator_discovery_lead" },
+    { query: "crypto hackathon", recordType: "hackathon_discovery_lead" },
+    { query: "web3 launchpad token launch", recordType: "token_launch_discovery_lead" },
+  ];
+  return searches.map(({ query, recordType }) => ({
     endpoint: `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=30`,
-    recordType: "github_repository",
+    recordType,
     map: (data: any) => {
       if (!Array.isArray(data?.items)) throw new Error("GitHub repository search response was not recognised");
       return data.items.flatMap((x: any) => {
         const fullName = text(x.full_name);
         if (!fullName) return [];
-        return [toCandidate("github_repository", fullName.toLowerCase(), text(x.html_url), x, {
+        return [toCandidate(recordType, fullName.toLowerCase(), text(x.html_url), x, {
+          discovery_query: query, lead_category: recordType,
           full_name: fullName, description: text(x.description) || null,
           language: text(x.language) || null, stars: Number(x.stargazers_count) || 0,
           forks: Number(x.forks_count) || 0, open_issues: Number(x.open_issues_count) || 0,
           pushed_at: text(x.pushed_at) || null, created_at: text(x.created_at) || null,
           topics: Array.isArray(x.topics) ? x.topics : [],
           owner: text(x.owner?.login) || null, archived: Boolean(x.archived),
+          evidence_note: "GitHub repository search result is a discovery lead only. It does not verify a live campaign, grant, accelerator, launchpad, testnet or airdrop. Confirm against official project sources before acceptance.",
         })];
       });
     },
