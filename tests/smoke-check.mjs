@@ -198,3 +198,7 @@ assert.ok(ingestionDesk.includes('Acceptance requires a valid HTTPS primary-sour
 assert.ok(ingestionDesk.includes('Add an analyst note explaining what was verified before accepting.'), 'Acceptance must require an analyst verification note');
 assert.ok(ingestionDesk.includes('verification_evidence_url:evidence||null'), 'Review decisions must persist verification evidence');
 assert.ok(ingestionSql.includes('ingestion_records_verification_evidence_https_check'), 'Proposed migration must constrain evidence URLs to HTTPS');
+
+assert.ok(ingestionSql.includes('ingestion_records_accepted_requires_evidence_check'), 'Database must enforce evidence-backed acceptance for new candidate updates');
+assert.ok(ingestionSql.includes(') not valid;'), 'Evidence acceptance constraint must preserve legacy rows for remediation while enforcing new writes');
+assert.ok(ingestionSql.includes('accepted_without_primary_evidence_or_note'), 'Migration verification must report accepted records missing evidence or analyst notes');
