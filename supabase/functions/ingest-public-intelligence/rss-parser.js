@@ -1,0 +1,109 @@
+const FEED_URL = "https://blog.ethereum.org/en/feed.xml";
+const FEED_HOST = "blog.ethereum.org";
+const MAX_FEED_BYTES = 2 * 1024 * 1024;
+const MAX_ITEMS = 200;
+
+function decodeXml(value) {
+  return value
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => decodeCodePoint(parseInt(hex, 16)))
+    .replace(/&#([0-9]+);/g, (_, dec) => decodeCodePoint(Number(dec)))
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'");
+}
+
+function decodeCodePoint(value) {
+  if (!Number.isInteger(value) || value < 0 || value > 0x10ffff ||
+      (value >= 0xd800 && value <= 0xdfff) ||
+      (value < 0x20 && ![0x09, 0x0a, 0x0d].includes(value))) {
+    return "\\uFFFD";
+  }
+  return String.fromCodePoint(value);
+}
+
+function xmlTag(block, tag) {
+  const escaped = tag.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
+  const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + escaped + "\\\\b[^>]*>([\\\\s\\\\S]*?)<\\\\/(?:[\\\\w.-]+:)?" + escaped + "\\\\s*>", "i");
+  return block.match(pattern)?.[1]?.trim() ?? "";
+}
+
+function cleanText(value) {
+  return decodeXml(value)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
+function safeEntryUrl(value) {
+  try {
+    const url = new URL(value, "https://blog.ethereum.org/");
+    if (url.protocol !== "https:" || url.hostname !== FEED_HOST ||
+        url.username || url.password || (url.port && url.port !== "443")) return null;
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function itemBlocks(xml) {
+  return [...xml.matchAll(/<(?:[\\w.-]+:)?(item|entry)\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?\\1\\s*>/gi)]
+    .slice(0, MAX_ITEMS)
+    .map((match) => match[2]);
+}
+
+function atomLink(block) {
+  const tags = [...block.matchAll(/<(?:[\\w.-]+:)?link\\b([^>]*)\\/?\\s*>/gi)];
+  for (const tag of tags) {
+    const attrs = tag[1];
+    const href = attrs.match(/\\bhref\\s*=\\s*(["'])(.*?)\\1/i)?.[2] ?? "";
+    const rel = attrs.match(/\\brel\\s*=\\s*(["'])(.*?)\\1/i)?.[2] ?? "alternate";
+    if (href && (rel === "alternate" || rel === "")) return decodeXml(href);
+  }
+  return "";
+}
+
+export function parseEthereumFoundationFeed(xml) {
+  if (typeof xml !== "string" || !xml.trim()) throw new Error("Ethereum Foundation feed was empty");
+  if (xml.length > MAX_FEED_BYTES) throw new Error("Ethereum Foundation feed exceeded the 2 MiB safety limit");
+  if (/<!\\s*(?:DOCTYPE|ENTITY)\\b/i.test(xml)) throw new Error("DTD and entity declarations are not accepted");
+  if (!/<(?:[\\w.-]+:)?(?:rss|feed)\\b/i.test(xml)) {
+    throw new Error("Ethereum Foundation feed was not recognised as RSS/Atom XML");
+  }
+
+  const blocks = itemBlocks(xml);
+  if (!blocks.length) throw new Error("Ethereum Foundation feed contained no item/entry records");
+
+  return blocks.flatMap((block) => {
+    const title = cleanText(xmlTag(block, "title"));
+    const guid = cleanText(xmlTag(block, "guid") || xmlTag(block, "id"));
+    const link = cleanText(xmlTag(block, "link")) || atomLink(block) || guid;
+    const sourceUrl = safeEntryUrl(link);
+    if (!title || !sourceUrl) return [];
+
+    const published = cleanText(
+      xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated"),
+    );
+    const description = cleanText(
+      xmlTag(block, "description") || xmlTag(block, "summary") || xmlTag(block, "content"),
+    );
+    const externalId = (guid || sourceUrl).slice(0, 500);
+
+    return [{
+      external_record_id: externalId,
+      source_url: sourceUrl,
+      raw_payload: block.slice(0, 100_000),
+      normalized_payload: {
+        publisher: "Ethereum Foundation",
+        title: title.slice(0, 500),
+        published_at: published ? published.slice(0, 100) : null,
+        summary: description.slice(0, 3000),
+        source_feed: FEED_URL,
+        evidence_note: "Official foundation publication; classify the announcement manually before treating it as a testnet, grant, funding, launch or security event.",
+      },
+    }];
+  });
+}
