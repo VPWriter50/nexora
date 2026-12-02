@@ -10,6 +10,9 @@ import { parseSolidityKnownBugs as parseBrowserSolidityBugs, parseSolidityVersio
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 
+const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
+const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../.github/workflows/nexora-smoke.yml', import.meta.url), 'utf8');
 const home = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 const research = readFileSync(new URL('../web/research.html', import.meta.url), 'utf8');
 const portfolio = readFileSync(new URL('../web/portfolio.html', import.meta.url), 'utf8');
@@ -515,6 +518,16 @@ assert.ok(accessSql.includes("lower(coalesce(confidence_level,'')) in ('verified
 assert.ok(accessSql.includes('where p.id = funding_rounds.project_id'), 'Public funding rounds must inherit the verified-project visibility gate');
 assert.ok(accessSql.includes('where pf.founder_id = founders.id'), 'Founder directory visibility must be limited to founders linked to verified projects');
 assert.ok(accessSql.includes('where fr.id = funding_investors.funding_round_id'), 'Funding investor links must inherit the verified-project visibility gate');
+
+assert.ok(sqlFixture.includes('create schema if not exists auth'), 'SQL rehearsal must provide an isolated Supabase auth schema');
+assert.ok(sqlFixture.includes('create role service_role nologin bypassrls'), 'SQL rehearsal must model the service role');
+assert.ok(sqlAssertions.includes('Cross-user watchlist visibility detected'), 'SQL rehearsal must test per-user workspace isolation');
+assert.ok(sqlAssertions.includes('Anonymous project visibility should contain only one verified project'), 'SQL rehearsal must test publication RLS');
+assert.ok(sqlAssertions.includes('Evidence timestamps were not stamped by database trigger'), 'SQL rehearsal must test provider evidence timestamp enforcement');
+assert.ok(workflow.includes('sql-migration-rehearsal:'), 'CI must execute proposed SQL migrations against disposable PostgreSQL');
+for (const migration of ['security-hardening.sql','research-access.sql','user-workspace.sql','intelligence-ingestion.sql','alert-notifications.sql','provider-intelligence.sql']) {
+ assert.ok(workflow.includes(migration), 'SQL rehearsal must include '+migration);
+}
 const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
 assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
 assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
