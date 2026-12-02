@@ -132,3 +132,9 @@ A provider is not considered verified merely because its homepage loads or becau
 The evidence policy deliberately prefers first-party material and captures a timestamp because provider facts change. For example, [Coinbase's fee disclosure](https://help.coinbase.com/en/coinbase/trading-and-funding/pricing-and-fees/fees) says fee details vary by region and can change, while [Kraken Wallet's supported assets and networks page](https://support.kraken.com/articles/supported-assets-and-networks) publishes a dated network/asset scope. Such pages are examples of source types, not a completed NEXORA verification of either provider. Do not infer India availability from a global marketing page or an unrelated country-specific help page.
 
 The migration seeds no providers and grants no automatic verification. The current static web directory remains separately labelled `Not independently verified` until a future authenticated UI and a reviewed evidence set are connected. Do not apply this proposal to production without explicit approval and a rehearsed migration sequence.
+
+## Provider review workspace
+
+`web/provider-review.html` is the authenticated staff interface for the proposed provider intelligence tables. It supports private draft creation, evidence capture, country-scoped status decisions, publication toggles and review-event history. The page checks the existing `nexora_my_roles` RPC and separates analyst/admin write controls from reviewer read-only access. It uses the public publishable key only; authorization remains enforced by Supabase RLS and the proposed database trigger.
+
+The workspace requires the proposed `provider-intelligence.sql` migration and the existing staff-role schema to have been applied in a reviewed environment. It is not expected to function against the current production schema before that migration. No migration was applied and no staff role was assigned as part of this work.
