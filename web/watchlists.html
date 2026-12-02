@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><title>NEXORA — My Workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#263852;--text:#e9f0fb;--muted:#92a5bf;--blue:#6aaaff;--teal:#58d8c1;--red:#f08080}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{max-width:1050px;margin:auto;padding:26px 18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}input,select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:#0b1423;color:var(--text)}input,select,textarea{width:100%}textarea{min-height:88px}button{cursor:pointer;background:#193354}button.primary{background:#245fa9}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}.item{border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.muted{color:var(--muted)}.ok{color:var(--teal)}.error{color:var(--red)}a{color:#9fc6ff}.notice{border:1px solid #594c2e;background:#211b12;border-radius:10px;padding:12px;color:#e8c990}@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div><strong>NEXORA / PERSONAL WORKSPACE</strong><h1>Watchlists & alerts</h1><p class="muted">Private to your signed-in account.</p></div><div class="row"><a href="./index.html">Dashboard</a><button id="out" hidden>Sign out</button></div></header>
+<section class="panel" id="auth"><h2>Sign in</h2><div class="row"><input id="email" type="email" placeholder="Email address" style="max-width:350px"><button class="primary" id="send">Send sign-in link</button></div><p id="authmsg" class="muted"></p></section>
+<section id="desk" hidden>
+<div class="grid">
+<div class="panel"><h2>Add to watchlist</h2><form id="watch-form"><label>Record type</label><select id="target-type"><option value="token">Token</option><option value="project">Project</option></select><label>Record</label><select id="target-id" required></select><p><button class="primary">Add to watchlist</button></p></form></div>
+<div class="panel"><h2>Create alert rule</h2><form id="alert-form"><label>Event type</label><select name="event_type"><option value="price_threshold">Token price threshold</option><option value="project_update">Project update</option><option value="funding_round">Funding round announced</option><option value="token_unlock">Token unlock event</option><option value="campaign_status">Campaign status change</option></select><label>Filters (JSON)</label><textarea name="filters">{}</textarea><p><button class="primary">Save alert rule</button></p></form></div>
+</div>
+<div class="grid"><div class="panel"><h2>My watchlist</h2><div id="watch-list"></div></div><div class="panel"><h2>My alert rules</h2><div id="alert-list"></div></div></div>
+<p class="notice">Alert rules are saved privately, but automatic rule evaluation and email/push notifications are not implemented yet. This page does not claim alerts are being delivered.</p>
+</section><p id="msg" class="muted" role="status"></p></div>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
+const $=id=>document.getElementById(id);let session=null,tokens=[],projects=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').className=bad?'error':'ok'};
+function loadTargetOptions(){const type=$('target-type').value,rows=type==='token'?tokens:projects;$('target-id').innerHTML=rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(type==='token'?(x.name+' ('+(x.symbol||'—')+')'):x.name)+'</option>').join('');}
+async function refresh(){
+const [w,a]=await Promise.all([
+db.from('watchlists').select('id,project_id,token_id,created_at').order('created_at',{ascending:false}),
+db.from('alert_rules').select('id,event_type,filters,enabled,created_at').order('created_at',{ascending:false})
+]);
+if(w.error)throw w.error;if(a.error)throw a.error;
+$('watch-list').innerHTML=(w.data||[]).map(x=>{const item=x.token_id?tokens.find(t=>t.id===x.token_id):projects.find(p=>p.id===x.project_id);return '<div class="item"><div class="row"><strong>'+esc(item?.name||'Record unavailable')+'</strong><button data-remove-watch="'+esc(x.id)+'">Remove</button></div><small class="muted">'+(x.token_id?'Token':'Project')+' · Added '+esc(new Date(x.created_at).toLocaleString())+'</small></div>'}).join('')||'<p class="muted">Your watchlist is empty.</p>';
+$('alert-list').innerHTML=(a.data||[]).map(x=>'<div class="item"><div class="row"><strong>'+esc(x.event_type.replaceAll('_',' '))+'</strong><button data-remove-alert="'+esc(x.id)+'">Delete</button></div><p class="muted">'+esc(JSON.stringify(x.filters))+'</p><small class="muted">'+(x.enabled?'Enabled rule':'Disabled rule')+' · Saved '+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join('')||'<p class="muted">No alert rules saved.</p>';
+}
+async function boot(){
+const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;
+if(!session){$('auth').hidden=false;$('desk').hidden=true;return;}
+$('auth').hidden=true;$('desk').hidden=false;$('out').hidden=false;
+const [p,t]=await Promise.all([db.from('projects').select('id,name').order('name'),db.from('tokens').select('id,name,symbol').order('name')]);
+if(p.error)throw p.error;if(t.error)throw t.error;projects=p.data||[];tokens=t.data||[];loadTargetOptions();await refresh();
+}
+$('send').onclick=async()=>{const email=$('email').value.trim();if(!email)return $('authmsg').textContent='Enter your email.';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('authmsg').textContent=error?error.message:'Sign-in link sent. Check your inbox.';};
+$('out').onclick=async()=>{await db.auth.signOut();location.reload();};
+$('target-type').onchange=loadTargetOptions;
+$('watch-form').onsubmit=async e=>{e.preventDefault();const type=$('target-type').value,id=$('target-id').value;if(!id)return say('Choose a record first.',true);const row={user_id:session.user.id,project_id:type==='project'?id:null,token_id:type==='token'?id:null};const {error}=await db.from('watchlists').insert(row);if(error)return say(error.message,true);await refresh();say('Added to your private watchlist.');};
+$('alert-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;let filters;try{filters=JSON.parse(f.elements.filters.value||'{}');if(!filters||Array.isArray(filters)||typeof filters!=='object')throw new Error('Filters must be a JSON object.');}catch(err){return say('Invalid filters JSON: '+err.message,true);}const {error}=await db.from('alert_rules').insert({user_id:session.user.id,event_type:f.elements.event_type.value,filters,enabled:true});if(error)return say(error.message,true);f.reset();f.elements.filters.value='{}';await refresh();say('Alert rule saved. Delivery is not active yet.');};
+document.addEventListener('click',async e=>{const w=e.target.closest('[data-remove-watch]');if(w){const {error}=await db.from('watchlists').delete().eq('id',w.dataset.removeWatch);if(error)return say(error.message,true);await refresh();return say('Watchlist item removed.');}const a=e.target.closest('[data-remove-alert]');if(a){const {error}=await db.from('alert_rules').delete().eq('id',a.dataset.removeAlert);if(error)return say(error.message,true);await refresh();say('Alert rule deleted.');}});
+db.auth.onAuthStateChange(()=>boot().catch(e=>say(e.message,true)));
+boot().catch(e=>say(e.message,true));
+</script></body></html>
