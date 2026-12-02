@@ -481,7 +481,7 @@ Deno.serve(async (req: Request) => {
     const { data: registered, error } = await supabase.from("data_providers")
       .select("id,slug").in("slug", providers.map((p) => p.slug));
     if (error) throw new Error(`Provider registry lookup failed: ${error.message}`);
-    const ids = new Map((registered ?? []).map((p: any) => [p.slug, p.id]));
+    const ids = new Map<string, string>((registered ?? []).map((p: any): [string, string] => [p.slug, p.id]));
 
     const defillamaId = ids.get("defillama");
     if (defillamaId) {
