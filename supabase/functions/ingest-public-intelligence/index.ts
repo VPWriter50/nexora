@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from "./rss-parser.mjs";
 import { parseSolidityKnownBugs } from "./solidity-bugs.mjs";
+import { parseSolidityVersionBugIndex } from "./solidity-version-index.mjs";
 import { getJson, getText } from "./http-client.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
@@ -39,6 +40,17 @@ function hasServiceRoleClaim(req: Request): boolean {
   }
 }
 
+
+function solidityVersionIndexTasks() {
+  const endpoint = "https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs_by_version.json";
+  return [{
+    endpoint,
+    recordType: "compiler_version_bug_index",
+    map: (data: any) => parseSolidityVersionBugIndex(data, endpoint).map((item) =>
+      toCandidate("compiler_version_bug_index", item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
+    ),
+  }];
+}
 
 function solidityKnownBugsTasks() {
   const endpoint = "https://raw.githubusercontent.com/argotorg/solidity/develop/docs/bugs.json";
@@ -751,7 +763,7 @@ Deno.serve(async (req: Request) => {
       { slug: "alternative-me", tasks: alternativeMeTasks() },
       { slug: "ethereum-foundation-blog", tasks: ethereumFoundationFeedTasks() },
       { slug: "bitcoin-core-announcements", tasks: bitcoinCoreAnnouncementTasks() },
-      { slug: "solidity-known-bugs", tasks: solidityKnownBugsTasks() },
+      { slug: "solidity-known-bugs", tasks: [...solidityKnownBugsTasks(), ...solidityVersionIndexTasks()] },
       { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks(), ...githubSecurityAdvisoryTasks()], headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}) } },
     ];
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
