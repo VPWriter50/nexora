@@ -61,6 +61,22 @@ jobs:
             echo "Rehearsing $migration"
             psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f "$migration"
           done
+      - name: Verify migration idempotency
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          for migration in \
+            supabase/proposed/security-hardening.sql \
+            supabase/proposed/research-access.sql \
+            supabase/proposed/user-workspace.sql \
+            supabase/proposed/intelligence-ingestion.sql \
+            supabase/proposed/alert-notifications.sql \
+            supabase/proposed/provider-intelligence.sql
+          do
+            echo "Re-running idempotent migration $migration"
+            psql -h localhost -U postgres -d nexora -v ON_ERROR_STOP=1 -f "$migration"
+          done
       - name: Verify RLS, publication gates, user isolation and provider evidence
         env:
           PGPASSWORD: postgres
