@@ -51,3 +51,17 @@ When separately approved and deployed:
 - Add a daily schedule only after manual validation. Do not modify the existing DefiLlama/CoinGecko schedules as part of this rollout.
 
 Feature flags (all unset/false by default): `ENABLE_DEXSCREENER_DISCOVERY`, `ENABLE_GECKOTERMINAL_DISCOVERY`, `ENABLE_MEMPOOL_DISCOVERY`, `ENABLE_BINANCE_MARKET_DISCOVERY`, `ENABLE_KRAKEN_MARKET_DISCOVERY`. Optional `GITHUB_TOKEN` is server-side only.
+
+## Ethereum Foundation RSS parser controls
+
+The Ethereum Foundation feed adapter delegates parsing to
+`supabase/functions/ingest-public-intelligence/rss-parser.mjs`. The parser:
+
+- accepts RSS and Atom item/entry structures, including namespaced tags;
+- rejects DTD/entity declarations and feed bodies larger than 2 MiB;
+- caps a parsed feed at 200 entries and stored raw entry text at 100 KiB;
+- decodes standard and numeric XML entities without allowing invalid Unicode code points to throw;
+- accepts only HTTPS entry URLs whose hostname is exactly `blog.ethereum.org`, with no embedded credentials;
+- treats all parsed entries as candidate announcements requiring human classification.
+
+Regression fixtures for RSS, Atom, external-host rejection, insecure links, empty feeds, DTD/entity declarations and oversized feeds run through `tests/smoke-check.mjs`. These are parser regression tests, not a substitute for checking the live feed, source terms or a deployed Edge Function.
