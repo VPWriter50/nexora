@@ -223,6 +223,26 @@ function geckoTerminalTasks() {
   }];
 }
 
+function alternativeMeTasks() {
+  return [{
+    endpoint: "https://api.alternative.me/fng/?limit=1&format=json",
+    recordType: "crypto_fear_greed",
+    map: (data: any) => {
+      if (!Array.isArray(data?.data) || data.data.length === 0) throw new Error("Alternative.me Fear & Greed response was not recognised");
+      return data.data.flatMap((x: any) => {
+        const timestamp = text(x.timestamp);
+        const value = numberOrNull(x.value);
+        if (!timestamp || value === null) return [];
+        return [toCandidate("crypto_fear_greed", timestamp, "https://alternative.me/crypto/fear-and-greed-index/", x, {
+          value, classification: text(x.value_classification) || null,
+          observed_at: new Date(Number(timestamp) * 1000).toISOString(),
+          attribution: "Data from alternative.me",
+        })];
+      });
+    },
+  }];
+}
+
 function mempoolTasks() {
   return [
     {
@@ -391,6 +411,7 @@ Deno.serve(async (req: Request) => {
   const providers = [
     { slug: "defillama", name: "DefiLlama", type: "DeFi protocol and ecosystem discovery", website: "https://defillama.com/", docs: "https://api-docs.defillama.com/", access: "public_no_key", notes: "Public endpoints; validate data rights and endpoint availability before customer-facing redistribution." },
     { slug: "github", name: "GitHub", type: "Public repository and developer discovery", website: "https://github.com/", docs: "https://docs.github.com/en/rest/search/search", access: "public_api", notes: "Search results are candidate leads, not proof of a project. Respect search-specific rate limits." },
+    { slug: "alternative-me", name: "Alternative.me", type: "Crypto market sentiment", website: "https://alternative.me/crypto/fear-and-greed-index/", docs: "https://alternative.me/crypto/api/", access: "public_no_key_commercial_with_attribution", notes: "Commercial use allowed when source attribution is shown next to the data. Attribute as Data from alternative.me." },
   ];
   if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
     providers.push({ slug: "dexscreener", name: "DEX Screener", type: "DEX token and community discovery", website: "https://dexscreener.com/", docs: "https://docs.dexscreener.com/api/reference", access: "public_api_terms_review", notes: "Enable only after terms and redistribution rights are reviewed." });
@@ -414,6 +435,12 @@ Deno.serve(async (req: Request) => {
       try { results.push(await runProvider(supabase, defillamaId, "defillama", defillamaTasks())); }
       catch (e) { fatalErrors.push(`defillama: ${e instanceof Error ? e.message : "unknown error"}`); }
     } else fatalErrors.push("DefiLlama provider is not registered.");
+
+    const sentimentId = ids.get("alternative-me");
+    if (sentimentId) {
+      try { results.push(await runProvider(supabase, sentimentId, "alternative-me", alternativeMeTasks())); }
+      catch (e) { fatalErrors.push(`alternative-me: ${e instanceof Error ? e.message : "unknown error"}`); }
+    } else fatalErrors.push("Alternative.me provider is not registered.");
 
     const githubId = ids.get("github");
     if (githubId) {
