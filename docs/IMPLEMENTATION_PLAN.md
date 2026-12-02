@@ -80,3 +80,8 @@ GitHub repository search results are now separated into typed candidate leads fo
 ## Live database inventory captured (2 December 2026)
 
 A read-only schema/access inventory is recorded in [`LIVE-DATABASE-INVENTORY-2026-12-02.md`](./LIVE-DATABASE-INVENTORY-2026-12-02.md). It captures the 23-table/233-column public schema, current row estimates, constraints, indexes, RLS coverage, policies, Data API grant breadth and event-trigger baseline. It is metadata documentation only—not a restorable backup. The inventory confirms that both `anon` and `authenticated` have table-level grant rows on all 23 public tables (161 privilege rows each), so the least-privilege remediation remains important. No production data or permissions were changed during capture.
+
+
+## Performance advisor follow-up — 2 December 2026
+
+A read-only Supabase performance-advisor scan identified eight foreign keys without covering indexes. Added a separate additive migration proposal (`supabase/proposed/performance-indexes.sql`) and extended the disposable PostgreSQL fixture/assertions to verify all eight. Nine unused-index warnings were deliberately not acted on; counters on a small or newly built dataset are not sufficient evidence for safe index removal.
