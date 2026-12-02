@@ -508,11 +508,11 @@ assert.ok(cryptoToolsModule.includes('curatedToolsData'), 'Curated directory mus
 assert.ok(cryptoToolsModule.includes('loadProviderDirectory();'), 'Public directory must attempt to load approved database records');
 assert.ok(cryptoToolsModule.includes('databasePublished:true'), 'Published provider records must be distinguishable from curated fallback entries');
 assert.ok(cryptoToolsModule.includes('verificationScopeCountry'), 'Published provider records must display country verification scope');
-assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
-assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
 
 
 const providerSql = readFileSync(new URL('../supabase/proposed/provider-intelligence.sql', import.meta.url), 'utf8');
+assert.ok(providerSql.includes('constraint provider_published_must_be_verified check (not published or verification_status = \'verified\')'), 'Database must prevent publishing unverified provider records');
+assert.ok(providerSql.includes('grant insert, update on public.provider_directory to authenticated;'), 'Provider directory records must not be deletable through authenticated grants');
 assert.ok(providerSql.includes('create table if not exists public.provider_directory'), 'Provider intelligence proposal must define provider records');
 assert.ok(providerSql.includes('create table if not exists public.provider_evidence'), 'Provider intelligence proposal must store source evidence');
 assert.ok(providerSql.includes('create table if not exists public.provider_review_events'), 'Provider intelligence proposal must preserve review history');
