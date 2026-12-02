@@ -89,7 +89,7 @@ for (const token of [
 for (const token of [
   'ingestion_records_run_provider_type_external_uidx', 'market_sentiment_snapshots', 'Public read market sentiment',
   'run_id, provider_id, record_type, external_record_id',
-  'CoinPaprika', 'GeckoTerminal', 'DEX Screener', 'Alternative.me', 'Ethereum Chain Registry', 'Binance Public Market Data', 'Kraken Public Market Data'
+  'CoinPaprika', 'GeckoTerminal', 'DEX Screener', 'Alternative.me', 'Ethereum Chain Registry', 'Binance Public Market Data', 'Kraken Public Market Data', 'Ethereum Foundation Blog', 'blog.ethereum.org/en/feed.xml'
 ]) assert.ok(ingestionSql.includes(token), `Missing ingestion SQL safeguard/source: ${token}`);
 for (const token of ['personal-use only', 'beta API', 'terms review', 'candidate_collection_only'])
   assert.ok(sourceCatalogue.includes(token), `Missing source policy: ${token}`);
