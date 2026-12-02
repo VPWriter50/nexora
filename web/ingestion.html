@@ -20,7 +20,7 @@ const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable
 const $=id=>document.getElementById(id);let session=null,roles=[],providers=[],records=[],runs=[],projects=[],tokens=[],page=0;const pageSize=50;
 const canWrite=()=>roles.some(x=>['admin','analyst'].includes(x));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}};
+const safeUrl=v=>{try{const u=new URL(String(v));return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
 const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').style.color=bad?'var(--red)':'var(--teal)'};
 function titleFor(r){const n=r.normalized_payload||{};return n.name||n.full_name||n.symbol||n.pool_address||r.external_record_id||'Unlabelled candidate'}
 function norm(v){return String(v??'').toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/[^a-z0-9]/g,'')}
