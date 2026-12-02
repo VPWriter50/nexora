@@ -97,3 +97,8 @@ inspect its `rules_evaluated`, `notifications_inserted`, `rules_skipped` and `er
 response, and verify the authenticated inbox can read and mark notifications as read. Add a
 schedule only after this manual check; do not assume the evaluator is running merely because
 rules are saved.
+
+
+## EVM testnet candidate review
+
+The chain registry collector separates records marked `testnet=true` into `evm_testnet_registry`. Reviewers should verify current status, official documentation, faucet availability and explorer links. RPC endpoints are unverified references and must not be used as trusted infrastructure without independent checks. Missing registry status remains `unknown`; do not infer that a chain is active from its presence in the registry.
