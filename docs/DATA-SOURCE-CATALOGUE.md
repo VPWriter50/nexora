@@ -76,3 +76,8 @@ No single zero-cost provider gives complete A-to-Z coverage. Some datasets have 
 - The Ethereum Chain Registry adapter emits a dedicated `evm_testnet_registry` candidate type for entries marked `testnet=true`, while retaining `evm_chain_registry` for other EVM networks. Each record carries the upstream lifecycle/status value, source attribution, chain ID, explorer/faucet metadata and RPC endpoints marked unverified.
 - A missing upstream status is recorded as `unknown`, never silently promoted to `active`. Registry membership and a testnet flag do not prove that a network is currently live, maintained, safe, or accepting users. Analysts must independently check official project documentation and live endpoints before publishing availability claims.
 - This is a registry snapshot, not a complete testnet launch/deprecation feed. Historical lifecycle transitions and non-EVM testnets require additional primary-source adapters.
+
+
+## Categorized GitHub discovery leads
+
+The GitHub repository search adapter now stores specialized lead categories for testnet discovery, airdrop/claim campaigns, grants, accelerators, hackathons and token launches instead of putting all results into the generic repository category. Every candidate retains its originating search query and an explicit warning that a GitHub repository search result is not proof of an active campaign, grant, launchpad, testnet or airdrop. These records are discovery leads only and require primary-source verification. They must not be published as confirmed opportunities or campaigns without corroborating official sources.
