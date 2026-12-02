@@ -1,7 +1,7 @@
 -- NEXORA provider intelligence: evidence-backed directory and review history
 -- REVIEW ONLY. Requires supabase/proposed/research-access.sql first.
 -- Do not apply to production until the complete migration set is reviewed and rehearsed.
--- No provider is seeded or marked verified by this migration.
+-- The existing curated catalogue is seeded only as private, unverified drafts.
 
 begin;
 
@@ -106,6 +106,27 @@ create table if not exists public.provider_evidence (
 
 create index if not exists provider_evidence_provider_scope_idx
   on public.provider_evidence(provider_id, country_code, evidence_type, checked_at desc);
+-- Evidence timestamps are server-assigned at insertion, not client supplied.
+create or replace function nexora_private.stamp_provider_evidence()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+begin
+  if auth.uid() is not null and new.checked_by is distinct from auth.uid() then
+    raise exception 'Evidence checker must match the authenticated user';
+  end if;
+  new.checked_at = now();
+  return new;
+end;
+$function$;
+revoke all on function nexora_private.stamp_provider_evidence() from public, anon, authenticated;
+drop trigger if exists provider_evidence_server_timestamp on public.provider_evidence;
+create trigger provider_evidence_server_timestamp
+before insert on public.provider_evidence
+for each row execute function nexora_private.stamp_provider_evidence();
+
 create index if not exists provider_directory_public_category_idx
   on public.provider_directory(category, name) where published = true;
 
@@ -160,6 +181,13 @@ begin
   if new.verification_status = 'verified' then
     if new.verification_scope_country is null or new.last_reviewed_at is null or new.reviewed_by is null then
       raise exception 'Verified provider records require a country scope, review timestamp and reviewer';
+    end if;
+    if new.last_reviewed_at < now() - interval '90 days'
+       or new.last_reviewed_at > now() + interval '5 minutes' then
+      raise exception 'Verified provider review timestamp must be within the last 90 days and cannot be future-dated';
+    end if;
+    if auth.uid() is not null and new.reviewed_by is distinct from auth.uid() then
+      raise exception 'Verified provider reviewer must match the authenticated reviewer';
     end if;
     if not nexora_private.provider_verification_evidence_complete(new.id, new.verification_scope_country) then
       raise exception 'Verified status requires five current supporting evidence categories for the selected country';
