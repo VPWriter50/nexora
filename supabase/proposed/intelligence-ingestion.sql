@@ -1,0 +1,92 @@
+-- NEXORA public intelligence ingestion foundation
+-- REVIEW ONLY. Do not apply to production until rehearsed against a restored backup.
+-- Existing ingestion_records has no natural-key uniqueness constraint. This index
+-- makes provider records idempotent across scheduled runs.
+begin;
+
+do $$
+begin
+  if exists (
+    select 1
+    from public.ingestion_records
+    where provider_id is not null
+      and external_record_id is not null
+    group by provider_id, record_type, external_record_id
+    having count(*) > 1
+  ) then
+    raise exception 'Duplicate ingestion_records natural keys exist; reconcile them before creating the unique index.';
+  end if;
+end
+$$;
+
+create unique index if not exists ingestion_records_provider_type_external_uidx
+  on public.ingestion_records(provider_id, record_type, external_record_id);
+
+create index if not exists ingestion_records_status_collected_idx
+  on public.ingestion_records(processing_status, collected_at desc);
+
+create index if not exists ingestion_records_type_collected_idx
+  on public.ingestion_records(record_type, collected_at desc);
+
+-- Register additional discovery sources. These are source records, not a claim
+-- that every endpoint is cleared for commercial redistribution.
+insert into public.data_providers
+  (name, slug, provider_type, website_url, api_documentation_url,
+   access_type, is_active, attribution_required, notes)
+values
+  ('GeckoTerminal', 'geckoterminal', 'On-chain DEX pools and token discovery',
+   'https://www.geckoterminal.com/', 'https://api.geckoterminal.com/docs/index.html',
+   'public_beta_terms_review', false, true,
+   'Public API is beta and rate-limited. Disabled until endpoint terms and intended display/redistribution are reviewed.'),
+  ('Blockscout', 'blockscout', 'Open blockchain explorer and indexed chain data',
+   'https://www.blockscout.com/', 'https://docs.blockscout.com/devs/apis',
+   'public_api_per_instance', false, true,
+   'API availability, attribution and limits vary by explorer instance and chain. Enable per approved instance.'),
+  ('Etherscan', 'etherscan', 'Multichain explorer and contract intelligence',
+   'https://etherscan.io/', 'https://docs.etherscan.io/',
+   'free_api_key_chain_limited', false, true,
+   'Free access is chain- and endpoint-limited; require server-side key and verify current chain eligibility.'),
+  ('CoinPaprika', 'coinpaprika', 'Crypto asset metadata and market reference',
+   'https://coinpaprika.com/', 'https://docs.coinpaprika.com/',
+   'free_personal_use_only', false, true,
+   'Free API is personal-use only. Do not use as a commercial customer-facing data source without an appropriate licence.'),
+  ('CoinLore', 'coinlore', 'Crypto asset market reference',
+   'https://www.coinlore.com/', 'https://www.coinlore.com/cryptocurrency-data-api',
+   'public_api_terms_review', false, true,
+   'Candidate source only. Verify current terms, coverage, freshness and redistribution rights before enabling.'),
+  ('Mempool.space', 'mempool-space', 'Bitcoin mempool and fee intelligence',
+   'https://mempool.space/', 'https://mempool.space/docs/api',
+   'public_api_terms_review', false, true,
+   'Public Bitcoin data API. Review service limits, acceptable use and attribution before production ingestion.'),
+  ('DEX Screener', 'dexscreener', 'DEX pair, token profile and liquidity discovery',
+   'https://dexscreener.com/', 'https://docs.dexscreener.com/api/reference',
+   'public_api_terms_review', false, true,
+   'Public endpoints documented with per-endpoint rate limits. Kept disabled pending terms and redistribution review.')
+on conflict (slug) do nothing;
+
+commit;
+
+-- Verification: natural-key duplicates must be zero; RLS must remain enabled.
+select count(*) as duplicate_natural_key_groups
+from (
+  select provider_id, record_type, external_record_id
+  from public.ingestion_records
+  where provider_id is not null and external_record_id is not null
+  group by provider_id, record_type, external_record_id
+  having count(*) > 1
+) d;
+
+select
+  c.relname as table_name,
+  c.relrowsecurity as rls_enabled,
+  has_table_privilege('anon', c.oid, 'select') as anon_can_select,
+  has_table_privilege('authenticated', c.oid, 'select') as authenticated_can_select
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname='public' and c.relname='ingestion_records';
+
+select slug, name, access_type, is_active, attribution_required
+from public.data_providers
+where slug in ('defillama','github','geckoterminal','blockscout','etherscan',
+               'coinpaprika','coinlore','mempool-space','dexscreener')
+order by slug;
