@@ -75,11 +75,17 @@ Regression fixtures for RSS, Atom, external-host rejection, insecure links, empt
 
 Supported rules:
 - `price_threshold`: filters must include `token_id`, `direction` (`above` or `below`),
-  and numeric `threshold_usd`. The evaluator checks the latest non-null price snapshot.
+  and numeric `threshold_usd`. The evaluator checks the latest non-null price snapshot only
+  when its `observed_at` timestamp is valid, not in the future, and no older than 48 hours.
+  An optional `max_snapshot_age_hours` filter can narrow or widen that freshness window
+  from 1 to 168 hours. Missing, stale or future-dated snapshots do not trigger notifications.
 - `token_unlock`: optional `token_id`; `days_ahead` defaults to 7 and is clamped to 1–90.
   Only unlock rows whose `verification_status` is exactly `verified` can notify.
 
-Other saved rule types are skipped. Notifications are private under RLS and idempotent per
+Other saved rule types are skipped. Rules and unlock records are paginated (up to 5,000 of
+each per evaluation); the response explicitly reports `rules_truncated` or
+`unlock_rows_truncated` if that safety cap is reached. Unlock token names are batch-loaded
+rather than fetched one row at a time. Notifications are private under RLS and idempotent per
 rule/event. A price threshold creates one notification for that rule/threshold; it does not
 re-arm after the price later crosses back. Unlock notifications are unique per unlock row and
 rule. The evaluator uses only a service-role JWT and must be called server-to-server; never
