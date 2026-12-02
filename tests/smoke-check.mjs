@@ -528,6 +528,7 @@ assert.ok(sqlAssertions.includes('Cross-user watchlist visibility detected'), 'S
 assert.ok(sqlAssertions.includes('Anonymous project visibility should contain only one verified project'), 'SQL rehearsal must test publication RLS');
 assert.ok(sqlAssertions.includes('Evidence timestamps were not stamped by database trigger'), 'SQL rehearsal must test provider evidence timestamp enforcement');
 assert.ok(workflow.includes('sql-migration-rehearsal:'), 'CI must execute proposed SQL migrations against disposable PostgreSQL');
+assert.ok(workflow.includes('Verify migration idempotency'), 'CI must verify the complete migration chain can be safely rerun');
 for (const migration of ['security-hardening.sql','research-access.sql','user-workspace.sql','intelligence-ingestion.sql','alert-notifications.sql','provider-intelligence.sql']) {
  assert.ok(workflow.includes(migration), 'SQL rehearsal must include '+migration);
 }
