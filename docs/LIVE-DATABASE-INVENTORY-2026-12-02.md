@@ -62,6 +62,14 @@ The row values below are the counts returned by the Supabase table-inspection AP
 - This is a least-privilege gap even though RLS is enabled. The proposed security migration is not applied.
 - No production migration is recorded by the Supabase migration-list tool at capture time. Confirm this against the project's deployment history before treating it as authoritative migration provenance.
 
+## Supabase advisor scan (2 December 2026)
+
+- Security advisor: two warnings report that `public.rls_auto_enable()` is SECURITY DEFINER and still executable by `anon` and `authenticated`. The proposed `security-hardening.sql` revokes those API execution rights while preserving the PostgreSQL event trigger; this has not been applied.
+- Security advisor: 19 tables have RLS enabled but no policies. This is expected for internal tables before the proposed staff/public access policies are applied, but must be reviewed against the final policy inventory.
+- Performance advisor: eight foreign keys lack supporting indexes. The branch now includes `supabase/proposed/performance-indexes.sql`, an additive migration for those columns, plus fixture assertions.
+- Performance advisor: nine indexes are reported unused. No indexes were dropped; the database is small and some tables have little activity, so usage counters alone are insufficient evidence for removal.
+- Health advisor: no findings were returned at capture time.
+
 ## Recovery and release implications
 
 1. This inventory does not include table data, sequence state, auth users, storage objects, Vault secrets, cron definitions, project settings, or a complete roles/grants restore script.
