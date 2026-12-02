@@ -28,3 +28,23 @@ Do not allow broad arbitrary redirect patterns. The application must not be used
 ## Ingestion function authorization
 
 The source for both existing scheduled Edge Functions is now versioned under `supabase/functions/`. The branch adds an application-level JWT claim check requiring `role=service_role`; Supabase gateway JWT verification must remain enabled. The current scheduled jobs use a Vault token whose JWT role was checked without exposing the token value and is `service_role`. The guarded function source is not deployed by this repository change. Deploying it is a separate production action; keep the existing schedules and Vault secrets unchanged until a controlled deployment is approved.
+
+
+## Multi-source intelligence ingestion (not deployed)
+
+The feature branch adds `supabase/functions/ingest-public-intelligence/index.ts`. It collects candidate records from:
+- DefiLlama public protocol and chain catalogues plus stablecoin records.
+- GitHub repository search for DeFi, blockchain and zero-knowledge projects.
+- Optional DEX Screener token profiles, community takeovers and boosts.
+- Optional GeckoTerminal new-pool discovery, rotating one network per run to stay within its low public request budget.
+
+The function requires a verified service-role JWT claim and uses the server-side Supabase service-role key. Do not call it from browser code. It writes run-scoped records to `ingestion_records` as `pending`; it does not create or publish projects, tokens, claims or opportunities automatically.
+
+Before enabling:
+1. Review and rehearse `supabase/proposed/intelligence-ingestion.sql` after the other SQL proposals. Its unique key is run-scoped so repeated retries within one run are idempotent while later runs preserve new observations.
+2. Review each provider's terms, attribution, storage and redistribution rights. See `docs/DATA-SOURCE-CATALOGUE.md`.
+3. Deploy the new function only after explicit approval, keeping gateway JWT verification enabled.
+4. Keep `ENABLE_DEXSCREENER_DISCOVERY` and `ENABLE_GECKOTERMINAL_DISCOVERY` unset/false until their terms have been reviewed and approved. A `GITHUB_TOKEN` is optional and must be stored as an Edge Function secret; unauthenticated search has stricter limits.
+5. Configure a schedule only after controlled deployment and a successful manual test. Do not change existing CoinGecko/DefiLlama cron jobs as part of this branch work.
+
+The collector is a candidate-ingestion foundation, not a complete A-to-Z data service. Fundraising, official airdrop/testnet sources, audits/security, token unlocks, news and broader chain RPC integrations require separate source adapters and review workflows.
