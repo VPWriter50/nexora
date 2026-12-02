@@ -136,6 +136,26 @@ async function getJson(url: string, headers: Record<string, string> = {}) {
   }
 }
 
+const MAX_PROVIDER_CONCURRENCY = 4;
+
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(Math.max(1, concurrency), items.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index], index);
+    }
+  }));
+  return results;
+}
+
 function toCandidate(
   recordType: string,
   externalId: string,
@@ -556,7 +576,7 @@ async function runProvider(
   if (runError || !run) throw new Error(`Could not start ${providerSlug} run: ${runError?.message}`);
 
   const seenKeys = new Set<string>();
-  const taskResults = await Promise.all(tasks.map(async (task) => {
+  const taskResults = await mapWithConcurrency(tasks, MAX_PROVIDER_CONCURRENCY, async (task) => {
     let taskDiscovered = 0, taskStored = 0;
     try {
       const payload = task.recordType === "official_project_announcement"
@@ -614,7 +634,7 @@ async function runProvider(
         error: `${task.recordType}: ${error instanceof Error ? error.message : "unknown error"}`,
       };
     }
-  }));
+  });
   const discovered = taskResults.reduce((sum, result) => sum + result.discovered, 0);
   const stored = taskResults.reduce((sum, result) => sum + result.stored, 0);
   const errors = taskResults.flatMap((result) => result.error ? [result.error] : []);
