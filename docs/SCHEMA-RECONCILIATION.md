@@ -50,11 +50,13 @@ The current branch's research and portfolio pages use the live database's column
 
 A read-only check also confirmed that every table referenced by the proposed staff/public policy set exists in the live schema and currently has RLS enabled. This is a table-existence check, not a full rehearsal of the SQL.
 
+A separate read-only status check found three current project rows: one with `confidence_level = medium` and two `unverified`; none currently qualifies for the proposed public `verified` / `corroborated` / `confirmed` project policy. Under the stricter policy, the anonymous project, founder, ecosystem-link and funding views will intentionally remain empty until staff review promotes a record. Authenticated staff roles can still access the internal research set.
+
 ## New personal workspace tables
 
 The live database does not yet contain `watchlists` or `alert_rules`. The new page `web/watchlists.html` depends on the proposed `supabase/proposed/user-workspace.sql` migration. It creates owner-scoped records and RLS policies. It must be reviewed and rehearsed after the security-hardening and research-access proposals.
 
-Saved alert rules are configuration only. A scheduler/evaluator and notification delivery system remain future work.
+Saved alert rules are configuration only. The feature branch includes an alert evaluator and an in-app notification schema proposal, but neither is live until the migrations and server function are reviewed and deployed.
 
 ## Required next validation
 
