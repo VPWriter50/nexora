@@ -148,7 +148,7 @@ assert.ok(
   'Funding draft creation must reject non-allowlisted source candidates'
 );
 for (const token of [
-  'funding-opportunity rounds',
+  'Funding programme rounds',
   'funding_opportunity_rounds',
   'funding-round-create',
   'Save unverified round draft',
