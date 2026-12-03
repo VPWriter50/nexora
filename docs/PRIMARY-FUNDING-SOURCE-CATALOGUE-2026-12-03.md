@@ -48,6 +48,19 @@ A future ingestion adapter should emit a candidate with at least:
 - `source_checked_at`, `source_published_at`, `evidence_excerpt`, `reviewer_id`
 - `terms_review_status` and `redistribution_status`, kept separate from opportunity verification
 
+## Parser implementation status — 3 December 2026
+
+A conservative parser now exists at `supabase/functions/ingest-public-intelligence/funding-programmes.mjs` for six fixed official programme landing pages: Ethereum ESP, Solana Foundation Grants, Arbitrum Foundation Grants, Uniswap Foundation Build, Uniswap Foundation Grants and Stellar Community Fund.
+
+The parser:
+- accepts only the fixed source allowlist and requires a usable page title;
+- validates an optional canonical URL against the allowlisted host and path;
+- records the page's title and short meta description as source evidence;
+- emits a programme candidate with `status=unverified`, `publication_status=unpublished`, and null application URL, round, and deadline;
+- never promotes generic links into application URLs or infers a currently open round.
+
+Regression fixtures cover valid metadata, unknown sources, missing titles, off-source canonical URLs, oversized pages, and the rule that deadlines/application URLs remain null. This parser is not yet wired to scheduled fetching or the database. Source terms, robots guidance, cache/display rights, and stable page behaviour remain unreviewed; no funding source was activated or scraped.
+
 ## Next implementation gate
 
 Do not add a broad scraper or automatically mark these sources active. First inspect each source's robots/terms and stable public interface, identify whether it has RSS/API/structured data, and build parser fixtures from representative official responses. Prefer a small number of well-tested official sources over a large noisy feed. Keep the current GitHub discovery integration candidate-only; GitHub search results are not evidence that a grant, accelerator, airdrop, testnet or token launch is real.
