@@ -199,7 +199,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
 <section id="admin" class="page hidden"><div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin & data sources</h1><p class="sub">API connections, ingestion health, source quality and review operations.</p></div></div><div class="panel"><h2>Planned source connectors</h2><div class="source-row"><span>DefiLlama · Public endpoints</span><span class="tag green">Live in browser</span></div><div class="source-row"><span>DEX Screener · Public endpoints</span><span class="tag green">Live in browser</span></div><div class="source-row"><span>RootData · API key required</span><span class="tag amber">Connect after account setup</span></div><div class="source-row"><span>CoinGecko · API key recommended</span><span class="tag amber">Connect after account setup</span></div><div class="source-row"><span>GitHub · Token recommended for higher limits</span><span class="tag amber">Backend connector pending</span></div><div class="source-row"><span>Official project sources</span><span class="tag">Crawler/curation pending</span></div></div></section>
 <section id="watchlist" class="page hidden"><div class="page-head"><div><div class="eyebrow">SAVED RESEARCH</div><h1>Your watchlist</h1><p class="sub">Keep priority projects together for follow-up research.</p></div></div><div class="project-grid" id="watchProjects"></div></section>
-<section id="notes" class="page hidden"><div class="page-head"><div><div class="eyebrow">PRIVATE WORKSPACE</div><h1>Research notes</h1><p class="sub">Private, account-owned working notes. Notes are visible only to your signed-in account.</p></div></div><div class="panel" style="padding:18px;margin-bottom:14px"><form id="researchNoteForm"><input type="hidden" name="id"><label for="noteTitle">Title</label><input class="field" id="noteTitle" name="title" maxlength="200" required placeholder="Research question, hypothesis or finding" style="width:100%;margin:5px 0 10px"><label for="noteEntity">Related entity (optional)</label><input class="field" id="noteEntity" name="entity_ref" maxlength="256" placeholder="Project, token or ecosystem name" style="width:100%;margin:5px 0 10px"><label for="noteContent">Note</label><textarea class="field" id="noteContent" name="content" rows="5" maxlength="30000" placeholder="Capture source-backed observations, open questions and next steps..." style="width:100%;margin:5px 0 10px;resize:vertical"></textarea><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="field" name="status"><option value="draft">Draft</option><option value="published">Ready</option><option value="archived">Archived</option></select><button class="btn primary" type="submit" id="noteSaveButton">Save note</button><button class="btn" type="button" id="noteResetButton">Clear</button><span id="noteFormStatus" class="sub" style="margin:0"></span></div></form></div><div class="panel" style="padding:18px"><div class="panel-head"><h2>Your saved notes</h2><span id="noteCount">—</span></div><div id="researchNotesList"><div class="empty">Sign in to access your private research notes.</div></div></div></section>
+<section id="notes" class="page hidden"><div class="page-head"><div><div class="eyebrow">PRIVATE WORKSPACE</div><h1>Research notes</h1><p class="sub">Private, account-owned working notes. Notes are visible only to your signed-in account.</p></div></div><div class="panel" style="padding:18px;margin-bottom:14px"><form id="researchNoteForm"><input type="hidden" name="id"><label for="noteTitle">Title</label><input class="field" id="noteTitle" name="title" maxlength="200" required placeholder="Research question, hypothesis or finding" style="width:100%;margin:5px 0 10px"><label for="noteEntityType">Related entity type</label><select class="field" id="noteEntityType" name="entity_type" style="width:100%;margin:5px 0 8px"><option value="project">Project</option><option value="token">Token</option><option value="ecosystem">Ecosystem</option></select><label for="noteEntity">Related entity (optional)</label><input class="field" id="noteEntity" name="entity_ref" maxlength="256" placeholder="Entity name or identifier" style="width:100%;margin:5px 0 10px"><label for="noteContent">Note</label><textarea class="field" id="noteContent" name="content" rows="5" maxlength="30000" placeholder="Capture source-backed observations, open questions and next steps..." style="width:100%;margin:5px 0 10px;resize:vertical"></textarea><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="field" name="status"><option value="draft">Draft</option><option value="published">Ready</option><option value="archived">Archived</option></select><button class="btn primary" type="submit" id="noteSaveButton">Save note</button><button class="btn" type="button" id="noteResetButton">Clear</button><span id="noteFormStatus" class="sub" style="margin:0"></span></div></form></div><div class="panel" style="padding:18px"><div class="panel-head"><h2>Your saved notes</h2><span id="noteCount">—</span></div><div id="researchNotesList"><div class="empty">Sign in to access your private research notes.</div></div></div></section>
 <section id="funding" class="page hidden"><div class="page-head"><div><div class="eyebrow">CAPITAL & NETWORKS</div><h1>Funding & backers</h1><p class="sub">A structured workspace for rounds, investors, grants and supporting evidence.</p></div></div><div class="notice">Funding figures are intentionally not populated in this prototype. Add only source-backed amounts, dates and investor relationships.</div><div class="panel"><div class="panel-head"><h2>Funding research schema</h2><span>Planned data fields</span></div><div class="table-wrap"><table><thead><tr><th>Field</th><th>What to capture</th><th>Evidence standard</th></tr></thead><tbody><tr><td><strong>Round type</strong></td><td>Pre-seed, seed, strategic, Series A, etc.</td><td>Official announcement / investor source</td></tr><tr><td><strong>Amount</strong></td><td>Announced amount and currency</td><td>Corroborated; otherwise unverified</td></tr><tr><td><strong>Investors</strong></td><td>Funds, angels and strategic backers</td><td>Investor portfolio or official release</td></tr><tr><td><strong>Grants</strong></td><td>Ecosystem and foundation grants</td><td>Official grant record</td></tr><tr><td><strong>Valuation</strong></td><td>Only if publicly disclosed</td><td>Explicit source; never inferred</td></tr></tbody></table></div></div></section>
 <section id="lifecycle" class="page hidden"><div class="page-head"><div><div class="eyebrow">PROJECT PROGRESSION</div><h1>Lifecycle tracker</h1><p class="sub">Track evidence-backed progression from concept through post-launch development.</p></div></div><div class="panel"><div class="panel-head"><h2>Lifecycle stages</h2><span>Independent status per milestone</span></div><div class="table-wrap"><table><thead><tr><th>Stage</th><th>Evidence to record</th><th>Status vocabulary</th></tr></thead><tbody><tr><td><strong>01 · Concept / pre-launch</strong></td><td>Concept, accountable organisation, initial documentation</td><td>Announced · Unverified</td></tr><tr><td><strong>02 · Team formation</strong></td><td>Founders, organisation and public roles</td><td>In progress · Verified</td></tr><tr><td><strong>03 · Fundraising</strong></td><td>Rounds, grants, backers and dates</td><td>Announced · Corroborated</td></tr><tr><td><strong>04 · Development</strong></td><td>Docs, releases, repositories and product evidence</td><td>In progress · Completed</td></tr><tr><td><strong>05 · Testnet / incentives</strong></td><td>Network activity, campaigns, official rules</td><td>Live · Ended · Unverified</td></tr><tr><td><strong>06 · Mainnet / product</strong></td><td>Official release and observable product</td><td>Completed · Delayed</td></tr><tr><td><strong>07 · Token generation / launch</strong></td><td>Official TGE, token contract and tokenomics</td><td>Announced · Completed · Cancelled</td></tr><tr><td><strong>08 · Post-launch</strong></td><td>Development, adoption, governance and integrations</td><td>Ongoing · Restructured · Shutdown</td></tr></tbody></table></div></div></section>
 <section id="review" class="page hidden"><div class="page-head"><div><div class="eyebrow">EDITORIAL CONTROL</div><h1>Research desk</h1><p class="sub">Review drafts, resolve conflicts and approve what becomes public.</p></div></div><div class="notice">Approval controls here are a clickable prototype. Actions are stored only in this browser session; no shared editorial database is connected.</div><div class="panel"><div class="panel-head"><h2>Items awaiting review</h2><span id="reviewCount">3 pending</span></div><div id="reviewItems">
@@ -681,7 +681,11 @@ async function handleNexoraSession(session) {
   if (addProject) {
     addProject.title = nexoraUser ? "Create a local research candidate draft" : "Sign in to access private workspace features";
   }
-  if (!nexoraUser) return;
+  if (!nexoraUser) {
+    watch = new Set(JSON.parse(localStorage.getItem("nexoraWatch") || "[]"));
+    updateWatchlistUI();
+    return;
+  }
   try {
     const { error } = await NEXORA_AUTH_CLIENT.from("user_profiles").upsert(
       { id: nexoraUser.id, updated_at: new Date().toISOString() },
@@ -703,7 +707,7 @@ async function signOutNexora() {
   closeModal();
   toast("Signed out. Private workspace data is no longer available in this session.");
   watch = new Set(JSON.parse(localStorage.getItem("nexoraWatch") || "[]"));
-  renderWatch();
+  updateWatchlistUI();
 }
 async function loadProfileIntoForm() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
@@ -730,18 +734,11 @@ async function syncWatchlistFromCloud() {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
       .select("entity_type,entity_ref,label").eq("user_id", nexoraUser.id);
     if (error) throw error;
+    // Never merge the anonymous browser cache into an authenticated account:
+    // that cache may belong to another person using the same device.
     const cloudProjects = (data || []).filter(x => x.entity_type === "project").map(x => x.entity_ref);
-    const merged = new Set([...watch, ...cloudProjects]);
-    watch = merged;
-    localStorage.setItem("nexoraWatch", JSON.stringify([...watch]));
-    const localRows = [...watch].map(name => ({
-      user_id: nexoraUser.id, entity_type: "project", entity_ref: name, label: name
-    }));
-    if (localRows.length) {
-      const { error: saveError } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
-        .upsert(localRows, { onConflict: "user_id,entity_type,entity_ref", ignoreDuplicates: true });
-      if (saveError) throw saveError;
-    }
+    watch = new Set(cloudProjects);
+    localStorage.setItem("nexoraWatch:" + nexoraUser.id, JSON.stringify([...watch]));
     updateWatchlistUI();
   } catch (error) {
     console.error("NEXORA watchlist sync:", error);
@@ -814,6 +811,7 @@ function editResearchNote(id, notes) {
   form.elements.id.value = note.id;
   form.elements.title.value = note.title;
   form.elements.entity_ref.value = note.entity_ref || "";
+  form.elements.entity_type.value = note.entity_type || "project";
   form.elements.content.value = note.content || "";
   form.elements.status.value = note.status;
   document.getElementById("noteSaveButton").textContent = "Update note";
@@ -828,7 +826,7 @@ async function saveResearchNote(event) {
   const entity = form.elements.entity_ref.value.trim();
   const payload = {
     user_id: nexoraUser.id, title, content: form.elements.content.value,
-    entity_type: entity ? "project" : null, entity_ref: entity || null,
+    entity_type: entity ? form.elements.entity_type.value : null, entity_ref: entity || null,
     status: form.elements.status.value, updated_at: new Date().toISOString()
   };
   const id = form.elements.id.value;
