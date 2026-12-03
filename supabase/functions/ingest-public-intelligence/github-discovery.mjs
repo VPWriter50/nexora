@@ -11,7 +11,7 @@ function safeGitHubRepositoryUrl(value, fullName) {
     return url.protocol === "https:" &&
       url.hostname === "github.com" &&
       !url.username && !url.password &&
-      url.pathname.replace(/\\/$/, "").toLowerCase() === `/${parts[0]}/${parts[1]}`.toLowerCase() &&
+      url.pathname.replace(/\/$/, "").toLowerCase() === `/${parts[0]}/${parts[1]}`.toLowerCase() &&
       !url.search && !url.hash;
   } catch {
     return false;
@@ -30,7 +30,7 @@ export function parseGitHubRepositorySearch(data, query, recordType) {
 
   return data.items.slice(0, MAX_RESULTS).flatMap((item) => {
     const fullName = clean(item?.full_name);
-    if (!/^[A-Za-z0-9_.-]{1,100}\\/[A-Za-z0-9_.-]{1,100}$/.test(fullName)) return [];
+    if (!/^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(fullName)) return [];
     if (!safeGitHubRepositoryUrl(clean(item?.html_url), fullName)) return [];
     if (item.archived === true || item.fork === true || item.disabled === true) return [];
     const pushedAt = clean(item.pushed_at);
