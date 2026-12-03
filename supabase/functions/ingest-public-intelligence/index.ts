@@ -7,6 +7,7 @@ import { parseFrankfurterRates } from "./frankfurter.mjs";
 import { parseBybitSpotTickers, parseOkxSpotTickers } from "./exchange-tickers.mjs";
 import { summarizeProviderHealth } from "./provider-health.mjs";
 import { parseGitHubRepositorySearch } from "./github-discovery.mjs";
+import { parseOfficialFundingProgrammePage, officialFundingSourceSlugs } from "./funding-programmes.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
@@ -500,6 +501,30 @@ function mempoolTasks() {
   ];
 }
 
+function officialFundingProgrammeTasks() {
+  const endpoints: Record<string, string> = {
+    "ethereum-foundation-esp": "https://esp.ethereum.foundation/",
+    "solana-foundation-grants": "https://solana.org/grants-funding",
+    "arbitrum-foundation-grants": "https://arbitrum.foundation/grants",
+    "uniswap-foundation-build": "https://www.uniswapfoundation.org/build",
+    "uniswap-foundation-grants": "https://www.uniswapfoundation.org/grants",
+    "stellar-community-fund": "https://communityfund.stellar.org/awards",
+  };
+  return officialFundingSourceSlugs().map((slug) => ({
+    endpoint: endpoints[slug],
+    recordType: "official_funding_programme_candidate",
+    responseType: "text" as const,
+    map: (html: string) => parseOfficialFundingProgrammePage(html, slug).map((item) =>
+      toCandidate("official_funding_programme_candidate", item.external_record_id, item.source_url, item.raw_payload, {
+        ...item.normalized_payload,
+        name: item.normalized_payload.programme_name,
+        candidate_only: true,
+        human_review_required: true,
+      })
+    ),
+  }));
+}
+
 function githubSecurityAdvisoryTasks() {
   // GitHub's global advisory endpoint is public without authentication.
   // Fetch a bounded recent window: 3 pages x 100 reviewed advisories per ecosystem.
@@ -638,7 +663,7 @@ async function runProvider(
   supabase: SupabaseAdmin,
   providerId: string,
   providerSlug: string,
-  tasks: Array<{ endpoint: string; recordType: string; map: (data: any) => Candidate[] }>,
+  tasks: Array<{ endpoint: string; recordType: string; responseType?: "json" | "text"; map: (data: any) => Candidate[] }>,
   extraHeaders: Record<string, string> = {},
 ) {
   const startedAt = new Date().toISOString();
@@ -655,7 +680,7 @@ async function runProvider(
   const taskResults = await mapWithConcurrency(tasks, MAX_PROVIDER_CONCURRENCY, async (task) => {
     let taskDiscovered = 0, taskStored = 0;
     try {
-      const payload = task.recordType === "official_project_announcement"
+      const payload = task.responseType === "text" || task.recordType === "official_project_announcement"
         ? await getText(task.endpoint, extraHeaders)
         : await getJson(task.endpoint, extraHeaders);
       const candidates = (task.map(payload) as Candidate[]).filter((candidate) => {
@@ -748,6 +773,7 @@ Deno.serve(async (req: Request) => {
     { slug: "bitcoin-core-announcements", name: "Bitcoin Core Announcements", provider_type: "Official security and release announcements", website_url: "https://bitcoincore.org/en/rss/", api_documentation_url: "https://bitcoincore.org/en/announcements.xml", access_type: "public_rss_primary_source_terms_review", is_active: true, attribution_required: true, notes: "Official RSS link for security and release announcements; candidate-only, verify original claims before publication." },
     { slug: "solidity-known-bugs", name: "Solidity Compiler Known Bugs", provider_type: "Official smart-contract compiler vulnerability reference", website_url: "https://docs.soliditylang.org/en/develop/bugs.html", api_documentation_url: "https://github.com/argotorg/solidity/blob/develop/docs/bugs.json", access_type: "public_github_source_primary_security_reference", is_active: true, attribution_required: true, notes: "Official compiler-team known-bugs catalogue; match compiler versions and trigger conditions before assigning contract risk. Not a deployed-contract scanner." },
     { slug: "ethereum-foundation-blog", name: "Ethereum Foundation Blog", provider_type: "Official protocol research and ecosystem announcements", website_url: "https://blog.ethereum.org/", api_documentation_url: "https://blog.ethereum.org/en/feed.xml", access_type: "public_rss_primary_source_terms_review", is_active: true, attribution_required: true, notes: "Official RSS feed. Candidate announcements only; review source terms, classify each event and verify material claims before publication." },
+    { slug: "official-funding-programmes", name: "Official Funding Programme Pages", provider_type: "Official ecosystem funding programme discovery", website_url: "https://esp.ethereum.foundation/", api_documentation_url: "https://github.com/VPWriter50/nexora/blob/build/nexora-production-foundation/supabase/functions/ingest-public-intelligence/funding-programmes.mjs", access_type: "official_primary_source_terms_review_required", is_active: false, attribution_required: true, notes: "Six fixed official programme landing pages. Disabled by default; enable only after source-specific terms, robots, caching and display rights are reviewed. Metadata-only candidates remain private and unverified." },
     { slug: "ethereum-chain-registry", name: "Ethereum Chain Registry", provider_type: "EVM chain metadata and RPC/explorer directory", website_url: "https://chainid.network/", api_documentation_url: "https://github.com/ethereum-lists/chains", access_type: "public_static_mit", is_active: true, attribution_required: true, notes: "Open chain metadata registry under MIT licence. Preserve licence notice. RPC endpoints are stored as unverified references and must not be auto-trusted." },
     { slug: "frankfurter-fx", name: "Frankfurter", provider_type: "Daily fiat FX reference rates", website_url: "https://frankfurter.dev/", api_documentation_url: "https://frankfurter.dev/v2/", access_type: "public_no_key_reference_rates_terms_review", is_active: false, attribution_required: true, notes: "Daily reference rates from central banks and official sources; not executable quotes. Enable only after intended commercial display and attribution terms are reviewed." },
     { slug: "bybit-public", name: "Bybit Public Market Data", provider_type: "Centralized exchange spot market data", website_url: "https://www.bybit.com/", api_documentation_url: "https://bybit-exchange.github.io/docs/v5/market/tickers", access_type: "public_no_key_terms_review", is_active: false, attribution_required: true, notes: "Public spot ticker endpoint; enable only after applicable market-data terms and customer display rights are reviewed." },
@@ -783,7 +809,7 @@ Deno.serve(async (req: Request) => {
 
     const jobs: Array<{
       slug: string;
-      tasks: Array<{ endpoint: string; recordType: string; map: (data: any) => Candidate[] }>;
+      tasks: Array<{ endpoint: string; recordType: string; responseType?: "json" | "text"; map: (data: any) => Candidate[] }>;
       headers?: Record<string, string>;
       activate?: boolean;
     }> = [
@@ -791,6 +817,9 @@ Deno.serve(async (req: Request) => {
       { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
       { slug: "alternative-me", tasks: alternativeMeTasks() },
       { slug: "ethereum-foundation-blog", tasks: ethereumFoundationFeedTasks() },
+      ...(Deno.env.get("ENABLE_OFFICIAL_FUNDING_DISCOVERY") === "true" && Deno.env.get("FUNDING_SOURCE_TERMS_REVIEWED") === "true"
+        ? [{ slug: "official-funding-programmes", tasks: officialFundingProgrammeTasks() }]
+        : []),
       { slug: "bitcoin-core-announcements", tasks: bitcoinCoreAnnouncementTasks() },
       { slug: "solidity-known-bugs", tasks: [...solidityKnownBugsTasks(), ...solidityVersionIndexTasks()] },
       { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks(), ...githubSecurityAdvisoryTasks()], headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}) } },
