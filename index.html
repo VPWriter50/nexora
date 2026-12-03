@@ -33,6 +33,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="nav-label">WORKSPACE</div>
 <button class="nav active" data-page="overview"><span class="ico">◫</span>Overview</button>
 <button class="nav" data-page="discover"><span class="ico">⌕</span>Discover <span class="count">15</span></button>
+<button class="nav" data-page="ecosystems"><span class="ico">◉</span>Ecosystems <span class="count" id="ecosystemNavCount">—</span></button>
 <button class="nav" data-page="intelligence"><span class="ico">✳</span>Intelligence</button>
 <button class="nav" data-page="watchlist"><span class="ico">☆</span>Watchlist <span class="count" id="watchCount">0</span></button>
 <div class="nav-label">RESEARCH</div>
@@ -81,6 +82,20 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="page-head"><div><div class="eyebrow">PROJECT UNIVERSE</div><h1>Discover projects</h1><p class="sub">Explore projects across sectors, ecosystems and lifecycle stages.</p></div><button class="btn primary" id="addProject">＋ Add project</button></div>
 <div class="project-toolbar"><input id="searchProjects" class="field search" placeholder="Search projects, sectors or ecosystems…"><select id="sectorFilter" class="field"><option value="">All sectors</option></select><select id="stageFilter" class="field"><option value="">All lifecycle stages</option><option>Concept / pre-launch</option><option>Fundraising</option><option>Development</option><option>Testnet</option><option>Mainnet</option><option>Post-launch</option></select></div>
 <div class="project-grid" id="allProjects"></div>
+</section>
+<section id="ecosystems" class="page hidden">
+<div class="page-head"><div><div class="eyebrow">ON-CHAIN LANDSCAPE · SUPABASE</div><h1>Ecosystem intelligence</h1><p class="sub">Browse the NEXORA ecosystem registry and its latest recorded TVL metrics.</p></div><button class="btn" onclick="loadNexoraDatabase()">↻ Refresh database</button></div>
+<div class="stats">
+<div class="stat"><div class="stat-label">Ecosystems indexed</div><div class="stat-value" id="ecosystemTotal">—</div><div class="stat-foot">NEXORA database</div></div>
+<div class="stat"><div class="stat-label">Categories represented</div><div class="stat-value" id="ecosystemCategories">—</div><div class="stat-foot">Recorded metadata</div></div>
+<div class="stat"><div class="stat-label">With token symbol</div><div class="stat-value" id="ecosystemTokens">—</div><div class="stat-foot">Registry metadata</div></div>
+<div class="stat"><div class="stat-label">With TVL snapshot</div><div class="stat-value" id="ecosystemTvlCount">—</div><div class="stat-foot">Latest recorded metric</div></div>
+</div>
+<div class="panel">
+<div class="project-toolbar"><input id="ecosystemSearch" class="field search" placeholder="Search ecosystem, category or token…"><select id="ecosystemCategory" class="field"><option value="">All categories</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Ecosystem</th><th>Category</th><th>Token</th><th>Gecko ID</th><th>Latest TVL</th><th>Observed</th></tr></thead><tbody id="ecosystemRows"><tr><td colspan="6" class="empty">Connecting to NEXORA database…</td></tr></tbody></table></div>
+<p class="footer">TVL values are historical provider observations, not guaranteed real-time values.</p>
+</div>
 </section>
 <section id="intelligence" class="page hidden">
 <div class="page-head"><div><div class="eyebrow">SIGNAL MONITOR</div><h1>Intelligence feed</h1><p class="sub">Meaningful changes should be distinguished from routine website or social activity.</p></div></div>
@@ -551,6 +566,54 @@ function renderNexoraTokenMarket() {
 }
 
 
+
+function renderNexoraEcosystems() {
+    const data = window.NEXORA_DATA;
+    if (!data) return;
+    const rows = document.getElementById("ecosystemRows");
+    if (!rows) return;
+    const search = document.getElementById("ecosystemSearch");
+    const category = document.getElementById("ecosystemCategory");
+    const ecosystems = data.ecosystems || [];
+    const metrics = data.latestEcosystemMetrics || new Map();
+    const categories = [...new Set(ecosystems.map(x => x.category).filter(Boolean))].sort();
+    if (category && !category.dataset.ready) {
+        category.innerHTML = '<option value="">All categories</option>' +
+            categories.map(x => '<option value="' + window.escapeTokenHTML(x) + '">' + window.escapeTokenHTML(x) + '</option>').join("");
+        category.dataset.ready = "true";
+    }
+    const withToken = ecosystems.filter(x => x.token_symbol).length;
+    const withTvl = ecosystems.filter(x => metrics.has(x.id)).length;
+    document.getElementById("ecosystemTotal").textContent = ecosystems.length.toLocaleString();
+    document.getElementById("ecosystemCategories").textContent = categories.length.toLocaleString();
+    document.getElementById("ecosystemTokens").textContent = withToken.toLocaleString();
+    document.getElementById("ecosystemTvlCount").textContent = withTvl.toLocaleString();
+    document.getElementById("ecosystemNavCount").textContent = ecosystems.length.toLocaleString();
+    const render = () => {
+        const q = (search?.value || "").trim().toLowerCase();
+        const selected = category?.value || "";
+        const filtered = ecosystems.filter(x =>
+            (!selected || x.category === selected) &&
+            [x.name, x.category, x.token_symbol, x.gecko_id].some(v => String(v || "").toLowerCase().includes(q))
+        );
+        rows.innerHTML = filtered.map(x => {
+            const metric = metrics.get(x.id);
+            const tvl = metric?.metric_value == null ? "—" :
+                new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:2}).format(Number(metric.metric_value));
+            return '<tr><td><strong>' + window.escapeTokenHTML(x.name) + '</strong></td>' +
+                '<td>' + window.escapeTokenHTML(x.category || "—") + '</td>' +
+                '<td>' + window.escapeTokenHTML(x.token_symbol || "—") + '</td>' +
+                '<td>' + window.escapeTokenHTML(x.gecko_id || "—") + '</td>' +
+                '<td>' + tvl + '</td>' +
+                '<td>' + (metric?.observed_at ? new Date(metric.observed_at).toLocaleString() : "—") + '</td></tr>';
+        }).join("") || '<tr><td colspan="6" class="empty">No ecosystems match this search.</td></tr>';
+    };
+    if (search && !search.dataset.bound) { search.addEventListener("input", render); search.dataset.bound = "true"; }
+    if (category && !category.dataset.bound) { category.addEventListener("change", render); category.dataset.bound = "true"; }
+    render();
+}
+
+
 // ==========================================
 // LOAD NEXORA DATABASE
 // ==========================================
@@ -657,8 +720,9 @@ async function loadNexoraDatabase() {
         console.log("Token market snapshots:", tokenSnapshots.length);
 
 
-        // Display token information.
+        // Render database-backed public research pages.
         renderNexoraTokenMarket();
+        renderNexoraEcosystems();
 
         return window.NEXORA_DATA;
 
