@@ -112,7 +112,7 @@ A read-only catalog query and Supabase advisors were checked against project `vb
 | RLS-enabled tables without policies | 19 | These currently deny API-role row access; confirm intended behavior after migration |
 | Public SECURITY DEFINER functions | 1 | `public.rls_auto_enable()` |
 | SECURITY DEFINER advisor findings | 2 | The same function is executable by both `anon` and `authenticated`; revoke API execution only after restored-copy rehearsal |
-| Tables with sensitive API grants | 23 / 23 | The read-only privilege audit detected broad client-role grants; this is a high-priority least-privilege gap |
+| Tables with client-role grants | 23 / 23 for both `anon` and `authenticated` | The detailed live privilege query found all seven table privileges on every public table for both client roles; this is a high-priority least-privilege gap |
 | Enabled PostgreSQL event triggers | 7 | Preserve and explicitly test the `ensure_rls` event trigger |
 | Unindexed foreign keys | 8 | Additive indexes are proposed; validate plans and write overhead on restored copy |
 | Unused-index advisor findings | 9 | No indexes were dropped; advisor usage counters are not enough to justify removal |
@@ -122,7 +122,7 @@ A read-only catalog query and Supabase advisors were checked against project `vb
 - RLS being enabled does not by itself make broad table grants harmless; the policies determine row access, while grants determine which operations can reach RLS evaluation. The current 19 no-policy tables are not evidence of intended staff access.
 - The current live database still has broad client-role table grants. The proposed `security-hardening.sql` is intended to narrow these to the four existing public read surfaces before the staff/public role policies are installed. It remains un-applied.
 - The SECURITY DEFINER finding is the event-trigger helper `public.rls_auto_enable()`. The proposed migration revokes its Data API EXECUTE privileges but preserves the event trigger. Verify event-trigger execution on a restored copy before any live change.
-- The audit query's sensitive-grant count is a conservative flag: it counts a table if `anon` has INSERT/UPDATE/DELETE or `authenticated` has TRUNCATE. The detailed per-role privilege query in `PRODUCTION-READ-ONLY-AUDIT.sql` must be retained for the exact privilege matrix.
+- A follow-up live `information_schema.role_table_grants` query on 3 December returned the same broad matrix for both `anon` and `authenticated`: each of the 23 public tables has `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES` and `TRIGGER` grants (138 write-related grant rows per role, plus SELECT). This is more severe than the earlier conservative 23/23 flag and should be treated as a priority least-privilege remediation item. RLS remains enabled on all 23 tables and only four public RLS policies were present in the earlier catalog snapshot; grants alone do not prove that rows are currently exposed, because RLS still governs row access. Nevertheless, remove unnecessary client grants through a reviewed migration after an isolated restore rehearsal; do not make ad-hoc production changes.
 - The live advisor also reports eight unindexed foreign keys and nine unused indexes. Keep the proposed FK indexes for rehearsal; do not drop unused indexes without workload evidence.
 - These results are a point-in-time catalog/advisor snapshot, not a penetration test, backup verification, authenticated role test or production security certification.
 
@@ -163,3 +163,15 @@ This check did **not** install the trigger, change any grant, or execute an UPDA
 ### Backup capability confirmation
 
 The connected Supabase operations available for this project expose metadata, SQL execution, migration, function and project management operations, but no supported non-destructive complete database export/download plus isolated restore workflow. No export or restore is claimed. The older 27 November archive is not treated as a fresh current backup.
+
+
+### 11. Expanded client-grant regression coverage — 3 December 2026
+
+The disposable migration assertions now check the *entire* client-role grant boundary after all seven proposed migrations have run:
+
+- `anon` must have no write-related table grants.
+- Neither `anon` nor `authenticated` may retain `TRUNCATE`, `REFERENCES` or `TRIGGER` table grants.
+- Authenticated `INSERT` / `UPDATE` / `DELETE` grants are allowlisted to the 18 staff research tables and the two owner-scoped workspace tables (`watchlists`, `alert_rules`); any additional public table grant fails CI.
+- The explicit workspace and staff grants remain covered by the existing behavior and RLS-isolation assertions.
+
+This is fixture-level regression protection for the intended post-migration state. It does not alter or remediate the live database, and it does not replace the required restore rehearsal.
