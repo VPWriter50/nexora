@@ -800,11 +800,15 @@ Deno.serve(async (req: Request) => {
       .upsert(providers, { onConflict: "slug", ignoreDuplicates: true });
     if (providerUpsertError) throw new Error(`Provider registry upsert failed: ${providerUpsertError.message}`);
     const { data: registered, error } = await supabase.from("data_providers")
-      .select("id,slug").in("slug", providers.map((p) => p.slug));
+      .select("id,slug,is_active").in("slug", providers.map((p) => p.slug));
     if (error) throw new Error(`Provider registry lookup failed: ${error.message}`);
     const providerIdFor = (slug: string): string => {
       const row = (registered ?? []).find((p: any) => p.slug === slug);
       return typeof row?.id === "string" ? row.id : "";
+    };
+    const providerIsActive = (slug: string): boolean => {
+      const row = (registered ?? []).find((p: any) => p.slug === slug);
+      return row?.is_active === true;
     };
 
     const jobs: Array<{
@@ -812,13 +816,14 @@ Deno.serve(async (req: Request) => {
       tasks: Array<{ endpoint: string; recordType: string; responseType?: "json" | "text"; map: (data: any) => Candidate[] }>;
       headers?: Record<string, string>;
       activate?: boolean;
+      requiresActiveProvider?: boolean;
     }> = [
       { slug: "defillama", tasks: defillamaTasks() },
       { slug: "ethereum-chain-registry", tasks: ethereumChainRegistryTasks() },
       { slug: "alternative-me", tasks: alternativeMeTasks() },
       { slug: "ethereum-foundation-blog", tasks: ethereumFoundationFeedTasks() },
       ...(Deno.env.get("ENABLE_OFFICIAL_FUNDING_DISCOVERY") === "true" && Deno.env.get("FUNDING_SOURCE_TERMS_REVIEWED") === "true"
-        ? [{ slug: "official-funding-programmes", tasks: officialFundingProgrammeTasks() }]
+        ? [{ slug: "official-funding-programmes", tasks: officialFundingProgrammeTasks(), requiresActiveProvider: true }]
         : []),
       { slug: "bitcoin-core-announcements", tasks: bitcoinCoreAnnouncementTasks() },
       { slug: "solidity-known-bugs", tasks: [...solidityKnownBugsTasks(), ...solidityVersionIndexTasks()] },
@@ -838,6 +843,9 @@ Deno.serve(async (req: Request) => {
     const outcomes = await mapWithConcurrency(jobs, MAX_CONCURRENT_PROVIDERS, async (job) => {
       const id = providerIdFor(job.slug);
       if (!id) return { result: null, error: `${job.slug}: provider is not registered.` };
+      if (job.requiresActiveProvider && !providerIsActive(job.slug)) {
+        return { result: null, error: `${job.slug}: provider is inactive; activate it only after source-specific terms, robots, caching and display-rights review.` };
+      }
       if (job.activate) {
         const { error } = await supabase.from("data_providers").update({ is_active: true }).eq("slug", job.slug);
         if (error) return { result: null, error: `${job.slug}: could not activate provider: ${error.message}` };
