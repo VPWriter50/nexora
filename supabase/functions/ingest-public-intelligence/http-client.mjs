@@ -21,11 +21,14 @@ export async function fetchWithRetry(
     const retryable = [429, 500, 502, 503, 504].includes(response.status);
     const retryAfterHeader = response.headers.get("retry-after");
     const retryAfterNumber = Number(retryAfterHeader ?? "");
-    const retryAfterMs = retryAfterHeader
-      ? (Number.isFinite(retryAfterNumber) && retryAfterNumber > 0
+    const retryAfterDate = retryAfterHeader ? Date.parse(retryAfterHeader) : Number.NaN;
+    const retryAfterMs = !retryAfterHeader
+      ? 0
+      : Number.isFinite(retryAfterNumber) && retryAfterNumber > 0
         ? retryAfterNumber * 1000
-        : Math.max(0, Date.parse(retryAfterHeader) - Date.now()))
-      : 0;
+        : Number.isFinite(retryAfterDate)
+          ? Math.max(0, retryAfterDate - Date.now())
+          : 0;
 
     if (!retryable || attempt === 2 || retryAfterMs > 5000) {
       await response.body?.cancel().catch(() => {});
