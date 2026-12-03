@@ -504,4 +504,32 @@ begin
   end if;
 end $nexora_index_assert$;
 
+-- Prove that new objects created by the application migration owner do not
+-- inherit client privileges after the default-ACL hardening.
+create table public.nexora_acl_probe_table(id bigint);
+create sequence public.nexora_acl_probe_sequence;
+create function public.nexora_acl_probe_function()
+returns integer language sql immutable as 'select 1';
+do $default_acl_probe$
+begin
+  if has_table_privilege('anon','public.nexora_acl_probe_table','select')
+     or has_table_privilege('authenticated','public.nexora_acl_probe_table','select')
+     or has_table_privilege('anon','public.nexora_acl_probe_table','insert')
+     or has_table_privilege('authenticated','public.nexora_acl_probe_table','insert') then
+    raise exception 'New postgres-owned public table inherited client privileges';
+  end if;
+  if has_sequence_privilege('anon','public.nexora_acl_probe_sequence','usage')
+     or has_sequence_privilege('authenticated','public.nexora_acl_probe_sequence','usage') then
+    raise exception 'New postgres-owned public sequence inherited client privileges';
+  end if;
+  if has_function_privilege('anon','public.nexora_acl_probe_function()','execute')
+     or has_function_privilege('authenticated','public.nexora_acl_probe_function()','execute') then
+    raise exception 'New postgres-owned public function inherited client EXECUTE';
+  end if;
+end
+$default_acl_probe$;
+drop function public.nexora_acl_probe_function();
+drop sequence public.nexora_acl_probe_sequence;
+drop table public.nexora_acl_probe_table;
+
 select 'NEXORA SQL migration rehearsal passed' as result;
