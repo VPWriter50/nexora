@@ -25,9 +25,14 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 .toast{position:fixed;bottom:20px;right:20px;background:#172a40;border:1px solid #3d6590;padding:11px 15px;border-radius:10px;z-index:50;box-shadow:0 8px 35px #0008}
 @media(max-width:1050px){.project-grid{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:720px){.topbar{padding:0 15px}.layout{display:block}.sidebar{display:flex;overflow:auto;min-height:0;padding:8px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:70px;background:#080d18;z-index:8}.nav-label,.side-note{display:none}.nav{width:auto;white-space:nowrap;padding:9px 11px}.nav .count{display:none}main{padding:23px 15px}.page-head{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:22px}.project-grid{grid-template-columns:1fr}.detail-layout{grid-template-columns:1fr}.top-actions .pill{display:none}}
+
+.auth-meta{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
+.note-item{padding:14px 0;border-bottom:1px solid var(--line)}.note-item:last-child{border-bottom:0}
+.note-item h3{font-size:14px;margin:0 0 5px}.note-item p{font-size:12px;color:#a9b6c9;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.note-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 </style></head>
 <body><div class="app">
-<header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><div class="avatar" style="width:34px;height:34px">R</div></div></header>
+<header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><button class="btn ghost" id="accountButton" type="button" onclick="openAccount()">Sign in</button></div></header>
 <div class="layout">
 <aside class="sidebar">
 <div class="nav-label">WORKSPACE</div>
@@ -36,6 +41,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <button class="nav" data-page="ecosystems"><span class="ico">◉</span>Ecosystems <span class="count" id="ecosystemNavCount">—</span></button>
 <button class="nav" data-page="intelligence"><span class="ico">✳</span>Intelligence</button>
 <button class="nav" data-page="watchlist"><span class="ico">☆</span>Watchlist <span class="count" id="watchCount">0</span></button>
+<button class="nav" data-page="notes"><span class="ico">✎</span>Research notes</button>
 <div class="nav-label">RESEARCH</div>
 <button class="nav" data-page="markets"><span class="ico">▥</span>Markets & DeFi</button>
 <button class="nav" data-page="funding"><span class="ico">↗</span>Funding & backers</button>
@@ -193,6 +199,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
 <section id="admin" class="page hidden"><div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin & data sources</h1><p class="sub">API connections, ingestion health, source quality and review operations.</p></div></div><div class="panel"><h2>Planned source connectors</h2><div class="source-row"><span>DefiLlama · Public endpoints</span><span class="tag green">Live in browser</span></div><div class="source-row"><span>DEX Screener · Public endpoints</span><span class="tag green">Live in browser</span></div><div class="source-row"><span>RootData · API key required</span><span class="tag amber">Connect after account setup</span></div><div class="source-row"><span>CoinGecko · API key recommended</span><span class="tag amber">Connect after account setup</span></div><div class="source-row"><span>GitHub · Token recommended for higher limits</span><span class="tag amber">Backend connector pending</span></div><div class="source-row"><span>Official project sources</span><span class="tag">Crawler/curation pending</span></div></div></section>
 <section id="watchlist" class="page hidden"><div class="page-head"><div><div class="eyebrow">SAVED RESEARCH</div><h1>Your watchlist</h1><p class="sub">Keep priority projects together for follow-up research.</p></div></div><div class="project-grid" id="watchProjects"></div></section>
+<section id="notes" class="page hidden"><div class="page-head"><div><div class="eyebrow">PRIVATE WORKSPACE</div><h1>Research notes</h1><p class="sub">Private, account-owned working notes. Notes are visible only to your signed-in account.</p></div></div><div class="panel" style="padding:18px;margin-bottom:14px"><form id="researchNoteForm"><input type="hidden" name="id"><label for="noteTitle">Title</label><input class="field" id="noteTitle" name="title" maxlength="200" required placeholder="Research question, hypothesis or finding" style="width:100%;margin:5px 0 10px"><label for="noteEntity">Related entity (optional)</label><input class="field" id="noteEntity" name="entity_ref" maxlength="256" placeholder="Project, token or ecosystem name" style="width:100%;margin:5px 0 10px"><label for="noteContent">Note</label><textarea class="field" id="noteContent" name="content" rows="5" maxlength="30000" placeholder="Capture source-backed observations, open questions and next steps..." style="width:100%;margin:5px 0 10px;resize:vertical"></textarea><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="field" name="status"><option value="draft">Draft</option><option value="published">Ready</option><option value="archived">Archived</option></select><button class="btn primary" type="submit" id="noteSaveButton">Save note</button><button class="btn" type="button" id="noteResetButton">Clear</button><span id="noteFormStatus" class="sub" style="margin:0"></span></div></form></div><div class="panel" style="padding:18px"><div class="panel-head"><h2>Your saved notes</h2><span id="noteCount">—</span></div><div id="researchNotesList"><div class="empty">Sign in to access your private research notes.</div></div></div></section>
 <section id="funding" class="page hidden"><div class="page-head"><div><div class="eyebrow">CAPITAL & NETWORKS</div><h1>Funding & backers</h1><p class="sub">A structured workspace for rounds, investors, grants and supporting evidence.</p></div></div><div class="notice">Funding figures are intentionally not populated in this prototype. Add only source-backed amounts, dates and investor relationships.</div><div class="panel"><div class="panel-head"><h2>Funding research schema</h2><span>Planned data fields</span></div><div class="table-wrap"><table><thead><tr><th>Field</th><th>What to capture</th><th>Evidence standard</th></tr></thead><tbody><tr><td><strong>Round type</strong></td><td>Pre-seed, seed, strategic, Series A, etc.</td><td>Official announcement / investor source</td></tr><tr><td><strong>Amount</strong></td><td>Announced amount and currency</td><td>Corroborated; otherwise unverified</td></tr><tr><td><strong>Investors</strong></td><td>Funds, angels and strategic backers</td><td>Investor portfolio or official release</td></tr><tr><td><strong>Grants</strong></td><td>Ecosystem and foundation grants</td><td>Official grant record</td></tr><tr><td><strong>Valuation</strong></td><td>Only if publicly disclosed</td><td>Explicit source; never inferred</td></tr></tbody></table></div></div></section>
 <section id="lifecycle" class="page hidden"><div class="page-head"><div><div class="eyebrow">PROJECT PROGRESSION</div><h1>Lifecycle tracker</h1><p class="sub">Track evidence-backed progression from concept through post-launch development.</p></div></div><div class="panel"><div class="panel-head"><h2>Lifecycle stages</h2><span>Independent status per milestone</span></div><div class="table-wrap"><table><thead><tr><th>Stage</th><th>Evidence to record</th><th>Status vocabulary</th></tr></thead><tbody><tr><td><strong>01 · Concept / pre-launch</strong></td><td>Concept, accountable organisation, initial documentation</td><td>Announced · Unverified</td></tr><tr><td><strong>02 · Team formation</strong></td><td>Founders, organisation and public roles</td><td>In progress · Verified</td></tr><tr><td><strong>03 · Fundraising</strong></td><td>Rounds, grants, backers and dates</td><td>Announced · Corroborated</td></tr><tr><td><strong>04 · Development</strong></td><td>Docs, releases, repositories and product evidence</td><td>In progress · Completed</td></tr><tr><td><strong>05 · Testnet / incentives</strong></td><td>Network activity, campaigns, official rules</td><td>Live · Ended · Unverified</td></tr><tr><td><strong>06 · Mainnet / product</strong></td><td>Official release and observable product</td><td>Completed · Delayed</td></tr><tr><td><strong>07 · Token generation / launch</strong></td><td>Official TGE, token contract and tokenomics</td><td>Announced · Completed · Cancelled</td></tr><tr><td><strong>08 · Post-launch</strong></td><td>Development, adoption, governance and integrations</td><td>Ongoing · Restructured · Shutdown</td></tr></tbody></table></div></div></section>
 <section id="review" class="page hidden"><div class="page-head"><div><div class="eyebrow">EDITORIAL CONTROL</div><h1>Research desk</h1><p class="sub">Review drafts, resolve conflicts and approve what becomes public.</p></div></div><div class="notice">Approval controls here are a clickable prototype. Actions are stored only in this browser session; no shared editorial database is connected.</div><div class="panel"><div class="panel-head"><h2>Items awaiting review</h2><span id="reviewCount">3 pending</span></div><div id="reviewItems">
@@ -206,6 +213,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="footer">NEXORA · Early access build 0.2 · Sample content for product testing only · Not investment advice</div>
 </main></div></div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script>
 const projects=[
 {name:"Bittensor",ticker:"TAO",sector:"AI & autonomous systems",ecosystem:"Multi-subnet",stage:"Post-launch",desc:"Decentralised network coordinating specialised machine-learning subnets.",mark:"B",priority:true},
@@ -230,14 +238,14 @@ let custom=JSON.parse(localStorage.getItem("nexoraCustom")||"[]");
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML=`<div class="toast">${msg}</div>`;setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
-function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("#"+p).classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();window.scrollTo(0,0)}
+function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));const target=$("#"+p);if(!target)return;target.classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();window.scrollTo(0,0)}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
 function card(p){let idx=all.indexOf(p);return `<article class="project-card"><div class="project-top"><div class="avatar">${p.mark||p.name[0]}</div><button class="watch ${watch.has(p.name)?"on":""}" title="Toggle watchlist" onclick="toggleWatch('${p.name.replace(/'/g,"")}')">${watch.has(p.name)?"★":"☆"}</button></div><h3>${p.name}</h3><div class="ticker">${p.ticker||"—"} · ${p.ecosystem}</div><p>${p.desc}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${p.sector}</span><span class="tag amber">${p.stage}</span></div><div class="meta"><span>Research candidate · verify status</span><button class="btn ghost" style="padding:4px 8px" onclick="openDetail('${p.name.replace(/'/g,"")}')">Profile ↗</button></div></article>`}
 function renderProjects(){let q=$("#searchProjects").value.toLowerCase(),s=$("#sectorFilter").value,st=$("#stageFilter").value;let filtered=all.filter(p=>(p.name+" "+p.sector+" "+p.ecosystem).toLowerCase().includes(q)&&(!s||p.sector===s)&&(!st||p.stage===st));$("#allProjects").innerHTML=filtered.map(card).join("")||'<div class="empty">No projects match these filters.</div>'}
 function renderWatch(){$("#watchProjects").innerHTML=all.filter(p=>watch.has(p.name)).map(card).join("")||'<div class="empty">Your watchlist is empty. Save projects from Discover to keep them here.</div>'}
-function toggleWatch(n){watch.has(n)?watch.delete(n):watch.add(n);localStorage.setItem("nexoraWatch",JSON.stringify([...watch]));$("#watchCount").textContent=watch.size;$("#watchStat").textContent=watch.size;renderProjects();renderWatch();renderPriority();toast(watch.has(n)?"Added to watchlist":"Removed from watchlist")}
+function toggleWatch(n){const adding=!watch.has(n);adding?watch.add(n):watch.delete(n);localStorage.setItem("nexoraWatch",JSON.stringify([...watch]));updateWatchlistUI();if(typeof persistWatchItem==="function")persistWatchItem(n,adding);toast(adding?"Added to watchlist":"Removed from watchlist")}
 function renderPriority(){$("#priorityProjects").innerHTML=projects.filter(p=>p.priority).map(card).join("")}
 function openDetail(n){let p=all.find(x=>x.name===n);if(!p)return;$("#modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="detail-title"><div class="avatar">${p.mark}</div><div><h2>${p.name}</h2><p>${p.sector} · ${p.ecosystem}</p></div></div><div class="detail-section"><h3>Project overview</h3><p>${p.desc}</p></div><div class="detail-section"><h3>Lifecycle classification</h3><p>${p.stage} — preliminary classification only; verify with dated primary-source evidence before publication.</p></div><div class="detail-section"><h3>Evidence status</h3><p>Profile not yet independently researched. Team, funding, product, tokenomics and milestone claims remain unverified.</p></div><div class="detail-section"><h3>Research checklist</h3><p>Official website · Documentation · Team and backers · Funding · Product evidence · Repository · Milestones · Risks</p></div><div class="modal-actions"><button class="btn" onclick="closeModal()">Close</button><button class="btn primary" onclick="toggleWatch('${p.name}');closeModal()">☆ Save to watchlist</button></div></div></div>`}
 function closeModal(){$("#modalRoot").innerHTML=""}
@@ -610,9 +618,255 @@ async function loadNexoraDatabase() {
 }
 
 
+
+// ==========================================
+// NEXORA AUTHENTICATION + PRIVATE WORKSPACE
+// ==========================================
+const NEXORA_AUTH_CLIENT = window.supabase?.createClient
+  ? window.supabase.createClient(NEXORA_SUPABASE_URL, NEXORA_SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    })
+  : null;
+let nexoraSession = null;
+let nexoraUser = null;
+let notesLoading = false;
+
+function authMessage(message) {
+  const node = document.getElementById("authMessage");
+  if (node) node.textContent = message;
+}
+function openAccount() {
+  const email = nexoraUser?.email || "";
+  const display = nexoraUser ? escapeHtml(email) : "";
+  document.getElementById("modalRoot").innerHTML = nexoraUser
+    ? \`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>Account</h2><p>Signed in as <strong>\${display}</strong></p><form id="profileForm"><label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" name="display_name" maxlength="100" placeholder="Your name" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Close</button><button class="btn primary" type="submit">Save profile</button><button type="button" class="btn" id="signOutButton">Sign out</button></div><p class="auth-meta">Your profile, watchlist and research notes are protected by account-scoped database policies.</p></form></div></div>\`
+    : \`<div class="modal-back" onclick="if(event.target===this)closeModal()"><form class="modal" id="authForm"><h2>Access your NEXORA workspace</h2><p>Sign in or create an account using a secure email link. No password is stored by NEXORA.</p><label for="authEmail">Email address</label><input class="field" id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="authSubmit" type="submit">Email me a sign-in link</button></div><p class="auth-meta" id="authMessage" role="status" aria-live="polite">The link will return you to this NEXORA site. Check your inbox and spam folder.</p></form></div></div>\`;
+  if (nexoraUser) {
+    loadProfileIntoForm();
+    document.getElementById("profileForm").addEventListener("submit", saveProfile);
+    document.getElementById("signOutButton").addEventListener("click", signOutNexora);
+  } else {
+    document.getElementById("authForm").addEventListener("submit", requestMagicLink);
+  }
+}
+async function requestMagicLink(event) {
+  event.preventDefault();
+  if (!NEXORA_AUTH_CLIENT) { authMessage("Authentication library did not load. Refresh and try again."); return; }
+  const button = document.getElementById("authSubmit");
+  const email = document.getElementById("authEmail").value.trim();
+  button.disabled = true; button.textContent = "Sending…";
+  authMessage("Requesting a secure sign-in link…");
+  try {
+    const { error } = await NEXORA_AUTH_CLIENT.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+    if (error) throw error;
+    authMessage("If this address is eligible, a sign-in link has been sent. Open it on this device or browser to finish signing in.");
+    button.textContent = "Link requested";
+  } catch (error) {
+    authMessage("Could not send the link: " + (error?.message || "Unknown authentication error") + ". If the redirect URL is not allowed, it must be added to Supabase Auth URL Configuration.");
+    button.disabled = false; button.textContent = "Try again";
+  }
+}
+async function handleNexoraSession(session) {
+  nexoraSession = session || null;
+  nexoraUser = session?.user || null;
+  const accountButton = document.getElementById("accountButton");
+  if (accountButton) accountButton.textContent = nexoraUser ? (nexoraUser.email || "Account") : "Sign in";
+  const addProject = document.getElementById("addProjectTop");
+  if (addProject) {
+    addProject.title = nexoraUser ? "Create a local research candidate draft" : "Sign in to access private workspace features";
+  }
+  if (!nexoraUser) return;
+  try {
+    const { error } = await NEXORA_AUTH_CLIENT.from("user_profiles").upsert(
+      { id: nexoraUser.id, updated_at: new Date().toISOString() },
+      { onConflict: "id", ignoreDuplicates: true }
+    );
+    if (error) throw error;
+  } catch (error) {
+    console.error("NEXORA profile initialization:", error);
+  }
+  await syncWatchlistFromCloud();
+  if (document.getElementById("notes") && !document.getElementById("notes").classList.contains("hidden")) {
+    await loadResearchNotes();
+  }
+}
+async function signOutNexora() {
+  if (!NEXORA_AUTH_CLIENT) return;
+  const { error } = await NEXORA_AUTH_CLIENT.auth.signOut();
+  if (error) { toast("Sign out failed: " + error.message); return; }
+  closeModal();
+  toast("Signed out. Private workspace data is no longer available in this session.");
+  watch = new Set(JSON.parse(localStorage.getItem("nexoraWatch") || "[]"));
+  renderWatch();
+}
+async function loadProfileIntoForm() {
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  const input = document.getElementById("profileDisplayName");
+  if (!input) return;
+  const { data, error } = await NEXORA_AUTH_CLIENT.from("user_profiles")
+    .select("display_name").eq("id", nexoraUser.id).maybeSingle();
+  if (!error && data) input.value = data.display_name || "";
+}
+async function saveProfile(event) {
+  event.preventDefault();
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  const display_name = document.getElementById("profileDisplayName").value.trim();
+  const { error } = await NEXORA_AUTH_CLIENT.from("user_profiles").upsert(
+    { id: nexoraUser.id, display_name, updated_at: new Date().toISOString() },
+    { onConflict: "id" }
+  );
+  if (error) { toast("Profile could not be saved: " + error.message); return; }
+  toast("Profile saved."); closeModal();
+}
+async function syncWatchlistFromCloud() {
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  try {
+    const { data, error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
+      .select("entity_type,entity_ref,label").eq("user_id", nexoraUser.id);
+    if (error) throw error;
+    const cloudProjects = (data || []).filter(x => x.entity_type === "project").map(x => x.entity_ref);
+    const merged = new Set([...watch, ...cloudProjects]);
+    watch = merged;
+    localStorage.setItem("nexoraWatch", JSON.stringify([...watch]));
+    const localRows = [...watch].map(name => ({
+      user_id: nexoraUser.id, entity_type: "project", entity_ref: name, label: name
+    }));
+    if (localRows.length) {
+      const { error: saveError } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
+        .upsert(localRows, { onConflict: "user_id,entity_type,entity_ref", ignoreDuplicates: true });
+      if (saveError) throw saveError;
+    }
+    updateWatchlistUI();
+  } catch (error) {
+    console.error("NEXORA watchlist sync:", error);
+    toast("Cloud watchlist sync unavailable; local watchlist is preserved.");
+  }
+}
+async function persistWatchItem(name, add) {
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  const query = NEXORA_AUTH_CLIENT.from("user_watchlist_items")
+    .delete().eq("user_id", nexoraUser.id).eq("entity_type", "project").eq("entity_ref", name);
+  if (!add) {
+    const { error } = await query;
+    if (error) toast("Could not remove cloud watchlist item: " + error.message);
+    return;
+  }
+  const { error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items").upsert({
+    user_id: nexoraUser.id, entity_type: "project", entity_ref: name, label: name
+  }, { onConflict: "user_id,entity_type,entity_ref" });
+  if (error) toast("Cloud watchlist save failed: " + error.message);
+}
+function updateWatchlistUI() {
+  const count = document.getElementById("watchCount");
+  const stat = document.getElementById("watchStat");
+  if (count) count.textContent = watch.size;
+  if (stat) stat.textContent = watch.size;
+  renderWatch(); renderProjects(); renderPriority();
+}
+function clearNoteForm() {
+  const form = document.getElementById("researchNoteForm");
+  if (!form) return;
+  form.reset(); form.elements.id.value = "";
+  document.getElementById("noteSaveButton").textContent = "Save note";
+  document.getElementById("noteFormStatus").textContent = "";
+}
+async function loadResearchNotes() {
+  const list = document.getElementById("researchNotesList");
+  if (!list) return;
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) {
+    list.innerHTML = '<div class="empty">Sign in to access your private research notes.</div>';
+    document.getElementById("noteCount").textContent = "Private";
+    return;
+  }
+  if (notesLoading) return;
+  notesLoading = true; list.innerHTML = '<div class="empty">Loading your private notes…</div>';
+  try {
+    const { data, error } = await NEXORA_AUTH_CLIENT.from("research_notes")
+      .select("id,title,content,entity_type,entity_ref,status,created_at,updated_at")
+      .order("updated_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    document.getElementById("noteCount").textContent = (data || []).length + " notes";
+    list.innerHTML = (data || []).map(note => \`
+      <article class="note-item" data-note-id="\${escapeHtml(note.id)}">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><h3>\${escapeHtml(note.title)}</h3><span class="tag">\${escapeHtml(note.status)}</span>\${note.entity_ref ? ' <span class="tag">'+escapeHtml(note.entity_ref)+'</span>' : ''}</div>
+          <div class="note-actions"><button class="btn ghost" type="button" data-edit-note="\${escapeHtml(note.id)}">Edit</button><button class="btn ghost" type="button" data-delete-note="\${escapeHtml(note.id)}">Delete</button></div>
+        </div>
+        <p>\${escapeHtml(note.content || "")}</p>
+        <div class="auth-meta">Updated \${escapeHtml(new Date(note.updated_at).toLocaleString())}</div>
+      </article>\`).join("") || '<div class="empty">No notes yet. Create your first private research note above.</div>';
+    list.querySelectorAll("[data-edit-note]").forEach(button => button.addEventListener("click", () => editResearchNote(button.dataset.editNote, data)));
+    list.querySelectorAll("[data-delete-note]").forEach(button => button.addEventListener("click", () => deleteResearchNote(button.dataset.deleteNote)));
+  } catch (error) {
+    list.innerHTML = '<div class="empty">Could not load notes: ' + escapeHtml(error.message) + '</div>';
+  } finally { notesLoading = false; }
+}
+function editResearchNote(id, notes) {
+  const note = notes.find(item => item.id === id);
+  if (!note) return;
+  const form = document.getElementById("researchNoteForm");
+  form.elements.id.value = note.id;
+  form.elements.title.value = note.title;
+  form.elements.entity_ref.value = note.entity_ref || "";
+  form.elements.content.value = note.content || "";
+  form.elements.status.value = note.status;
+  document.getElementById("noteSaveButton").textContent = "Update note";
+  document.getElementById("noteFormStatus").textContent = "Editing selected note";
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function saveResearchNote(event) {
+  event.preventDefault();
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) { openAccount(); return; }
+  const form = event.currentTarget;
+  const title = form.elements.title.value.trim();
+  const entity = form.elements.entity_ref.value.trim();
+  const payload = {
+    user_id: nexoraUser.id, title, content: form.elements.content.value,
+    entity_type: entity ? "project" : null, entity_ref: entity || null,
+    status: form.elements.status.value, updated_at: new Date().toISOString()
+  };
+  const id = form.elements.id.value;
+  const result = id
+    ? await NEXORA_AUTH_CLIENT.from("research_notes").update(payload).eq("id", id).select("id").maybeSingle()
+    : await NEXORA_AUTH_CLIENT.from("research_notes").insert(payload).select("id").single();
+  if (result.error) { toast("Note could not be saved: " + result.error.message); return; }
+  clearNoteForm(); toast(id ? "Research note updated." : "Research note saved.");
+  await loadResearchNotes();
+}
+async function deleteResearchNote(id) {
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT || !confirm("Delete this research note permanently?")) return;
+  const { error } = await NEXORA_AUTH_CLIENT.from("research_notes").delete().eq("id", id);
+  if (error) { toast("Note could not be deleted: " + error.message); return; }
+  toast("Research note deleted."); await loadResearchNotes();
+}
+function initializeNexoraAuth() {
+  if (!NEXORA_AUTH_CLIENT) {
+    const button = document.getElementById("accountButton");
+    if (button) button.textContent = "Auth unavailable";
+    return;
+  }
+  NEXORA_AUTH_CLIENT.auth.onAuthStateChange((_event, session) => {
+    Promise.resolve().then(() => handleNexoraSession(session));
+  });
+  NEXORA_AUTH_CLIENT.auth.getSession().then(({ data, error }) => {
+    if (error) console.error("NEXORA session restore:", error);
+    handleNexoraSession(data?.session || null);
+  });
+  document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
+  document.getElementById("noteResetButton")?.addEventListener("click", clearNoteForm);
+}
+
 // ==========================================
 // START NEXORA DATA LOADERS
 // ==========================================
+
+initializeNexoraAuth();
 
 loadNexoraDatabase();
 
