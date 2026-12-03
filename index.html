@@ -639,8 +639,8 @@ function openAccount() {
   const email = nexoraUser?.email || "";
   const display = nexoraUser ? escapeHtml(email) : "";
   document.getElementById("modalRoot").innerHTML = nexoraUser
-    ? \`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>Account</h2><p>Signed in as <strong>\${display}</strong></p><form id="profileForm"><label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" name="display_name" maxlength="100" placeholder="Your name" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Close</button><button class="btn primary" type="submit">Save profile</button><button type="button" class="btn" id="signOutButton">Sign out</button></div><p class="auth-meta">Your profile, watchlist and research notes are protected by account-scoped database policies.</p></form></div></div>\`
-    : \`<div class="modal-back" onclick="if(event.target===this)closeModal()"><form class="modal" id="authForm"><h2>Access your NEXORA workspace</h2><p>Sign in or create an account using a secure email link. No password is stored by NEXORA.</p><label for="authEmail">Email address</label><input class="field" id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="authSubmit" type="submit">Email me a sign-in link</button></div><p class="auth-meta" id="authMessage" role="status" aria-live="polite">The link will return you to this NEXORA site. Check your inbox and spam folder.</p></form></div></div>\`;
+    ? `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>Account</h2><p>Signed in as <strong>${display}</strong></p><form id="profileForm"><label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" name="display_name" maxlength="100" placeholder="Your name" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Close</button><button class="btn primary" type="submit">Save profile</button><button type="button" class="btn" id="signOutButton">Sign out</button></div><p class="auth-meta">Your profile, watchlist and research notes are protected by account-scoped database policies.</p></form></div></div>`
+    : `<div class="modal-back" onclick="if(event.target===this)closeModal()"><form class="modal" id="authForm"><h2>Access your NEXORA workspace</h2><p>Sign in or create an account using a secure email link. No password is stored by NEXORA.</p><label for="authEmail">Email address</label><input class="field" id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="authSubmit" type="submit">Email me a sign-in link</button></div><p class="auth-meta" id="authMessage" role="status" aria-live="polite">The link will return you to this NEXORA site. Check your inbox and spam folder.</p></form></div></div>`;
   if (nexoraUser) {
     loadProfileIntoForm();
     document.getElementById("profileForm").addEventListener("submit", saveProfile);
@@ -792,15 +792,15 @@ async function loadResearchNotes() {
       .order("updated_at", { ascending: false }).limit(100);
     if (error) throw error;
     document.getElementById("noteCount").textContent = (data || []).length + " notes";
-    list.innerHTML = (data || []).map(note => \`
-      <article class="note-item" data-note-id="\${escapeHtml(note.id)}">
+    list.innerHTML = (data || []).map(note => `
+      <article class="note-item" data-note-id="${escapeHtml(note.id)}">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <div><h3>\${escapeHtml(note.title)}</h3><span class="tag">\${escapeHtml(note.status)}</span>\${note.entity_ref ? ' <span class="tag">'+escapeHtml(note.entity_ref)+'</span>' : ''}</div>
-          <div class="note-actions"><button class="btn ghost" type="button" data-edit-note="\${escapeHtml(note.id)}">Edit</button><button class="btn ghost" type="button" data-delete-note="\${escapeHtml(note.id)}">Delete</button></div>
+          <div><h3>${escapeHtml(note.title)}</h3><span class="tag">${escapeHtml(note.status)}</span>${note.entity_ref ? ' <span class="tag">'+escapeHtml(note.entity_ref)+'</span>' : ''}</div>
+          <div class="note-actions"><button class="btn ghost" type="button" data-edit-note="${escapeHtml(note.id)}">Edit</button><button class="btn ghost" type="button" data-delete-note="${escapeHtml(note.id)}">Delete</button></div>
         </div>
-        <p>\${escapeHtml(note.content || "")}</p>
-        <div class="auth-meta">Updated \${escapeHtml(new Date(note.updated_at).toLocaleString())}</div>
-      </article>\`).join("") || '<div class="empty">No notes yet. Create your first private research note above.</div>';
+        <p>${escapeHtml(note.content || "")}</p>
+        <div class="auth-meta">Updated ${escapeHtml(new Date(note.updated_at).toLocaleString())}</div>
+      </article>`).join("") || '<div class="empty">No notes yet. Create your first private research note above.</div>';
     list.querySelectorAll("[data-edit-note]").forEach(button => button.addEventListener("click", () => editResearchNote(button.dataset.editNote, data)));
     list.querySelectorAll("[data-delete-note]").forEach(button => button.addEventListener("click", () => deleteResearchNote(button.dataset.deleteNote)));
   } catch (error) {
