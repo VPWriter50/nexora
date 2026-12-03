@@ -223,6 +223,12 @@ security invoker
 set search_path = pg_catalog, public, nexora_private
 as $function$
 begin
+  -- Trusted server-side ingestion uses service_role and must not be blocked by
+  -- the reviewer-only browser field boundary. This role bypasses RLS by design.
+  if current_user = 'service_role' then
+    return new;
+  end if;
+
   if nexora_private.has_any_role(array['admin','analyst']) then
     return new;
   end if;
