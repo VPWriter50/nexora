@@ -188,7 +188,7 @@ $('funding-rounds').addEventListener('click',async e=>{
  const programme=fundingProgrammes.find(x=>x.id===round.programme_id);if(!programme)return say('Parent programme is missing; refresh the review desk.',true);
  const appHost=new URL(applicationUrl).hostname.toLowerCase(),sourceHost=new URL(programme.official_programme_url).hostname.toLowerCase();
  if(appHost!==sourceHost&&!appHost.endsWith('.'+sourceHost))return say('Application URL must be on the programme owner domain. Do not verify third-party form links here.',true);
- if(deadlineRaw&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadlineRaw))return say('Deadline must be a valid calendar date.',true);
+ if(deadlineRaw&&!/^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw))return say('Deadline must be a valid calendar date.',true);
  const patch={official_application_url:applicationUrl,status,verification_status:'verified',source_checked_at:new Date().toISOString(),reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),evidence_excerpt:evidence,deadline_at:deadlineRaw?new Date(deadlineRaw+'T23:59:59Z').toISOString():null};
  button.disabled=true;const {error}=await db.from('funding_opportunity_rounds').update(patch).eq('id',round.id);button.disabled=false;
  if(error)return say('Could not save round verification: '+error.message,true);
