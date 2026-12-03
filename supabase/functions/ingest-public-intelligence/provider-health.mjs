@@ -36,6 +36,7 @@ export function summarizeProviderHealth(providers, runs, now = Date.now(), fresh
     const latestTimestampAnomaly = Boolean(latest) && (
       latestStartedAt === null ||
       latestStartedAt > now + FUTURE_CLOCK_SKEW_MS ||
+      (latest?.status === "completed" && latestCompletedAt === null) ||
       (latestCompletedAt !== null && (
         latestCompletedAt > now + FUTURE_CLOCK_SKEW_MS ||
         (latestStartedAt !== null && latestCompletedAt < latestStartedAt)
