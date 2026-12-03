@@ -178,7 +178,11 @@ $('funding-programmes').addEventListener('click',async e=>{
  if(verification==='verified'&&(!sourceEvidence||sourceEvidence.length<20))return say('Verified programme requires a meaningful official-source evidence excerpt.',true);
  if(termsStatus==='approved'&&(!termsUrl||!normalizePrimaryEvidenceUrl(termsUrl)||termsNotes.length<20))return say('Terms approval requires an official HTTPS evidence URL and at least 20 characters of review notes.',true);
  if(rightsStatus==='approved'&&(!rightsUrl||!normalizePrimaryEvidenceUrl(rightsUrl)||rightsNotes.length<20))return say('Display-rights approval requires an official HTTPS evidence URL and at least 20 characters of review notes.',true);
- const patch={verification_status:verification,evidence_excerpt:sourceEvidence||programme.evidence_excerpt,terms_review_status:termsStatus,terms_review_evidence_url:termsUrl,terms_review_notes:termsNotes,display_rights_status:rightsStatus,display_rights_evidence_url:rightsUrl,display_rights_notes:rightsNotes,source_checked_at:verification==='verified'?new Date().toISOString():programme.source_checked_at,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()};
+ const programmeHost=new URL(programme.official_programme_url).hostname.toLowerCase();
+ for(const [label,url] of [['Terms',termsUrl],['Display-rights',rightsUrl]]){
+  if(url){const host=new URL(url).hostname.toLowerCase();if(host!==programmeHost&&!host.endsWith('.'+programmeHost))return say(label+' evidence must be hosted on the programme owner domain.',true);}
+ }
+ const patch={verification_status:verification,evidence_excerpt:sourceEvidence||programme.evidence_excerpt,terms_review_status:termsStatus,terms_review_evidence_url:termsUrl,terms_review_notes:termsNotes,display_rights_status:rightsStatus,display_rights_evidence_url:rightsUrl,display_rights_notes:rightsNotes,source_checked_at:verification==='verified'?new Date().toISOString():null,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()};
  button.disabled=true;const {error}=await db.from('funding_programmes').update(patch).eq('id',programme.id);button.disabled=false;
  if(error)return say('Could not save programme review: '+error.message,true);
  await load();say('Programme review saved. Publication remains separate and locked until all evidence-backed approvals pass.');
@@ -194,7 +198,10 @@ $('funding-rounds').addEventListener('click',async e=>{
  const programme=fundingProgrammes.find(x=>x.id===round.programme_id);if(!programme)return say('Parent programme is missing; refresh the review desk.',true);
  const appHost=new URL(applicationUrl).hostname.toLowerCase(),sourceHost=new URL(programme.official_programme_url).hostname.toLowerCase();
  if(appHost!==sourceHost&&!appHost.endsWith('.'+sourceHost))return say('Application URL must be on the programme owner domain. Do not verify third-party form links here.',true);
- if(deadlineRaw&&!/^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw))return say('Deadline must be a valid calendar date.',true);
+ if(deadlineRaw){
+  const [year,month,day]=deadlineRaw.split('-').map(Number),calendarDate=new Date(Date.UTC(year,month-1,day));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw)||calendarDate.getUTCFullYear()!==year||calendarDate.getUTCMonth()!==month-1||calendarDate.getUTCDate()!==day)return say('Deadline must be a valid calendar date.',true);
+ }
  const patch={official_application_url:applicationUrl,status,verification_status:'verified',source_checked_at:new Date().toISOString(),reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),evidence_excerpt:evidence,deadline_at:deadlineRaw?new Date(deadlineRaw+'T23:59:59Z').toISOString():null};
  button.disabled=true;const {error}=await db.from('funding_opportunity_rounds').update(patch).eq('id',round.id);button.disabled=false;
  if(error)return say('Could not save round verification: '+error.message,true);
