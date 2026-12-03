@@ -20,6 +20,7 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] No production SQL, Edge Function deployment, secret, scheduled job or production Pages configuration was changed during this branch work.
 - [x] Added `docs/PRODUCTION-READ-ONLY-AUDIT.sql` to capture live table/RLS/grant/policy/function/trigger/sequence/default-privilege metadata without exposing scheduled command text or secret values.
 - [x] Added a primary-source funding catalogue for Ethereum Foundation, Solana Foundation, Arbitrum Foundation, Uniswap Foundation and Stellar Community Fund, with explicit verification, status and redistribution safeguards.
+- [x] Added a local Free-plan export manifest verifier for the expected roles/schema/data SQL files; regression tests cover valid, missing and empty artifacts. It records file sizes and SHA-256 hashes but does not parse SQL or prove restore success.
 
 ## 2. Required before production SQL
 
@@ -28,7 +29,7 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [ ] Record export timestamp, project reference, PostgreSQL version, CLI version, export method, file sizes and SHA-256 checksums.
 - [ ] Inventory separately any required Auth users, Storage object bytes, extension-created schemas, Edge Function deployments, secrets, cron settings and other project configuration excluded from the default CLI database dump.
 - [ ] Run `docs/PRODUCTION-READ-ONLY-AUDIT.sql` before and after rehearsal; save results securely and redact any internal identifiers before sharing.
-- [ ] Verify all export files are non-empty, command exit codes succeeded, and the SQL exports are readable.
+- [ ] Verify all export files are non-empty, command exit codes succeeded, and the SQL exports are readable; run `node scripts/verify-manual-export.mjs "$BACKUP_DIR"` to produce a local SHA-256 manifest.
 - [ ] Restore it into an isolated disposable project/database, never over the live project.
 - [ ] Record extensions, roles, grants, policies, constraints, indexes, event triggers, functions and scheduled-job metadata present in the restore.
 - [ ] Rehearse all eight proposed migrations in documented order on the restored copy.
