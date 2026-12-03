@@ -1,0 +1,41 @@
+name: NEXORA quality gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/quality-gate.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/quality-gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate inline JavaScript and HTML identifiers
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(script => script.trim());
+          if (scripts.length === 0) throw new Error('No inline application script found');
+          for (let i = 0; i < scripts.length; i++) {
+            try { new Function(scripts[i]); }
+            catch (error) { throw new Error(`Inline script ${i + 1} failed syntax validation: ${error.message}`); }
+          }
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+          const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + duplicates.join(', '));
+          console.log(`PASS: ${scripts.length} inline script(s); ${ids.length} unique HTML IDs.`);
+          NODE
