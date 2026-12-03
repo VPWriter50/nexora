@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><title>NEXORA — Intelligence Operations</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#101a2b;--line:#263852;--text:#e9f0fb;--muted:#92a5bf;--blue:#6aaaff;--teal:#58d8c1;--amber:#e9c27d;--red:#f08080}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.wrap{max-width:1200px;margin:auto;padding:26px 18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{font-size:24px;font-weight:700}.muted{color:var(--muted)}input,select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px;background:#0b1423;color:var(--text)}input,select{max-width:100%}button{cursor:pointer;background:#193354}button.good{background:#145447}button.bad{background:#572c36}button:disabled{opacity:.45;cursor:not-allowed}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input{flex:1;min-width:180px}.item{border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0}.item h3{margin:0 0 5px}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:2px 8px;font-size:11px;color:var(--muted);margin-right:5px}.status-pending{color:var(--amber)}.health-healthy{color:var(--teal)}.health-degraded{color:var(--amber)}.health-stale,.health-never_succeeded{color:var(--red)}.health-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:#0b1423}.health-card strong{display:block;font-size:17px;margin:5px 0}.health-meta{font-size:12px;color:var(--muted)}.status-accepted{color:var(--teal)}.status-rejected,.status-duplicate{color:var(--red)}a{color:#9fc6ff}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#0a1220;padding:10px;border-radius:8px;color:#c4d4e9}details{margin-top:8px}label{color:var(--muted);font-size:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="./nexora-ui.css">
+</head><body><div class="wrap">
+<header><div><strong>NEXORA / OPERATIONS</strong><h1>Intelligence ingestion & review</h1><p class="muted">Internal candidate inbox · evidence first · nothing auto-publishes</p></div><div class="row"><a href="./index.html">Dashboard</a><a href="./research.html">Research desk</a><a href="./crypto-tools.html">Crypto tools</a><a href="./contracts.html">Contract intelligence</a><button id="signout" hidden>Sign out</button></div></header>
+<section class="panel" id="auth"><h2>Staff sign in</h2><div class="row"><input id="email" type="email" placeholder="Staff email" style="max-width:350px"><button id="send">Send sign-in link</button></div><p id="authmsg" class="muted"></p></section>
+<section id="app" hidden>
+<div class="grid"><div class="panel"><div class="muted">Discovery runs</div><div id="run-count" class="metric">—</div></div><div class="panel"><div class="muted">Collected records</div><div id="record-count" class="metric">—</div></div><div class="panel"><div class="muted">Awaiting review</div><div id="pending-count" class="metric">—</div></div></div>
+<section class="panel"><div class="row"><div><h2>Provider reliability</h2><p class="muted">Freshness and ingestion execution history · staff-only operational view</p></div><button id="reload">Refresh</button></div><div class="grid" id="health-summary"><div class="item">Calculating provider health…</div></div><div id="sources"></div><p class="muted">Healthy means a recent completed ingestion run, not verified data accuracy, security, licensing, or endorsement. Default freshness target: 24 hours; Frankfurter daily reference rates: 36 hours.</p></section>
+<section class="panel"><h2>Recent ingestion runs</h2><div id="runs"></div></section>
+<section class="panel"><h2>Funding programme rounds</h2><p class="muted">Staff-only review queue. Create rounds as unverified drafts; verification requires a current official source check, evidence, confirmed application URL and explicit status. Nothing is published here.</p><div id="funding-unavailable" class="muted" hidden></div><div id="funding-programmes"></div><div id="funding-rounds"></div><div id="funding-create" hidden><h3>Create unverified round draft</h3><div class="filters"><select id="funding-programme" style="min-width:240px"><option value="">Select programme</option></select><input id="funding-round-name" placeholder="Official round name" maxlength="240"><input id="funding-round-url" placeholder="Official round page URL" type="url"><input id="funding-round-evidence" placeholder="Short source evidence excerpt" maxlength="1000"></div><button id="funding-round-create">Save unverified round draft</button></div></section>
+<section class="panel"><h2>Candidate review inbox</h2><div class="filters"><input id="search" placeholder="Search name, symbol, chain, repository or ID"><select id="provider"><option value="">All providers</option></select><select id="status"><option value="">All statuses</option><option>pending</option><option>accepted</option><option>rejected</option><option>duplicate</option><option>needs_review</option></select><select id="kind"><option value="">All record types</option></select><select id="severity"><option value="">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="moderate">Moderate</option><option value="low">Low</option><option value="unknown">Unrated / not applicable</option></select></div><div id="candidates"></div><p id="pagination" class="muted"></p></section>
+<p class="muted">Accepted means accepted for analyst enrichment only. It does not create a public project, token, funding round or opportunity. Verify primary sources before publishing any claim.</p>
+</section><p id="msg" role="status" class="muted"></p></div>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+import {normalizePrimaryEvidenceUrl} from './evidence-url.mjs';
+const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
+const $=id=>document.getElementById(id);let session=null,roles=[],providers=[],records=[],runs=[],projects=[],tokens=[],fundingProgrammes=[],fundingRounds=[],fundingSchemaReady=false,page=0;const pageSize=50;
+const canWrite=()=>roles.some(x=>['admin','analyst'].includes(x));
+const fundingSources={
+ 'ethereum-foundation-esp':'https://esp.ethereum.foundation/',
+ 'solana-foundation-grants':'https://solana.org/grants-funding',
+ 'arbitrum-foundation-grants':'https://arbitrum.foundation/grants',
+ 'uniswap-foundation-build':'https://www.uniswapfoundation.org/build',
+ 'uniswap-foundation-grants':'https://www.uniswapfoundation.org/grants',
+ 'stellar-community-fund':'https://communityfund.stellar.org/awards'
+};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=v=>{try{const u=new URL(String(v));return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
+const say=(m,bad=false)=>{$('msg').textContent=m;$('msg').style.color=bad?'var(--red)':'var(--teal)'};
+function titleFor(r){const n=r.normalized_payload||{};return n.name||n.full_name||n.symbol||n.pool_address||r.external_record_id||'Unlabelled candidate'}
+function norm(v){return String(v??'').toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/[^a-z0-9]/g,'')}
+function githubRepoIdentity(value){
+ try{const raw=String(value??'').trim(),u=new URL(raw.includes('://')?raw:'https://github.com/'+raw);if(u.protocol!=='https:'||u.hostname.toLowerCase()!=='github.com')return '';const parts=u.pathname.split('/').filter(Boolean);if(parts.length!==2)return '';return parts.map(x=>x.replace(/\.git$/i,'').toLowerCase()).join('/')}catch{return ''}
+}
+function possibleMatches(r){
+ const n=r.normalized_payload||{}, names=[n.name,n.full_name,n.symbol].map(norm).filter(x=>x.length>=3);
+ const addresses=[n.contract_address,n.pool_address,n.base_token_address].map(norm).filter(x=>x.length>=12);
+ const repoIds=[n.repository,n.full_name,n.html_url,r.source_url].map(githubRepoIdentity).filter(Boolean);
+ const hits=[];
+ for(const p of projects){const pn=[p.name,p.slug].map(norm),projectRepo=githubRepoIdentity(p.website_url);const repoMatch=projectRepo&&repoIds.includes(projectRepo);if(repoMatch||names.some(x=>pn.includes(x)))hits.push({kind:'Project',id:p.id,name:p.name,reason:repoMatch?'Exact GitHub repository URL':'Exact name/slug'});}
+ for(const t of tokens){const tn=[t.name,t.symbol].map(norm);const sameAddress=addresses.includes(norm(t.contract_address));if(sameAddress||names.some(x=>tn.includes(x)))hits.push({kind:'Token',id:t.id,name:(t.name||'Token')+(t.symbol?' ('+t.symbol+')':''),reason:sameAddress?'Exact contract address':'Exact name/symbol'});}
+ return hits.slice(0,5);
+}
+function observationHistory(r){
+ const currentAt=Date.parse(r.collected_at||'');
+ const previous=records.filter(x=>x.id!==r.id&&x.provider_id===r.provider_id&&x.record_type===r.record_type&&x.external_record_id===r.external_record_id&&Date.parse(x.collected_at||'')<currentAt)
+  .sort((a,b)=>Date.parse(b.collected_at||'')-Date.parse(a.collected_at||''))[0];
+ if(!previous)return '<div class="muted">History: no earlier observation in the currently loaded review window.</div>';
+ const before=previous.normalized_payload||{},after=r.normalized_payload||{};
+ const keys=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k]));
+ if(!keys.length)return '<div class="muted">History: unchanged from previous loaded observation ('+esc(new Date(previous.collected_at).toLocaleString())+').</div>';
+ return '<div class="item"><strong>Changed since previous observation</strong><div class="muted">Compared with '+esc(new Date(previous.collected_at).toLocaleString())+' · '+keys.length+' changed field(s)</div>'+keys.slice(0,8).map(k=>'<div class="muted">'+esc(k)+': '+esc(JSON.stringify(before[k]??null).slice(0,100))+' → '+esc(JSON.stringify(after[k]??null).slice(0,100))+'</div>').join('')+(keys.length>8?'<div class="muted">And '+(keys.length-8)+' more field(s).</div>':'')+'</div>';
+}
+function filtered(){const q=$('search').value.trim().toLowerCase(),p=$('provider').value,st=$('status').value,k=$('kind').value,sv=$('severity').value;return records.filter(r=>{const n=r.normalized_payload||{},sev=String(n.severity||'').toLowerCase();const hay=[titleFor(r),r.external_record_id,r.record_type,n.description,n.symbol,n.chain_id,n.full_name].join(' ').toLowerCase();return(!q||hay.includes(q))&&(!p||r.provider_id===p)&&(!st||r.processing_status===st)&&(!k||r.record_type===k)&&(!sv||(sv==='unknown'?!['critical','high','moderate','medium','low'].includes(sev):sev===sv))})}
+function providerHealth(providerList,runList,now=Date.now()) {
+ const grouped=new Map();
+ for(const run of runList){if(!run?.provider_id)continue;const list=grouped.get(run.provider_id)||[];list.push(run);grouped.set(run.provider_id,list);}
+ return providerList.map(provider=>{
+  const history=(grouped.get(provider.id)||[]).slice().sort((a,b)=>(Date.parse(b.started_at)||0)-(Date.parse(a.started_at)||0));
+  const latest=history[0]||null,success=history.find(x=>x.status==='completed'&&Number.isFinite(Date.parse(x.completed_at||'')))||null;
+  const successMs=success?Date.parse(success.completed_at):null,age=successMs===null?null:Math.max(0,(now-successMs)/3600000);
+  const limit=provider.slug==='frankfurter'?36:24;
+  const status=successMs===null?'never_succeeded':age>limit?'stale':latest&&latest.status!=='completed'?'degraded':'healthy';
+  const lastCompletedIndex=history.findIndex(x=>x.status==='completed');
+  const failures=history.slice(0,lastCompletedIndex<0?history.length:lastCompletedIndex).filter(x=>x.status!=='completed').length;
+  return {provider,status,latest,success,age,limit,failures};
+ });
+}
+function renderProviderHealth(){
+ const health=providerHealth(providers,runs),counts={healthy:0,degraded:0,stale:0,never_succeeded:0};
+ health.forEach(x=>counts[x.status]++);
+ $('health-summary').innerHTML=Object.entries(counts).map(([k,v])=>'<div class="health-card"><span class="muted">'+k.replaceAll('_',' ')+'</span><strong>'+v+'</strong><span class="health-meta">Providers</span></div>').join('');
+ $('sources').innerHTML=health.map(x=>{
+  const p=x.provider,r=x.latest,age=x.age===null?'No successful run':x.age.toFixed(1)+'h ago',last=x.success?new Date(x.success.completed_at).toLocaleString():'Never';
+  const err=r&&r.status!=='completed'&&r.error_details?'<div class="health-meta" style="color:var(--red);margin-top:7px">Latest error: '+esc(String(r.error_details).slice(0,500))+'</div>':'';
+  return '<article class="health-card" style="margin:10px 0"><div class="row"><div><strong>'+esc(p.name)+'</strong><div class="health-meta">'+esc(p.access_type||'')+'</div></div><span class="health-'+x.status+'">'+x.status.replaceAll('_',' ').toUpperCase()+'</span></div><div class="health-meta">Last successful run: '+esc(last)+' · Freshness: '+esc(age)+' · Target: '+x.limit+'h</div><div class="health-meta">Latest run: '+esc(r?.status||'no runs')+' · Discovered: '+esc(r?.records_discovered??'—')+' · Processed: '+esc(r?.records_processed??'—')+' · Failed: '+esc(r?.records_failed??'—')+' · Consecutive unsuccessful runs: '+x.failures+'</div>'+(safeUrl(p.api_documentation_url)?'<div class="health-meta"><a href="'+esc(safeUrl(p.api_documentation_url))+'" target="_blank" rel="noopener noreferrer">Provider documentation ↗</a></div>':'')+err+'</article>';
+ }).join('')||'<p class="muted">No provider registry records.</p>';
+}
+function renderFundingRounds(){
+ const unavailable=$('funding-unavailable'),container=$('funding-rounds'),programmeContainer=$('funding-programmes'),create=$('funding-create');
+ if(!fundingSchemaReady){unavailable.hidden=false;unavailable.textContent='Funding review tables are not installed in this environment. The migration remains proposed and has not been applied to production.';container.innerHTML='';create.hidden=true;return;}
+ unavailable.hidden=true;create.hidden=!canWrite();
+ programmeContainer.innerHTML=fundingProgrammes.map(p=>{
+  const verified=p.verification_status==='verified'&&p.source_checked_at&&p.terms_review_status==='approved'&&p.display_rights_status==='approved'&&p.terms_review_evidence_url&&p.terms_review_notes?.trim().length>=20&&p.display_rights_evidence_url&&p.display_rights_notes?.trim().length>=20;
+  const editable=canWrite()&&p.publication_status!=='published';
+  return '<article class="item" data-programme-card="'+esc(p.id)+'"><div class="row"><div><strong>'+esc(p.programme_name)+'</strong><div class="muted">'+esc(p.programme_owner)+' · '+esc(p.source_slug)+'</div></div><span class="tag">'+esc(p.verification_status)+' · terms '+esc(p.terms_review_status)+' · rights '+esc(p.display_rights_status)+' · '+esc(p.publication_status)+'</span></div><p class="muted"><a href="'+esc(safeUrl(p.official_programme_url)||'#')+'" target="_blank" rel="noopener noreferrer">Official programme page ↗</a> · Last checked: '+esc(p.source_checked_at?new Date(p.source_checked_at).toLocaleString():'Not checked')+'</p>'+(editable?'<details><summary>Review source, terms and display rights</summary><label>Source verification outcome</label><select data-programme-verification><option value="unverified">Unverified</option><option value="verified">Verified</option><option value="in_review">In review</option><option value="rejected">Rejected</option></select><label>Official source evidence excerpt (required to verify)</label><textarea data-programme-evidence rows="2" maxlength="1000">'+esc(p.evidence_excerpt||'')+'</textarea><label>Terms review outcome</label><select data-terms-status><option value="pending">Pending</option><option value="approved">Approved</option><option value="restricted">Restricted</option><option value="denied">Denied</option></select><label>Official terms / programme rules URL (required for approval)</label><input data-terms-url type="url" value="'+esc(p.terms_review_evidence_url||'')+'" placeholder="https://official-domain/terms"><label>Terms review notes (minimum 20 characters)</label><textarea data-terms-notes rows="2" maxlength="2000">'+esc(p.terms_review_notes||'')+'</textarea><label>Display / redistribution rights outcome</label><select data-rights-status><option value="pending">Pending</option><option value="approved">Approved</option><option value="restricted">Restricted</option><option value="denied">Denied</option></select><label>Official rights / licensing evidence URL (required for approval)</label><input data-rights-url type="url" value="'+esc(p.display_rights_evidence_url||'')+'" placeholder="https://official-domain/legal"><label>Display-rights review notes (minimum 20 characters)</label><textarea data-rights-notes rows="2" maxlength="2000">'+esc(p.display_rights_notes||'')+'</textarea><div class="actions"><button data-review-programme="'+esc(p.id)+'">Save programme review (keep unpublished)</button></div></details>': '')+(p.publication_status==='published'?'<p class="muted">Published programme. Use a new review event for any future material changes.</p>':verified&&canWrite()?'<button data-publish-programme="'+esc(p.id)+'">Publish verified programme</button>':'<p class="muted">Publication locked until source verification, terms approval and display-rights approval each have their own evidence and review notes.</p>')+'</article>';
+ }).join('')||'<p class="muted">No funding programmes yet.</p>';
+ programmeContainer.querySelectorAll('[data-programme-card]').forEach(card=>{
+  const p=fundingProgrammes.find(x=>x.id===card.dataset.programmeCard);if(!p)return;
+  card.querySelector('[data-programme-verification]').value=p.verification_status||'unverified';
+  card.querySelector('[data-terms-status]').value=p.terms_review_status||'pending';
+  card.querySelector('[data-rights-status]').value=p.display_rights_status||'pending';
+ });
+ $('funding-programme').innerHTML='<option value="">Select programme</option>'+fundingProgrammes.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.programme_name)+' · '+esc(p.verification_status)+' · '+esc(p.publication_status)+'</option>').join('');
+ container.innerHTML=fundingRounds.map(r=>{
+  const p=fundingProgrammes.find(x=>x.id===r.programme_id),editable=canWrite()&&r.verification_status!=='verified';
+  return '<article class="item" data-round-card="'+esc(r.id)+'"><div class="row"><div><strong>'+esc(r.round_name)+'</strong><div class="muted">'+esc(p?.programme_name||'Unknown programme')+'</div></div><span class="tag">'+esc(r.status)+' · '+esc(r.verification_status)+' · '+esc(r.publication_status)+'</span></div><p class="muted"><a href="'+esc(safeUrl(r.official_round_url)||'#')+'" target="_blank" rel="noopener noreferrer">Official round source ↗</a>'+(r.official_application_url?' · <a href="'+esc(safeUrl(r.official_application_url)||'#')+'" target="_blank" rel="noopener noreferrer">Application route ↗</a>':'')+'</p><p class="muted">Deadline: '+esc(r.deadline_at?new Date(r.deadline_at).toLocaleDateString():'Not recorded')+' · Checked: '+esc(r.source_checked_at?new Date(r.source_checked_at).toLocaleString():'Not checked')+' · Reviewed: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'Not reviewed')+'</p><p class="muted">'+esc(r.evidence_excerpt||'No evidence excerpt recorded')+'</p>'+(editable?'<details><summary>Review against the official source</summary><label>Official application URL</label><input data-round-application type="url" placeholder="https://official-domain/apply" style="width:100%"><label>Source-confirmed status</label><select data-round-status><option value="open">Open</option><option value="paused">Paused</option><option value="closed">Closed</option><option value="ended">Ended</option></select><label>Deadline (optional; leave blank if not explicitly stated)</label><input data-round-deadline type="date"><label>Evidence excerpt supporting status and application route</label><textarea data-round-evidence rows="3" maxlength="1000" placeholder="Quote or summarize the official page; include the relevant conditions"></textarea><div class="actions"><button data-verify-round="'+esc(r.id)+'">Save verified review (keep unpublished)</button></div></details>':'')+'</article>';
+ }).join('')||'<p class="muted">No funding rounds recorded. Create a draft from an official programme above.</p>';
+}
+function render(){
+const list=filtered(),start=page*pageSize,items=list.slice(start,start+pageSize);
+$('candidates').innerHTML=items.map(r=>{const n=r.normalized_payload||{},provider=providers.find(p=>p.id===r.provider_id),url=safeUrl(r.source_url),matches=possibleMatches(r),history=observationHistory(r),severity=String(n.severity||'').toLowerCase();return '<article class="item" data-id="'+esc(r.id)+'"><div class="row"><div><h3>'+esc(titleFor(r))+'</h3><span class="tag">'+esc(r.record_type)+'</span><span class="tag">'+esc(provider?.name||'Unknown source')+'</span><span class="tag status-'+esc(r.processing_status||'pending')+'">'+esc(r.processing_status||'pending')+'</span></div><small class="muted">'+esc(new Date(r.collected_at).toLocaleString())+'</small></div><p class="muted">'+esc(n.description||n.category||n.name||n.full_name||'No summary supplied by source')+'</p><p class="muted">External ID: '+esc(r.external_record_id)+'</p>'+history+(matches.length?'<div class="item"><strong>Possible existing entities — review before creating</strong>'+matches.map(m=>'<div class="muted">'+esc(m.kind)+': '+esc(m.name)+' · '+esc(m.reason)+' · '+esc(m.id)+'</div>').join('')+'</div>':'')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open discovered source ↗</a>':'')+(r.verification_evidence_url&&safeUrl(r.verification_evidence_url)?'<p><strong>Verification evidence:</strong> <a href="'+esc(safeUrl(r.verification_evidence_url))+'" target="_blank" rel="noopener noreferrer">Open corroborating source ↗</a></p>':'')+(canWrite()&&r.record_type==='official_funding_programme_candidate'&&fundingSources[r.external_record_id]===r.source_url?'<div class="actions"><button data-funding-draft="'+esc(r.id)+'">Create private programme draft</button></div>':'')+'<details><summary>Normalized fields and raw source payload</summary><pre>'+esc(JSON.stringify({normalized:n,raw:r.raw_payload},null,2))+(canWrite()?'<label>Official / primary-source evidence URL (required to accept)</label><input data-evidence value="'+esc(r.verification_evidence_url||'')+'" placeholder="https://official-project-domain/announcement" style="width:100%;margin-top:4px"><label>Analyst note (required to accept)</label><input data-note value="'+esc(r.processing_notes||'')+'" placeholder="What was verified, and what remains uncertain?" style="width:100%;margin-top:4px"><div class="actions"><button class="good" data-state="accepted">Accept for enrichment</button><button data-state="needs_review">Needs review</button><button class="bad" data-state="rejected">Reject</button><button data-state="duplicate">Mark duplicate</button></div>':(r.processing_notes?'<p class="muted">Analyst note: '+esc(r.processing_notes)+'</p>':''))+'</article>'}).join('')||'<p class="muted">No candidates match these filters.</p>';
+$('pagination').textContent='Showing '+(items.length?start+1:0)+'–'+(start+items.length)+' of '+list.length+' candidates';
+}
+async function load(){
+const [p,r,c,pr,tok]=await Promise.all([
+db.from('data_providers').select('id,name,slug,is_active,access_type,api_documentation_url,notes').order('name'),
+db.from('ingestion_runs').select('id,provider_id,run_type,status,started_at,completed_at,records_discovered,records_processed,records_failed,error_details').order('started_at',{ascending:false}).limit(250),
+db.from('ingestion_records').select('id,run_id,provider_id,external_record_id,record_type,source_url,raw_payload,normalized_payload,processing_status,processing_notes,verification_evidence_url,collected_at,processed_at').order('collected_at',{ascending:false}).limit(500),
+db.from('projects').select('id,name,slug,website_url').order('name').limit(5000),
+db.from('tokens').select('id,project_id,name,symbol,contract_address').order('name').limit(5000)
+]);if(p.error)throw p.error;if(r.error)throw r.error;if(c.error)throw c.error;if(pr.error)throw pr.error;if(tok.error)throw tok.error;
+providers=p.data||[];runs=r.data||[];records=c.data||[];projects=pr.data||[];tokens=tok.data||[];
+const [fp,fr]=await Promise.all([
+ db.from('funding_programmes').select('id,source_slug,programme_name,programme_owner,official_programme_url,evidence_excerpt,source_checked_at,verification_status,publication_status,terms_review_status,display_rights_status,terms_review_evidence_url,terms_review_notes,display_rights_evidence_url,display_rights_notes,reviewed_at').order('programme_name'),
+ db.from('funding_opportunity_rounds').select('id,programme_id,round_name,official_round_url,official_application_url,status,deadline_at,verification_status,publication_status,source_checked_at,reviewed_at,evidence_excerpt').order('created_at',{ascending:false}).limit(200)
+]);
+fundingSchemaReady=!fp.error&&!fr.error;
+fundingProgrammes=fundingSchemaReady?(fp.data||[]):[];
+fundingRounds=fundingSchemaReady?(fr.data||[]):[];
+renderFundingRounds();
+$('run-count').textContent=runs.length;$('record-count').textContent=records.length;$('pending-count').textContent=records.filter(x=>(x.processing_status||'pending')==='pending').length;
+renderProviderHealth();
+$('runs').innerHTML=runs.map(x=>{const p=providers.find(y=>y.id===x.provider_id);return '<div class="item"><div class="row"><strong>'+esc(p?.name||'Provider')+' · '+esc(x.run_type)+'</strong><span class="tag">'+esc(x.status)+'</span></div><small class="muted">'+esc(new Date(x.started_at).toLocaleString())+' · discovered '+esc(x.records_discovered)+' · stored '+esc(x.records_processed)+' · failed tasks '+esc(x.records_failed)+'</small>'+(x.error_details?'<p class="muted">'+esc(x.error_details)+'</p>':'')+'</div>'}).join('')||'<p class="muted">No ingestion runs yet.</p>';
+$('provider').innerHTML='<option value="">All providers</option>'+providers.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+$('kind').innerHTML='<option value="">All record types</option>'+[...new Set(records.map(x=>x.record_type))].sort().map(x=>'<option>'+esc(x)+'</option>').join('');
+page=0;render();
+}
+async function boot(){
+const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;
+if(!session){$('auth').hidden=false;$('app').hidden=true;return;}
+const {data:userRoles,error:roleError}=await db.rpc('nexora_my_roles');if(roleError)throw roleError;
+if(!Array.isArray(userRoles)||!userRoles.some(x=>['admin','analyst','reviewer'].includes(x))){$('auth').hidden=false;$('app').hidden=true;$('authmsg').textContent='This account does not have an approved NEXORA staff role.';return;}
+roles=userRoles;
+$('funding-create').hidden=!canWrite();
+$('auth').hidden=true;$('app').hidden=false;$('signout').hidden=false;await load();
+}
+$('send').onclick=async()=>{const email=$('email').value.trim();if(!email)return $('authmsg').textContent='Enter your staff email.';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('authmsg').textContent=error?error.message:'Sign-in link sent. Check your inbox.'};
+$('signout').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('reload').onclick=()=>load().then(()=>say('Ingestion data refreshed.')).catch(e=>say(e.message,true));
+$('funding-round-create').onclick=async()=>{
+ if(!canWrite())return say('Only approved analysts or admins can create funding round drafts.',true);
+ if(!fundingSchemaReady)return say('Funding schema is not available in this environment. Apply the reviewed proposed migration before using this feature.',true);
+ const programmeId=$('funding-programme').value,programme=fundingProgrammes.find(x=>x.id===programmeId);
+ const roundName=$('funding-round-name').value.trim(),roundUrl=safeUrl($('funding-round-url').value),evidence=$('funding-round-evidence').value.trim();
+ if(!programme)return say('Select an existing funding programme.',true);
+ if(!roundName||!roundUrl)return say('Round name and official round URL are required.',true);
+ if(!normalizePrimaryEvidenceUrl(roundUrl)||!evidence)return say('Provide a valid public HTTPS official round URL and a short evidence excerpt.',true);
+ const sourceHost=new URL(programme.official_programme_url).hostname.toLowerCase(),roundHost=new URL(roundUrl).hostname.toLowerCase();
+ if(roundHost!==sourceHost&&!roundHost.endsWith('.'+sourceHost))return say('Round URL must belong to the programme owner domain; independently verify any alternate official domain before adding it.',true);
+ const button=$('funding-round-create');button.disabled=true;
+ const {data,error}=await db.from('funding_opportunity_rounds').insert({programme_id:programmeId,round_name:roundName,official_round_url:roundUrl,evidence_excerpt:evidence}).select('id,round_name').single();
+ button.disabled=false;if(error)return say('Could not save round draft: '+error.message,true);
+ $('funding-round-name').value='';$('funding-round-url').value='';$('funding-round-evidence').value='';
+ await load();say('Saved unverified, unpublished round draft: '+data.round_name+'. No deadline, amount, eligibility or application status was inferred.');
+};
+$('funding-programmes').addEventListener('click',async e=>{
+ const publish=e.target.closest('[data-publish-programme]');
+ if(publish){
+  if(!canWrite())return say('Only approved analysts or admins can publish funding programmes.',true);
+  const programme=fundingProgrammes.find(x=>x.id===publish.dataset.publishProgramme);
+  if(!programme)return say('Programme is no longer in the review list. Refresh first.',true);
+  const ready=programme.verification_status==='verified'&&programme.source_checked_at&&programme.terms_review_status==='approved'&&programme.display_rights_status==='approved'&&programme.terms_review_evidence_url&&programme.terms_review_notes?.trim().length>=20&&programme.display_rights_evidence_url&&programme.display_rights_notes?.trim().length>=20&&programme.reviewed_at;
+  if(!ready)return say('Database publication gate is not satisfied; complete each evidence-backed review first.',true);
+  publish.disabled=true;const {error}=await db.from('funding_programmes').update({publication_status:'published'}).eq('id',programme.id);publish.disabled=false;
+  if(error)return say('Publication blocked: '+error.message,true);
+  await load();say('Programme published after all source, terms and display-rights gates passed.');
+  return;
+ }
+ const button=e.target.closest('[data-review-programme]');if(!button)return;
+ if(!canWrite())return say('Only approved analysts or admins can review funding programmes.',true);
+ const programme=fundingProgrammes.find(x=>x.id===button.dataset.reviewProgramme);if(!programme)return say('Programme is no longer in the review list. Refresh first.',true);
+ const card=button.closest('.item'),verification=card.querySelector('[data-programme-verification]').value,sourceEvidence=card.querySelector('[data-programme-evidence]').value.trim(),termsStatus=card.querySelector('[data-terms-status]').value,termsUrl=safeUrl(card.querySelector('[data-terms-url]').value),termsNotes=card.querySelector('[data-terms-notes]').value.trim(),rightsStatus=card.querySelector('[data-rights-status]').value,rightsUrl=safeUrl(card.querySelector('[data-rights-url]').value),rightsNotes=card.querySelector('[data-rights-notes]').value.trim();
+ if(verification==='verified'&&(!sourceEvidence||sourceEvidence.length<20))return say('Verified programme requires a meaningful official-source evidence excerpt.',true);
+ if(termsStatus==='approved'&&(!termsUrl||!normalizePrimaryEvidenceUrl(termsUrl)||termsNotes.length<20))return say('Terms approval requires an official HTTPS evidence URL and at least 20 characters of review notes.',true);
+ if(rightsStatus==='approved'&&(!rightsUrl||!normalizePrimaryEvidenceUrl(rightsUrl)||rightsNotes.length<20))return say('Display-rights approval requires an official HTTPS evidence URL and at least 20 characters of review notes.',true);
+ const programmeHost=new URL(programme.official_programme_url).hostname.toLowerCase();
+ for(const [label,url] of [['Terms',termsUrl],['Display-rights',rightsUrl]]){
+  if(url){const host=new URL(url).hostname.toLowerCase();if(host!==programmeHost&&!host.endsWith('.'+programmeHost))return say(label+' evidence must be hosted on the programme owner domain.',true);}
+ }
+ const patch={verification_status:verification,evidence_excerpt:sourceEvidence||programme.evidence_excerpt,terms_review_status:termsStatus,terms_review_evidence_url:termsUrl,terms_review_notes:termsNotes,display_rights_status:rightsStatus,display_rights_evidence_url:rightsUrl,display_rights_notes:rightsNotes,source_checked_at:verification==='verified'?new Date().toISOString():null,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()};
+ button.disabled=true;const {error}=await db.from('funding_programmes').update(patch).eq('id',programme.id);button.disabled=false;
+ if(error)return say('Could not save programme review: '+error.message,true);
+ await load();say('Programme review saved. Publication remains separate and locked until all evidence-backed approvals pass.');
+});
+$('funding-rounds').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-verify-round]');if(!button)return;
+ if(!canWrite())return say('Only approved analysts or admins can verify funding rounds.',true);
+ const round=fundingRounds.find(x=>x.id===button.dataset.verifyRound);if(!round)return say('Round is no longer in the current review list. Refresh and try again.',true);
+ const card=button.closest('[data-round-card]'),applicationUrl=safeUrl(card.querySelector('[data-round-application]')?.value),status=card.querySelector('[data-round-status]')?.value,deadlineRaw=card.querySelector('[data-round-deadline]')?.value||'',evidence=card.querySelector('[data-round-evidence]')?.value.trim()||'';
+ if(!applicationUrl||!normalizePrimaryEvidenceUrl(applicationUrl))return say('Verification requires a valid official HTTPS application URL.',true);
+ if(!['open','paused','closed','ended'].includes(status))return say('Select an explicit, source-confirmed round status.',true);
+ if(!evidence)return say('Add a source excerpt supporting the status and application route.',true);
+ const programme=fundingProgrammes.find(x=>x.id===round.programme_id);if(!programme)return say('Parent programme is missing; refresh the review desk.',true);
+ const appHost=new URL(applicationUrl).hostname.toLowerCase(),sourceHost=new URL(programme.official_programme_url).hostname.toLowerCase();
+ if(appHost!==sourceHost&&!appHost.endsWith('.'+sourceHost))return say('Application URL must be on the programme owner domain. Do not verify third-party form links here.',true);
+ if(deadlineRaw){
+  const [year,month,day]=deadlineRaw.split('-').map(Number),calendarDate=new Date(Date.UTC(year,month-1,day));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(deadlineRaw)||calendarDate.getUTCFullYear()!==year||calendarDate.getUTCMonth()!==month-1||calendarDate.getUTCDate()!==day)return say('Deadline must be a valid calendar date.',true);
+ }
+ const patch={official_application_url:applicationUrl,status,verification_status:'verified',source_checked_at:new Date().toISOString(),reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),evidence_excerpt:evidence,deadline_at:deadlineRaw?new Date(deadlineRaw+'T23:59:59Z').toISOString():null};
+ button.disabled=true;const {error}=await db.from('funding_opportunity_rounds').update(patch).eq('id',round.id);button.disabled=false;
+ if(error)return say('Could not save round verification: '+error.message,true);
+ await load();say('Round verified with current source evidence. It remains unpublished; programme approval and a separate publication review are still required.');
+});
+
+for(const id of ['search','provider','status','kind','severity'])$(id).addEventListener(id==='search'?'input':'change',()=>{page=0;render()});
+$('candidates').addEventListener('click',async e=>{
+const draftButton=e.target.closest('[data-funding-draft]');
+if(draftButton){
+ if(!canWrite())return say('Only approved analysts or admins can create programme drafts.',true);
+ const record=records.find(x=>x.id===draftButton.dataset.fundingDraft);
+ if(!record||record.record_type!=='official_funding_programme_candidate'||fundingSources[record.external_record_id]!==record.source_url)return say('Funding candidate failed the fixed-source validation.',true);
+ const n=record.normalized_payload||{};
+ const programmeName=String(n.programme_name||'').trim(),owner=String(n.programme_owner||'').trim(),url=safeUrl(n.official_programme_url);
+ if(!programmeName||!owner||!url||url!==fundingSources[record.external_record_id])return say('Funding candidate is missing required allowlisted programme metadata.',true);
+ draftButton.disabled=true;
+ const {data:existing,error:lookupError}=await db.from('funding_programmes').select('id,programme_name').eq('source_slug',record.external_record_id).maybeSingle();
+ if(lookupError){draftButton.disabled=false;return say('Funding table is unavailable or access was denied: '+lookupError.message,true)}
+ if(existing){draftButton.disabled=false;return say('A programme draft already exists for this source: '+existing.programme_name,true)}
+ const {data:created,error}=await db.from('funding_programmes').insert({source_slug:record.external_record_id,programme_name:programmeName,programme_owner:owner,ecosystem:n.ecosystem||null,programme_type:n.programme_type||'other',official_programme_url:url,evidence_excerpt:n.evidence_excerpt||null}).select('id,programme_name').single();
+ draftButton.disabled=false;
+ if(error)return say('Could not create private programme draft: '+error.message,true);
+ await load();say('Private, unpublished programme draft created: '+created.programme_name+'. Human verification and rights review are still required.');return;
+}
+const b=e.target.closest('[data-state]');if(!b)return;const card=b.closest('[data-id]'),id=card?.dataset.id,note=card.querySelector('[data-note]')?.value.trim()||'',evidence=card.querySelector('[data-evidence]')?.value.trim()||'';if(b.dataset.state==='accepted'){if(!normalizePrimaryEvidenceUrl(evidence))return say('Acceptance requires a public HTTPS evidence URL without credentials or local hosts.',true);if(!note)return say('Add an analyst note explaining what was verified before accepting.',true)}b.disabled=true;const {error}=await db.from('ingestion_records').update({processing_status:b.dataset.state,processing_notes:note,verification_evidence_url:evidence||null,processed_at:new Date().toISOString()}).eq('id',id);b.disabled=false;if(error)return say(error.message,true);const row=records.find(x=>x.id===id);if(row){row.processing_status=b.dataset.state;row.processing_notes=note;row.verification_evidence_url=evidence||null;row.processed_at=new Date().toISOString()}render();say('Candidate status saved. No public record was created.')});
+db.auth.onAuthStateChange(()=>boot().catch(e=>say(e.message,true)));
+boot().catch(e=>say(e.message,true));
+</script></body></html>
