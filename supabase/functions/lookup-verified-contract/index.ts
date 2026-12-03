@@ -9,6 +9,8 @@ const corsHeaders = {
 const API_BASE = "https://sourcify.dev/server/v2/contract";
 const FIELDS = "compilation,metadata,match,creationMatch,runtimeMatch,verifiedAt";
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 4 * 1024;
+const MAX_RATE_LIMIT_KEYS = 10_000;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT = 8;
@@ -38,7 +40,78 @@ function allowedRate(userId: string): boolean {
   }
   recent.push(now);
   requests.set(userId, recent);
+  if (requests.size > MAX_RATE_LIMIT_KEYS) {
+    for (const [key, stamps] of requests) {
+      if (!stamps.some((stamp) => now - stamp < RATE_WINDOW_MS)) requests.delete(key);
+      if (requests.size <= MAX_RATE_LIMIT_KEYS) break;
+    }
+  }
   return true;
+}
+
+async function readBoundedRequestText(req: Request, maxBytes: number): Promise<string> {
+  const declaredLength = Number(req.headers.get("Content-Length") ?? "");
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error("Request body exceeded the size limit");
+  }
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Request body exceeded the size limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+async function readBoundedResponseBytes(response: Response, maxBytes: number): Promise<Uint8Array> {
+  const declaredLength = Number(response.headers.get("Content-Length") ?? "");
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error("Upstream response exceeded the size limit");
+  }
+  if (!response.body) return new Uint8Array();
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Upstream response exceeded the size limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
 }
 
 Deno.serve(async (req) => {
@@ -59,7 +132,15 @@ Deno.serve(async (req) => {
   if (!allowedRate(user.id)) return json({ error: "Lookup limit reached. Wait a minute before trying again." }, 429, { "Retry-After": "60" });
 
   let input: unknown;
-  try { input = await req.json(); } catch { return json({ error: "Request body must be valid JSON" }, 400); }
+  try {
+    const body = await readBoundedRequestText(req, MAX_REQUEST_BYTES);
+    input = JSON.parse(body);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    return json({ error: message.includes("size limit")
+      ? "Request body exceeded the 4 KB limit"
+      : "Request body must be valid JSON" }, 400);
+  }
   if (!validInput(input)) return json({ error: "Provide a numeric EVM chainId and a 20-byte contract address" }, 400);
 
   const chainId = input.chainId;
@@ -80,6 +161,7 @@ Deno.serve(async (req) => {
         "User-Agent": "NEXORA-Crypto-Intelligence/0.1 (+https://github.com/VPWriter50/nexora)",
       },
       signal: AbortSignal.timeout(15_000),
+      redirect: "error",
     });
   } catch {
     return json({ error: "Sourcify could not be reached. Try again later." }, 502);
@@ -93,10 +175,12 @@ Deno.serve(async (req) => {
   }
   if (!upstream.ok) return json({ error: `Sourcify returned HTTP ${upstream.status}` }, 502);
 
-  const declaredLength = Number(upstream.headers.get("Content-Length") ?? 0);
-  if (declaredLength > MAX_RESPONSE_BYTES) return json({ error: "Sourcify response exceeded the size limit" }, 502);
-  const bytes = new Uint8Array(await upstream.arrayBuffer());
-  if (bytes.byteLength > MAX_RESPONSE_BYTES) return json({ error: "Sourcify response exceeded the size limit" }, 502);
+  let bytes: Uint8Array;
+  try {
+    bytes = await readBoundedResponseBytes(upstream, MAX_RESPONSE_BYTES);
+  } catch {
+    return json({ error: "Sourcify response exceeded the size limit" }, 502);
+  }
   let data: unknown;
   try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "Sourcify returned invalid JSON" }, 502); }
 
