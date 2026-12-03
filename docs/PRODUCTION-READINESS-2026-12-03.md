@@ -1,0 +1,45 @@
+# NEXORA production readiness and security release gate
+
+**Snapshot:** 3 December 2026  
+**Repository:** `VPWriter50/nexora`  
+**Branch:** `build/nexora-production-foundation`  
+**PR:** [#1 — production foundation](https://github.com/VPWriter50/nexora/pull/1)
+
+## Current verified state
+
+- The production Supabase project was inspected using read-only SQL. No production migration or permission change was made.
+- 23 public tables were found; RLS is enabled on all 23.
+- Direct grants currently give both `anon` and `authenticated` all seven table privileges (SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER) on all 23 public tables.
+- The live public schema currently contains `public.rls_auto_enable()`, a SECURITY DEFINER function executable by both client roles.
+- The `ensure_rls` event trigger remains enabled. Other Supabase-managed event triggers were also observed enabled.
+- These grants are a least-privilege finding, not proof of row-level exposure: RLS remains enabled. Nevertheless, client grants should be reduced to the intended access model.
+- Proposed security hardening revokes client table/sequence privileges, restores the explicitly intended public read surface, prevents future postgres-owned objects from receiving client grants, and revokes API execution from all existing public-schema functions. Later reviewed migrations explicitly grant the required staff/workspace capabilities and the authenticated `nexora_my_roles` RPC.
+- The proposed SQL migration suite has been rehearsed in disposable PostgreSQL 17 CI, not against a restored production backup.
+
+## Security remediation package
+
+1. `supabase/proposed/security-hardening.sql` — least-privilege grants, public-read policy baseline, default privileges and public function execution revocation.
+2. `supabase/proposed/research-access.sql` — explicit staff roles, publication policies and reviewer field boundaries.
+3. `supabase/proposed/user-workspace.sql` — owner-scoped watchlists and alert rules.
+4. `supabase/proposed/provider-intelligence.sql` and `supabase/proposed/funding-opportunities.sql` — staff-reviewed provider/funding data with private-by-default publication gates.
+5. `tests/sql-migration-assertions.sql` — behavioural checks for RLS, client grants, public function execution, sequence privileges, publication and user isolation.
+6. `supabase/proposed/security-postflight.sql` — read-only report for a separately approved restored/maintenance target.
+
+## Mandatory release gates
+
+- [ ] Obtain a fresh, complete production database backup/export using an authorized method.
+- [ ] Restore that exact backup into an isolated PostgreSQL/Supabase-compatible environment.
+- [ ] Run the full migration sequence and idempotency rehearsal against the restored copy.
+- [ ] Run `supabase/proposed/security-postflight.sql` and reconcile every role/table/function/sequence grant with the intended application access model.
+- [ ] Confirm the exact production table owners and default-privilege owners. The proposed default-privilege changes are scoped to owner `postgres`; adjust only after owner inventory and restore rehearsal.
+- [ ] Test public dashboard reads, staff login, admin/analyst/reviewer workflows, owner-scoped workspace isolation and both ingestion functions.
+- [ ] Review every enabled data provider's API terms, caching, attribution, display and redistribution rights.
+- [ ] Obtain explicit approval for the specific production migration, permission changes, secrets/schedules (if any), deployment and PR merge.
+
+## Do not infer readiness
+
+A passing disposable PostgreSQL rehearsal is not a production backup restore. RLS enabled on every table does not eliminate excessive client grants. Publicly reachable source pages do not establish commercial redistribution rights. A funding candidate is not a verified/open application round. The current PR must remain draft and unmerged until the release gates above are independently satisfied.
+
+## Current boundary
+
+No production SQL, grants, policies, functions, secrets, scheduled jobs or deployments were changed as part of this work. The PR remains open/draft/unmerged. A production backup and isolated restore have not been completed.
