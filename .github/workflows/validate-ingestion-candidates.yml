@@ -21,7 +21,16 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type check
+      - name: Type check both candidates independently
+        shell: bash
         run: |
+          set +e
           deno check supabase/deployment-candidates/2026-12-03/sync-coingecko-markets/index.ts
+          coingecko_status=$?
           deno check supabase/deployment-candidates/2026-12-03/sync-defillama-chains/index.ts
+          defillama_status=$?
+          echo "CoinGecko deno check exit: ${coingecko_status}"
+          echo "DefiLlama deno check exit: ${defillama_status}"
+          if [ "${coingecko_status}" -ne 0 ] || [ "${defillama_status}" -ne 0 ]; then
+            exit 1
+          fi
