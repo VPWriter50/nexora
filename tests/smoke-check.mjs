@@ -13,6 +13,7 @@ import { parseFrankfurterRates } from '../supabase/functions/ingest-public-intel
 import { parseBybitSpotTickers, parseOkxSpotTickers } from '../supabase/functions/ingest-public-intelligence/exchange-tickers.mjs';
 import { summarizeProviderHealth } from '../supabase/functions/ingest-public-intelligence/provider-health.mjs';
 import { buildCrossExchangeComparisons } from '../web/market-comparison.mjs';
+import { parseGitHubRepositorySearch } from '../supabase/functions/ingest-public-intelligence/github-discovery.mjs';
 
 const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
 const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
@@ -849,3 +850,25 @@ assert.ok(productionAudit.includes('pg_event_trigger'), 'Production audit must i
 assert.ok(productionAudit.includes('pg_default_acl'), 'Production audit must inspect default privileges');
 assert.ok(!/^\s*(insert|update|delete|alter|drop|create|grant|revoke|truncate|do)\\b/im.test(productionAudit.replace(/^\s*--.*$/gm, '')), 'Production audit must contain no mutating SQL statements');
 assert.ok(!productionAudit.includes('cron.command') || productionAudit.includes('Never select cron.command'), 'Production audit must warn against exposing scheduled command credentials');
+
+
+const githubDiscoveryFixture = {
+  items: [
+    { full_name: 'Acme/chain', html_url: 'https://github.com/Acme/chain', description: 'A chain', language: 'Rust', stargazers_count: 120, forks_count: 10, open_issues_count: 4, pushed_at: '2026-12-02T10:00:00Z', created_at: '2025-01-01T00:00:00Z', topics: ['blockchain', 'testnet'], archived: false, fork: false },
+    { full_name: 'Acme/fork', html_url: 'https://github.com/Acme/fork', fork: true },
+    { full_name: 'Acme/archived', html_url: 'https://github.com/Acme/archived', archived: true },
+    { full_name: 'Acme/spoof', html_url: 'https://evil.example/Acme/spoof' },
+    { full_name: 'Acme/mismatch', html_url: 'https://github.com/Other/repo' },
+    { full_name: 'Acme/future', html_url: 'https://github.com/Acme/future', pushed_at: '2099-01-01T00:00:00Z' },
+    { full_name: '../bad', html_url: 'https://github.com/../bad' },
+  ],
+};
+const githubLeads = parseGitHubRepositorySearch(githubDiscoveryFixture, 'testnet blockchain', 'testnet_discovery_lead');
+assert.equal(githubLeads.length, 1, 'GitHub discovery must reject forks, archived, off-domain, mismatched and future-dated records');
+assert.equal(githubLeads[0].external_record_id, 'acme/chain');
+assert.equal(githubLeads[0].source_url, 'https://github.com/Acme/chain');
+assert.equal(githubLeads[0].normalized_payload.lead_category, 'testnet_discovery_lead');
+assert.deepEqual(githubLeads[0].normalized_payload.topics, ['blockchain', 'testnet']);
+assert.throws(() => parseGitHubRepositorySearch({ items: {} }, 'testnet', 'testnet_discovery_lead'), /not recognised/);
+assert.throws(() => parseGitHubRepositorySearch({ items: [] }, '', 'testnet_discovery_lead'), /query is required/);
+assert.throws(() => parseGitHubRepositorySearch({ items: [] }, 'testnet', 'bad type!'), /record type/);
