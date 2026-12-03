@@ -187,6 +187,12 @@ Operational rules:
 - Blockchair API usage policy: https://github.com/Blockchair/Blockchair.Support/blob/master/API_DOCUMENTATION_EN.md
 - CryptoPanic API reference: https://cryptopanic.com/developers/api/
 
+## Branch implementation update — 3 December 2026
+
+GitHub repository discovery now passes through a dedicated conservative parser before candidate ingestion. It rejects malformed repository identities, off-domain or mismatched canonical URLs, forks, archived/disabled repositories, and implausibly future-dated push timestamps; it caps accepted records to the requested page size and normalizes repository identity, topics, activity timestamps and basic engagement counts. Accepted results remain explicitly labelled discovery leads. In particular, GitHub search results do not prove that a grant, airdrop, testnet, accelerator or token launch is live or legitimate.
+
+The parser has fixture coverage for accepted records and each rejection class. This is branch-only code; it does not enable a provider, change production schedules or publish records. GitHub search remains subject to its unauthenticated/authenticated rate limits. The next source-coverage increment should prioritize first-party ecosystem grant-programme feeds and official project announcement sources, rather than treating general repository search as authoritative opportunity data.
+
 ## Current status
 
 This plan does not enable any new provider, change any Supabase secret, modify production data, or deploy a function. It guides branch-only implementation and staged review. The existing production backup/restore gate and PR review requirements remain unchanged.
