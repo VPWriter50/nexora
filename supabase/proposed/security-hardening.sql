@@ -44,9 +44,12 @@ alter default privileges for role postgres in schema public
 alter default privileges for role postgres in schema public
   revoke execute on functions from PUBLIC, anon, authenticated;
 
--- The helper is an event-trigger function, not an application RPC.
--- Keep the event trigger itself in place; remove unnecessary API execution rights.
-revoke execute on function public.rls_auto_enable() from PUBLIC, anon, authenticated;
+-- Public-schema functions are not automatically safe Data API endpoints.
+-- Remove inherited and direct API execution from every existing public function.
+-- Later migrations explicitly re-grant only the required authenticated RPC
+-- (public.nexora_my_roles); trigger/event-trigger functions remain non-callable.
+-- Keep the RLS event trigger itself in place.
+revoke execute on all functions in schema public from PUBLIC, anon, authenticated;
 
 commit;
 
