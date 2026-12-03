@@ -861,15 +861,19 @@ const githubDiscoveryFixture = {
     { full_name: 'Acme/spoof', html_url: 'https://evil.example/Acme/spoof' },
     { full_name: 'Acme/mismatch', html_url: 'https://github.com/Other/repo' },
     { full_name: 'Acme/future', html_url: 'https://github.com/Acme/future', pushed_at: '2099-01-01T00:00:00Z' },
+    { full_name: 'Acme/bad-date', html_url: 'https://github.com/Acme/bad-date', pushed_at: 'not-a-date' },
+    { full_name: 'Acme/bad-created', html_url: 'https://github.com/Acme/bad-created', created_at: 'yesterday-ish' },
     { full_name: '../bad', html_url: 'https://github.com/../bad' },
   ],
 };
 const githubLeads = parseGitHubRepositorySearch(githubDiscoveryFixture, 'testnet blockchain', 'testnet_discovery_lead');
-assert.equal(githubLeads.length, 1, 'GitHub discovery must reject forks, archived, off-domain, mismatched and future-dated records');
+assert.equal(githubLeads.length, 1, 'GitHub discovery must reject forks, archived, off-domain, mismatched and invalid/future-dated records');
 assert.equal(githubLeads[0].external_record_id, 'acme/chain');
 assert.equal(githubLeads[0].source_url, 'https://github.com/Acme/chain');
 assert.equal(githubLeads[0].normalized_payload.lead_category, 'testnet_discovery_lead');
 assert.deepEqual(githubLeads[0].normalized_payload.topics, ['blockchain', 'testnet']);
+assert.equal(githubLeads[0].normalized_payload.stars, 120);
+assert.equal(parseGitHubRepositorySearch({ items: [{ full_name: 'Acme/partial', html_url: 'https://github.com/Acme/partial', stargazers_count: 'unknown' }] }, 'partial', 'testnet_discovery_lead')[0].normalized_payload.stars, null, 'Missing/invalid counts must remain unknown rather than becoming zero');
 assert.throws(() => parseGitHubRepositorySearch({ items: {} }, 'testnet', 'testnet_discovery_lead'), /not recognised/);
 assert.throws(() => parseGitHubRepositorySearch({ items: [] }, '', 'testnet_discovery_lead'), /query is required/);
 assert.throws(() => parseGitHubRepositorySearch({ items: [] }, 'testnet', 'bad type!'), /record type/);
