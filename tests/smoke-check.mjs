@@ -154,6 +154,18 @@ for (const token of [
   'Save unverified round draft',
   'data-verify-round',
   'Save verified review (keep unpublished)',
+  'data-review-programme',
+  'data-publish-programme',
+  'terms_review_evidence_url',
+  'display_rights_evidence_url',
+  'terms_review_notes',
+  'display_rights_notes',
+  'Save programme review (keep unpublished)',
+  'Publication locked until source verification, terms approval and display-rights approval',
+  'Programme published after all source, terms and display-rights gates passed',
+  'Terms approval requires an official HTTPS evidence URL',
+  'Display-rights approval requires an official HTTPS evidence URL'
+
   'source_checked_at:new Date().toISOString()',
   "verification_status:'verified'",
   'reviewed_by:session.user.id',
