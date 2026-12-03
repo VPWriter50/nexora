@@ -11,6 +11,7 @@ import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 import { parseFrankfurterRates } from '../supabase/functions/ingest-public-intelligence/frankfurter.mjs';
 import { parseBybitSpotTickers, parseOkxSpotTickers } from '../supabase/functions/ingest-public-intelligence/exchange-tickers.mjs';
+import { summarizeProviderHealth } from '../supabase/functions/ingest-public-intelligence/provider-health.mjs';
 
 const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
 const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
@@ -644,3 +645,29 @@ assert.equal(okxTickers.length, 1, 'OKX adapter must deduplicate instruments');
 assert.equal(okxTickers[0].normalized_payload.symbol, 'BTC-USDT');
 assert.equal(okxTickers[0].normalized_payload.base_volume_24h, 10);
 assert.throws(() => parseOkxSpotTickers({ code: '500', data: [] }), /non-zero code/);
+
+
+const healthNow = Date.parse('2026-12-03T12:00:00.000Z');
+const health = summarizeProviderHealth(
+  [
+    { id: 'p1', slug: 'healthy-source' },
+    { id: 'p2', slug: 'degraded-source' },
+    { id: 'p3', slug: 'stale-source' },
+    { id: 'p4', slug: 'new-source' },
+  ],
+  [
+    { provider_id: 'p1', status: 'completed', started_at: '2026-12-03T11:00:00.000Z', completed_at: '2026-12-03T11:01:00.000Z', records_discovered: 10, records_processed: 10, records_failed: 0 },
+    { provider_id: 'p2', status: 'partial', started_at: '2026-12-03T11:30:00.000Z', completed_at: '2026-12-03T11:31:00.000Z', records_discovered: 5, records_processed: 4, records_failed: 1, error_details: 'One endpoint timed out' },
+    { provider_id: 'p2', status: 'completed', started_at: '2026-12-03T10:00:00.000Z', completed_at: '2026-12-03T10:01:00.000Z', records_discovered: 8, records_processed: 8, records_failed: 0 },
+    { provider_id: 'p3', status: 'completed', started_at: '2026-12-01T00:00:00.000Z', completed_at: '2026-12-01T00:01:00.000Z', records_discovered: 8, records_processed: 8, records_failed: 0 },
+    { provider_id: 'p3', status: 'failed', started_at: '2026-12-02T00:00:00.000Z', completed_at: '2026-12-02T00:01:00.000Z', records_discovered: 0, records_processed: 0, records_failed: 1 },
+  ],
+  healthNow,
+);
+assert.deepEqual(health.map((item) => item.health_status), ['healthy', 'degraded', 'stale', 'never_succeeded']);
+assert.equal(health[1].consecutive_failed_runs, 1, 'Health should count failed runs after the latest successful run');
+assert.equal(health[1].latest_error, 'One endpoint timed out');
+assert.equal(health[2].last_success_at, '2026-12-01T00:01:00.000Z');
+assert.equal(health[3].last_success_age_hours, null);
+assert.equal(health[0].interpretation.includes('not a data-accuracy'), true);
+assert.throws(() => summarizeProviderHealth({}, []), /requires provider and run arrays/);
