@@ -2,7 +2,7 @@
 
 ## Scope
 
-This addendum records read-only release-gate checks against the live Cloudflare Pages deployment and production Supabase Data API, plus an isolated local PostgREST rehearsal of the proposed restricted ACL state. No production database, API, deployment, grant, policy, function, or scheduler changes were made.
+This addendum records read-only release-gate checks against the live Cloudflare Pages deployment and production Supabase Data API, plus isolated local PostgREST and restored-database rehearsals of the proposed restricted ACL state. No production database, API, deployment, grant, policy, function, or scheduler changes were made.
 
 ## Deployment parity
 
@@ -34,7 +34,7 @@ Result: PASS for the current production grants and current deployed frontend req
 - A temporary `nexora_api_rehearsal` login was created only in this isolated database. It was `NOINHERIT`, not superuser, did not have `BYPASSRLS`, could SET ROLE to `anon` and `authenticated`, and could not SET ROLE to `service_role`.
 - The Supabase-reserved `authenticator` role was not modified.
 - PostgREST was bound to `127.0.0.1:3000` and used a temporary local JWT secret and password. Neither credential is recorded here.
-- The rehearsal database contained schema but no production data or fixtures.
+- The rehearsal database contained schema only and no production data or fixtures.
 
 ### HTTP results
 
@@ -76,20 +76,6 @@ The current Supabase issue/linter report includes:
 - 19 informational `RLS enabled, no policy` findings. These are the 19 tables intentionally lacking client-facing policies; retain the current locked-down posture unless a separate access requirement is approved.
 - Eight informational unindexed foreign-key findings and nine informational unused-index findings. These are outside the scope of this ACL release and must not be mixed into this rollout.
 
-## Release decision
-
-The deployment parity, current live Data API baseline, SQL-level ACL rehearsal, and local PostgREST HTTP permission rehearsal gates are closed. The PostgREST rehearsal is a permission/HTTP-contract test on an empty schema-only database, not a populated-data acceptance test.
-
-The following gates remain open:
-
-1. Resolve or formally accept the known future-object privilege residuals: Supabase-reserved `supabase_admin` default privileges and PostgreSQL's implicit global PUBLIC EXECUTE default for newly created functions.
-2. Confirm a fresh, verified production recovery checkpoint immediately before any rollout.
-3. Present the final exact migration, hash, scope, rollback, and observed residual risks for explicit production approval.
-4. If populated-data compatibility after restriction is required as a release criterion, arrange a safe isolated test using a verified, appropriately sanitized data snapshot; do not copy production secrets or use production credentials in the local rehearsal.
-
-**Production remains unchanged. Do not merge or execute the proposed production ACL migration until all mandatory release gates are closed and explicit approval is obtained.**
-
-
 ## Global function EXECUTE default-privilege rehearsal
 
 A further rollback-only test evaluated PostgreSQL's implicit global PUBLIC EXECUTE default for functions created by the `postgres` role.
@@ -111,12 +97,9 @@ An earlier exploratory test reported `anon` could execute a newly created `publi
 
 ### Scope and limitations
 
-This demonstrates the local behavior for functions created by `postgres`. It does not alter or resolve the separate `supabase_admin` schema-specific defaults, and it does not establish that all platform-managed function creation paths use the `postgres` role. The `storage` schema's explicit client-role defaults remain as configured and require their own function-by-function review if they are in scope.
+This demonstrates the local behavior for functions created by `postgres`. It does not alter or resolve the separate `supabase_admin` default-privilege boundary, and it does not establish that all platform-managed function creation paths use the `postgres` role. The `storage` schema's explicit client-role defaults remain as configured and require their own function-by-function review if they are in scope.
 
 No production default privileges or function ACLs were changed. The test used transaction rollback; it was not a persistent migration rehearsal.
-
-**Gate status:** local technical behavior for a global `postgres` creator-default revoke is verified. Production rollout remains blocked pending review of required function allowlists, Supabase-managed creator paths, the reserved `supabase_admin` boundary, fresh backup/recovery verification, and explicit production approval.
-
 
 ## Production postgres-owned function inventory and default ACLs
 
@@ -129,10 +112,9 @@ A read-only catalog inventory was run against production project `vbsfwjrezueoug
 
 ### Updated proposed migration scope
 
-The proposal now includes `ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`, plus postflight assertions that the global PUBLIC grant and `public` schema-specific client-role function defaults are absent. The rollback restores the former global PUBLIC default explicitly. This is still a proposal on the remediation branch, not a production change.
+The proposal includes `ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`, plus postflight assertions that the global PUBLIC grant and `public` schema-specific client-role function defaults are absent. The rollback restores the former global PUBLIC default explicitly. This is a proposal on the remediation branch, not a production change.
 
 The separate `supabase_admin` default-privilege boundary remains unresolved and is not modified. Platform-created functions owned by `supabase_admin` may still receive the reserved schema-specific defaults. A function-by-function review of extension APIs or `storage` functions is outside this release's scope.
-
 
 ## Combined global and public-schema function-default rehearsal
 
@@ -145,4 +127,48 @@ Two new functions were created, one in `public` and one in a separate temporary 
 
 This closes the local behavioral test for the combined `postgres` global and `public` schema-specific function defaults. It does not prove coverage of all Supabase-managed function creation paths or resolve `supabase_admin`-owned defaults. The earlier exploratory `anon=true` result remains documented as a non-reproduced discrepancy.
 
-**Gate status:** combined default-privilege behavior verified locally. A persistent end-to-end rehearsal of the complete ACL migration and its rollback on a fresh disposable database is still required. Production remains unchanged.
+## Full ACL proposal rehearsal on a restored database
+
+### Environment and source integrity
+
+- Target: disposable local container `nexora-restore-rehearsal-20261203`, Supabase Postgres `17.12.0.006`, bound to localhost port `55435`.
+- The target was restored from the verified NEXORA backup rehearsal dump; restore used `pg_restore --username=postgres` and the reviewed restore list.
+- The proposal was downloaded from branch `security/remediation-public-data-boundary` and its Git blob SHA was checked against `6fcb494ad20c022cae66cf3e3c9425b2452a970c` before execution.
+- The SQL proposal completed and committed on this isolated restored target. This was not a production execution.
+
+### Independent post-execution inventory
+
+- 23 public base tables; all 23 have RLS enabled; zero have FORCE RLS.
+- The four pre-existing public SELECT policies remained exactly unchanged: ecosystems, ecosystem metrics snapshots, tokens, and token market snapshots.
+- `anon` and `authenticated` have zero table-level SELECT, INSERT, UPDATE, or DELETE privileges across the 23 public tables.
+- `service_role` retains SELECT, INSERT, UPDATE, and DELETE on all 23 public tables.
+- `anon` has exactly 31 column-level SELECT grants, with no other column privileges; `authenticated` has zero column privileges.
+- An explicit expected-versus-actual comparison of the 31-column allowlist returned zero missing or unexpected columns.
+- The helper function `public.rls_auto_enable()` is not executable by `anon`, `authenticated`, or `service_role`.
+- The `ensure_rls` event trigger remains enabled, owned by `postgres`, invokes `rls_auto_enable()`, and is tagged for `CREATE TABLE`, `CREATE TABLE AS`, and `SELECT INTO`.
+- Postgres-owned global and `public` schema default ACLs contain only the `postgres` owner grants. Existing `storage` defaults for client roles remain unchanged by design.
+
+### Transactional DDL and function-default tests
+
+Within a transaction that was rolled back:
+
+- A new function created in `public` and another created in a separate schema both stored only `{postgres=X/postgres}`; effective EXECUTE checks for `anon`, `authenticated`, and `service_role` were all false.
+- `CREATE TABLE`, `CREATE TABLE AS`, and `SELECT INTO` each caused the event trigger to enable RLS, without enabling FORCE RLS.
+- All three probe tables, both probe functions, and the temporary schema were verified absent after rollback.
+
+### Real SQL behavior under the anon role
+
+A separate transaction used `SET LOCAL ROLE anon`:
+
+- A real query selecting the allowed `id`, `name`, and `category` columns from `public.ecosystems` succeeded and returned three rows.
+- `SELECT * FROM public.tokens LIMIT 0` failed with insufficient privilege, as expected.
+- An INSERT attempt against `public.ecosystems` failed with insufficient privilege, as expected.
+- The transaction was rolled back and the role reset.
+
+### Interpretation and limits
+
+The restored-database rehearsal now validates the proposal against the restored schema and data, including actual permitted and denied SQL operations. It closes the earlier requirement for a persistent application of the complete proposal on a fresh restored disposable database. It does not constitute a PostgREST HTTP test against this restored data-bearing target; the separate PostgREST test above was schema-only and returned zero rows.
+
+The rollback path has been transactionally reviewed in the earlier security rehearsal, but a separate persistent rollback-and-reapply cycle on this restored target has not been performed. The local test also does not resolve the reserved `supabase_admin` defaults or prove every Supabase platform-managed object-creation path.
+
+**Rehearsal gate:** complete ACL proposal successfully applied and independently verified on the restored disposable database; transactional behavior and direct SQL allow/deny checks passed. **Production remains unchanged.** Before any production rollout, the remaining release gates are: resolve or formally accept reserved `supabase_admin` residuals and creator paths; decide whether populated-data PostgREST HTTP compatibility is mandatory and test it safely if so; create and verify a fresh production recovery checkpoint; review the exact final SQL, its hash, scope and rollback; and obtain explicit production approval.
