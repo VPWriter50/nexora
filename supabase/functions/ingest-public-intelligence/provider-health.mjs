@@ -1,5 +1,5 @@
 const DEFAULT_STALE_AFTER_HOURS = 24;
-const FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const FUTURE_CLOCK_SKEW_MS = 0;
 
 function parseTime(value) {
   if (typeof value !== "string" || !value.trim()) return null;
