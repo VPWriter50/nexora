@@ -172,3 +172,41 @@ The restored-database rehearsal now validates the proposal against the restored 
 The rollback path has been transactionally reviewed in the earlier security rehearsal, but a separate persistent rollback-and-reapply cycle on this restored target has not been performed. The local test also does not resolve the reserved `supabase_admin` defaults or prove every Supabase platform-managed object-creation path.
 
 **Rehearsal gate:** complete ACL proposal successfully applied and independently verified on the restored disposable database; transactional behavior and direct SQL allow/deny checks passed. **Production remains unchanged.** Before any production rollout, the remaining release gates are: resolve or formally accept reserved `supabase_admin` residuals and creator paths; decide whether populated-data PostgREST HTTP compatibility is mandatory and test it safely if so; create and verify a fresh production recovery checkpoint; review the exact final SQL, its hash, scope and rollback; and obtain explicit production approval.
+
+
+## Production `supabase_admin` default-privilege boundary review
+
+A read-only production catalog investigation was completed on project `vbsfwjrezueougnjbtfe` (PostgreSQL `17.12.0.002`). No role memberships, default privileges, object ACLs, extensions, schemas, or API settings were changed.
+
+### Platform constraint confirmed
+
+Supabase's current Knowledge Base explains that `supabase_admin` is a reserved internal superuser role and its default privileges cannot be changed by the project `postgres` role. Supabase reserves membership in `supabase_admin`; `postgres` cannot become a member or `SET ROLE` to it. The defaults apply only to objects created by `supabase_admin`, not objects created by `postgres`. The Knowledge Base further explains that revoking grants on an object owned by `supabase_admin` from `postgres` does not remove grants that `supabase_admin` itself issued. See [Supabase: Can't change the default privileges of supabase_admin in the public schema](https://supabase.com/kb/troubleshooting/cant-change-the-default-privileges-of-supabase_admin-in-the-public-schema-448af9) and [Supabase: Revoking privileges on Storage, pg_cron, Vault, and extension objects has no effect](https://supabase.com/kb/troubleshooting/revoking-privileges-on-storage-pg_cron-vault-and-extension-objects-has-no-effect-916576).
+
+### Production catalog findings
+
+- `supabase_admin` is a reserved superuser; `postgres` is not a superuser and is not a member of `supabase_admin`. The client roles `anon` and `authenticated` are neither superusers nor `BYPASSRLS`. `service_role` has `BYPASSRLS` as expected.
+- `supabase_admin` has schema-specific default ACLs for tables, sequences, and functions in `public` and `graphql_public`, granting Data API roles broad privileges on objects it creates there. Similar defaults exist in platform schemas such as `graphql`, `cron`, `extensions`, and `realtime`.
+- The read-only inventory found **zero existing objects in the `public` schema owned by `supabase_admin`** (no relations or routines). Therefore the reserved `supabase_admin` defaults are a future-object/extension-creation residual, not an existing `supabase_admin`-owned public object exposure in this snapshot.
+- Installed extensions owned by `supabase_admin` are currently located in `pg_catalog` (`pg_cron`, `plpgsql`), `extensions` (`pg_net`), and `vault` (`supabase_vault`). No installed extension is currently installed in `public`. Other listed extensions are owned by `postgres` and located in `extensions`.
+- Existing `supabase_admin`-owned routines in `graphql_public` include `graphql_public.graphql(text,text,jsonb,jsonb)`, which is SECURITY INVOKER (not SECURITY DEFINER). Existing `vault` SECURITY DEFINER routines are not executable by `anon` or `authenticated`; the `vault` schema is not usable by those roles. The `cron` schema is not usable by API roles. `extensions` and `graphql_public` have schema USAGE for API roles; `net` has PUBLIC USAGE, but the Data API exposed-schema configuration is separate from schema USAGE.
+- A catalog lookup of database/role startup settings did not expose a `pgrst.db_schemas` setting. Therefore the precise live Data API exposed-schema list was not independently established from SQL in this review. Supabase documentation states that the Data API serves only schemas configured in Data API settings and defaults to `public` and `graphql_public`; verify the dashboard setting before relying on a non-default configuration. See [Supabase: Using Custom Schemas](https://supabase.com/docs/guides/api/using-custom-schemas) and [Supabase KB: revoking privileges on platform schemas](https://supabase.com/kb/troubleshooting/revoking-privileges-on-storage-pg_cron-vault-and-extension-objects-has-no-effect-916576).
+
+### Decision and compensating controls
+
+**Decision: formally accept the reserved `supabase_admin` default-ACL residual for this release; do not attempt to modify it.** This is a platform-imposed boundary, and attempts to change it using `postgres` are unsupported and fail by design. The current snapshot has no `supabase_admin`-owned objects in `public`, and no installed extension is currently located in `public`.
+
+Apply these operational controls going forward:
+
+1. Install extensions into the `extensions` schema or their required dedicated schema where supported; do not install extensions into `public` merely by default. Supabase documents that the Dashboard extension installer generally uses `extensions`, while some extensions require another schema.
+2. Before and after any extension install, upgrade, or schema relocation, inventory new objects in `public` and their owners, ACLs, SECURITY DEFINER status, and schema exposure. Treat any new `supabase_admin`-owned object in `public` as a release-review item.
+3. Do not attempt blanket revokes against platform-owned `cron`, `vault`, `storage`, `extensions`, or `realtime` objects. Supabase documents that these grants are platform-managed and may not be revocable by `postgres`; platform APIs and RLS govern their intended access.
+4. Keep the application-facing `public` schema grants and RLS policies explicitly managed by the `postgres` role as in the proposed ACL migration. This does not eliminate the reserved creator path, but it closes the application-owned object path.
+
+This acceptance is limited to the documented platform-reserved `supabase_admin` creator defaults. It is not an acceptance of arbitrary future objects in `public`, nor a blanket approval of the `graphql_public` API surface. The exact exposed-schema setting remains a dashboard verification item.
+
+### References
+
+- [Supabase Knowledge Base: Can't change the default privileges of supabase_admin in the public schema](https://supabase.com/kb/troubleshooting/cant-change-the-default-privileges-of-supabase_admin-in-the-public-schema-448af9)
+- [Supabase Knowledge Base: Revoking privileges on Storage, pg_cron, Vault, and extension objects has no effect](https://supabase.com/kb/troubleshooting/revoking-privileges-on-storage-pg_cron-vault-and-extension-objects-has-no-effect-916576)
+- [Supabase Docs: Using Custom Schemas](https://supabase.com/docs/guides/api/using-custom-schemas)
+- [Supabase Docs: Securing your API](https://supabase.com/docs/guides/api/securing-your-api)
