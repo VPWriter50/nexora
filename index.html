@@ -144,12 +144,20 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
                 <h2>Token market overview</h2>
                 <p class="sub" id="nexoraTokenUpdated">Waiting for database data...</p>
             </div>
-            <input
-                id="nexoraTokenSearch"
-                type="search"
-                placeholder="Search token or symbol..."
-                style="padding:10px 14px;border-radius:10px;min-width:220px;max-width:100%"
-            >
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input
+                    id="nexoraTokenSearch"
+                    type="search"
+                    placeholder="Search name, symbol or Gecko ID..."
+                    style="padding:10px 14px;border-radius:10px;min-width:220px;max-width:100%"
+                >
+                <select id="nexoraTokenChain" aria-label="Filter by blockchain" style="padding:10px 12px;border-radius:10px;max-width:100%">
+                    <option value="">All blockchains</option>
+                </select>
+                <select id="nexoraTokenStatus" aria-label="Filter by listing status" style="padding:10px 12px;border-radius:10px;max-width:100%">
+                    <option value="">All listing statuses</option>
+                </select>
+            </div>
         </div>
 
         <div style="overflow-x:auto">
@@ -157,6 +165,8 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
                 <thead>
                     <tr>
                         <th style="text-align:left;padding:12px">Asset</th>
+                        <th style="text-align:left;padding:12px">Blockchain</th>
+                        <th style="text-align:left;padding:12px">Listing status</th>
                         <th style="text-align:right;padding:12px">Price</th>
                         <th style="text-align:right;padding:12px">Market cap</th>
                         <th style="text-align:right;padding:12px">24h volume</th>
@@ -166,7 +176,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
                 </thead>
                 <tbody id="nexoraTokenTable">
                     <tr>
-                        <td colspan="6" style="padding:20px;text-align:center">
+                        <td colspan="8" style="padding:20px;text-align:center">
                             Loading token market data...
                         </td>
                     </tr>
@@ -311,260 +321,102 @@ window.escapeTokenHTML = function(value) {
 
 function renderNexoraTokenMarket() {
     const data = window.NEXORA_DATA;
-
     if (!data) return;
-
     const tbody = document.getElementById("nexoraTokenTable");
-
     if (!tbody) return;
 
-    // Include tokens with market data or independently
-    // recorded circulating supply information.
-    const rows = data.tokens.map(token => {
-        const market = data.latestTokenSnapshots.get(token.id);
-
-        return { token, market };
-    }).filter(({ token, market }) => {
-        return market ||
-            token.adjusted_circulating_supply != null ||
-            token.official_reported_circulating_supply != null ||
-            token.circulating_supply != null;
-    });
-
-
-    // Formatting helpers.
-    const formatUSD = value => {
-        if (value == null || !Number.isFinite(Number(value))) {
-            return "—";
-        }
-
-        return "$" + Number(value).toLocaleString("en-US", {
-            maximumFractionDigits: 2
-        });
-    };
-
-
-    const formatCompactUSD = value => {
-        if (value == null || !Number.isFinite(Number(value))) {
-            return "—";
-        }
-
-        return "$" + Number(value).toLocaleString("en-US", {
-            notation: "compact",
-            maximumFractionDigits: 2
-        });
-    };
-
-
-    const formatSupply = value => {
-        if (value == null || !Number.isFinite(Number(value))) {
-            return "—";
-        }
-
-        return Number(value).toLocaleString("en-US", {
-            notation: "compact",
-            maximumFractionDigits: 2
-        });
-    };
-
-
-    // Render table rows and apply search.
-    const renderRows = search => {
-        const term = String(search || "").toLowerCase();
-
-        const filtered = rows.filter(({ token }) => {
-            return String(token.name || "").toLowerCase().includes(term) ||
-                String(token.symbol || "").toLowerCase().includes(term);
-        });
-
-
-        tbody.innerHTML = filtered.map(({ token, market }) => {
-
-            const change = market?.price_change_24h_percent == null
-                ? NaN
-                : Number(market.price_change_24h_percent);
-
-            const changeColor = change >= 0
-                ? "#16c784"
-                : "#ea3943";
-
-
-            // Allora and other tokens with NEXORA-adjusted
-            // supply display both adjusted and official figures.
-            const hasNexoraSupply =
-                token.adjusted_circulating_supply != null;
-
-            let supplyDisplay;
-
-            if (hasNexoraSupply) {
-
-                supplyDisplay = `
-                    <strong>
-                        ${formatSupply(token.adjusted_circulating_supply)}
-                    </strong>
-
-                    <div class="sub">
-                        NEXORA adjusted estimate
-                    </div>
-
-                    <div style="margin-top:5px">
-                        ${formatSupply(token.official_reported_circulating_supply)}
-                    </div>
-
-                    <div class="sub">
-                        Official API reported
-                    </div>
-
-                    <div class="sub"
-                         title="${window.escapeTokenHTML(token.supply_methodology || "")}">
-                        Analyst estimate · Unverified
-                    </div>
-                `;
-
-            } else {
-
-                supplyDisplay = formatSupply(
-                    market?.circulating_supply ??
-                    token.circulating_supply ??
-                    token.official_reported_circulating_supply
-                );
-            }
-
-
-            return `
-                <tr>
-                    <td style="padding:12px">
-                        <strong>
-                            ${window.escapeTokenHTML(token.name)}
-                        </strong>
-
-                        <div class="sub">
-                            ${window.escapeTokenHTML(
-                                (token.symbol || "").toUpperCase()
-                            )}
-                        </div>
-                    </td>
-
-                    <td style="text-align:right;padding:12px">
-                        ${formatUSD(market?.price_usd)}
-                    </td>
-
-                    <td style="text-align:right;padding:12px">
-                        ${formatCompactUSD(market?.market_cap_usd)}
-                    </td>
-
-                    <td style="text-align:right;padding:12px">
-                        ${formatCompactUSD(market?.volume_24h_usd)}
-                    </td>
-
-                    <td style="text-align:right;padding:12px;color:${changeColor}">
-                        ${
-                            Number.isFinite(change)
-                                ? (change > 0 ? "+" : "") +
-                                  change.toFixed(2) + "%"
-                                : "—"
-                        }
-                    </td>
-
-                    <td style="text-align:right;padding:12px">
-                        ${supplyDisplay}
-                    </td>
-                </tr>
-            `;
-
-        }).join("");
-
-
-        if (!filtered.length) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="6"
-                        style="padding:20px;text-align:center">
-                        No matching token records found.
-                    </td>
-                </tr>
-            `;
-        }
-    };
-
-
-    // Calculate market statistics.
-    const totalMarketCap = rows.reduce(
-        (sum, item) =>
-            sum + Number(item.market?.market_cap_usd || 0),
-        0
+    const rows = (data.tokens || []).map(token => ({
+        token,
+        market: data.latestTokenSnapshots.get(token.id)
+    })).filter(({token,market}) =>
+        market || token.adjusted_circulating_supply != null ||
+        token.official_reported_circulating_supply != null ||
+        token.circulating_supply != null
     );
 
-    const totalVolume = rows.reduce(
-        (sum, item) =>
-            sum + Number(item.market?.volume_24h_usd || 0),
-        0
-    );
+    const formatUSD = value => value == null || !Number.isFinite(Number(value))
+        ? "—" : "$" + Number(value).toLocaleString("en-US",{maximumFractionDigits:2});
+    const formatCompactUSD = value => value == null || !Number.isFinite(Number(value))
+        ? "—" : "$" + Number(value).toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2});
+    const formatSupply = value => value == null || !Number.isFinite(Number(value))
+        ? "—" : Number(value).toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2});
+    const esc = window.escapeTokenHTML;
 
+    const chainSelect = document.getElementById("nexoraTokenChain");
+    const statusSelect = document.getElementById("nexoraTokenStatus");
+    const searchInput = document.getElementById("nexoraTokenSearch");
+    const populate = (select, values, label) => {
+        if (!select || select.dataset.ready) return;
+        select.innerHTML = '<option value="">' + label + '</option>' +
+            values.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join("");
+        select.dataset.ready = "true";
+    };
+    populate(chainSelect,[...new Set(rows.map(x=>x.token.blockchain).filter(Boolean))].sort(),"All blockchains");
+    populate(statusSelect,[...new Set(rows.map(x=>x.token.listing_status).filter(Boolean))].sort(),"All listing statuses");
 
-    // Update dashboard statistics.
-    const tokenCountElement =
-        document.getElementById("nexoraTokenCount");
+    const renderRows = () => {
+        const term = (searchInput?.value || "").trim().toLowerCase();
+        const chain = chainSelect?.value || "";
+        const status = statusSelect?.value || "";
+        const filtered = rows.filter(({token}) =>
+            (!chain || token.blockchain === chain) &&
+            (!status || token.listing_status === status) &&
+            [token.name,token.symbol,token.coingecko_id].some(v=>String(v||"").toLowerCase().includes(term))
+        );
+        tbody.innerHTML = filtered.map(({token,market}) => {
+            const change = market?.price_change_24h_percent == null ? NaN : Number(market.price_change_24h_percent);
+            const changeColor = change >= 0 ? "#16c784" : "#ea3943";
+            const adjusted = token.adjusted_circulating_supply != null;
+            const supply = adjusted
+                ? '<strong>' + formatSupply(token.adjusted_circulating_supply) + '</strong>' +
+                  '<div class="sub">NEXORA adjusted estimate</div><div style="margin-top:5px">' +
+                  formatSupply(token.official_reported_circulating_supply) +
+                  '</div><div class="sub">Official API reported</div><div class="sub" title="' +
+                  esc(token.supply_methodology || "") + '">Analyst estimate · Unverified</div>'
+                : formatSupply(market?.circulating_supply ?? token.circulating_supply ?? token.official_reported_circulating_supply);
+            return '<tr>' +
+                '<td style="padding:12px"><strong>' + esc(token.name || "Unnamed asset") + '</strong><div class="sub">' + esc((token.symbol || "").toUpperCase()) + '</div></td>' +
+                '<td style="padding:12px">' + esc(token.blockchain || "—") + '</td>' +
+                '<td style="padding:12px">' + esc(token.listing_status || "—") + '</td>' +
+                '<td style="text-align:right;padding:12px">' + formatUSD(market?.price_usd) + '</td>' +
+                '<td style="text-align:right;padding:12px">' + formatCompactUSD(market?.market_cap_usd) + '</td>' +
+                '<td style="text-align:right;padding:12px">' + formatCompactUSD(market?.volume_24h_usd) + '</td>' +
+                '<td style="text-align:right;padding:12px;color:' + changeColor + '">' +
+                    (Number.isFinite(change) ? (change > 0 ? "+" : "") + change.toFixed(2) + "%" : "—") + '</td>' +
+                '<td style="text-align:right;padding:12px">' + supply + '</td></tr>';
+        }).join("") || '<tr><td colspan="8" style="padding:20px;text-align:center">No matching token records found.</td></tr>';
+        const count = document.getElementById("nexoraTokenCount");
+        if (count) count.textContent = filtered.length.toLocaleString() + " / " + rows.length.toLocaleString();
+    };
 
-    const marketCapElement =
-        document.getElementById("nexoraMarketCap");
-
-    const volumeElement =
-        document.getElementById("nexoraVolume");
-
-    const updatedElement =
-        document.getElementById("nexoraTokenUpdated");
-
-
-    if (tokenCountElement) {
-        tokenCountElement.textContent = rows.length;
-    }
-
-    if (marketCapElement) {
-        marketCapElement.textContent =
-            formatCompactUSD(totalMarketCap);
-    }
-
-    if (volumeElement) {
-        volumeElement.textContent =
-            formatCompactUSD(totalVolume);
-    }
-
-
-    // Find latest market snapshot timestamp.
-    const latestTimestamp = rows
-        .map(item => item.market?.observed_at)
-        .filter(Boolean)
-        .sort()
-        .at(-1);
-
-
-    if (updatedElement) {
-        updatedElement.textContent = latestTimestamp
-            ? "Latest market snapshot: " +
-              new Date(latestTimestamp).toLocaleString()
-            : "Market snapshot timestamp unavailable";
-    }
-
-
-    // Initial table rendering.
-    renderRows("");
-
-
-    // Bind search only once.
-    const searchInput =
-        document.getElementById("nexoraTokenSearch");
+    const totalMarketCap = rows.reduce((sum,item)=>sum+Number(item.market?.market_cap_usd||0),0);
+    const totalVolume = rows.reduce((sum,item)=>sum+Number(item.market?.volume_24h_usd||0),0);
+    const tokenCountElement = document.getElementById("nexoraTokenCount");
+    const marketCapElement = document.getElementById("nexoraMarketCap");
+    const volumeElement = document.getElementById("nexoraVolume");
+    const updatedElement = document.getElementById("nexoraTokenUpdated");
+    if (tokenCountElement) tokenCountElement.textContent = rows.length.toLocaleString();
+    if (marketCapElement) marketCapElement.textContent = formatCompactUSD(totalMarketCap);
+    if (volumeElement) volumeElement.textContent = formatCompactUSD(totalVolume);
+    const latestTimestamp = rows.map(x=>x.market?.observed_at).filter(Boolean).sort().at(-1);
+    if (updatedElement) updatedElement.textContent = latestTimestamp
+        ? "Latest market snapshot: " + new Date(latestTimestamp).toLocaleString()
+        : "Market snapshot timestamp unavailable";
 
     if (searchInput && !searchInput.dataset.searchBound) {
-
-        searchInput.addEventListener("input", event => {
-            renderRows(event.target.value);
-        });
-
+        searchInput.addEventListener("input",renderRows);
         searchInput.dataset.searchBound = "true";
     }
+    if (chainSelect && !chainSelect.dataset.filterBound) {
+        chainSelect.addEventListener("change",renderRows);
+        chainSelect.dataset.filterBound = "true";
+    }
+    if (statusSelect && !statusSelect.dataset.filterBound) {
+        statusSelect.addEventListener("change",renderRows);
+        statusSelect.dataset.filterBound = "true";
+    }
+    renderRows();
 }
-
 
 
 function renderNexoraEcosystems() {
