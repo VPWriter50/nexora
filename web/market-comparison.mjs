@@ -1,3 +1,4 @@
+// Comparisons are emitted only for the same quote asset; quote conversion is deliberately out of scope.
 const QUOTE_ASSETS = [
   "USDT","USDC","FDUSD","TUSD","USDP","DAI","BUSD","USD","EUR","GBP","BTC","ETH","BNB","SOL","TRY","JPY","AUD","BRL"
 ];
