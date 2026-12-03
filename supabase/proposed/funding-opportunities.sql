@@ -21,25 +21,15 @@ create table if not exists public.funding_programmes (
     check (terms_review_status in ('pending','approved','restricted','denied')),
   display_rights_status text not null default 'pending'
     check (display_rights_status in ('pending','approved','restricted','denied')),
-  terms_review_evidence_url text check (terms_review_evidence_url is null or terms_review_evidence_url ~ '^https://[^[:space:]]+
+  terms_review_evidence_url text check (terms_review_evidence_url is null or terms_review_evidence_url ~ '^https://[^[:space:]]+$'),
+  terms_review_notes text,
+  display_rights_evidence_url text check (display_rights_evidence_url is null or display_rights_evidence_url ~ '^https://[^[:space:]]+$'),
+  display_rights_notes text,
+  reviewed_by uuid references auth.users(id),
   reviewed_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint funding_programmes_publish_gate check (
-    publication_status <> 'published'
-    or (
-      verification_status = 'verified'
-      and source_checked_at is not null
-      and terms_review_status = 'approved'
-      and terms_review_evidence_url is not null
-      and length(btrim(coalesce(terms_review_notes,''))) >= 20
-      and display_rights_status = 'approved'
-      and display_rights_evidence_url is not null
-      and length(btrim(coalesce(display_rights_notes,''))) >= 20
-      and reviewed_by is not null
-      and reviewed_at is not null
-    )
-  ));
+  updated_at timestamptz not null default now()
+);
 
 -- Additive/idempotent review-evidence columns for existing installations.
 alter table public.funding_programmes
