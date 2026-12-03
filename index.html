@@ -57,9 +57,9 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="page-head"><div><div class="eyebrow">THURSDAY · RESEARCH TERMINAL</div><h1>Intelligence overview</h1><p class="sub">A structured view of emerging crypto ecosystems and project developments.</p></div><button class="btn primary" id="discoverBtn">Explore projects ↗</button></div>
 <div class="notice">NEXORA early access build · Research candidate records are not investment recommendations. Market and DeFi panels attempt live public API retrieval; other research records require database ingestion and verification.</div>
 <div class="stats">
-<div class="stat"><div class="stat-label">Projects indexed</div><div class="stat-value">15</div><div class="stat-foot">Across 8 sector groups</div></div>
-<div class="stat"><div class="stat-label">Sectors covered</div><div class="stat-value">11</div><div class="stat-foot">Expandable taxonomy</div></div>
-<div class="stat"><div class="stat-label">Review queue</div><div class="stat-value">03</div><div class="stat-foot"><b>Needs attention</b></div></div>
+<div class="stat"><div class="stat-label">Ecosystems indexed</div><div class="stat-value" id="dashboardEcosystems">—</div><div class="stat-foot">Live NEXORA registry</div></div>
+<div class="stat"><div class="stat-label">Categories represented</div><div class="stat-value" id="dashboardCategories">—</div><div class="stat-foot">From ecosystem metadata</div></div>
+<div class="stat"><div class="stat-label">Tokens tracked</div><div class="stat-value" id="dashboardTokens">—</div><div class="stat-foot">Live NEXORA registry</div></div>
 <div class="stat"><div class="stat-label">Watchlist</div><div class="stat-value" id="watchStat">0</div><div class="stat-foot">Your saved projects</div></div>
 </div>
 <div class="grid-main"><div>
@@ -723,6 +723,9 @@ async function loadNexoraDatabase() {
         // Render database-backed public research pages.
         renderNexoraTokenMarket();
         renderNexoraEcosystems();
+        document.getElementById("dashboardEcosystems").textContent = ecosystems.length.toLocaleString();
+        document.getElementById("dashboardCategories").textContent = new Set(ecosystems.map(x => x.category).filter(Boolean)).size.toLocaleString();
+        document.getElementById("dashboardTokens").textContent = tokens.length.toLocaleString();
 
         return window.NEXORA_DATA;
 
