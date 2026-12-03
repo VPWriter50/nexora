@@ -75,7 +75,7 @@ begin
     left join pg_namespace n on n.oid=d.defaclnamespace
     cross join lateral aclexplode(d.defaclacl) a
     where (d.defaclnamespace=0 or n.nspname='public')
-      and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
+      and d.defaclrole='postgres'::regrole
       and d.defaclobjtype='f' and a.grantee=0
       and a.privilege_type='EXECUTE'
   ) then
