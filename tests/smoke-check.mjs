@@ -589,9 +589,9 @@ assert.ok(providerReview.includes("db.from('ingestion_runs')"), 'Provider health
 assert.ok(providerReview.includes("db.rpc('nexora_my_roles')"), 'Provider health must remain behind staff-role authentication');
 assert.ok(providerReview.includes('function providerHealthSummary'), 'Provider dashboard must derive health states from run history');
 assert.ok(providerReview.includes("provider.slug==='frankfurter-fx'?36:24"), 'Provider dashboard must use the documented FX freshness exception');
-assert.ok(providerReview.includes("status==='never_succeeded'"), 'Provider dashboard must identify providers without a successful run');
-assert.ok(providerReview.includes("status==='stale'"), 'Provider dashboard must identify stale successful data');
-assert.ok(providerReview.includes("status==='degraded'"), 'Provider dashboard must identify recent failed or partial runs');
+assert.ok(providerReview.includes("status='never_succeeded'"), 'Provider dashboard must identify providers without a successful run');
+assert.ok(providerReview.includes("status='stale'"), 'Provider dashboard must identify stale successful data');
+assert.ok(providerReview.includes("status='degraded'"), 'Provider dashboard must identify recent failed or partial runs');
 assert.ok(providerReview.includes('Latest error:'), 'Provider dashboard must expose bounded latest operational error context');
 
 
