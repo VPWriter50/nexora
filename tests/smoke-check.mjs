@@ -441,6 +441,11 @@ assert.ok(contractDesk.includes("signInWithOtp"), 'Contract lookup must require 
 assert.ok(contractDesk.includes("one EVM chain ID and contract address"), 'Contract desk must describe single-contract lookup scope');
 assert.ok(contractLookupWorker.includes("supabase.auth.getUser(token)"), 'Lookup function must validate a signed-in user');
 assert.ok(contractLookupWorker.includes("RATE_LIMIT = 8"), 'Lookup function must enforce a per-user request ceiling');
+assert.ok(contractLookupWorker.includes('MAX_REQUEST_BYTES = 4 * 1024'), 'Contract lookup must cap incoming request bodies');
+assert.ok(contractLookupWorker.includes('readBoundedRequestText(req, MAX_REQUEST_BYTES)'), 'Contract lookup must stream and bound request bodies before JSON parsing');
+assert.ok(contractLookupWorker.includes('readBoundedResponseBytes(upstream, MAX_RESPONSE_BYTES)'), 'Contract lookup must stream and bound upstream responses before allocation');
+assert.ok(contractLookupWorker.includes('MAX_RATE_LIMIT_KEYS = 10_000'), 'Contract lookup rate-limit state must have a hard memory bound');
+assert.ok(contractLookupWorker.includes('redirect: "error"'), 'Contract lookup must not follow unexpected upstream redirects');
 assert.ok(contractLookupWorker.includes("CACHE_TTL_MS = 6 * 60 * 60 * 1000"), 'Lookup function must cache repeated contract requests in the edge runtime');
 assert.ok(contractLookupWorker.includes("User-Agent"), 'Sourcify requests must identify the NEXORA client');
 assert.ok(contractLookupWorker.includes("Retry-After"), 'Upstream rate limits must be propagated to the client');
