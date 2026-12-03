@@ -678,6 +678,7 @@ async function requestMagicLink(event) {
   }
 }
 async function handleNexoraSession(session) {
+  const previousUserId = nexoraUser?.id || null;
   nexoraSession = session || null;
   nexoraUser = session?.user || null;
   const accountButton = document.getElementById("accountButton");
@@ -686,7 +687,19 @@ async function handleNexoraSession(session) {
   if (addProject) {
     addProject.title = nexoraUser ? "Create a local research candidate draft" : "Sign in to access private workspace features";
   }
+  if (previousUserId && previousUserId !== nexoraUser?.id) {
+    clearNoteForm();
+    const notesList = document.getElementById("researchNotesList");
+    if (notesList) notesList.innerHTML = '<div class="empty">Sign in to access your private research notes.</div>';
+    const noteCount = document.getElementById("noteCount");
+    if (noteCount) noteCount.textContent = "Private";
+  }
   if (!nexoraUser) {
+    window.NEXORA_RESEARCH_CATALOG = null;
+    const catalogGrid = document.getElementById("researchProjectGrid");
+    if (catalogGrid) catalogGrid.innerHTML = '<div class="empty">Sign in to view the curated research catalogue. <button class="btn primary" type="button" onclick="openAccount()">Sign in / Create account</button></div>';
+    const catalogStatus = document.getElementById("researchCatalogStatus");
+    if (catalogStatus) catalogStatus.textContent = "Sign in to access the authenticated project catalogue.";
     watch = new Set(JSON.parse(localStorage.getItem("nexoraWatch") || "[]"));
     updateWatchlistUI();
     return;
