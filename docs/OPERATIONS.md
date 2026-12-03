@@ -11,7 +11,7 @@ These schedules were observed in the live Supabase project. Confirm status and r
 
 ## Before any production change
 
-1. Verify the latest recovery archive and its SHA-256 manifest.
+1. Verify a fresh owner-run Free-plan CLI logical export (roles/schema/data) and its SHA-256 manifest using `scripts/verify-manual-export.mjs`; the 27 November archive is historical only and Supabase Free has no managed automatic backups/PITR.
 2. Confirm GitHub default branch SHA and active deployment commit.
 3. Export/record schema, policies, grants, functions, triggers and cron definitions.
 4. Rehearse SQL against a restored database.
@@ -71,7 +71,7 @@ Regression fixtures for RSS, Atom, external-host rejection, insecure links, empt
 
 `evaluate-alerts` is implemented but is **not deployed or scheduled**. It requires the proposed
 `alert_notifications` table, created by `supabase/proposed/alert-notifications.sql` after
-`user-workspace.sql`. Rehearse both migrations on a restored backup before any production use.
+`user-workspace.sql`. Rehearse the full proposed migration chain against a fresh isolated restore of the owner-run export before any production use.
 
 Supported rules:
 - `price_threshold`: filters must include `token_id`, `direction` (`above` or `below`),
