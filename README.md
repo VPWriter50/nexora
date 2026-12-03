@@ -136,3 +136,25 @@ The three added DefiLlama endpoints were production-tested through the Supabase 
 A backend-only Supabase table, `public.global_market_metrics_snapshots`, now stores five daily DefiLlama aggregates: tracked chain TVL sum, tracked chain count, USD-pegged stablecoin circulating supply, stablecoin asset count, and the latest daily DEX volume observation. The new JWT-verified Edge Function `sync-defillama-global-metrics` calls the three public DefiLlama endpoints independently, records partial failures without discarding successful datasets, and writes a corresponding `ingestion_runs` audit record. Its daily cron schedule is 00:50 UTC.
 
 The table has RLS enabled; `anon` and `authenticated` have no table privileges, while the service role can read and insert. It is intentionally not exposed through the public Data API. First production test on 3 Dec 2026 saved all five metrics with zero endpoint failures: 426 chains, 364 valid stablecoin assets, approximately $281.07B pegged-USD supply, approximately $62.22B sum of provider-reported chain TVL, and approximately $9.27B latest daily DEX volume for the 2026-12-03 UTC point. These are time-stamped provider observations, not guaranteed current values or financial advice.
+
+## Approved external data providers and licence governance
+
+NEXORA uses provider-specific integration controls. A public or free endpoint is not automatically licensed for commercial display, caching, redistribution, or competitive use. Provider status is recorded in `public.data_providers`; inactive providers must not be called by product code.
+
+### Active integrations
+- **DefiLlama** — public protocol, chain TVL, stablecoin and daily DEX aggregate endpoints. Attribution is provided in the interface.
+- **Alternative.me Fear & Greed Index** — latest sentiment score. Commercial display is allowed under its published rules when prominent attribution appears beside the metric. NEXORA displays adjacent attribution.
+- **Frankfurter** — reference FX rates, including USD/INR. Frankfurter aggregates official central-bank/institution rates; underlying source-provider terms govern the rates. Values may be delayed, missing or revised and are not suitable as the sole basis for tax, accounting or legal calculations.
+
+### Account/key required before activation
+- **CoinMarketCap Basic** — free Basic currently advertises 15,000 monthly API credits, 50 requests/minute, 15-second refresh and commercial-use rights for one product (up to 100,000 users). The licence does not allow standalone data resale or redistribution. Create the account and API key in the user's own developer account; store the key only as a Supabase Edge Function secret. Do not put it in browser code, GitHub, SQL, or chat. Activate only after the key is securely configured and the current plan terms are rechecked.
+- **CoinGecko Demo** — development/testing only; not approved for public commercial display. A paid plan with suitable commercial rights is required before commercial launch.
+
+### Disabled / licence review
+- **DEX Screener** — disabled because its API terms restrict use to construct, enhance or market a directly competing product.
+- **Etherscan** — not integrated; current API terms contain restrictions on competing services, commercial use and automated data collection without permission.
+- **CoinLore** — documented public API, but a sufficiently clear commercial display/caching/redistribution licence has not yet been established; disabled pending written clarification.
+- **GeckoTerminal, CoinPaprika, CoinCap, Binance, Bybit, OKX, Kraken, 0x, Bitquery, Moralis, Alchemy, Helius, QuickNode, OpenSea, Reservoir, CryptoCompare, CryptoPanic, NewsAPI, Reddit, Bluesky, LunarCrush, GoPlus, Chainabuse, Zerion, Coinglass and Deribit** — candidates for later review, not assumed to be approved solely because free access is advertised. Confirm the current plan's public-display, storage, attribution, rate-limit and competing-product terms before implementation.
+
+### Frontend live data
+The Markets & DeFi workspace independently requests six datasets: DefiLlama protocols, chain TVL, stablecoins and DEX daily volume; Alternative.me sentiment; and Frankfurter USD/INR reference FX. Each request is isolated with `Promise.allSettled`; provider failures are displayed as partial availability rather than hiding successful datasets.
