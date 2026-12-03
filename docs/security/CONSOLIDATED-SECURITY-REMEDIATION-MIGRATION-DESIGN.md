@@ -239,3 +239,14 @@ Rollback is not simply re-granting all privileges. For each stage:
 - Existing production schema has no migration history baseline.
 
 Until these blockers are cleared, executable SQL would be speculative and could break the existing application or Supabase-managed objects.
+
+
+## 12. Final decision after dependency and PostgreSQL 17 privilege revalidation
+
+The complete decision, confirmed production facts, architecture constraint, and release gates are recorded in `docs/security/SECURITY-REMEDIATION-DECISION-AND-RELEASE-GATES-2026-12-03.md`.
+
+A fresh privilege revalidation confirmed the PostgreSQL 17 `MAINTAIN` privilege is also granted to `anon`, `authenticated`, and `service_role` on all 23 public base tables. It also confirmed broad future-table, future-sequence and future-function defaults for both `postgres` and `supabase_admin`.
+
+The application dependency review found that the homepage queries two incompatible endpoints (`projects` without an anonymous SELECT policy and missing `market_sentiment_snapshots`), staff pages depend on an absent role RPC, and several proposed feature tables are not live. The two deployed ingestion functions use service-role credentials but do not contain the explicit service-role-claim check present in branch source.
+
+**Final release decision:** do not apply the existing proposed ACL/RLS SQL or create a rushed replacement migration. The shared PostgreSQL `authenticated` role cannot safely represent both ordinary users and staff on mixed-purpose base tables. The target architecture must separate public read models and staff operations. Resolve deployed ingestion authorization, freeze the public API contract, and redesign staff access before writing an executable migration. Production remains unchanged.
