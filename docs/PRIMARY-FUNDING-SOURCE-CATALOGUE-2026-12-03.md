@@ -54,7 +54,7 @@ A conservative parser exists at `supabase/functions/ingest-public-intelligence/f
 
 A proposed schema migration now separates standing programme identities (`funding_programmes`) from individual application windows (`funding_opportunity_rounds`) and records immutable review events in `funding_opportunity_review_events`. The model keeps candidates unpublished by default. Programme publication requires verified source evidence plus approved terms and display rights. Round publication requires a verified, reviewed round with a confirmed application URL and an explicit status. Reviewer-only users can inspect the queue but cannot publish or edit it; admin/analyst roles manage the records. Public roles can read only published programmes and rounds.
 
-The disposable PostgreSQL rehearsal now includes the funding migration twice to test idempotency, publication-gate rejection, staff review, audit logging, reviewer write denial and anonymous visibility. This is a test fixture, not a production backup restore.
+The disposable PostgreSQL rehearsal includes the funding migration twice to test idempotency, publication-gate rejection, staff review, audit logging, reviewer write denial and anonymous visibility. All checks passed in GitHub Actions run #898 (commit `2255c6b66c757a002289afb5f4b01c0998a797cc`). This is a disposable fixture, not a production backup restore.
 
 The parser remains deliberately disconnected from scheduled fetching and automatic database writes. No source has been activated or scraped. Before any fetch is enabled, review each source's terms, robots guidance, caching/display rights and stable public interface. A reviewer must verify every round's current application route, status and deadline.
 
