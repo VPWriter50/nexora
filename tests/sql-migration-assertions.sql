@@ -61,7 +61,8 @@ begin
         'project_updates','research_reports','narratives','project_narratives',
         'token_unlocks','project_metrics_snapshots','ingestion_runs',
         'ingestion_records','watchlists','alert_rules','provider_directory',
-        'provider_evidence','provider_review_events','alert_notifications'
+        'provider_evidence','provider_review_events','alert_notifications',
+        'funding_programmes','funding_opportunity_rounds'
       )
   ) then
     raise exception 'Authenticated write grant exists outside the explicit staff/workspace allowlist';
@@ -131,6 +132,78 @@ insert into nexora_private.user_roles(user_id,role) values
  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','reviewer'),
  ('cccccccc-cccc-cccc-cccc-cccccccccccc','reviewer'),
  ('cccccccc-cccc-cccc-cccc-cccccccccccc','analyst');
+-- Funding programme/round lifecycle: private by default, staff-reviewed, audited.
+set role authenticated;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
+insert into public.funding_programmes(
+ source_slug,programme_name,programme_owner,ecosystem,programme_type,official_programme_url,
+ evidence_excerpt,source_checked_at
+) values (
+ 'ethereum-foundation-esp','Ethereum Ecosystem Support','Ethereum Foundation','Ethereum','ecosystem_support',
+ 'https://esp.ethereum.foundation/','Official programme landing page checked for fixture.',now()
+);
+insert into public.funding_opportunity_rounds(
+ programme_id,round_name,official_round_url,status
+) select id,'Fixture round','https://esp.ethereum.foundation/','unverified'
+  from public.funding_programmes where source_slug='ethereum-foundation-esp';
+do $funding_gate$
+begin
+  begin
+    update public.funding_programmes set publication_status='published'
+    where source_slug='ethereum-foundation-esp';
+    raise exception 'Unverified funding programme unexpectedly passed publication gate';
+  exception when check_violation then null;
+  end;
+end
+$funding_gate$;
+update public.funding_programmes set
+ verification_status='verified',terms_review_status='approved',display_rights_status='approved',
+ reviewed_by='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',reviewed_at=now(),
+ publication_status='published'
+where source_slug='ethereum-foundation-esp';
+update public.funding_opportunity_rounds set
+ official_application_url='https://esp.ethereum.foundation/applicants',
+ status='open',verification_status='verified',source_checked_at=now(),
+ reviewed_by='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',reviewed_at=now(),
+ publication_status='published'
+where programme_id=(select id from public.funding_programmes where source_slug='ethereum-foundation-esp');
+do $funding_audit$
+declare n integer;
+begin
+ select count(*) into n from public.funding_opportunity_review_events;
+ if n < 3 then raise exception 'Funding review audit events missing: %',n; end if;
+end
+$funding_audit$;
+reset role;
+
+set role anon;
+do $funding_publication$
+declare n integer;
+begin
+ select count(*) into n from public.funding_programmes;
+ if n <> 1 then raise exception 'Expected one published funding programme, found %',n; end if;
+ select count(*) into n from public.funding_opportunity_rounds;
+ if n <> 1 then raise exception 'Expected one published funding round, found %',n; end if;
+ select count(*) into n from public.funding_opportunity_review_events;
+ if n <> 0 then raise exception 'Anonymous role can read private funding review events'; end if;
+end
+$funding_publication$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
+do $funding_reviewer$
+begin
+  begin
+    update public.funding_programmes set programme_name='Reviewer tamper'
+    where source_slug='ethereum-foundation-esp';
+    raise exception 'Reviewer unexpectedly edited a funding programme';
+  exception when insufficient_privilege then null;
+  end;
+end
+$funding_reviewer$;
+reset role;
+
 insert into public.projects(id,name,slug,confidence_level) values
  ('70000000-0000-0000-0000-000000000001','Workspace project','workspace-project','verified');
 insert into public.tokens(id,name,symbol) values
