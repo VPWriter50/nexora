@@ -99,14 +99,121 @@ reset role;
 -- Set up two isolated auth users and one admin role.
 insert into auth.users(id,email) values
  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','admin@example.test'),
- ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','member@example.test');
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','member@example.test'),
+ ('cccccccc-cccc-cccc-cccc-cccccccccccc','reviewer-analyst@example.test');
 insert into nexora_private.user_roles(user_id,role) values
  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','admin'),
- ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','reviewer');
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','reviewer'),
+ ('cccccccc-cccc-cccc-cccc-cccccccccccc','reviewer'),
+ ('cccccccc-cccc-cccc-cccc-cccccccccccc','analyst');
 insert into public.projects(id,name,slug,confidence_level) values
  ('70000000-0000-0000-0000-000000000001','Workspace project','workspace-project','verified');
 insert into public.tokens(id,name,symbol) values
  ('80000000-0000-0000-0000-000000000001','Workspace token','WST');
+
+insert into public.evidence(id,project_id,source_id,claim,evidence_type,verification_status,analyst_notes)
+values ('71000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',
+ '72000000-0000-0000-0000-000000000001','Evidence claim','official_statement','unverified','private analyst notes');
+insert into public.research_reports(id,project_id,title,slug,summary,content,research_type,analyst_name,publication_status)
+values ('73000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',
+ 'Internal report','internal-report','Summary','Full confidential research content','project_profile','Analyst','draft');
+insert into public.campaigns(id,project_id,campaign_name,campaign_type,description,participation_url,status,confidence_level)
+values ('74000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',
+ 'Test campaign','testnet','Internal campaign','https://official.example/campaign','unverified','unverified');
+
+-- Reviewer-only: editorial fields succeed, protected fields fail, and timestamps
+-- are database-stamped rather than accepted from browser input.
+set role authenticated;
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
+update public.evidence set verification_status='verified', verified_at='2000-01-01'::timestamptz
+where id='71000000-0000-0000-0000-000000000001';
+do $reviewer_guard$
+declare n integer; stamped timestamptz;
+begin
+  select count(*), max(verified_at) into n,stamped from public.evidence
+  where id='71000000-0000-0000-0000-000000000001' and verification_status='verified';
+  if n <> 1 or stamped is null or stamped < now()-interval '1 minute' then
+    raise exception 'Reviewer evidence decision was not saved with a server timestamp';
+  end if;
+  begin
+    update public.evidence set claim='tampered claim'
+    where id='71000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed protected evidence claim';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.evidence set source_id='72000000-0000-0000-0000-000000000099'
+    where id='71000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed evidence source identity';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.evidence set analyst_notes='tampered private notes'
+    where id='71000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed analyst notes';
+  exception when insufficient_privilege then null;
+  end;
+end
+$reviewer_guard$;
+update public.research_reports set publication_status='published', published_at='2000-01-01'::timestamptz
+where id='73000000-0000-0000-0000-000000000001';
+do $report_guard$
+declare n integer; stamped timestamptz;
+begin
+  select count(*), max(published_at) into n,stamped from public.research_reports
+  where id='73000000-0000-0000-0000-000000000001' and publication_status='published';
+  if n <> 1 or stamped is null or stamped < now()-interval '1 minute' then
+    raise exception 'Reviewer report publication was not saved with a server timestamp';
+  end if;
+  begin
+    update public.research_reports set content='tampered research content'
+    where id='73000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed report content';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.research_reports set title='Tampered title'
+    where id='73000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed report identity';
+  exception when insufficient_privilege then null;
+  end;
+end
+$report_guard$;
+update public.campaigns set confidence_level='verified'
+where id='74000000-0000-0000-0000-000000000001';
+do $campaign_guard$
+begin
+  begin
+    update public.campaigns set participation_url='https://attacker.example/'
+    where id='74000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed campaign source URL';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.campaigns set project_id='70000000-0000-0000-0000-000000000099'
+    where id='74000000-0000-0000-0000-000000000001';
+    raise exception 'Reviewer unexpectedly changed campaign ownership';
+  exception when insufficient_privilege then null;
+  end;
+end
+$campaign_guard$;
+reset role;
+
+-- A reviewer who also holds analyst privileges follows analyst precedence.
+set role authenticated;
+select set_config('request.jwt.claim.sub','cccccccc-cccc-cccc-cccc-cccccccccccc',false);
+update public.evidence set claim='analyst-authorized edit'
+where id='71000000-0000-0000-0000-000000000001';
+reset role;
+do $multi_role_assert$
+begin
+  if (select claim from public.evidence where id='71000000-0000-0000-0000-000000000001')
+     <> 'analyst-authorized edit' then
+    raise exception 'Reviewer+analyst precedence did not preserve analyst write access';
+  end if;
+end
+$multi_role_assert$;
+
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
