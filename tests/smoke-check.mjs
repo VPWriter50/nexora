@@ -10,6 +10,7 @@ import { parseSolidityKnownBugs as parseBrowserSolidityBugs, parseSolidityVersio
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 import { parseFrankfurterRates } from '../supabase/functions/ingest-public-intelligence/frankfurter.mjs';
+import { parseBybitSpotTickers, parseOkxSpotTickers } from '../supabase/functions/ingest-public-intelligence/exchange-tickers.mjs';
 
 const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
 const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
@@ -617,3 +618,29 @@ assert.equal(frankfurterRows[0].normalized_payload.rate, 89.25);
 assert.equal(frankfurterRows[0].normalized_payload.executable_quote, false, 'FX reference rates must not be presented as executable quotes');
 assert.equal(frankfurterRows[0].normalized_payload.rate_type, 'daily_reference_rate');
 assert.throws(() => parseFrankfurterRates({ rates: [] }), /not an array/, 'Frankfurter adapter must reject unexpected response shapes');
+
+
+const bybitTickers = parseBybitSpotTickers({
+  retCode: 0, time: 1796256000000,
+  result: { list: [
+    { symbol: 'BTCUSDT', lastPrice: '90000', bid1Price: '89999', ask1Price: '90001', price24hPcnt: '0.02', volume24h: '100', turnover24h: '9000000' },
+    { symbol: 'BTCUSDT', lastPrice: '90000' },
+    { symbol: '', lastPrice: '1' },
+  ] },
+});
+assert.equal(bybitTickers.length, 1, 'Bybit adapter must deduplicate and reject empty symbols');
+assert.equal(bybitTickers[0].normalized_payload.last_price, 90000);
+assert.equal(bybitTickers[0].normalized_payload.price_change_24h_fraction, 0.02);
+assert.throws(() => parseBybitSpotTickers({ retCode: 10001, result: { list: [] } }), /non-zero retCode/);
+
+const okxTickers = parseOkxSpotTickers({
+  code: '0',
+  data: [
+    { instId: 'BTC-USDT', last: '90000', bidPx: '89999', askPx: '90001', open24h: '88000', high24h: '91000', low24h: '87000', vol24h: '10', volCcy24h: '900000' , ts: '1796256000000' },
+    { instId: 'BTC-USDT', last: '90000' },
+  ],
+});
+assert.equal(okxTickers.length, 1, 'OKX adapter must deduplicate instruments');
+assert.equal(okxTickers[0].normalized_payload.symbol, 'BTC-USDT');
+assert.equal(okxTickers[0].normalized_payload.base_volume_24h, 10);
+assert.throws(() => parseOkxSpotTickers({ code: '500', data: [] }), /non-zero code/);
