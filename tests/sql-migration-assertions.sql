@@ -194,13 +194,14 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
 do $funding_reviewer$
+declare affected integer;
 begin
-  begin
-    update public.funding_programmes set programme_name='Reviewer tamper'
-    where source_slug='ethereum-foundation-esp';
+  update public.funding_programmes set programme_name='Reviewer tamper'
+  where source_slug='ethereum-foundation-esp';
+  get diagnostics affected = row_count;
+  if affected <> 0 then
     raise exception 'Reviewer unexpectedly edited a funding programme';
-  exception when insufficient_privilege then null;
-  end;
+  end if;
 end
 $funding_reviewer$;
 reset role;
