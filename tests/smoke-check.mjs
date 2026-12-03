@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
@@ -40,6 +40,27 @@ const alertWorker = readFileSync(new URL('../supabase/functions/evaluate-alerts/
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
 const providerHealthModule = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/provider-health.mjs', import.meta.url), 'utf8');
+
+const webHtmlFiles = [
+  '../web/contracts.html', '../web/crypto-tools.html', '../web/index.html',
+  '../web/ingestion.html', '../web/portfolio.html', '../web/provider-review.html',
+  '../web/research.html', '../web/watchlists.html'
+];
+for (const relativePage of webHtmlFiles) {
+  const pageUrl = new URL(relativePage, import.meta.url);
+  const html = readFileSync(pageUrl, 'utf8');
+  const referencePattern = /(?:href|src)\\s*=\\s*["']([^"']+)["']/gi;
+  for (const match of html.matchAll(referencePattern)) {
+    const reference = match[1].trim();
+    if (!reference || /^(?:https?:|mailto:|tel:|data:|javascript:|\\/\\/)/i.test(reference)) continue;
+    const target = new URL(reference, pageUrl);
+    if (target.protocol === 'file:') {
+      target.hash = '';
+      target.search = '';
+      assert.ok(existsSync(target), `Broken local HTML asset/link in ${relativePage}: ${reference}`);
+    }
+  }
+}
 const rssParser = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/rss-parser.mjs', import.meta.url), 'utf8');
 const httpClient = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/http-client.mjs', import.meta.url), 'utf8');
 
