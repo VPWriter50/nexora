@@ -123,3 +123,22 @@ The controlled request created normal ingestion-run records and refreshed the sa
 The Deno 2.9.8 workflow successfully downloaded dependencies and parsed the CoinGecko candidate, but strict `deno check` failed on existing Supabase client database-generic inference in the ingestion queries: the untyped `createClient` calls infer table operations as `never` (e.g. `provider_id`, `upsert`, `insert`, and `update`). The reported errors are in the existing database operations, not in the newly added JWT claim helper. The first workflow run also failed Deno formatting checks; that is style-only.
 
 The workflow was revised to run both candidate checks independently so the same baseline typing issue can be identified in each. Its latest run is pending. This does not invalidate the successful production invocation tests, but strict static type validation remains an outstanding code-quality issue. Do not add broad `@ts-nocheck` suppressions or change database typings as part of this narrow security patch.
+
+
+### Final CI result
+
+The latest independent Deno 2.9.8 check ran against both candidate files. Both fail strict type checking in their existing Supabase database operations because the untyped client schema generic resolves table operations to `never`. The reported errors concern inserts/upserts/updates and returned row types in the ingestion business logic; no type error was reported in the newly added JWT role-check helper. These are static type errors in the existing candidate bodies, not runtime failures: both deployed functions returned HTTP 200 and completed the controlled ingestion tests above.
+
+A separate end-to-end valid-anon-JWT denial test was not completed. The deployed handler logic returns 403 when the decoded role is not `service_role`, and the platform gateway continues to require a valid JWT. The production service-role path is verified; do not mark the negative role-path test as independently verified.
+
+### Final status
+
+- Both production functions: ACTIVE, version 5.
+- Gateway JWT verification: enabled on both.
+- Service-role guard: deployed on both.
+- CoinGecko service-role invocation: HTTP 200; 100/100 records; 0 failures.
+- DefiLlama service-role invocation: HTTP 200; 426/426 records; 0 failures.
+- Ingestion rows: completed, no error details.
+- Strict Deno type check: failing on existing untyped Supabase client query types.
+- Valid anon/authenticated role denial test: pending.
+- Database schema, grants, RLS, Vault secrets, cron schedules: unchanged.
