@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
         failed++; const message = error instanceof Error ? error.message : "Unknown error", limited = message.includes("HTTP 429");
         if (limited) rateLimited = true;
         await db.from("snapshot_governance_vote_sync_queue").update({
-          status: "retry", next_attempt_at: new Date(Date.now() + (limited ? 24 : 6) * 60 * 60 * 1000).toISOString(),
+          status: "retry", completed_at: null, next_attempt_at: new Date(Date.now() + (limited ? 24 : 6) * 60 * 60 * 1000).toISOString(),
           next_skip: task.proposal_state === "active" ? 0 : taskStartSkip + taskDiscovered,
           records_discovered: taskDiscovered, records_upserted: taskUpserted, pages_fetched: taskPages, truncated: taskTruncated, last_error: message.slice(0, 1000), updated_at: new Date().toISOString(),
         }).eq("proposal_id", task.proposal_id);
