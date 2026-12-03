@@ -133,3 +133,14 @@ Minimal candidate patches based on the exact deployed function bodies were prepa
 The latest pg_net HTTP response records showed a 5-second client wait timeout, while corresponding ingestion rows completed successfully. This is recorded as a separate response-observation issue, not as failed ingestion.
 
 See `docs/security/EDGE-FUNCTION-INGESTION-AUTHORIZATION-REMEDIATION-2026-12-03.md` for credential-safe evidence, test requirements, and deployment/rollback gates. Production functions remain unchanged.
+
+
+## 12. Production deployment status — 3 December 2026
+
+With explicit owner approval, the two ingestion Edge Functions were deployed individually to the existing production project. Both are ACTIVE at version 5 and retain `verify_jwt=true`. The new handler-level service-role claim guard is present in each deployed source. No database, ACL, RLS, Vault, scheduler, or application data changes were made.
+
+The first GitHub Actions Deno workflow run failed on formatting and skipped type checking. The workflow was corrected to run Deno type checks separately; its result is pending. Do not mark type validation complete until the new run passes.
+
+A post-deployment scheduled run is also still required to confirm the Vault scheduler JWT passes the new guard and that each ingestion completes successfully. A controlled valid anon/authenticated-token rejection test remains outstanding. The prior successful scheduled runs predate version 5.
+
+Current release gate: deployed with JWT gateway verification intact; awaiting Deno type-check and post-deployment scheduler/authorization verification. See `docs/security/EDGE-FUNCTION-INGESTION-AUTHORIZATION-REMEDIATION-2026-12-03.md`.
