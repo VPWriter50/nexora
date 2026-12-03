@@ -1,7 +1,7 @@
 # NEXORA implementation plan
 
 ## Stage 0 — preserve and establish a safe delivery path
-- Retain the November 27 recovery archive as the recovery baseline.
+- Retain the 27 November archive as a historical reference only; it is not a fresh recovery baseline and must not satisfy the current export/restore release gate.
 - Keep all work on `build/nexora-production-foundation` until reviewed.
 - Generate database types from the live Supabase schema.
 - Record current provider jobs, deployed function versions and production schema.
@@ -74,7 +74,7 @@ GitHub repository search results are now separated into typed candidate leads fo
 - Provider verification now enforces current evidence, a 90-day review window, country scope, authenticated reviewer identity and database-stamped evidence timestamps. Public RLS hides expired or future-dated reviews.
 - All 44 curated provider resources are seeded as private, unpublished, unverified drafts. No provider is automatically promoted or published.
 - CI now rehearses the complete proposed SQL migration chain against a disposable PostgreSQL 17 Supabase-compatible fixture and tests least-privilege anonymous grants, preservation of the RLS event trigger and service-role permissions, publication gates, per-user workspace isolation, notifications, reviewer read-only access and provider evidence enforcement.
-- The disposable fixture rehearsal is passing on the latest branch commit. A fresh restore/rehearsal against the actual production backup and full browser/Auth preview validation remain required before production rollout.
+- The disposable fixture rehearsal is passing on the latest branch commit. A fresh owner-run manual logical export, isolated restore/rehearsal against that export, and full browser/Auth preview validation remain required before production rollout.
 
 
 ## Live database inventory captured (2 December 2026)
@@ -89,4 +89,4 @@ A read-only Supabase performance-advisor scan identified eight foreign keys with
 
 ## Release gate consolidation (3 December 2026)
 
-A consolidated operator checklist is available in [RELEASE-GATE-CHECKLIST.md](RELEASE-GATE-CHECKLIST.md). It records the verified branch/CI state, the exact fresh-backup and isolated-restore requirements, security review controls, provider-by-provider permission checks, preview acceptance tests and explicit production promotion sequence. Current decision remains NO-GO for production promotion until those evidence-based gates are satisfied.
+A consolidated operator checklist is available in [RELEASE-GATE-CHECKLIST.md](RELEASE-GATE-CHECKLIST.md). It records the verified branch/CI state, the exact Free-plan manual logical-export and isolated-restore requirements, security review controls, provider-by-provider permission checks, preview acceptance tests and explicit production promotion sequence. Current decision remains NO-GO for production promotion until those evidence-based gates are satisfied.
