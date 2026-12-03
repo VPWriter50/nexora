@@ -88,3 +88,31 @@ The following gates remain open:
 4. If populated-data compatibility after restriction is required as a release criterion, arrange a safe isolated test using a verified, appropriately sanitized data snapshot; do not copy production secrets or use production credentials in the local rehearsal.
 
 **Production remains unchanged. Do not merge or execute the proposed production ACL migration until all mandatory release gates are closed and explicit approval is obtained.**
+
+
+## Global function EXECUTE default-privilege rehearsal
+
+A further rollback-only test evaluated PostgreSQL's implicit global PUBLIC EXECUTE default for functions created by the `postgres` role.
+
+### Test behavior
+
+- Applied `ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` inside a transaction.
+- Created temporary functions in both `public` and a separate temporary schema.
+- Inspected each function's stored ACL and effective execution privileges for `anon`, `authenticated`, and `service_role`.
+- Confirmed both functions stored only `{postgres=X/postgres}`; all three client-role execution checks were false.
+- Confirmed a separate explicit `GRANT EXECUTE` to `anon` works in a prior allowlist probe.
+- Confirmed an existing function's privileges were unchanged by the default-privilege alteration.
+- Confirmed the pre-existing `storage` schema-specific defaults for `anon`, `authenticated`, and `service_role` remained present.
+- Rolled back each test transaction and verified all temporary functions and schemas were removed and the global default state restored.
+
+### Diagnostic discrepancy retained
+
+An earlier exploratory test reported `anon` could execute a newly created `public` function after the global revoke. A subsequent direct stored-ACL inspection and a repeat consistency test did not reproduce that result: both newly created functions had only the owner EXECUTE ACL and all client-role checks were false. The earlier result is retained as a discrepancy, not represented as a passed assertion. The repeat test is the verified result for the tested local environment.
+
+### Scope and limitations
+
+This demonstrates the local behavior for functions created by `postgres`. It does not alter or resolve the separate `supabase_admin` schema-specific defaults, and it does not establish that all platform-managed function creation paths use the `postgres` role. The `storage` schema's explicit client-role defaults remain as configured and require their own function-by-function review if they are in scope.
+
+No production default privileges or function ACLs were changed. The test used transaction rollback; it was not a persistent migration rehearsal.
+
+**Gate status:** local technical behavior for a global `postgres` creator-default revoke is verified. Production rollout remains blocked pending review of required function allowlists, Supabase-managed creator paths, the reserved `supabase_admin` boundary, fresh backup/recovery verification, and explicit production approval.
