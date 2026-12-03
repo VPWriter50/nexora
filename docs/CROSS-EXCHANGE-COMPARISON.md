@@ -47,3 +47,8 @@ The comparison panel lives inside the existing staff-authenticated Provider Inte
 ## Release boundary
 
 This is a branch-only implementation. It has not been deployed, and no production SQL, provider activation flags, API secrets, scheduled jobs, or public market-data displays have been changed. The CI SQL migration rehearsal uses a disposable PostgreSQL fixture; it is not a restored production backup.
+
+
+## Timestamp alignment safeguard
+
+A comparison uses a default maximum inter-venue observation skew of two minutes. Observations may be individually fresh (within the 15-minute freshness window) yet still be too far apart to support a meaningful side-by-side spread. The comparison anchors on the newest observation and excludes older venue rows outside the skew window; at least two venues must remain. Each result reports its actual observation skew in seconds. The threshold is configurable for controlled analysis, but a wider threshold does not make the spread executable or account for latency, depth, fees or quote basis.
