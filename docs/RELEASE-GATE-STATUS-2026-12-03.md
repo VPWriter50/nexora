@@ -52,3 +52,12 @@ Do not merge PR #1, apply proposed migrations, deploy functions, or promote the 
 ## Tooling limitation
 
 The connected Supabase actions expose SQL execution and project restore, but no safe full-project export operation. The restore action is destructive and is not an alternative to creating and validating an export. The owner-run CLI route is the documented no-cost option for Free projects; credentials must remain local and must never be placed in source control or chat.
+
+
+## Fresh read-only Supabase health check — 3 December 2026
+
+A further read-only check confirms the NEXORA project is `ACTIVE_HEALTHY` on PostgreSQL 17.12 in `ap-south-1`. The two existing scheduled Edge Functions, `sync-coingecko-markets` and `sync-defillama-chains`, remain active at version 3 with JWT verification enabled. No new function was deployed and no schedule was changed.
+
+The latest issue scan still reports two security warnings for `public.rls_auto_enable()` being executable by `anon` and `authenticated`, 19 RLS-enabled public tables without policies, eight unindexed foreign keys and nine unused-index observations. The no-policy findings do not themselves prove public row exposure; the proposed migration remains unapplied. The unused-index findings were not acted on.
+
+The Supabase migration-list operation returned no recorded migration entries. This does not mean the live schema is empty: the project has its existing public tables and data. Before any production rollout, reconcile the live schema against the repository's proposed migration baseline and determine how migration history will be established without replaying already-existing DDL.
