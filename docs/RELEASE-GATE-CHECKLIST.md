@@ -125,3 +125,11 @@ A read-only catalog query and Supabase advisors were checked against project `vb
 - The audit query's sensitive-grant count is a conservative flag: it counts a table if `anon` has INSERT/UPDATE/DELETE or `authenticated` has TRUNCATE. The detailed per-role privilege query in `PRODUCTION-READ-ONLY-AUDIT.sql` must be retained for the exact privilege matrix.
 - The live advisor also reports eight unindexed foreign keys and nine unused indexes. Keep the proposed FK indexes for rehearsal; do not drop unused indexes without workload evidence.
 - These results are a point-in-time catalog/advisor snapshot, not a penetration test, backup verification, authenticated role test or production security certification.
+
+## 9. Additional authorization gap identified during migration review
+
+The proposed `research-access.sql` currently gives the reviewer role UPDATE policies on `evidence`, `research_reports` and `campaigns`, but PostgreSQL RLS policies are row-level, not column-level. The present reviewer policy therefore does not, by itself, restrict reviewers to editorial-status fields; it can permit updates to other columns on rows they can access. The migration's comment that reviewers can change editorial decisions only is stronger than the actual enforcement.
+
+**Release blocker:** do not apply the current `research-access.sql` as-is. Before production approval, implement and rehearse an enforceable column/field boundary (for example, narrowly scoped column privileges plus role-aware server-side workflows, or a database trigger that rejects non-editorial field changes by reviewers). Add negative tests proving reviewers cannot alter project identity, evidence source URLs, raw research content, ownership, verification metadata or other protected fields, while still being able to perform intended editorial decisions. Also test users who hold multiple roles and confirm the intended precedence.
+
+This finding was made by static review of the proposed migration; it has not been exercised against live users. No production changes were made.
