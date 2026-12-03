@@ -1,6 +1,6 @@
 # NEXORA release gate and operator checklist
 
-**Status as of 3 December 2026:** feature branch only; draft PR; not approved for production.
+**Status as of 3 December 2026:** feature branch only; draft PR; not approved for production. Latest verified head: `f0a594e40d8ef545829da924a02b13f8b67a3ffc`; latest CI run [#1050](https://github.com/VPWriter50/nexora/actions/runs/47025932949) passed both dashboard smoke and the eight-migration disposable SQL rehearsal.
 
 This checklist distinguishes work that can be completed in GitHub/CI from actions that require a production backup, an authorized operator, provider permission or explicit founder approval. A green disposable-fixture CI run is necessary but is not production compatibility evidence.
 
@@ -11,7 +11,7 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] Node/browser smoke suite passes on the current branch head.
 - [x] Deno Edge Function type-check passes.
 - [x] GitHub repository discovery parser rejects malformed/mismatched identities, forks, archived repositories and malformed/future timestamps; unknown engagement counts remain unknown, with fixture coverage.
-- [x] GitHub Actions #859 passed smoke tests, Deno type-checking and the disposable PostgreSQL migration rehearsal.
+- [x] GitHub Actions #1050 passed smoke tests, Deno type-checking and the eight-migration disposable PostgreSQL migration rehearsal.
 - [x] Proposed SQL migration chain rehearses twice against a disposable PostgreSQL 17 Supabase-compatible fixture.
 - [x] Fixture assertions cover RLS, least-privilege grants, publication gates, user-owned workspace isolation, notification ownership, provider evidence controls, reviewer field-level denials, multi-role precedence and performance indexes.
 - [x] Exchange comparison enforces canonical symbol uniqueness, same quote currency, positive finite prices, 15-minute freshness, future-time tolerance and a two-minute default inter-venue timestamp skew.
@@ -172,7 +172,7 @@ The connected Supabase operations available for this project expose metadata, SQ
 
 ### 11. Expanded client-grant regression coverage — 3 December 2026
 
-The disposable migration assertions now check the *entire* client-role grant boundary after all seven proposed migrations have run:
+The disposable migration assertions now check the *entire* client-role grant boundary after all eight proposed migrations have run:
 
 - `anon` must have no write-related table grants.
 - Neither `anon` nor `authenticated` may retain `TRUNCATE`, `REFERENCES` or `TRIGGER` table grants.
