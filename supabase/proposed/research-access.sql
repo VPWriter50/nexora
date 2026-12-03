@@ -211,3 +211,86 @@ grant execute on function public.nexora_my_roles() to authenticated;
 -- from pg_policies where schemaname='public' order by tablename, policyname;
 -- Verify that anon cannot select internal research_sources/evidence and can read
 -- only approved public directory/report/campaign/unlock rows.
+
+
+-- Enforce reviewer field boundaries at the database layer. RLS is row-scoped;
+-- this trigger makes the editorial-only contract enforceable for reviewer-only
+-- identities. Admins/analysts retain their normal full-update workflow.
+create or replace function public.nexora_guard_reviewer_updates()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public, nexora_private
+as $function$
+begin
+  if nexora_private.has_any_role(array['admin','analyst']) then
+    return new;
+  end if;
+
+  if not nexora_private.has_any_role(array['reviewer']) then
+    raise insufficient_privilege using message = 'NEXORA reviewer role required';
+  end if;
+
+  if tg_table_name = 'evidence' then
+    if (to_jsonb(new) - 'verification_status' - 'verified_at')
+       is distinct from
+       (to_jsonb(old) - 'verification_status' - 'verified_at') then
+      raise insufficient_privilege using
+        message = 'Reviewers may only change evidence verification_status';
+    end if;
+    if new.verification_status is distinct from old.verification_status then
+      new.verified_at := case
+        when lower(coalesce(new.verification_status,'')) in ('verified','corroborated')
+          then now()
+        else null
+      end;
+    else
+      new.verified_at := old.verified_at;
+    end if;
+    return new;
+  elsif tg_table_name = 'research_reports' then
+    if (to_jsonb(new) - 'publication_status' - 'published_at')
+       is distinct from
+       (to_jsonb(old) - 'publication_status' - 'published_at') then
+      raise insufficient_privilege using
+        message = 'Reviewers may only change research report publication_status';
+    end if;
+    if new.publication_status is distinct from old.publication_status then
+      new.published_at := case
+        when lower(coalesce(new.publication_status,'')) = 'published' then now()
+        else null
+      end;
+    else
+      new.published_at := old.published_at;
+    end if;
+    return new;
+  elsif tg_table_name = 'campaigns' then
+    if (to_jsonb(new) - 'confidence_level')
+       is distinct from
+       (to_jsonb(old) - 'confidence_level') then
+      raise insufficient_privilege using
+        message = 'Reviewers may only change campaign confidence_level';
+    end if;
+    return new;
+  end if;
+
+  raise insufficient_privilege using message = 'Unsupported reviewer update target';
+end;
+$function$;
+
+revoke all on function public.nexora_guard_reviewer_updates() from public, anon, authenticated;
+
+drop trigger if exists nexora_reviewer_field_guard on public.evidence;
+create trigger nexora_reviewer_field_guard
+before update on public.evidence
+for each row execute function public.nexora_guard_reviewer_updates();
+
+drop trigger if exists nexora_reviewer_field_guard on public.research_reports;
+create trigger nexora_reviewer_field_guard
+before update on public.research_reports
+for each row execute function public.nexora_guard_reviewer_updates();
+
+drop trigger if exists nexora_reviewer_field_guard on public.campaigns;
+create trigger nexora_reviewer_field_guard
+before update on public.campaigns
+for each row execute function public.nexora_guard_reviewer_updates();
