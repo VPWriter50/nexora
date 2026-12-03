@@ -193,10 +193,10 @@ for (const token of [
   'revoke all privileges on all sequences in schema public from anon, authenticated',
   'revoke execute on all functions in schema public from PUBLIC, anon, authenticated',
   'alter default privileges for role postgres in schema public',
-  'alter default privileges for role supabase_admin in schema public',
-])
-assert.ok(/alter default privileges for role postgres\\s+revoke execute on functions from PUBLIC, anon, authenticated/.test(securityMigration), 'Postgres global function defaults must remove EXECUTE');
-assert.ok(/alter default privileges for role supabase_admin\\s+revoke execute on functions from PUBLIC, anon, authenticated/.test(securityMigration), 'Supabase-admin global function defaults must remove EXECUTE'); assert.ok(securityMigration.includes(token), `Security hardening migration is missing a client privilege boundary: ${token}`);
+  'alter default privileges for role supabase_admin in schema public'
+]) assert.ok(securityMigration.includes(token), \`Security hardening migration is missing a client privilege boundary: \${token}\`);
+assert.ok(securityMigration.includes('alter default privileges for role postgres\n  revoke execute on functions from PUBLIC, anon, authenticated'), 'Postgres global function defaults must remove EXECUTE');
+assert.ok(securityMigration.includes('alter default privileges for role supabase_admin\n  revoke execute on functions from PUBLIC, anon, authenticated'), 'Supabase-admin global function defaults must remove EXECUTE');
 const securityPostflight = readFileSync(new URL('../supabase/proposed/security-postflight.sql', import.meta.url), 'utf8');
 assert.ok(!/\\b(insert|update|delete|alter|drop|create|grant|revoke|truncate)\\s/i.test(securityPostflight.replace(/--.*$/gm,'')), 'Security postflight must remain read-only');
 const fundingMigration = readFileSync(new URL('../supabase/proposed/funding-opportunities.sql', import.meta.url), 'utf8');
