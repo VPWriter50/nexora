@@ -85,3 +85,8 @@ A read-only schema/access inventory is recorded in [`LIVE-DATABASE-INVENTORY-202
 ## Performance advisor follow-up — 2 December 2026
 
 A read-only Supabase performance-advisor scan identified eight foreign keys without covering indexes. Added a separate additive migration proposal (`supabase/proposed/performance-indexes.sql`) and extended the disposable PostgreSQL fixture/assertions to verify all eight. Nine unused-index warnings were deliberately not acted on; counters on a small or newly built dataset are not sufficient evidence for safe index removal.
+
+
+## Release gate consolidation (3 December 2026)
+
+A consolidated operator checklist is available in [RELEASE-GATE-CHECKLIST.md](RELEASE-GATE-CHECKLIST.md). It records the verified branch/CI state, the exact fresh-backup and isolated-restore requirements, security review controls, provider-by-provider permission checks, preview acceptance tests and explicit production promotion sequence. Current decision remains NO-GO for production promotion until those evidence-based gates are satisfied.
