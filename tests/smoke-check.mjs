@@ -188,6 +188,18 @@ assert.ok(
 assert.ok(ingestionDesk.includes("n.severity||''"), 'Candidate cards must display source severity when supplied');
 assert.ok(ingestionDesk.includes("sv==='unknown'"), 'Severity filter must allow unrated candidates');
 
+const fundingMigration = readFileSync(new URL('../supabase/proposed/funding-opportunities.sql', import.meta.url), 'utf8');
+for (const token of [
+  'terms_review_evidence_url',
+  'terms_review_notes',
+  'display_rights_evidence_url',
+  'display_rights_notes',
+  'funding_programmes_publish_gate',
+  "length(btrim(coalesce(evidence_excerpt,''))) >= 20",
+  "length(btrim(coalesce(terms_review_notes,''))) >= 20",
+  "length(btrim(coalesce(display_rights_notes,''))) >= 20",
+  "publication_status <> 'published'"
+]) assert.ok(fundingMigration.includes(token), `Funding migration is missing a publication evidence gate: ${token}`);
 const ingestion = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
 const providerBlock = ingestion.slice(ingestion.indexOf('const providers = ['), ingestion.indexOf('  try {', ingestion.indexOf('const providers = [')));
 for (const column of ['provider_type:', 'website_url:', 'api_documentation_url:', 'access_type:', 'attribution_required:'])
