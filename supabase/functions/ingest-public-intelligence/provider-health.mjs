@@ -35,8 +35,8 @@ export function summarizeProviderHealth(providers, runs, now = Date.now(), fresh
       ? freshnessHours[provider.slug] : DEFAULT_STALE_AFTER_HOURS;
     let status = "never_succeeded";
     if (lastSuccessAt !== null) {
-      status = ageHours > maxAgeHours ? "stale" : "healthy";
-      if (latest && latest.status !== "completed") status = "degraded";
+      if (ageHours > maxAgeHours) status = "stale";
+      else status = latest && latest.status !== "completed" ? "degraded" : "healthy";
     }
     return {
       provider_id: provider.id,
