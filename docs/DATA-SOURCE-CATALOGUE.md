@@ -31,6 +31,10 @@ This is the working source registry for the NEXORA intelligence platform. “Fre
 
 The first worker runs in `candidate_collection_only` mode: it stores source observations for staff review and does not auto-publish any record.
 
+## Cross-exchange comparison policy
+
+NEXORA's staff-only spot comparison prototype reads stored Binance, Kraken, Bybit and OKX ticker observations and maps them to the canonical CoinGecko asset ID only when the normalized base symbol is unique in the token registry. It requires an exact quote-asset match and observations no older than 15 minutes; ambiguous symbols, malformed prices and future/stale observations are excluded. This is an indicative research cross-check, not an executable arbitrage quote. Venue depth, fees, slippage, transfer costs, settlement, quote-asset basis and market impact are not modeled. The exchange adapters remain disabled pending provider-specific terms and display-rights review. See [Cross-exchange comparison implementation notes](CROSS-EXCHANGE-COMPARISON.md).
+
 ## First implementation wave
 
 1. **DefiLlama:** protocol catalogue, chain catalogue, stablecoins, DEX and options volume, fees and open-interest overview endpoints. The official API documentation says the free hosts require no key. Do not build on deprecated free yield routes. Fundraising raises, hacks/exploits and token-unlock datasets are Pro/API-plan-only, so they are not part of the zero-cost ingestion worker.
