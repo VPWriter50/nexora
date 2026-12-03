@@ -41,6 +41,30 @@ begin
      or not has_table_privilege('authenticated','public.alert_rules','insert') then
     raise exception 'Authenticated workspace write grants are missing';
   end if;
+
+  -- Authenticated write grants must be limited to the explicit staff and
+  -- owner-scoped workspace tables. No client role needs DDL-adjacent grants.
+  if exists (
+    select 1 from information_schema.role_table_grants
+    where grantee in ('anon','authenticated') and table_schema='public'
+      and privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')
+  ) then
+    raise exception 'Client role has an unexpected TRUNCATE/REFERENCES/TRIGGER grant';
+  end if;
+  if exists (
+    select 1 from information_schema.role_table_grants
+    where grantee='authenticated' and table_schema='public'
+      and privilege_type in ('INSERT','UPDATE','DELETE')
+      and table_name not in (
+        'projects','founders','project_founders','investors','funding_rounds',
+        'funding_investors','campaigns','tokens','research_sources','evidence',
+        'project_updates','research_reports','narratives','project_narratives',
+        'token_unlocks','project_metrics_snapshots','ingestion_runs',
+        'ingestion_records','watchlists','alert_rules'
+      )
+  ) then
+    raise exception 'Authenticated write grant exists outside the explicit staff/workspace allowlist';
+  end if;
   select count(*) into n from public.provider_directory
    where published=false and verification_status='unverified';
   if n <> 44 then raise exception 'Expected 44 private unverified provider drafts, found %',n; end if;
