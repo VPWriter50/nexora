@@ -32,6 +32,7 @@ const sharedUiCss = readFileSync(new URL('../web/nexora-ui.css', import.meta.url
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
 const contractLookupWorker = readFileSync(new URL('../supabase/functions/lookup-verified-contract/index.ts', import.meta.url), 'utf8');
+const ingestionWorker = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/index.ts', import.meta.url), 'utf8');
 const workspaceSql = readFileSync(new URL('../supabase/proposed/user-workspace.sql', import.meta.url), 'utf8');
 const alertSql = readFileSync(new URL('../supabase/proposed/alert-notifications.sql', import.meta.url), 'utf8');
 const alertWorker = readFileSync(new URL('../supabase/functions/evaluate-alerts/index.ts', import.meta.url), 'utf8');
