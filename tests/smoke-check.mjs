@@ -28,6 +28,7 @@ const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import
 const providerReview = readFileSync(new URL('../web/provider-review.html', import.meta.url), 'utf8');
 const marketComparisonModule = readFileSync(new URL('../web/market-comparison.mjs', import.meta.url), 'utf8');
 const releaseGate = readFileSync(new URL('../docs/RELEASE-GATE-CHECKLIST.md', import.meta.url), 'utf8');
+const productionAudit = readFileSync(new URL('../docs/PRODUCTION-READ-ONLY-AUDIT.sql', import.meta.url), 'utf8');
 const sharedUiCss = readFileSync(new URL('../web/nexora-ui.css', import.meta.url), 'utf8');
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
@@ -818,3 +819,12 @@ assert.equal(anomalyHealth[3].last_success_at, '2026-12-03T11:01:00.000Z',
   'A future-dated latest failure must not erase the last valid success, but must degrade current health');
 
 assert.throws(() => summarizeProviderHealth({}, []), /requires provider and run arrays/);
+
+
+assert.ok(productionAudit.includes('Safe for the Supabase SQL Editor: SELECT statements only'), 'Production audit must be explicitly read-only');
+assert.ok(productionAudit.includes('has_table_privilege'), 'Production audit must inspect effective table grants');
+assert.ok(productionAudit.includes('pg_policies'), 'Production audit must inspect row-level security policies');
+assert.ok(productionAudit.includes('pg_event_trigger'), 'Production audit must inspect event triggers');
+assert.ok(productionAudit.includes('pg_default_acl'), 'Production audit must inspect default privileges');
+assert.ok(!/^\\s*(insert|update|delete|alter|drop|create|grant|revoke|truncate|do)\\b/im.test(productionAudit.replace(/^\\s*--.*$/gm, '')), 'Production audit must contain no mutating SQL statements');
+assert.ok(!productionAudit.includes('cron.command') || productionAudit.includes('Never select cron.command'), 'Production audit must warn against exposing scheduled command credentials');
