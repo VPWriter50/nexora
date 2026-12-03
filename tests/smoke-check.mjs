@@ -27,6 +27,7 @@ const cryptoToolsPage = readFileSync(new URL('../web/crypto-tools.html', import.
 const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import.meta.url), 'utf8');
 const providerReview = readFileSync(new URL('../web/provider-review.html', import.meta.url), 'utf8');
 const marketComparisonModule = readFileSync(new URL('../web/market-comparison.mjs', import.meta.url), 'utf8');
+const releaseGate = readFileSync(new URL('../docs/RELEASE-GATE-CHECKLIST.md', import.meta.url), 'utf8');
 const sharedUiCss = readFileSync(new URL('../web/nexora-ui.css', import.meta.url), 'utf8');
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
@@ -601,6 +602,9 @@ assert.ok(providerReview.includes("db.from('ingestion_records')"), 'Cross-exchan
 assert.ok(providerReview.includes("db.from('tokens')"), 'Cross-exchange comparison must use the canonical token registry');
 assert.ok(providerReview.includes("['binance_spot_ticker','kraken_spot_ticker','bybit_spot_ticker','okx_spot_ticker']"), 'Comparison view must be limited to the approved spot ticker record types');
 assert.ok(marketComparisonModule.includes('uniqueAssets'), 'Asset identity matching must exclude ambiguous duplicate symbols');
+assert.ok(releaseGate.includes('NO-GO for production promotion'), 'Release checklist must state the current production decision');
+assert.ok(releaseGate.includes('synthetic'), 'Release checklist must distinguish the disposable CI fixture from a real production restore');
+assert.ok(releaseGate.includes('separate explicit approval'), 'Release checklist must require separate approval for production actions');
 assert.ok(marketComparisonModule.includes('maxAgeMs'), 'Comparison must enforce observation freshness');
 assert.ok(marketComparisonModule.includes('futureToleranceMs'), 'Comparison must reject materially future-dated observations');
 assert.ok(marketComparisonModule.includes('maxComparisonSkewMs'), 'Comparison must enforce a maximum inter-venue observation-time skew');
