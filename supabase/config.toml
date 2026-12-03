@@ -1,0 +1,7 @@
+project_id = "vbsfwjrezueougnjbtfe"
+
+[functions.discover-github-projects]
+verify_jwt = true
+
+[functions.discover-defillama-protocols]
+verify_jwt = true
