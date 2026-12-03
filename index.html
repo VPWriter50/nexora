@@ -133,9 +133,9 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="tokens" class="page hidden">
     <div class="page-head">
         <div>
-            <div class="eyebrow">COINGECKO · MARKET DATA</div>
+            <div class="eyebrow">COINGECKO · MARKET DATA · TOP 250</div>
             <h1>Token intelligence</h1>
-            <p class="sub">Market metrics, token supply and historical market snapshots stored in the NEXORA research database.</p>
+            <p class="sub">Market metrics, token supply and historical market snapshots for up to 250 leading assets, stored in the NEXORA research database.</p>
         </div>
     </div>
 
@@ -205,7 +205,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
         </div>
 
         <p class="sub" style="margin-top:14px">
-            Source: CoinGecko via NEXORA database. Values reflect the latest successfully retrieved snapshot, not necessarily real-time prices.
+            Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">CoinGecko API</a> via NEXORA database. Coverage: up to 250 assets per successful sync. Values reflect the latest successfully retrieved snapshot, not necessarily real-time prices.
         </p>
     </div>
 </section>
@@ -518,7 +518,7 @@ async function loadNexoraDatabase() {
 
             nexoraFetch(
                 "tokens",
-                "select=id,name,symbol,blockchain,listing_status,coingecko_id,circulating_supply,official_reported_circulating_supply,adjusted_circulating_supply,adjusted_supply_status,supply_methodology,supply_observed_at&order=name.asc&limit=200"
+                "select=id,name,symbol,blockchain,listing_status,coingecko_id,circulating_supply,official_reported_circulating_supply,adjusted_circulating_supply,adjusted_supply_status,supply_methodology,supply_observed_at&order=name.asc&limit=300"
             ),
 
             nexoraFetch(
