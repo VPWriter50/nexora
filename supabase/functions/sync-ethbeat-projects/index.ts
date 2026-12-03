@@ -26,10 +26,6 @@ function finiteNumber(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : [];
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") {
@@ -124,8 +120,6 @@ Deno.serve(async (req: Request) => {
     const { error: upsertError } = await supabase.from("ethbeat_project_snapshots")
       .upsert(rows, { onConflict: "project_slug,observed_at" });
     if (upsertError) throw new Error("ETHBEAT project snapshot upsert failed: " + upsertError.message);
-    processed = rows.length;
-
     processed = rows.length;
 
     const invalidCount = discovered - valid.length;
