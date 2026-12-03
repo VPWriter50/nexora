@@ -72,8 +72,8 @@ function providerHealthSummary(providerRows,runRows,now=Date.now()){
   const history=(byProvider.get(provider.id)||[]).sort((a,b)=>(Date.parse(b.started_at)||-Infinity)-(Date.parse(a.started_at)||-Infinity));
   const latest=history[0]||null;
   const started=Date.parse(latest?.started_at||''),completed=Date.parse(latest?.completed_at||'');
-  const anomaly=!!latest&&(!Number.isFinite(started)||started>now+5*60*1000||(latest.status==='completed'&&!Number.isFinite(completed))||(Number.isFinite(completed)&&(completed>now+5*60*1000||completed<started)));
-  const success=history.find(x=>{const s=Date.parse(x.started_at||''),e=Date.parse(x.completed_at||'');return x.status==='completed'&&Number.isFinite(s)&&Number.isFinite(e)&&s<=now+5*60*1000&&e<=now+5*60*1000&&e>=s});
+  const anomaly=!!latest&&(!Number.isFinite(started)||started>now||(latest.status==='completed'&&!Number.isFinite(completed))||(Number.isFinite(completed)&&(completed>now||completed<started)));
+  const success=history.find(x=>{const s=Date.parse(x.started_at||''),e=Date.parse(x.completed_at||'');return x.status==='completed'&&Number.isFinite(s)&&Number.isFinite(e)&&s<=now&&e<=now&&e>=s});
   const age=success?Math.max(0,(now-Date.parse(success.completed_at))/3600000):null;
   const threshold=provider.slug==='frankfurter-fx'?36:24;
   let failures=0;for(const run of history){if(run.status==='completed')break;failures++}
