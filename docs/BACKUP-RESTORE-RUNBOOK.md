@@ -62,10 +62,18 @@ BACKUP_DIR="$HOME/nexora-manual-export-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$BACKUP_DIR"
 ```
 
-Run the three official CLI dump operations. Replace the connection placeholder locally with the exact connection string from the Dashboard; never send it to ChatGPT or commit it:
+Read the connection string without placing it in shell history, then run the three official CLI dump operations. Copy the connection string from the Dashboard locally; never send it to ChatGPT or commit it:
 
 ```sh
-supabase db dump --remote='<CONNECTION_STRING>' \
+read -rsp "Supabase database connection string: " SUPABASE_DB_URL
+printf '\n'
+export SUPABASE_DB_URL
+```
+
+The commands below use that shell variable. Avoid running them with shell tracing (`set -x`) enabled.
+
+```sh
+supabase db dump --remote="$SUPABASE_DB_URL" \
   --role-only -f "$BACKUP_DIR/roles.sql"
 
 supabase db dump --remote='<CONNECTION_STRING>' \
