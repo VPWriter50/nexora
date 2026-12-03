@@ -3,6 +3,7 @@ import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from "
 import { parseSolidityKnownBugs } from "./solidity-bugs.mjs";
 import { parseSolidityVersionBugIndex } from "./solidity-version-index.mjs";
 import { getJson, getText } from "./http-client.mjs";
+import { parseFrankfurterRates } from "./frankfurter.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
@@ -402,6 +403,16 @@ function krakenTasks() {
   }];
 }
 
+function frankfurterTasks() {
+  const endpoint = "https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR,GBP,INR,JPY,CHF,CAD,AUD,SGD,AED";
+  return [{
+    endpoint, recordType: "fiat_fx_reference_rate",
+    map: (data: any) => parseFrankfurterRates(data, "https://frankfurter.dev/").map((item) =>
+      toCandidate(item.record_type, item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
+    ),
+  }];
+}
+
 function alternativeMeTasks() {
   return [{
     endpoint: "https://api.alternative.me/fng/?limit=1&format=json",
@@ -723,6 +734,7 @@ Deno.serve(async (req: Request) => {
     { slug: "solidity-known-bugs", name: "Solidity Compiler Known Bugs", provider_type: "Official smart-contract compiler vulnerability reference", website_url: "https://docs.soliditylang.org/en/develop/bugs.html", api_documentation_url: "https://github.com/argotorg/solidity/blob/develop/docs/bugs.json", access_type: "public_github_source_primary_security_reference", is_active: true, attribution_required: true, notes: "Official compiler-team known-bugs catalogue; match compiler versions and trigger conditions before assigning contract risk. Not a deployed-contract scanner." },
     { slug: "ethereum-foundation-blog", name: "Ethereum Foundation Blog", provider_type: "Official protocol research and ecosystem announcements", website_url: "https://blog.ethereum.org/", api_documentation_url: "https://blog.ethereum.org/en/feed.xml", access_type: "public_rss_primary_source_terms_review", is_active: true, attribution_required: true, notes: "Official RSS feed. Candidate announcements only; review source terms, classify each event and verify material claims before publication." },
     { slug: "ethereum-chain-registry", name: "Ethereum Chain Registry", provider_type: "EVM chain metadata and RPC/explorer directory", website_url: "https://chainid.network/", api_documentation_url: "https://github.com/ethereum-lists/chains", access_type: "public_static_mit", is_active: true, attribution_required: true, notes: "Open chain metadata registry under MIT licence. Preserve licence notice. RPC endpoints are stored as unverified references and must not be auto-trusted." },
+    { slug: "frankfurter-fx", name: "Frankfurter", provider_type: "Daily fiat FX reference rates", website_url: "https://frankfurter.dev/", api_documentation_url: "https://frankfurter.dev/v2/", access_type: "public_no_key_reference_rates_terms_review", is_active: false, attribution_required: true, notes: "Daily reference rates from central banks and official sources; not executable quotes. Enable only after intended commercial display and attribution terms are reviewed." },
   ];
   if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") {
     providers.push({ slug: "dexscreener", name: "DEX Screener", provider_type: "DEX token and community discovery", website_url: "https://dexscreener.com/", api_documentation_url: "https://docs.dexscreener.com/api/reference", access_type: "public_api_terms_review", is_active: true, attribution_required: true, notes: "Enable only after terms and redistribution rights are reviewed." });
@@ -765,6 +777,7 @@ Deno.serve(async (req: Request) => {
       { slug: "bitcoin-core-announcements", tasks: bitcoinCoreAnnouncementTasks() },
       { slug: "solidity-known-bugs", tasks: [...solidityKnownBugsTasks(), ...solidityVersionIndexTasks()] },
       { slug: "github", tasks: [...githubTasks(), ...githubReleaseTasks(), ...githubSecurityAdvisoryTasks()], headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2026-03-10", ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}) } },
+      ...(Deno.env.get("ENABLE_FRANKFURTER_FX_DISCOVERY") === "true" ? [{ slug: "frankfurter-fx", tasks: frankfurterTasks(), activate: true }] : []),
     ];
     if (Deno.env.get("ENABLE_DEXSCREENER_DISCOVERY") === "true") jobs.push({ slug: "dexscreener", tasks: dexScreenerTasks(), activate: true });
     if (Deno.env.get("ENABLE_GECKOTERMINAL_DISCOVERY") === "true") jobs.push({ slug: "geckoterminal", tasks: geckoTerminalTasks(), activate: true });
