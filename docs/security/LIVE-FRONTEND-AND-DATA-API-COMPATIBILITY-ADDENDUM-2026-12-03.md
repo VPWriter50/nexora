@@ -348,3 +348,5 @@ The following frontend/database integrations are present in the codebase:
 Production ingestion history showed successful daily runs for DefiLlama (426 records discovered/processed) and CoinGecko (100 records discovered/processed), with zero reported failures in the latest recorded runs.
 
 Cloudflare Pages deployment of the new GitHub main-branch commit has not been independently confirmed in this report. The Google Drive/off-device copy of the logical dump is intentionally deferred at the owner's request. The dump and local restore rehearsal remain verified locally, but off-device disaster-recovery protection is still outstanding.
+
+A follow-on dashboard update was committed to `main` as `ff81bf5a9cd1a509cf57bceb44e5088f8523e667`. The overview KPI cards now populate ecosystem count, category count and token count from the same live Supabase read payload rather than showing static sample figures. The Cloudflare Pages deployment status remains unverified.
