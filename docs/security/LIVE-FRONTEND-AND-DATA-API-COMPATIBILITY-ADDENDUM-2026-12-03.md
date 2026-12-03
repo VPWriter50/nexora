@@ -272,3 +272,42 @@ The project owner explicitly replied “go ahead” to the combined decision req
 **Execution remains on hold pending the remaining operational safety gates.** The proposal itself is marked “DO NOT RUN IN PRODUCTION YET” and requires a fresh backup and successful rehearsal. At the time of this decision, the fresh recovery checkpoint has not been verified, and populated-data PostgREST HTTP compatibility after the narrowed ACLs has not been demonstrated. The Supabase project migration listing also returned an empty migration history, so the proposal is currently an untracked SQL artifact rather than a recorded production migration. Do not treat owner authorization as evidence that these independent safety checks have passed.
 
 Before execution: obtain and verify a fresh production database backup with a recoverable artifact/restore checkpoint; run the populated-data PostgREST compatibility test on the isolated restored target with the proposal applied (including the four approved endpoints and restricted endpoints); preserve the exact proposal SHA and reviewed rollback; then apply as a tracked production migration and run post-deployment SQL and HTTP verification. If the backup/rehearsal cannot be completed, keep production unchanged and report the specific blocker.
+
+
+## Populated-data PostgREST compatibility after proposed ACL restrictions — 2026-12-03
+
+A second PostgREST rehearsal was completed against the restored, data-bearing disposable database after the exact ACL proposal at SHA `6fcb494ad20c022cae66cf3e3c9425b2452a970c` had been applied and independently verified.
+
+### Environment and identity
+
+- Database: local restored rehearsal container `nexora-restore-rehearsal-20261203`, PostgreSQL `17.12.0.006`, localhost database port `55435`.
+- API: PostgREST `16.6`, container `nexora-postgrest-acl-test-20261203`, bound to `127.0.0.1:3000`.
+- The API used a dedicated temporary login with SET membership for the API roles; the reserved Supabase `authenticator` role was not modified.
+- Requests in this populated-data pass omitted Authorization/JWT headers and therefore exercised PostgREST's configured anonymous role (`anon`). No API key or credential was recorded in this report.
+- This was an isolated local rehearsal only. No production API, database, or deployment was contacted or modified.
+
+### HTTP results
+
+Each approved endpoint returned HTTP 200 and a non-empty JSON array (three rows returned per request), using only the reviewed column allowlist:
+
+| Request identity | Endpoint | HTTP | Rows |
+|---|---|---:|---:|
+| `anon` | `/ecosystems?select=id,name,category,gecko_id,token_symbol&limit=3` | 200 | 3 |
+| `anon` | `/ecosystem_metrics_snapshots` with approved five-column projection | 200 | 3 |
+| `anon` | `/tokens` with approved twelve-column projection | 200 | 3 |
+| `anon` | `/token_market_snapshots` with approved nine-column projection | 200 | 3 |
+| `anon` | restricted `/projects?select=*&limit=1` | 401 | — |
+| `anon` | `POST /rpc/rls_auto_enable` | 401 | — |
+
+Result: **6/6 anonymous HTTP checks passed against populated restored data.** The approved projections remained readable; the restricted table and SECURITY DEFINER helper RPC were denied.
+
+The RPC request returned HTTP 401. Its response body was not captured because the local shell did not resolve the `cat` utility; the HTTP status was captured directly by curl. This does not affect the access-denial result.
+
+### Scope and limitations
+
+- This pass closes the previously open populated-data PostgREST compatibility gate for the anonymous role on the four approved endpoints and the two restricted endpoints listed above.
+- Authenticated-role HTTP checks were not repeated in this populated-data pass. The independent restored-database SQL privilege checks remain verified: `authenticated` has no table-level privileges or column grants on the 23 public tables and cannot execute `public.rls_auto_enable()`; the earlier schema-only PostgREST test also returned 403 for authenticated access to restricted `tokens` and the helper RPC.
+- The test used a three-row sample per approved endpoint; it verifies API compatibility and non-empty results, not complete dataset equality or every frontend interaction.
+- The temporary API container and temporary database login are disposable local test resources. Production remains unchanged.
+
+**Updated release-gate status:** populated-data anonymous PostgREST compatibility is complete. The remaining hard operational gate is a fresh production recovery checkpoint with a recoverable backup artifact and verified restore path. Preserve the exact proposal SHA and rollback; do not apply the production migration until the backup gate is complete and the final production execution checklist is satisfied.
