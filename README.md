@@ -28,7 +28,7 @@ See [the data-source catalogue](docs/DATA-SOURCE-CATALOGUE.md) for API access mo
 
 It is a legacy v0.2 starter schema, not a replayable export of the connected NEXORA database. The live schema differs materially. See `docs/SCHEMA-RECONCILIATION.md` before using any SQL. Never run the starter schema against the existing project. Never put a Supabase service-role key or provider secret in frontend JavaScript.
 
-## Preview locally
+## Current authoritative build status (3 December 2026)\n\nThe active feature branch is `build/nexora-production-foundation`; pull request #1 is draft/open and must not be merged as part of ordinary development. The branch is not production-ready. Do not run the legacy starter `schema.sql` against the connected Supabase project. The live schema differs materially; proposed migrations are review-only until a fresh production backup has been restored and the migration chain rehearsed against that restore.\n\nFor the actual branch deployment instructions, use [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For the exact backup, security, provider licensing, preview acceptance and promotion gates, use [docs/RELEASE-GATE-CHECKLIST.md](docs/RELEASE-GATE-CHECKLIST.md).\n\n## Preview locally
 Open `index.html` in a modern browser, or run a local static server:
 
 ```bash
