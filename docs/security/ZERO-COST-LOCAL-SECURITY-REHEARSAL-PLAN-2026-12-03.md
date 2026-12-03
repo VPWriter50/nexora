@@ -145,3 +145,51 @@ Stop without making changes if:
 A successful local rehearsal is evidence only for the specific SQL and local PostgreSQL behavior tested. It is not a production approval and does not prove hosted Supabase Auth, Data API, Edge Function or scheduler behavior.
 
 **No production changes are authorized by this plan. No new hosted project is required. The project remains on the previously agreed zero-additional-cost path.**
+
+
+## Execution record — event-trigger / automatic-RLS compatibility (3 December 2026)
+
+**Status:** three local functional probes passed; all probe changes rolled back. Live production remained read-only.
+
+### Rehearsal target
+
+- Dedicated disposable container: `nexora-security-rehearsal-20261203`.
+- Image: `public.ecr.aws/supabase/postgres:17.12.0.002`.
+- Container ID: `63520d37bdb9bbd9ffa440021422449eebab4a39cad49bdb28f88ee3734f0257`.
+- Port binding: `127.0.0.1:55433:5432`.
+- No mounts or reused volumes.
+- Existing restore containers and databases were left untouched.
+
+### Baseline and production comparison
+
+The schema-only rehearsal copy contained the same 23 public tables, four policies, one public function, 67 constraints and 56 indexes as the local restore source. RLS was enabled on all 23 public tables. The detailed four anonymous SELECT policies and effective table grants matched the source.
+
+The production project had an enabled `ensure_rls` event trigger for `CREATE TABLE`, `CREATE TABLE AS` and `SELECT INTO`. The schema-only local copy did not contain this database-level event trigger. This is a restore-scope difference, not evidence that production lacks the trigger.
+
+The local function `public.rls_auto_enable()` matched the production function definition and remained owned by `postgres`, SECURITY DEFINER, with fixed `search_path=pg_catalog`.
+
+### Ownership compatibility limitation
+
+A direct attempt to create the event trigger as local superuser `supabase_admin` was rejected because PostgreSQL requires a superuser-owned function for a superuser-owned event trigger, while the production-equivalent function owner `postgres` is not a superuser in this local image.
+
+No ownership or privilege change was made permanent. To exercise the function without weakening the preserved configuration, each functional probe used one transaction that temporarily changed function ownership to `supabase_admin`, created the event trigger, ran the probe, and rolled the transaction back. The function owner was verified restored to `postgres` after each probe.
+
+### Functional test results
+
+| Event operation | Result | Rollback verification |
+|---|---|---|
+| `CREATE TABLE` | PASS — RLS automatically enabled | Trigger absent; probe table absent; owner restored to `postgres` |
+| `CREATE TABLE AS` | PASS — RLS automatically enabled | Trigger absent; probe table absent; owner restored to `postgres` |
+| `SELECT INTO` | PASS — RLS automatically enabled | Trigger absent; probe table absent; owner restored to `postgres` |
+
+All three probes raised explicit PASS notices. Each transaction completed with `ROLLBACK`. Post-rollback catalog checks confirmed that no `ensure_rls` event trigger or probe table remained and the function owner was `postgres`.
+
+### Conclusion and limitations
+
+- The function body and all three configured command-tag paths have been functionally exercised successfully in the disposable local database.
+- The exact production ownership arrangement could not be recreated in this local image due to its PostgreSQL superuser restriction.
+- This does not validate hosted Supabase execution, PostgREST, Auth, Edge Functions, scheduling or production behavior.
+- No production DDL, DML, ACL, RLS, function or deployment changes were made.
+- No persistent rehearsal objects were left by these tests.
+
+**Next recommended step:** continue with read-only review of default privileges and effective grants, especially the broad `anon` and `authenticated` table privileges, before proposing any public-data-boundary remediation. Do not apply privilege or policy changes to production.
