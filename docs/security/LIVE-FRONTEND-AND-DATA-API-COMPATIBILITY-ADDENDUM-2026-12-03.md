@@ -311,3 +311,40 @@ The RPC request returned HTTP 401. Its response body was not captured because th
 - The temporary API container and temporary database login are disposable local test resources. Production remains unchanged.
 
 **Updated release-gate status:** populated-data anonymous PostgREST compatibility is complete. The remaining hard operational gate is a fresh production recovery checkpoint with a recoverable backup artifact and verified restore path. Preserve the exact proposal SHA and rollback; do not apply the production migration until the backup gate is complete and the final production execution checklist is satisfied.
+
+## Production ACL migration applied — 2026-12-03
+
+The owner-authorized ACL proposal was applied to production as the tracked migration `public_client_acl_boundary_2026_12_03` after the isolated restore rehearsal and populated-data anonymous PostgREST compatibility checks were completed.
+
+- Exact reviewed SQL blob SHA: `6fcb494ad20c022cae66cf3e3c9425b2452a970c`.
+- Supabase migration history now contains version `20261203123826` named `public_client_acl_boundary_2026_12_03`.
+- Supabase project remained `ACTIVE_HEALTHY` at the time of verification.
+- Production postflight catalog checks: 23 public base tables; RLS enabled on all 23; four public policies unchanged.
+- Anonymous table-level SELECT grants: 0.
+- Authenticated table-level SELECT grants: 0.
+- Anonymous column-level SELECT grants: exactly 31.
+- Authenticated column-level grants: 0.
+- Service-role SELECT and INSERT table grants: retained on all 23 public tables.
+- `public.rls_auto_enable()` EXECUTE privilege: false for anon, authenticated, and service_role.
+- Approved anonymous `ecosystems.name` column SELECT: true.
+- Restricted `projects` table SELECT and `tokens.contract_address` column SELECT: false.
+- Post-migration Supabase security issue report no longer returned the two SECURITY DEFINER helper execution warnings. Informational findings remain for 19 RLS-enabled tables with no client policy, eight unindexed foreign keys, and nine unused indexes; these are not permission failures and were not changed.
+
+The production migration completed successfully and is recorded in Supabase migration history. This is distinct from the earlier local restore rehearsal.
+
+## Frontend build progress — 2026-12-03
+
+The repository's `main:index.html` was updated in commit `9fc7ba14b07be16240a44ef8e2e410f4d8b49b3b` to add an Ecosystem Intelligence page backed by the approved public Supabase read columns. It includes registry counts, category filtering, text search, and latest stored TVL observation display. It uses only fields included in the 31-column anonymous allowlist.
+
+The README was updated in commit `36582963b6046dfc957865566cc9748fdba46994` to describe the current live Supabase project, production schema, deployed Edge Functions and current integration status; it explicitly warns against running the legacy starter `schema.sql` against production.
+
+The following frontend/database integrations are present in the codebase:
+- Supabase Ecosystem Intelligence registry and historical TVL snapshots.
+- Supabase Token Intelligence registry and market snapshots.
+- DefiLlama live protocol/TVL browser data.
+- DEX Screener live pair-search browser data.
+- Existing server-side Edge Functions `sync-defillama-chains` and `sync-coingecko-markets`, both active with JWT verification enabled.
+
+Production ingestion history showed successful daily runs for DefiLlama (426 records discovered/processed) and CoinGecko (100 records discovered/processed), with zero reported failures in the latest recorded runs.
+
+Cloudflare Pages deployment of the new GitHub main-branch commit has not been independently confirmed in this report. The Google Drive/off-device copy of the logical dump is intentionally deferred at the owner's request. The dump and local restore rehearsal remain verified locally, but off-device disaster-recovery protection is still outstanding.
