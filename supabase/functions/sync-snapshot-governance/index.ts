@@ -42,6 +42,6 @@ Deno.serve(async(req:Request)=>{
   const completed=new Date().toISOString();
   const {error:ue}=await db.from("ingestion_runs").update({status:"completed",completed_at:completed,records_discovered:spaces.length+proposals.length,records_processed:spaceRows.length+proposalRows.length,records_failed:0,error_details:null,metadata:{provider:"Snapshot Hub GraphQL",spaces_discovered:spaces.length,spaces_saved:spaceRows.length,proposals_discovered:proposals.length,proposals_saved:proposalRows.length,proposal_query_scope:"latest 10 proposals per curated major DAO governance space",vote_level_details:"not ingested in this first phase",requests:1+spaces.length,proposals_per_space:10}}).eq("id",runId);
   if(ue)throw new Error("Could not complete ingestion log: "+ue.message);
-  return Response.json({success:true,status:"completed",spaces_saved:spaceRows.length,proposals_saved:proposalRows.length,requests:2,ingestion_run_id:runId,synchronized_at:completed},{headers:corsHeaders});
+  return Response.json({success:true,status:"completed",spaces_saved:spaceRows.length,proposals_saved:proposalRows.length,requests:1+spaces.length,ingestion_run_id:runId,synchronized_at:completed},{headers:corsHeaders});
  }catch(e){const msg=e instanceof Error?e.message:"Unknown error";if(runId)await db.from("ingestion_runs").update({status:"failed",completed_at:new Date().toISOString(),records_failed:1,error_details:msg.slice(0,4000)}).eq("id",runId);return Response.json({success:false,error:msg,ingestion_run_id:runId},{status:500,headers:corsHeaders})}
 });
