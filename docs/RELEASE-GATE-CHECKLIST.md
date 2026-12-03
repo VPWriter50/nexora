@@ -24,20 +24,21 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 ## 2. Required before production SQL
 
 ### Backup and restore evidence
-- [ ] Export a fresh complete Supabase database backup from the live project.
-- [ ] Record export timestamp, project reference, PostgreSQL version and export method.
+- [ ] Owner runs the documented Free-plan Supabase CLI logical export (roles, schema and data) from the live project; this is a manual export, not Supabase-managed backup/PITR.
+- [ ] Record export timestamp, project reference, PostgreSQL version, CLI version, export method, file sizes and SHA-256 checksums.
+- [ ] Inventory separately any required Auth users, Storage object bytes, extension-created schemas, Edge Function deployments, secrets, cron settings and other project configuration excluded from the default CLI database dump.
 - [ ] Run `docs/PRODUCTION-READ-ONLY-AUDIT.sql` before and after rehearsal; save results securely and redact any internal identifiers before sharing.
-- [ ] Verify the backup archive is readable and contains schema and required data.
+- [ ] Verify all export files are non-empty, command exit codes succeeded, and the SQL exports are readable.
 - [ ] Restore it into an isolated disposable project/database, never over the live project.
 - [ ] Record extensions, roles, grants, policies, constraints, indexes, event triggers, functions and scheduled-job metadata present in the restore.
-- [ ] Rehearse all seven proposed migrations in documented order on the restored copy.
+- [ ] Rehearse all eight proposed migrations in documented order on the restored copy.
 - [ ] Run the migration chain a second time and verify idempotency.
 - [ ] Compare row counts, constraints, RLS state, policies, grants, event triggers and critical query behavior before/after.
 - [ ] Test a newly created disposable public table to confirm the RLS event trigger remains functional.
 - [ ] Test public, authenticated user, reviewer, analyst, admin and service-role access using separate identities.
 - [ ] Save the rehearsal logs and a written rollback/recovery procedure.
 
-**Important:** the current CI fixture is synthetic. It does not contain the live schema/data and cannot replace these steps. The connected Supabase actions do not provide a verified non-destructive full backup/export-and-restore path; do not use a destructive project restore as a substitute.
+**Important:** Supabase Free does not include managed automatic database backups or point-in-time recovery. The no-cost manual CLI logical export workflow is documented in `docs/BACKUP-RESTORE-RUNBOOK.md`. It does not create a complete project backup and excludes managed Auth/Storage schemas and other project resources. The current CI fixture is synthetic; it does not contain live schema/data and cannot replace a restore rehearsal. The connected Supabase actions do not provide a safe owner-authenticated export; do not use a destructive project restore as a substitute.
 
 ### Security review
 - [ ] Review the two live `SECURITY DEFINER` advisor findings for `public.rls_auto_enable()`.
@@ -100,7 +101,7 @@ Production promotion is a separate founder-approved operation. Approval for bran
 
 ## 7. Current release decision
 
-**NO-GO for production promotion.** Branch development and disposable CI validation are passing, but backup/restore rehearsal, real authenticated preview acceptance, security sign-off and provider permission checks remain unverified. Production changes require separate explicit approval after those gates pass.
+**NO-GO for production promotion.** Branch development and disposable CI validation are passing, but owner-run manual export, isolated restore rehearsal, real authenticated preview acceptance, security sign-off and provider permission checks remain unverified. Production changes require separate explicit approval after those gates pass.
 
 ## 8. Latest live Supabase audit evidence (read-only, 3 December 2026)
 
