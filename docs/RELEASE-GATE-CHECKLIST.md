@@ -11,7 +11,7 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] Node/browser smoke suite passes on the current branch head.
 - [x] Deno Edge Function type-check passes.
 - [x] Proposed SQL migration chain rehearses twice against a disposable PostgreSQL 17 Supabase-compatible fixture.
-- [x] Fixture assertions cover RLS, least-privilege grants, publication gates, user-owned workspace isolation, notification ownership, provider evidence controls and performance indexes.
+- [x] Fixture assertions cover RLS, least-privilege grants, publication gates, user-owned workspace isolation, notification ownership, provider evidence controls, reviewer field-level denials, multi-role precedence and performance indexes.
 - [x] Exchange comparison enforces canonical symbol uniqueness, same quote currency, positive finite prices, 15-minute freshness, future-time tolerance and a two-minute default inter-venue timestamp skew.
 - [x] Staff comparison view reports actual observation skew and explicitly warns that displayed spreads are not executable arbitrage.
 - [x] New market-data adapters remain disabled by default.
@@ -126,10 +126,16 @@ A read-only catalog query and Supabase advisors were checked against project `vb
 - The live advisor also reports eight unindexed foreign keys and nine unused indexes. Keep the proposed FK indexes for rehearsal; do not drop unused indexes without workload evidence.
 - These results are a point-in-time catalog/advisor snapshot, not a penetration test, backup verification, authenticated role test or production security certification.
 
-## 9. Additional authorization gap identified during migration review
+## 9. Reviewer field-level authorization hardening
 
-The proposed `research-access.sql` currently gives the reviewer role UPDATE policies on `evidence`, `research_reports` and `campaigns`, but PostgreSQL RLS policies are row-level, not column-level. The present reviewer policy therefore does not, by itself, restrict reviewers to editorial-status fields; it can permit updates to other columns on rows they can access. The migration's comment that reviewers can change editorial decisions only is stronger than the actual enforcement.
+The initial static review found that reviewer UPDATE RLS policies were row-scoped and did not enforce the intended editorial-only column boundary. The proposed migration has since been hardened on the feature branch:
 
-**Release blocker:** do not apply the current `research-access.sql` as-is. Before production approval, implement and rehearse an enforceable column/field boundary (for example, narrowly scoped column privileges plus role-aware server-side workflows, or a database trigger that rejects non-editorial field changes by reviewers). Add negative tests proving reviewers cannot alter project identity, evidence source URLs, raw research content, ownership, verification metadata or other protected fields, while still being able to perform intended editorial decisions. Also test users who hold multiple roles and confirm the intended precedence.
+- A BEFORE UPDATE trigger now rejects reviewer-only changes to protected columns on `evidence`, `research_reports` and `campaigns`.
+- Reviewer-only updates are restricted to `evidence.verification_status`, `research_reports.publication_status` and `campaigns.confidence_level`.
+- Evidence verification and report publication timestamps are set by the database when the corresponding editorial status changes; browser-supplied timestamps are ignored.
+- Users with `admin` or `analyst` in addition to `reviewer` retain the elevated analyst/admin update path. This precedence is explicitly tested.
+- Disposable PostgreSQL CI now exercises allowed reviewer decisions and rejects changes to evidence claims/source IDs/analyst notes, report content/title, and campaign participation URLs/project association.
 
-This finding was made by static review of the proposed migration; it has not been exercised against live users. No production changes were made.
+**Verification:** the migration rehearsal, idempotency pass, behavioral SQL assertions, dashboard smoke checks and Edge Function type-check all passed on branch head `d65af9e9f552526f350d8a25db5e1c6836f770b9` (run [47012773286](https://github.com/VPWriter50/nexora/actions/runs/47012773286)).
+
+**Still required before production:** rehearse against a fresh restored copy of the live schema, test actual authenticated Supabase identities and confirm any additional sensitive columns added to the live schema are included in the protected-field boundary. The trigger is a branch proposal only and has not been applied to production.
