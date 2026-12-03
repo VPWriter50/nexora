@@ -770,4 +770,28 @@ assert.equal(health[1].latest_error, 'One endpoint timed out');
 assert.equal(health[2].last_success_at, '2026-12-01T00:01:00.000Z');
 assert.equal(health[3].last_success_age_hours, null);
 assert.equal(health[0].interpretation.includes('not a data-accuracy'), true);
+
+const anomalyHealth = summarizeProviderHealth(
+  [
+    { id: 'p5', slug: 'future-success' },
+    { id: 'p6', slug: 'inconsistent-success' },
+    { id: 'p7', slug: 'missing-completion' },
+    { id: 'p8', slug: 'future-failure-after-success' },
+  ],
+  [
+    { provider_id: 'p5', status: 'completed', started_at: '2026-12-03T12:01:00.000Z', completed_at: '2026-12-03T12:02:00.000Z' },
+    { provider_id: 'p6', status: 'completed', started_at: '2026-12-03T11:59:00.000Z', completed_at: '2026-12-03T11:58:00.000Z' },
+    { provider_id: 'p7', status: 'completed', started_at: '2026-12-03T11:59:00.000Z', completed_at: null },
+    { provider_id: 'p8', status: 'completed', started_at: '2026-12-03T11:00:00.000Z', completed_at: '2026-12-03T11:01:00.000Z' },
+    { provider_id: 'p8', status: 'failed', started_at: '2026-12-03T12:01:00.000Z', completed_at: '2026-12-03T12:02:00.000Z' },
+  ],
+  healthNow,
+);
+assert.deepEqual(anomalyHealth.map((item) => item.health_status), ['never_succeeded', 'never_succeeded', 'never_succeeded', 'degraded'],
+  'Future-dated, inverted and incomplete completion timestamps must never count as fresh successes');
+assert.equal(anomalyHealth[0].timestamp_anomaly, true);
+assert.equal(anomalyHealth[3].timestamp_anomaly, true);
+assert.equal(anomalyHealth[3].last_success_at, '2026-12-03T11:01:00.000Z',
+  'A future-dated latest failure must not erase the last valid success, but must degrade current health');
+
 assert.throws(() => summarizeProviderHealth({}, []), /requires provider and run arrays/);
