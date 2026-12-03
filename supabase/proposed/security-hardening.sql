@@ -53,6 +53,14 @@ alter default privileges for role supabase_admin in schema public
 alter default privileges for role supabase_admin in schema public
   revoke execute on functions from PUBLIC, anon, authenticated;
 
+-- PostgreSQL's global default function ACL includes EXECUTE for PUBLIC.
+-- A schema-specific REVOKE cannot cancel a privilege inherited from the global
+-- default, so remove the global default for both object owners as well.
+alter default privileges for role postgres
+  revoke execute on functions from PUBLIC, anon, authenticated;
+alter default privileges for role supabase_admin
+  revoke execute on functions from PUBLIC, anon, authenticated;
+
 -- Public-schema functions are not automatically safe Data API endpoints.
 -- Remove inherited and direct API execution from every existing public function.
 -- Later migrations explicitly re-grant only the required authenticated RPC
