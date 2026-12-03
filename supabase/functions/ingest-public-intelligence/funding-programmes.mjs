@@ -15,8 +15,8 @@ function decodeEntities(value) {
 function metaContent(html, key) {
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const patterns = [
-    new RegExp('<meta\\b[^>]*\\bname=["\\']' + escaped + '["\\'][^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>', "i"),
-    new RegExp('<meta\\b[^>]*\\bproperty=["\\']' + escaped + '["\\'][^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>', "i"),
+    new RegExp(`<meta\\b[^>]*\\bname=["']${escaped}["'][^>]*\\bcontent=["']([^"']*)["'][^>]*>`, "i"),
+    new RegExp(`<meta\\b[^>]*\\bproperty=["']${escaped}["'][^>]*\\bcontent=["']([^"']*)["'][^>]*>`, "i"),
   ];
   for (const pattern of patterns) {
     const match = html.match(pattern);
