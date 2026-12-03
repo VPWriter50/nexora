@@ -147,6 +147,31 @@ assert.ok(
   ingestionDesk.includes("if(!record||record.record_type!=='official_funding_programme_candidate'||fundingSources[record.external_record_id]!==record.source_url)"),
   'Funding draft creation must reject non-allowlisted source candidates'
 );
+for (const token of [
+  'funding-opportunity rounds',
+  'funding_opportunity_rounds',
+  'funding-round-create',
+  'Save unverified round draft',
+  'data-verify-round',
+  'Save verified review (keep unpublished)',
+  'source_checked_at:new Date().toISOString()',
+  "verification_status:'verified'",
+  'reviewed_by:session.user.id',
+  'official_application_url:applicationUrl',
+  'Round URL must belong to the programme owner domain',
+  'Application URL must be on the programme owner domain',
+  'Only approved analysts or admins can verify funding rounds',
+  'It remains unpublished'
+]) assert.ok(ingestionDesk.includes(token), `Missing evidence-backed funding-round review safeguard: ${token}`);
+assert.ok(
+  ingestionDesk.includes("if(!['open','paused','closed','ended'].includes(status))"),
+  'Funding round verification must require an explicit source-confirmed lifecycle status'
+);
+assert.ok(
+  ingestionDesk.includes("create.hidden=!canWrite()"),
+  'Funding round creation must be restricted to analyst/admin roles'
+);
+
 
 assert.ok(ingestionDesk.includes("n.severity||''"), 'Candidate cards must display source severity when supplied');
 assert.ok(ingestionDesk.includes("sv==='unknown'"), 'Severity filter must allow unrated candidates');
