@@ -42,7 +42,7 @@ The deployed frontend is already connected to the existing NEXORA Supabase proje
 | Official project sources | Testnets, airdrops, token sales and milestones | Requires curated source registry and reviewed ingestion; no universal reliable free API exists |
 
 ## What is not yet production-ready
-- Frontend sign-up/sign-in/session UI and authenticated workspace screens. The private database foundation is in place: owner-scoped profiles, watchlist items and research notes with RLS; no users or profile records existed at the time this foundation was created. Admin roles and database-backed editorial forms remain unimplemented.
+- Frontend email-link authentication, session restoration, account/profile editing, cloud watchlist sync, and private research-note CRUD are now implemented in `index.html`. The private database foundation uses owner-scoped profiles, watchlist items and research notes with RLS. End-to-end email delivery, redirect allow-list configuration, authenticated multi-user isolation, and Cloudflare deployment still require live browser verification. Admin roles and database-backed editorial forms remain unimplemented.
 - Scheduled ingestion, persistent historical snapshots, retries and alert delivery.
 - RootData/CoinGecko/GitHub/Etherscan credentialed connectors.
 - A verified global testnet/airdrop/IDO/ICO dataset. Candidate records must be collected and checked; the prototype intentionally does not fabricate active opportunities.
@@ -62,3 +62,16 @@ All three tables have RLS enabled. Anonymous access is denied. Authenticated SEL
 
 ## Database performance baseline (3 Dec 2026)
 Eight uncovered foreign-key columns received dedicated indexes. A post-migration catalog check confirmed that all 29 public foreign keys now have a valid leading-column index. The Supabase performance advisor no longer reports unindexed foreign keys. Remaining unused-index notices are informational and should be reassessed after real query traffic exists; do not drop indexes based only on a low-traffic advisor snapshot.
+
+
+## Authentication and private workspace UI (3 Dec 2026)
+The single-page frontend now loads the pinned Supabase JavaScript v2 UMD client and implements:
+- Email OTP / magic-link registration and sign-in via Supabase Auth.
+- Session persistence and restoration, plus sign-out.
+- Owner-scoped profile display-name editing.
+- Cloud-backed project watchlist merge and persistence, retaining local browser state as a fallback.
+- Private research-note creation, editing, listing and deletion (up to the latest 100 notes per account).
+
+The browser contains only the Supabase publishable key. It does not contain the service-role key. All private workspace operations use the authenticated user's session and the table-level RLS policies; no privileged Edge Function is used for user CRUD.
+
+**Pre-release verification still required:** configure the production and preview site URLs in Supabase Auth URL Configuration (the UI sends the current origin as `emailRedirectTo`); verify email provider delivery and link expiry; test two independent accounts to prove cross-user isolation; test session restoration/sign-out; and verify the Cloudflare Pages deployment. No Auth users existed in production when this UI was committed, so no real email sign-in or multi-user browser test has yet passed.
