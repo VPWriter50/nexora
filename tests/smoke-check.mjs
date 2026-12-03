@@ -164,8 +164,7 @@ for (const token of [
   'Publication locked until source verification, terms approval and display-rights approval',
   'Programme published after all source, terms and display-rights gates passed',
   'Terms approval requires an official HTTPS evidence URL',
-  'Display-rights approval requires an official HTTPS evidence URL'
-
+  'Display-rights approval requires an official HTTPS evidence URL',
   'source_checked_at:new Date().toISOString()',
   "verification_status:'verified'",
   'reviewed_by:session.user.id',
