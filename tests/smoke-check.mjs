@@ -444,7 +444,10 @@ for (const token of [
   'official_funding_programme_candidate',
   'responseType: "text"',
   'human_review_required: true',
-  'is_active: false'
+  'is_active: false',
+  'requiresActiveProvider: true',
+  'providerIsActive(job.slug)',
+  'provider is inactive; activate it only after source-specific terms'
 ]) assert.ok(ingestion.includes(token), `Funding ingestion must remain gated and candidate-only: ${token}`);
 assert.ok(
   ingestion.includes('Deno.env.get("ENABLE_OFFICIAL_FUNDING_DISCOVERY") === "true" && Deno.env.get("FUNDING_SOURCE_TERMS_REVIEWED") === "true"'),
