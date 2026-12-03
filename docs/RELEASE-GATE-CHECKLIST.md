@@ -19,6 +19,7 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] New market-data adapters remain disabled by default.
 - [x] No production SQL, Edge Function deployment, secret, scheduled job or production Pages configuration was changed during this branch work.
 - [x] Added `docs/PRODUCTION-READ-ONLY-AUDIT.sql` to capture live table/RLS/grant/policy/function/trigger/sequence/default-privilege metadata without exposing scheduled command text or secret values.
+- [x] Added a primary-source funding catalogue for Ethereum Foundation, Solana Foundation, Arbitrum Foundation, Uniswap Foundation and Stellar Community Fund, with explicit verification, status and redistribution safeguards.
 
 ## 2. Required before production SQL
 
