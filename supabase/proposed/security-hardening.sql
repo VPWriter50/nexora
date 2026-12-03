@@ -58,8 +58,6 @@ alter default privileges for role supabase_admin in schema public
 -- default, so remove the global default for both object owners as well.
 alter default privileges for role postgres
   revoke execute on functions from PUBLIC, anon, authenticated;
-alter default privileges for role supabase_admin
-  revoke execute on functions from PUBLIC, anon, authenticated;
 
 -- Public-schema functions are not automatically safe Data API endpoints.
 -- Remove inherited and direct API execution from every existing public function.
