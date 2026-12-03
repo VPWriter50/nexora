@@ -127,7 +127,7 @@ Frankfurter is a good free reference for fiat/ECB FX rates. Keep fiat FX separat
 2. A Frankfurter v2 reference-rate normalizer and feature-gated ingestion job have been added. It validates dates/currency pairs/rates, deduplicates observations and labels values as daily reference rates, not executable quotes. The feature flag remains off by default.
 3. Bybit and OKX spot ticker normalizers and feature-gated ingestion jobs have been added. They validate provider response status, normalize venue-specific units and deduplicate instruments. Both flags remain off by default pending terms/display-rights review.
 4. GoPlus is on hold pending express written permission for commercial use and required branding; free quota alone is insufficient.
-5. Add provider health, last-success time, request count, rate-limit response and data freshness to the ingestion monitor.
+5. Provider health and freshness summaries are now calculated from persisted `ingestion_runs` and returned by the protected ingestion function: latest run status, last successful run, age in hours, stale threshold, records discovered/processed/failed, consecutive non-success runs and a bounded latest error. Default freshness threshold is 24 hours; Frankfurter reference rates use 36 hours. This is operational health only, not a data-accuracy, security, licensing or endorsement verdict. The monitor query is read-only and degrades gracefully if history cannot be loaded.
 
 ### Wave B — on-demand intelligence
 1. Etherscan V2 and Alchemy contract/address lookups.
