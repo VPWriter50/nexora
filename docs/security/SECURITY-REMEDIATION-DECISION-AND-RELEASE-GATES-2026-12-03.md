@@ -151,3 +151,8 @@ Current release gate: deployed with JWT gateway verification intact; awaiting De
 Both version 5 functions were invoked using the existing Vault-backed scheduler service-role JWT. CoinGecko returned HTTP 200 and processed 100/100 records; DefiLlama returned HTTP 200 and processed 426/426 records. Both ingestion-run rows were confirmed `completed`, with zero failures and no error details. This verifies that the intended service-role scheduler credential passes the new in-handler guard and the ingestion logic remains operational.
 
 Strict Deno type checking is not yet green: the CoinGecko candidate reports existing Supabase client query type inference errors (`never`) at database operations, not at the newly added JWT helper. The CI workflow now checks both candidates independently; latest run was pending at the time of this note. The initial formatting failure was style-only. Do not use blanket type-check suppression as a shortcut.
+
+
+### Final verification qualification
+
+The revised Deno 2.9.8 workflow completed and ran strict type checks independently for both candidates. Both fail on existing untyped Supabase client database query operations whose schema generic resolves to `never`; the diagnostics do not point to the new JWT role-check helper. Both production functions nevertheless passed controlled service-role invocation tests and completed their ingestion runs successfully. A valid anon/authenticated-role rejection request has not yet been independently executed, so that negative-path test remains open.
