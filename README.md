@@ -36,15 +36,15 @@ The deployed frontend is already connected to the existing NEXORA Supabase proje
 | DefiLlama | TVL, protocols and chains | Public browser endpoints for live protocol/TVL discovery; server-side `sync-defillama-chains` Edge Function is deployed |
 | DEX Screener | DEX pairs, liquidity and volume | Public browser-side pair search; obey provider rate limits |
 | CoinGecko | Prices, market cap and token metadata | Server-side `sync-coingecko-markets` Edge Function is deployed; requires its server-side API key |
-| GitHub | Repositories, releases and developer activity | Not yet connected to the live ingestion workflow |
+| GitHub | Open-source blockchain project discovery and repository metadata | Server-side `discover-github-projects` Edge Function; daily scheduled discovery across Ethereum, DeFi, zero-knowledge and Layer 2 topics; candidate-only records remain unverified |
 | RootData | Project discovery, funding and investors | Not yet connected; credentials must remain server-side |
 | Etherscan | Contract and chain explorer data | Not yet connected; API access and supported chains depend on provider plan |
 | Official project sources | Testnets, airdrops, token sales and milestones | Requires curated source registry and reviewed ingestion; no universal reliable free API exists |
 
 ## What is not yet production-ready
 - Frontend email-link authentication, session restoration, account/profile editing, cloud watchlist sync, and private research-note CRUD are now implemented in `index.html`. The private database foundation uses owner-scoped profiles, watchlist items and research notes with RLS. End-to-end email delivery, redirect allow-list configuration, authenticated multi-user isolation, and Cloudflare deployment still require live browser verification. Admin roles and database-backed editorial forms remain unimplemented.
-- Scheduled ingestion, persistent historical snapshots, retries and alert delivery.
-- RootData/CoinGecko/GitHub/Etherscan credentialed connectors.
+- Automated GitHub discovery now runs daily and stores repository metadata, source provenance, ingestion audit records and explicitly unverified project candidates. This is a discovery feed, not a complete global project universe or independent project verification.
+- RootData funding/investor connector, Etherscan contract intelligence, source-change monitoring, retry/dead-letter handling and alert delivery remain to be built.
 - A verified global testnet/airdrop/IDO/ICO dataset. Candidate records must be collected and checked; the prototype intentionally does not fabricate active opportunities.
 - Security review, privacy policy, terms, monitoring, backups and domain/trademark clearance.
 
@@ -87,3 +87,12 @@ Four security-invoker views are available to authenticated users:
 The views use `security_invoker=true` and underlying RLS. Eleven authenticated read policies cover only the selected research tables. Browser-role grants are column-scoped; for example, `evidence.analyst_notes` remains inaccessible. Anonymous SELECT on the views is denied. Temporary transaction tests confirmed that an authenticated session can read the curated views (3 projects, 38 evidence records, 4 funding rounds and 2 founder links in the current dataset), while the private workspace remains owner-isolated. Test identities and rows were rolled back.
 
 The Project Intelligence page now reads these views after sign-in and displays project profiles, evidence status/source links, funding and founders. This is an initial connected catalogue, not yet a complete project universe; only the records currently in the production database are shown. The page must still be exercised in a real browser after Auth redirect configuration and Cloudflare deployment are confirmed.
+
+
+## GitHub project discovery pipeline (3 Dec 2026)
+
+The server-side `discover-github-projects` Edge Function is deployed with JWT verification enabled and an additional service-role claim check. It queries GitHub's public repository search API for four topic families (Ethereum, DeFi, zero-knowledge and Layer 2), with a minimum of 75 stars, recent repository activity, and forks/archived repositories excluded. It stores candidate project records under a namespaced `gh-` slug, a GitHub source record, and a provenance-linked evidence statement describing repository metadata. It never marks discovered records as verified, featured, low-risk, or investment-worthy. Existing curated projects are not overwritten.
+
+A successful initial run on 3 Dec 2026 discovered and processed 58 repository candidates with zero failed records. The database then contained 61 projects, 96 evidence records and 81 registered research sources. All 58 automated GitHub evidence records remain unverified. The run and each processed repository are retained in `ingestion_runs` and `ingestion_records`.
+
+A daily `pg_cron` job runs this discovery at 00:30 UTC, after the existing DefiLlama (00:00 UTC) and CoinGecko (00:15 UTC) jobs. GitHub's unauthenticated search API has rate limits; the function uses a small fixed query set and does not require a paid token. Candidate discovery is only an input to human research and does not establish project legitimacy, security, adoption or investment merit.
