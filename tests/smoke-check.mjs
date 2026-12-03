@@ -14,6 +14,7 @@ import { parseBybitSpotTickers, parseOkxSpotTickers } from '../supabase/function
 import { summarizeProviderHealth } from '../supabase/functions/ingest-public-intelligence/provider-health.mjs';
 import { buildCrossExchangeComparisons } from '../web/market-comparison.mjs';
 import { parseGitHubRepositorySearch } from '../supabase/functions/ingest-public-intelligence/github-discovery.mjs';
+import { parseOfficialFundingProgrammePage, officialFundingSourceSlugs } from '../supabase/functions/ingest-public-intelligence/funding-programmes.mjs';
 
 const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
 const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
@@ -877,3 +878,21 @@ assert.equal(parseGitHubRepositorySearch({ items: [{ full_name: 'Acme/partial', 
 assert.throws(() => parseGitHubRepositorySearch({ items: {} }, 'testnet', 'testnet_discovery_lead'), /not recognised/);
 assert.throws(() => parseGitHubRepositorySearch({ items: [] }, '', 'testnet_discovery_lead'), /query is required/);
 assert.throws(() => parseGitHubRepositorySearch({ items: [] }, 'testnet', 'bad type!'), /record type/);
+
+const fundingHtml = '<html><head><title>Example Ecosystem Support</title><meta name="description" content="Support for open-source builders &amp; researchers"><link rel="canonical" href="https://esp.ethereum.foundation/"></head><body><a href="/apply">Apply</a></body></html>';
+const fundingCandidates = parseOfficialFundingProgrammePage(fundingHtml, 'ethereum-foundation-esp');
+assert.equal(fundingCandidates.length, 1);
+assert.equal(fundingCandidates[0].external_record_id, 'ethereum-foundation-esp');
+assert.equal(fundingCandidates[0].source_url, 'https://esp.ethereum.foundation/');
+assert.equal(fundingCandidates[0].normalized_payload.programme_owner, 'Ethereum Foundation');
+assert.equal(fundingCandidates[0].normalized_payload.status, 'unverified');
+assert.equal(fundingCandidates[0].normalized_payload.publication_status, 'unpublished');
+assert.equal(fundingCandidates[0].normalized_payload.official_application_url, null, 'A generic page link must not be promoted to an application URL');
+assert.equal(fundingCandidates[0].normalized_payload.deadline_at, null, 'A deadline must never be inferred from landing-page metadata');
+assert.match(fundingCandidates[0].normalized_payload.evidence_excerpt, /open-source builders & researchers/);
+assert.equal(officialFundingSourceSlugs().length, 6);
+assert.throws(() => parseOfficialFundingProgrammePage(fundingHtml, 'unlisted-source'), /allowlist/);
+assert.throws(() => parseOfficialFundingProgrammePage('<html><title> </title></html>', 'ethereum-foundation-esp'), /usable title/);
+assert.throws(() => parseOfficialFundingProgrammePage('<title>Wrong</title><link rel="canonical" href="https://evil.example/"></link>', 'ethereum-foundation-esp'), /Canonical URL/);
+assert.throws(() => parseOfficialFundingProgrammePage('x'.repeat(2_000_001), 'ethereum-foundation-esp'), /exceeds/);
+
