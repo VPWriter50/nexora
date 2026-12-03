@@ -15,6 +15,9 @@ Deno.serve(async(req:Request)=>{
   if(pe||!provider)throw new Error("ETHBEAT provider registry entry missing");
   const {data:run,error:re}=await db.from("ingestion_runs").insert({provider_id:provider.id,run_type:"ethbeat_project_details_sync",status:"running",started_at:new Date().toISOString(),metadata:{provider:"ETHBEAT",batch_limit:20,rate_control:"one request per second",endpoints:["/v1/project/{projectId}/contracts","/v1/project/{projectId}/tokens"]}}).select("id").single();
   if(re||!run)throw new Error("Could not create ingestion run: "+re?.message);runId=run.id;
+  const staleCutoff=new Date(Date.now()-60*60*1000).toISOString();
+  const recoveryTime=new Date().toISOString();
+  await db.from("ethbeat_project_detail_sync_queue").update({status:"retry",next_attempt_at:recoveryTime,last_error:"Recovered stale running task after an interrupted prior sync.",updated_at:recoveryTime}).eq("status","running").lt("last_attempt_at",staleCutoff);
   const {data:tasks,error:qe}=await db.from("ethbeat_project_detail_sync_queue").select("id,project_id,project_slug,project_name,detail_type,attempt_count").in("status",["queued","retry"]).lte("next_attempt_at",new Date().toISOString()).order("attempt_count",{ascending:true}).order("created_at",{ascending:true}).limit(20);
   if(qe)throw new Error("Queue read failed: "+qe.message);
   let discovered=0,processed=0,failed=0,notAvailable=0,rateLimited=false;const outcomes:any[]=[];
