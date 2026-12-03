@@ -103,7 +103,12 @@ export function buildCrossExchangeComparisons(tokens, observations, options = {}
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
-  return [...groups.values()].filter(rows => new Set(rows.map(row => row.venue)).size >= 2)
+  const maxComparisonSkewMs = Number.isFinite(options.maxComparisonSkewMs)
+    ? Math.max(0, options.maxComparisonSkewMs) : 2 * 60 * 1000;
+  return [...groups.values()].map(rows => {
+    const newestObservationAt = Math.max(...rows.map(row => row.collectedAt));
+    return rows.filter(row => newestObservationAt - row.collectedAt <= maxComparisonSkewMs);
+  }).filter(rows => new Set(rows.map(row => row.venue)).size >= 2)
     .map(rows => {
       rows.sort((a,b) => a.price-b.price);
       const prices = rows.map(row => row.price);
@@ -115,6 +120,7 @@ export function buildCrossExchangeComparisons(tokens, observations, options = {}
       return {
         asset_id: rows[0].asset_id, name: rows[0].name, symbol: rows[0].symbol,
         quote: rows[0].quote, venue_count: rows.length, median_price: median,
+        observation_skew_seconds: Math.round((Math.max(...rows.map(row => row.collectedAt)) - Math.min(...rows.map(row => row.collectedAt))) / 1000),
         low_venue: low.venue, low_price: low.price, high_venue: high.venue,
         high_price: high.price, spread_percent: spreadPercent,
         observations: rows.map(row => ({
