@@ -26,6 +26,7 @@ const contractDesk = readFileSync(new URL('../web/contracts.html', import.meta.u
 const cryptoToolsPage = readFileSync(new URL('../web/crypto-tools.html', import.meta.url), 'utf8');
 const cryptoToolsModule = readFileSync(new URL('../web/crypto-tools.mjs', import.meta.url), 'utf8');
 const providerReview = readFileSync(new URL('../web/provider-review.html', import.meta.url), 'utf8');
+const marketComparisonModule = readFileSync(new URL('../web/market-comparison.mjs', import.meta.url), 'utf8');
 const sharedUiCss = readFileSync(new URL('../web/nexora-ui.css', import.meta.url), 'utf8');
 const proxyModule = readFileSync(new URL('../web/proxy-intelligence.mjs', import.meta.url), 'utf8');
 const solidityBrowserModule = readFileSync(new URL('../web/solidity-catalogue.mjs', import.meta.url), 'utf8');
@@ -595,6 +596,16 @@ assert.ok(providerReview.includes("status='stale'"), 'Provider dashboard must id
 assert.ok(providerReview.includes("status='degraded'"), 'Provider dashboard must identify recent failed or partial runs');
 assert.ok(providerReview.includes('Latest error:'), 'Provider dashboard must expose bounded latest operational error context');
 
+assert.ok(providerReview.includes('Cross-exchange market comparison'), 'Staff workspace must include cross-exchange comparison view');
+assert.ok(providerReview.includes("db.from('ingestion_records')"), 'Cross-exchange comparison must use stored ingestion observations');
+assert.ok(providerReview.includes("db.from('tokens')"), 'Cross-exchange comparison must use the canonical token registry');
+assert.ok(providerReview.includes("['binance_spot_ticker','kraken_spot_ticker','bybit_spot_ticker','okx_spot_ticker']"), 'Comparison view must be limited to the approved spot ticker record types');
+assert.ok(marketComparisonModule.includes('uniqueAssets'), 'Asset identity matching must exclude ambiguous duplicate symbols');
+assert.ok(marketComparisonModule.includes('maxAgeMs'), 'Comparison must enforce observation freshness');
+assert.ok(marketComparisonModule.includes('futureToleranceMs'), 'Comparison must reject materially future-dated observations');
+assert.ok(marketComparisonModule.includes('same quote'), 'Comparison documentation must state quote-asset matching constraint');
+
+
 
 for (const [page,label] of [[research,'research'],[portfolio,'portfolio'],[ingestionDesk,'ingestion'],[providerReview,'provider review'],[contractDesk,'contract desk'],[workspace,'watchlists']]) {
  assert.ok(page.includes("protocol==='https:'"), label+' external evidence links must require HTTPS');
@@ -607,7 +618,7 @@ assert.ok(providerReview.includes('safeHttpsUrl(x.source_url)'), 'Provider evide
 assert.ok(providerReview.includes('safeHttpsUrl(p.official_url)'), 'Provider homepage links must be HTTPS validated');
 
 assert.ok(!/service_role|SUPABASE_SERVICE_ROLE_KEY/i.test(providerReview), 'Privileged server key must never appear in provider review browser code');
-const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).replace("import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';", '');;
+const providerReviewScript = providerReview.slice(providerReview.indexOf('<script type="module">') + '<script type="module">'.length, providerReview.indexOf('</script>', providerReview.indexOf('<script type="module">'))).replace("import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';", '').replace("import {buildCrossExchangeComparisons} from './market-comparison.mjs';", '');;
 assert.doesNotThrow(() => new Function(providerReviewScript), 'Provider review browser module must parse');
 const cryptoToolsModuleScript = cryptoToolsModule.replace(/^import\s+.*?;\s*/m, '');
 assert.doesNotThrow(() => new Function(cryptoToolsModuleScript), 'Crypto tools browser module must parse');
