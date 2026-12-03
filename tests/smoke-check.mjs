@@ -192,7 +192,9 @@ for (const token of [
   'revoke all privileges on all tables in schema public from anon, authenticated',
   'revoke all privileges on all sequences in schema public from anon, authenticated',
   'revoke execute on all functions in schema public from PUBLIC, anon, authenticated',
-  'alter default privileges for role postgres in schema public'
+  'alter default privileges for role postgres in schema public',
+  'alter default privileges for role supabase_admin in schema public',
+  'revoke execute on all functions in schema public from PUBLIC, anon, authenticated'
 ]) assert.ok(securityMigration.includes(token), `Security hardening migration is missing a client privilege boundary: ${token}`);
 const securityPostflight = readFileSync(new URL('../supabase/proposed/security-postflight.sql', import.meta.url), 'utf8');
 assert.ok(!/\\b(insert|update|delete|alter|drop|create|grant|revoke|truncate)\\s/i.test(securityPostflight.replace(/--.*$/gm,'')), 'Security postflight must remain read-only');
