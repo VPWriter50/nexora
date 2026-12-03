@@ -1,6 +1,6 @@
 # NEXORA release gate and operator checklist
 
-**Status as of 3 December 2026:** feature branch only; draft PR; not approved for production. Latest verified head: `f0a594e40d8ef545829da924a02b13f8b67a3ffc`; latest CI run [#1050](https://github.com/VPWriter50/nexora/actions/runs/47025932949) passed both dashboard smoke and the eight-migration disposable SQL rehearsal.
+**Status as of 3 December 2026:** feature branch only; draft PR; not approved for production. Latest verified head: `fa4f01eeaf9d402db6ea3447940e12ea2f4ba0cf`; CI run [#1061](https://github.com/VPWriter50/nexora/actions/runs/47033939022) is validating the latest verifier and SQL-guard changes.
 
 This checklist distinguishes work that can be completed in GitHub/CI from actions that require a production backup, an authorized operator, provider permission or explicit founder approval. A green disposable-fixture CI run is necessary but is not production compatibility evidence.
 
@@ -20,7 +20,8 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] No production SQL, Edge Function deployment, secret, scheduled job or production Pages configuration was changed during this branch work.
 - [x] Added `docs/PRODUCTION-READ-ONLY-AUDIT.sql` to capture live table/RLS/grant/policy/function/trigger/sequence/default-privilege metadata without exposing scheduled command text or secret values.
 - [x] Added a primary-source funding catalogue for Ethereum Foundation, Solana Foundation, Arbitrum Foundation, Uniswap Foundation and Stellar Community Fund, with explicit verification, status and redistribution safeguards.
-- [x] Added a local Free-plan export manifest verifier for the expected roles/schema/data SQL files; regression tests cover valid, missing and empty artifacts. It records file sizes and SHA-256 hashes but does not parse SQL or prove restore success.
+- [x] Added a local Free-plan export manifest verifier for the expected roles/schema/data SQL files; regression tests cover valid, missing, empty and symlinked artifacts. It records file sizes and SHA-256 hashes without recording the local export path; it does not parse SQL or prove restore success.
+- [x] Reviewer field-guard regression coverage now verifies trusted `service_role` writes remain functional; Supabase Admin global default-function ACL limitations are explicitly documented.
 
 ## 2. Required before production SQL
 
