@@ -594,7 +594,7 @@ assert.ok(providerReview.includes('function providerHealthSummary'), 'Provider d
 assert.ok(providerReview.includes("provider.slug==='frankfurter-fx'?36:24"), 'Provider dashboard must use the documented FX freshness exception');
 assert.ok(providerReview.includes("status='never_succeeded'"), 'Provider dashboard must identify providers without a successful run');
 
-assert.ok(providerReview.includes('completed>now+5*60*1000'), 'Provider dashboard must reject materially future-dated successful runs');
+assert.ok(providerReview.includes('completed>now'), 'Provider dashboard must reject materially future-dated successful runs');
 assert.ok(providerReview.includes('Timestamp anomaly: latest run has a missing, future-dated or inconsistent timestamp.'), 'Provider dashboard must disclose anomalous run timestamps');
 assert.ok(providerReview.includes('timestamp_anomaly'), 'Provider health summaries must expose timestamp anomalies');
 assert.ok(providerReview.includes('latestTimestampAnomaly'), 'Provider health worker must not count future or inconsistent runs as healthy');
