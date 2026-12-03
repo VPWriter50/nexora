@@ -10,6 +10,7 @@
 --   * Preserve service_role table grants and all data.
 --   * Revoke client execution of public.rls_auto_enable().
 --   * Narrow schema-specific defaults owned by postgres only.
+--   * Revoke global default PUBLIC EXECUTE for future postgres-created functions.
 --   * supabase_admin defaults are platform-reserved and remain an explicit residual risk.
 --
 -- Not included:
@@ -141,6 +142,12 @@ REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated
 REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()
   FROM PUBLIC, anon, authenticated, service_role;
 
+-- Revoke PostgreSQL's implicit global PUBLIC EXECUTE default for functions
+-- created by postgres. This is global across schemas. Existing function ACLs
+-- are not changed. Explicit per-schema defaults (for example storage) remain.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
 -- Narrow future object defaults in public for objects created by postgres.
 -- Supabase documents supabase_admin defaults as platform-reserved and not
 -- changeable by the project postgres role. Do not attempt role-membership,
@@ -196,6 +203,32 @@ BEGIN
     RAISE EXCEPTION 'ABORT: authenticated retains unexpected column-level SELECT';
   END IF;
 
+  IF EXISTS (
+    SELECT 1
+    FROM pg_default_acl d
+    CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 0
+      AND d.defaclobjtype = 'f'
+      AND a.grantee = 0
+      AND a.privilege_type = 'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'ABORT: global PUBLIC EXECUTE remains in postgres function defaults';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_default_acl d
+    CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+    WHERE d.defaclrole = 'postgres'::regrole
+      AND d.defaclnamespace = 'public'::regnamespace
+      AND d.defaclobjtype = 'f'
+      AND a.grantee IN ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole)
+      AND a.privilege_type = 'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'ABORT: client role remains in postgres public function defaults';
+  END IF;
+
   IF has_function_privilege('anon','public.rls_auto_enable()','EXECUTE')
      OR has_function_privilege('authenticated','public.rls_auto_enable()','EXECUTE')
      OR has_function_privilege('service_role','public.rls_auto_enable()','EXECUTE') THEN
@@ -222,11 +255,13 @@ COMMIT;
 --   GRANT SELECT, UPDATE, USAGE ON SEQUENCES TO anon, authenticated, service_role;
 -- ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 --   GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role, postgres;
+-- ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+--   GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
 --
 -- COMMIT;
 --
 -- Note: the original database had no public sequences, so the rollback's
 -- sequence grants restore future defaults, not existing sequence objects.
 -- The original implicit default PUBLIC EXECUTE behavior for newly created
--- functions is unchanged by the forward section. The platform-reserved
+-- functions is restored explicitly by the global rollback grant above. The platform-reserved
 -- supabase_admin defaults are also unchanged and remain a documented residual.
