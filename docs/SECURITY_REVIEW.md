@@ -39,3 +39,11 @@ The SQL in `supabase/proposed/security-hardening.sql` is a review artifact only.
 - The Sourcify contract lookup now rejects request bodies larger than 4 KiB before JSON parsing and streams the upstream response with a 2 MiB cap, rather than allocating an unbounded response buffer.
 - The lookup rejects unexpected upstream redirects, validates response chain/address identity, and keeps its in-memory rate-limit map below a hard 10,000-key ceiling. Its per-user 8-request/minute limiter is still isolate-local and best-effort: Edge scaling/restarts can reset or distribute that state. A durable shared limiter (for example, a database-backed atomic counter or gateway-level control) remains necessary before treating the limit as a global abuse-prevention guarantee.
 - Regression checks assert the request/response byte limits, redirect behavior and rate-limit memory cap. These are branch-only checks; no Edge Function has been deployed.
+
+
+## Additional SQL guard review — 3 December 2026
+
+- The reviewer-only field-boundary trigger now explicitly permits trusted PostgreSQL `service_role` updates before evaluating authenticated user roles. This preserves server-side ingestion writes while retaining the reviewer-only column restrictions for browser-authenticated users.
+- The disposable SQL assertions now exercise a `service_role` update against a reviewer-guarded evidence row, in addition to reviewer denial and reviewer-plus-analyst precedence tests.
+- The security-hardening migration clarifies that the schema-specific `supabase_admin` default-function ACL revocation does not cancel PostgreSQL's global `PUBLIC EXECUTE` default. Its global defaults are intentionally not altered because that owner may create Supabase-managed functions outside `public`. Future `supabase_admin`-owned public functions require explicit per-function ACL review. The global function default is changed only for the observed application owner, `postgres`.
+- These are proposed branch changes and fixture assertions only; they have not been applied to production.
