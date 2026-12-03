@@ -60,7 +60,8 @@ begin
         'funding_investors','campaigns','tokens','research_sources','evidence',
         'project_updates','research_reports','narratives','project_narratives',
         'token_unlocks','project_metrics_snapshots','ingestion_runs',
-        'ingestion_records','watchlists','alert_rules'
+        'ingestion_records','watchlists','alert_rules','provider_directory',
+        'provider_evidence','provider_review_events','alert_notifications'
       )
   ) then
     raise exception 'Authenticated write grant exists outside the explicit staff/workspace allowlist';
