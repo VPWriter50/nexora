@@ -120,3 +120,16 @@ Each test was transactional and rolled back. Post-rollback checks confirmed no t
 - Production remediation SQL: intentionally not generated/applied because architecture and deployed function authorization gates remain open.
 - Production state: unchanged by this work.
 - No new hosted project, paid resource, domain, subscription or external infrastructure was created.
+
+
+## 11. Ingestion authorization follow-up — 3 December 2026
+
+A focused read-only review confirmed that the active pg_cron jobs use a Vault JWT whose decoded role claim is `service_role`, and both Edge Functions retain gateway `verify_jwt=true`. The latest DefiLlama and CoinGecko ingestion records completed successfully (426/426 and 100/100, zero failures respectively).
+
+The deployed handlers nevertheless lack an in-handler role check. Gateway JWT verification establishes token validity, not that the JWT role is `service_role`; therefore a valid anon- or authenticated-role JWT can pass the gateway and reach privileged handler code. The endpoint is not unauthenticated in the sense of accepting missing/invalid tokens, but the caller-role authorization boundary is incomplete.
+
+Minimal candidate patches based on the exact deployed function bodies were prepared under `supabase/deployment-candidates/2026-12-03/`. A normalized comparison confirmed that each candidate preserves the deployed business logic, changing only by adding a service-role claim gate before privileged work. Both keep gateway JWT verification enabled. Candidate code has not yet been Deno-checked or deployed.
+
+The latest pg_net HTTP response records showed a 5-second client wait timeout, while corresponding ingestion rows completed successfully. This is recorded as a separate response-observation issue, not as failed ingestion.
+
+See `docs/security/EDGE-FUNCTION-INGESTION-AUTHORIZATION-REMEDIATION-2026-12-03.md` for credential-safe evidence, test requirements, and deployment/rollback gates. Production functions remain unchanged.
