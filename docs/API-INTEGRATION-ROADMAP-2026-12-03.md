@@ -26,7 +26,7 @@ This document evaluates the API catalogue supplied for NEXORA and selects a prac
 | P0 | GeckoTerminal | On-chain pools, token/pool OHLCV and long-tail DEX coverage | Enable cautiously; beta API has a published 30 calls/minute limit. |
 | Hold | GoPlus Security | Token, address, approval and phishing risk signals | Do not integrate into a commercial/customer-facing feature without express written permission: its API licence restricts direct commercial activity using original API data and requires GoPlus branding. The free 30 calls/minute limit does not grant commercial rights. |
 | P1 | CoinMarketCap Basic | Independent market-data cross-check and metadata enrichment | Optional server-side adapter after account setup and terms review. Basic advertises 15,000 monthly credits; commercial rights are limited and do not permit standalone data resale/redistribution. |
-| P1 | Binance, Bybit, OKX, Kraken | Exchange-specific spot/perpetual tickers, candles, depth and funding | Add venue adapters in stages. Public market-data endpoints only; exchange-specific terms and rate limits apply. |
+| P1 (staged) | Binance, Bybit, OKX, Kraken | Exchange-specific spot tickers and later derivatives | Binance/Kraken adapters already exist; new Bybit/OKX spot ticker normalizers and feature-gated ingestion jobs are now in the branch. Keep all venue flags off pending terms/display-rights review. |
 | P1 | Etherscan V2 / Alchemy | EVM explorer, contract, token and RPC lookups | Use on-demand, scoped requests; respect free-tier endpoint/chain limits. Never crawl all chains or mirror datasets. |
 | P1 | Solana JSON-RPC / Helius | Solana account, transaction and token intelligence | Prefer official Solana RPC for low-volume reads; Helius only as a quota-managed optional provider. |
 | P0 (staged) | Frankfurter | Fiat FX reference rates for converter context | A tested, feature-gated candidate adapter is now in the branch. Keep disabled until intended commercial display/attribution terms are reviewed; show the reference-rate date and never present it as an executable quote. |
@@ -125,8 +125,8 @@ Frankfurter is a good free reference for fiat/ECB FX rates. Keep fiat FX separat
 ### Wave A — low-risk, high-value (current branch status)
 1. Existing DEX Screener, GeckoTerminal, Binance Spot and Kraken public ticker adapters are already implemented in `ingest-public-intelligence`; all remain explicitly feature-gated pending terms/display-rights review. Do not duplicate them.
 2. A Frankfurter v2 reference-rate normalizer and feature-gated ingestion job have been added. It validates dates/currency pairs/rates, deduplicates observations and labels values as daily reference rates, not executable quotes. The feature flag remains off by default.
-3. GoPlus is on hold pending express written permission for commercial use and required branding; free quota alone is insufficient.
-4. Add Bybit and OKX venue adapters only after their endpoint terms and display rights are reviewed.
+3. Bybit and OKX spot ticker normalizers and feature-gated ingestion jobs have been added. They validate provider response status, normalize venue-specific units and deduplicate instruments. Both flags remain off by default pending terms/display-rights review.
+4. GoPlus is on hold pending express written permission for commercial use and required branding; free quota alone is insufficient.
 5. Add provider health, last-success time, request count, rate-limit response and data freshness to the ingestion monitor.
 
 ### Wave B — on-demand intelligence
