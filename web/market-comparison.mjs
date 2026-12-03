@@ -10,7 +10,7 @@ function positiveNumber(value) {
 }
 
 function splitInstrument(value, venue) {
-  let instrument = String(value ?? "").trim().toUpperCase().replace(/[\s/_]/g, "");
+  let instrument = String(value ?? "").trim().toUpperCase().replace(/[\s/_-]/g, "");
   if (!instrument) return null;
   if (venue === "Kraken") {
     instrument = instrument.replace(/^XXBT/, "BTC").replace(/^XBT/, "BTC")
