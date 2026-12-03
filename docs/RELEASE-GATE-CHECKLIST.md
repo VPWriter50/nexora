@@ -136,6 +136,30 @@ The initial static review found that reviewer UPDATE RLS policies were row-scope
 - Users with `admin` or `analyst` in addition to `reviewer` retain the elevated analyst/admin update path. This precedence is explicitly tested.
 - Disposable PostgreSQL CI now exercises allowed reviewer decisions and rejects changes to evidence claims/source IDs/analyst notes, report content/title, and campaign participation URLs/project association.
 
-**Verification:** the migration rehearsal, idempotency pass, behavioral SQL assertions, dashboard smoke checks and Edge Function type-check all passed on branch head `d65af9e9f552526f350d8a25db5e1c6836f770b9` (run [47012773286](https://github.com/VPWriter50/nexora/actions/runs/47012773286)).
+**Verification:** the migration rehearsal, idempotency pass, behavioral SQL assertions, dashboard smoke checks and Edge Function type-check all passed on branch head `6c7a3cb5a29a18dac532926bb6026b43f5455854` (run [47012906945](https://github.com/VPWriter50/nexora/actions/runs/47012906945)).
 
 **Still required before production:** rehearse against a fresh restored copy of the live schema, test actual authenticated Supabase identities and confirm any additional sensitive columns added to the live schema are included in the protected-field boundary. The trigger is a branch proposal only and has not been applied to production.
+
+
+## 10. Live-schema compatibility check — 3 December 2026
+
+A further read-only inspection queried `information_schema.columns` for the three tables protected by the proposed reviewer guard. The live schema currently exposes:
+
+- `evidence`: `id`, `project_id`, `source_id`, `claim`, `evidence_type`, `verification_status`, `confidence_score`, `analyst_notes`, `verified_at`, `created_at`.
+- `research_reports`: `id`, `project_id`, `title`, `slug`, `summary`, `content`, `research_type`, `analyst_name`, `publication_status`, `published_at`, `created_at`.
+- `campaigns`: `id`, `project_id`, `campaign_name`, `campaign_type`, `description`, `start_date`, `end_date`, `participation_url`, `reward_details`, `eligibility_details`, `status`, `confidence_level`, `created_at`.
+
+The proposed trigger compares the complete OLD and NEW row JSON after excluding only the explicitly allowed editorial fields (and database-managed audit timestamps). This means every other current and future column is protected by default for reviewer-only identities. The live table columns match the disposable fixture fields used by the current trigger regression tests.
+
+This check did **not** install the trigger, change any grant, or execute an UPDATE against production. It confirms schema compatibility only; it is not authenticated identity testing or a restored-backup rehearsal.
+
+### Preview acceptance status
+
+- The prior branch preview deployment is documented as successful in CI run [46930051031](https://github.com/VPWriter50/nexora/actions/runs/46930051031).
+- The latest branch CI run [47012906945](https://github.com/VPWriter50/nexora/actions/runs/47012906945) validates static browser smoke tests, SQL rehearsal and Edge Function type-checking; it does not deploy or perform browser-based authenticated acceptance.
+- Direct HTTP verification of the preview origin could not be completed in this environment because external DNS resolution was unavailable. Therefore the preview is not marked as freshly reachable or accepted.
+- Real magic-link login, role-separated CRUD/review tests, persisted audit history, and mobile/desktop browser checks remain open.
+
+### Backup capability confirmation
+
+The connected Supabase operations available for this project expose metadata, SQL execution, migration, function and project management operations, but no supported non-destructive complete database export/download plus isolated restore workflow. No export or restore is claimed. The older 27 November archive is not treated as a fresh current backup.
