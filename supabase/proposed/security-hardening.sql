@@ -44,6 +44,15 @@ alter default privileges for role postgres in schema public
 alter default privileges for role postgres in schema public
   revoke execute on functions from PUBLIC, anon, authenticated;
 
+-- Supabase-managed objects may be created by supabase_admin rather than postgres.
+-- Revoke the same inherited client grants for that owner as well.
+alter default privileges for role supabase_admin in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges for role supabase_admin in schema public
+  revoke all on sequences from anon, authenticated;
+alter default privileges for role supabase_admin in schema public
+  revoke execute on functions from PUBLIC, anon, authenticated;
+
 -- Public-schema functions are not automatically safe Data API endpoints.
 -- Remove inherited and direct API execution from every existing public function.
 -- Later migrations explicitly re-grant only the required authenticated RPC
