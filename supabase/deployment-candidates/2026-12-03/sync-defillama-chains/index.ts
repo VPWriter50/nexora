@@ -12,7 +12,7 @@ function hasServiceRoleClaim(req: Request): boolean {
   // The Edge gateway must keep verify_jwt=true so the signature is verified.
   // This decoded claim is trusted only because gateway verification runs first.
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
   const parts = token.split(".");
   if (parts.length !== 3) return false;
 
