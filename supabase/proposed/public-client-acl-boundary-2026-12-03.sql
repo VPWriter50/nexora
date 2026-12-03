@@ -16,7 +16,7 @@
 -- Not included:
 --   * No FORCE RLS, policy changes, schema changes, table/view creation,
 --     service_role current table grants, cron/Vault/function deployment,
---     global default PUBLIC EXECUTE change, or data mutation.
+--     or data mutation.
 --
 -- Run only after a fresh backup and successful rehearsal on the isolated
 -- disposable local database. Execute as the trusted database owner.
