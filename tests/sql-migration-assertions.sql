@@ -34,6 +34,9 @@ begin
   if has_table_privilege('anon','public.provider_evidence','select') then
     raise exception 'Anonymous role can read provider evidence';
   end if;
+  if has_table_privilege('anon','public.funding_opportunity_review_events','select') then
+    raise exception 'Anonymous role can read private funding review events';
+  end if;
   if has_table_privilege('authenticated','public.provider_directory','delete') then
     raise exception 'Authenticated role can delete provider directory records';
   end if;
@@ -184,8 +187,6 @@ begin
  if n <> 1 then raise exception 'Expected one published funding programme, found %',n; end if;
  select count(*) into n from public.funding_opportunity_rounds;
  if n <> 1 then raise exception 'Expected one published funding round, found %',n; end if;
- select count(*) into n from public.funding_opportunity_review_events;
- if n <> 0 then raise exception 'Anonymous role can read private funding review events'; end if;
 end
 $funding_publication$;
 reset role;
