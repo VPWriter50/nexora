@@ -31,6 +31,7 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [ ] Inventory separately any required Auth users, Storage object bytes, extension-created schemas, Edge Function deployments, secrets, cron settings and other project configuration excluded from the default CLI database dump.
 - [ ] Run `docs/PRODUCTION-READ-ONLY-AUDIT.sql` before and after rehearsal; save results securely and redact any internal identifiers before sharing.
 - [ ] Verify all export files are non-empty, command exit codes succeeded, and the SQL exports are readable; run `node scripts/verify-manual-export.mjs "$BACKUP_DIR"` to produce a local SHA-256 manifest.
+- [ ] Reconcile the absent `supabase_migrations.schema_migrations` table with the current live schema and define a safe migration-history baseline; do not replay DDL that already exists.
 - [ ] Restore it into an isolated disposable project/database, never over the live project.
 - [ ] Record extensions, roles, grants, policies, constraints, indexes, event triggers, functions and scheduled-job metadata present in the restore.
 - [ ] Rehearse all eight proposed migrations in documented order on the restored copy.
