@@ -26,6 +26,8 @@ The browser computes the same operational classifications as the ingestion healt
 
 Default freshness target is 24 hours. Frankfurter daily reference-rate observations use 36 hours because they are daily-published reference data, not intraday executable quotes.
 
+A run is not accepted as a successful freshness signal if its start/completion timestamp is missing, unparsable, future-dated relative to the database/server clock, or internally inconsistent (completion earlier than start). A materially anomalous latest run is surfaced as a timestamp warning and degrades an otherwise fresh provider; a future-dated completion is never used as the last-success timestamp. The monitor uses server-recorded timestamps, so it does not apply a client-clock grace window.
+
 The card view shows the latest run state/time, time since last success, target age, records discovered/processed/failed, consecutive unsuccessful runs, and bounded latest error text. The top-level counters summarize the currently registered providers.
 
 ## Interpretation and limitations
