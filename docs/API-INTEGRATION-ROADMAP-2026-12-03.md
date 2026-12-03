@@ -2,7 +2,7 @@
 
 - GitHub Actions run [#855](https://github.com/VPWriter50/nexora/actions/runs/47015378039) completed successfully on commit `694325561063a8c18fd111ec82ad7356099bdc15`: dashboard smoke tests, Deno Edge Function type-checking, disposable PostgreSQL migration rehearsal, migration idempotency and RLS/publication/user-isolation/provider-evidence assertions all passed.
 - A follow-up hardening change now rejects malformed GitHub repository creation/push timestamps, rejects implausibly future timestamps in either field, and preserves missing/invalid engagement counts as unknown rather than silently converting them to zero. Regression fixtures cover malformed timestamps and unknown counts.
-- The follow-up hardening commit and its CI run are pending; do not treat that incremental change as validated until its workflow completes.
+- Follow-up validation completed in [GitHub Actions #859](https://github.com/VPWriter50/nexora/actions/runs/47017261833) on commit `9741ffdad65df3b95a1053fc0f5bbfb7b5325c06`: dashboard smoke tests, Deno Edge Function type-checking, disposable PostgreSQL migration rehearsal, migration idempotency and RLS/publication/user-isolation/provider-evidence assertions all passed.
 - The PostgreSQL job uses a disposable Supabase-compatible fixture. It is not a restore from the current production database and does not remove the fresh-backup/isolated-restore release blocker.
 
 # NEXORA API Integration Roadmap — 3 December 2026
