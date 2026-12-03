@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { lstat, readFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { open } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -11,18 +12,24 @@ export async function verifyManualExport(directory) {
   const files = [];
   for (const name of REQUIRED_EXPORTS) {
     const path = join(root, name);
-    let info;
+    let handle;
     try {
-      info = await lstat(path);
-    } catch {
-      throw new Error(`Missing required export file: ${name}`);
+      handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    } catch (error) {
+      if (error?.code === 'ENOENT') throw new Error(`Missing required export file: ${name}`);
+      if (error?.code === 'ELOOP') throw new Error(`Export artifact must be a regular, non-symlink file: ${name}`);
+      throw error;
     }
-    if (info.isSymbolicLink() || !info.isFile()) {
-      throw new Error(`Export artifact must be a regular, non-symlink file: ${name}`);
+    let bytes;
+    try {
+      const info = await handle.stat();
+      if (!info.isFile()) throw new Error(`Export artifact must be a regular, non-symlink file: ${name}`);
+      if (info.size <= 0) throw new Error(`Export file is empty: ${name}`);
+      bytes = await handle.readFile();
+      if (bytes.length !== info.size) throw new Error(`File changed while being read: ${name}`);
+    } finally {
+      await handle.close();
     }
-    if (info.size <= 0) throw new Error(`Export file is empty: ${name}`);
-    const bytes = await readFile(path);
-    if (bytes.length !== info.size) throw new Error(`File changed while being read: ${name}`);
     files.push({
       name,
       size_bytes: bytes.length,
@@ -32,7 +39,6 @@ export async function verifyManualExport(directory) {
   return {
     format: 'nexora-manual-logical-export-manifest-v1',
     generated_at: new Date().toISOString(),
-    export_directory: root,
     files,
     limitations: [
       'This verifies presence, non-empty size and SHA-256 hashes only; it does not parse SQL or prove a successful restore.',
