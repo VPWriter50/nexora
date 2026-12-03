@@ -30,7 +30,7 @@ It is a legacy v0.2 starter schema, not a replayable export of the connected NEX
 
 ## Current authoritative build status (3 December 2026)
 
-The active feature branch is `build/nexora-production-foundation`; pull request #1 is draft/open and must not be merged as part of ordinary development. The branch is not production-ready. Do not run the legacy starter `schema.sql` against the connected Supabase project. The live schema differs materially; proposed migrations are review-only until a fresh production backup has been restored and the migration chain rehearsed against that restore.
+The active feature branch is `build/nexora-production-foundation`; pull request #1 is draft/open and must not be merged as part of ordinary development. The branch is not production-ready. Do not run the legacy starter `schema.sql` against the connected Supabase project. The live schema differs materially; proposed migrations are review-only until a fresh owner-run manual logical export has been validated and restored into an isolated target, then the migration chain rehearsed against that restored copy.
 
 For the actual branch deployment instructions, use [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For the exact backup, security, provider licensing, preview acceptance and promotion gates, use [docs/RELEASE-GATE-CHECKLIST.md](docs/RELEASE-GATE-CHECKLIST.md).
 
@@ -43,18 +43,17 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`.
 
-## Publish a free preview
-1. Create a GitHub account and a new repository named `nexora`.
-2. Upload `index.html` (and keep `schema.sql`, `README.md` in the repository).
-3. In Cloudflare, open Workers & Pages → Create → Pages → Connect to Git.
-4. Select the repository. Framework preset: None. Build command: leave empty. Build output directory: `/` (or `.` if prompted).
-5. Deploy. Cloudflare will provide a `*.pages.dev` address. No custom domain is required for this first preview.
+## Preview deployment
+
+The active application is in `web/`. For an isolated Cloudflare Pages preview, use branch `build/nexora-production-foundation`, root directory `web`, and no build command. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Do not change the existing production Pages project or promote this branch without separate explicit approval.
 
 ## Connect the database
-1. Create a Supabase project on the Free plan.
-2. Open SQL Editor and run `schema.sql`.
-3. Copy the Project URL and anon/publishable key into a future application configuration. The static build does not yet connect to Supabase.
-4. Keep service-role keys only in server-side environment variables.
+
+The connected NEXORA Supabase project has a live schema that differs materially from the legacy root `schema.sql`. **Do not run the root `schema.sql` against the existing project.** Use the reviewed, ordered scripts under `supabase/proposed/` only after a fresh owner-run export, isolated restore rehearsal and explicit approval. The proposed scripts are not production-applied.
+
+The Free plan does not include Supabase-managed automatic backups or point-in-time recovery. A no-cost manual logical export is documented in [the backup/restore runbook](docs/BACKUP-RESTORE-RUNBOOK.md), using the Supabase CLI to export roles, schema and data. This is not a complete project backup: managed Auth/Storage schemas, Storage object bytes, Edge Function deployments, secrets and project settings need separate handling.
+
+Keep publishable keys in browser configuration only where intended; keep service-role keys and provider credentials server-side in protected secrets. Never commit credentials or paste them into chat.
 
 ## API integration roadmap
 | Source | Role | Credential / next step |
