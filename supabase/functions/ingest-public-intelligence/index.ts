@@ -569,7 +569,7 @@ function githubTasks() {
     endpoint: `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=30`,
     recordType,
     map: (data: any) => {
-      return parseGitHubRepositorySearch(data, query, recordType).map((item) =>
+      return parseGitHubRepositorySearch(data, query, recordType).map((item: any) =>
         toCandidate(recordType, item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
       );
     },
