@@ -32,3 +32,10 @@ The SQL in `supabase/proposed/security-hardening.sql` is a review artifact only.
 - The proposed public project policy has been tightened: only `verified`, `corroborated` or `confirmed` project confidence levels are visible. Founder, project-ecosystem, funding-round and funding-investor relationships inherit the parent project's visibility. The current live dataset contains no project in those confidence states, so public project/funding views will be empty until a staff review promotes records.
 - The provider-intelligence proposal now requires a country scope, five current evidence categories, a review timestamp within 90 days, and (for authenticated review actions) a reviewer identity matching `auth.uid()`. Evidence check timestamps are stamped by the database on insert.
 - The provider migration seeds the 44 directory entries as unpublished/unverified drafts. None is exposed publicly until evidence review and publication.
+
+
+## Additional Edge Function hardening (3 December 2026)
+
+- The Sourcify contract lookup now rejects request bodies larger than 4 KiB before JSON parsing and streams the upstream response with a 2 MiB cap, rather than allocating an unbounded response buffer.
+- The lookup rejects unexpected upstream redirects, validates response chain/address identity, and keeps its in-memory rate-limit map below a hard 10,000-key ceiling. Its per-user 8-request/minute limiter is still isolate-local and best-effort: Edge scaling/restarts can reset or distribute that state. A durable shared limiter (for example, a database-backed atomic counter or gateway-level control) remains necessary before treating the limit as a global abuse-prevention guarantee.
+- Regression checks assert the request/response byte limits, redirect behavior and rate-limit memory cap. These are branch-only checks; no Edge Function has been deployed.
