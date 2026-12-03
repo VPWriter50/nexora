@@ -150,6 +150,14 @@ const limitedFetcher = async () => {
 };
 await assert.rejects(() => getText('https://example.test/feed.xml', {}, limitedFetcher, async () => {}), /retry-after=10/);
 assert.equal(limitedCalls, 1, 'HTTP client must not retry before a long Retry-After window');
+let dateLimitedCalls = 0;
+const dateLimitedFetcher = async () => {
+  dateLimitedCalls++;
+  return new Response('rate limited', { status: 429, headers: { 'retry-after': new Date(Date.now() + 10_000).toUTCString() } });
+};
+await assert.rejects(() => getText('https://example.test/feed.xml', {}, dateLimitedFetcher, async () => {}), /retry-after=/);
+assert.equal(dateLimitedCalls, 1, 'HTTP client must honor HTTP-date Retry-After values too');
+
 
 const oversizedFetcher = async () => new Response('x'.repeat(MAX_TEXT_RESPONSE_BYTES + 1));
 await assert.rejects(() => getText('https://example.test/large.xml', {}, oversizedFetcher, async () => {}), /safety limit/);
