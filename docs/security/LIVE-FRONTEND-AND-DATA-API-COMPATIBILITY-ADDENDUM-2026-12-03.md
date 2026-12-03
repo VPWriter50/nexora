@@ -132,3 +132,17 @@ A read-only catalog inventory was run against production project `vbsfwjrezueoug
 The proposal now includes `ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`, plus postflight assertions that the global PUBLIC grant and `public` schema-specific client-role function defaults are absent. The rollback restores the former global PUBLIC default explicitly. This is still a proposal on the remediation branch, not a production change.
 
 The separate `supabase_admin` default-privilege boundary remains unresolved and is not modified. Platform-created functions owned by `supabase_admin` may still receive the reserved schema-specific defaults. A function-by-function review of extension APIs or `storage` functions is outside this release's scope.
+
+
+## Combined global and public-schema function-default rehearsal
+
+A rollback-only consistency test applied both of the proposed `postgres` creator-default changes in the isolated rehearsal database:
+
+- Global: `ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`.
+- Schema-specific: revoke EXECUTE from `anon`, `authenticated`, and `service_role` for future functions in `public`.
+
+Two new functions were created, one in `public` and one in a separate temporary schema. Both stored only `{postgres=X/postgres}`; `anon`, `authenticated`, and `service_role` all failed effective EXECUTE checks. The pre-existing `storage` schema defaults remained unchanged, including EXECUTE for `anon`, `authenticated`, and `service_role`. The transaction rolled back; both functions and the temporary schema were removed, and the global default was restored.
+
+This closes the local behavioral test for the combined `postgres` global and `public` schema-specific function defaults. It does not prove coverage of all Supabase-managed function creation paths or resolve `supabase_admin`-owned defaults. The earlier exploratory `anon=true` result remains documented as a non-reproduced discrepancy.
+
+**Gate status:** combined default-privilege behavior verified locally. A persistent end-to-end rehearsal of the complete ACL migration and its rollback on a fresh disposable database is still required. Production remains unchanged.
