@@ -9,7 +9,7 @@ A free-first, research-led crypto intelligence web application. The `index.html`
 These are browser-side public integrations for the initial static preview. API availability, CORS, rate limits and provider terms may change. Market data is not independently verified research. Other sections are structured product modules, not falsely represented as live populated data.
 
 ## Database
-The live Supabase project is `vbsfwjrezueougnjbtfe` (PostgreSQL 17). Its current production schema is the 23-table application model; `schema.sql` is an earlier starter schema and is not the canonical production schema. The frontend uses the public publishable key and a narrowly scoped anonymous column allowlist for four read endpoints. RLS is enabled on all 23 public tables; four anonymous SELECT policies remain in place. Do not grant broad browser access to the other tables. Never put a Supabase service-role key or provider secret in frontend JavaScript.
+The live Supabase project is `vbsfwjrezueougnjbtfe` (PostgreSQL 17). Production now has 26 public tables: 23 core research/ingestion tables plus three private workspace tables (`user_profiles`, `user_watchlist_items`, `research_notes`). `schema.sql` is an earlier starter schema and is not the canonical production schema. The frontend uses the public publishable key and a narrowly scoped anonymous column allowlist for four read endpoints. RLS is enabled on all 26 public tables. The four public SELECT policies remain limited to the ecosystem/token data endpoints; the three workspace tables have owner-scoped authenticated policies and no anonymous access. The other 19 core tables remain closed to browser roles. Do not grant broad browser access to them. Never put a Supabase service-role key or provider secret in frontend JavaScript.
 
 ## Preview locally
 Open `index.html` in a modern browser, or run a local static server:
@@ -42,7 +42,7 @@ The deployed frontend is already connected to the existing NEXORA Supabase proje
 | Official project sources | Testnets, airdrops, token sales and milestones | Requires curated source registry and reviewed ingestion; no universal reliable free API exists |
 
 ## What is not yet production-ready
-- Supabase connection, authentication, admin roles and database-backed forms.
+- Frontend sign-up/sign-in/session UI and authenticated workspace screens. The private database foundation is in place: owner-scoped profiles, watchlist items and research notes with RLS; no users or profile records existed at the time this foundation was created. Admin roles and database-backed editorial forms remain unimplemented.
 - Scheduled ingestion, persistent historical snapshots, retries and alert delivery.
 - RootData/CoinGecko/GitHub/Etherscan credentialed connectors.
 - A verified global testnet/airdrop/IDO/ICO dataset. Candidate records must be collected and checked; the prototype intentionally does not fabricate active opportunities.
@@ -50,3 +50,15 @@ The deployed frontend is already connected to the existing NEXORA Supabase proje
 
 ## Important
 NEXORA is a provisional working brand, not trademark-cleared. The project records in the starter UI are research candidates, not investment recommendations. This product is not financial advice.
+
+
+## Private workspace foundation (3 Dec 2026)
+The production database now includes:
+- `user_profiles`: a profile row keyed to `auth.users.id`, readable and editable only by its owner.
+- `user_watchlist_items`: private project/token/ecosystem watchlist records, unique per user and entity.
+- `research_notes`: private, user-owned research notes with draft/published/archived status.
+
+All three tables have RLS enabled. Anonymous access is denied. Authenticated SELECT/INSERT/UPDATE/DELETE privileges are limited to the workspace tables, and every policy checks `auth.uid() = user_id` (or the profile ID). No public research-table permissions were expanded. The frontend authentication flow and account settings still need implementation and end-to-end testing before these tables are used by the UI.
+
+## Database performance baseline (3 Dec 2026)
+Eight uncovered foreign-key columns received dedicated indexes. A post-migration catalog check confirmed that all 29 public foreign keys now have a valid leading-column index. The Supabase performance advisor no longer reports unindexed foreign keys. Remaining unused-index notices are informational and should be reassessed after real query traffic exists; do not drop indexes based only on a low-traffic advisor snapshot.
