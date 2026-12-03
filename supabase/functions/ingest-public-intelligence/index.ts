@@ -111,6 +111,10 @@ function slugify(value: string): string {
 
 
 const MAX_PROVIDER_CONCURRENCY = 4;
+// Bound provider-level fan-out as well as per-provider endpoint fan-out.
+// This caps simultaneous upstream work and avoids a single scheduled run
+// opening dozens of requests at once (especially against GitHub search). 
+const MAX_CONCURRENT_PROVIDERS = 2;
 
 async function mapWithConcurrency<T, R>(
   items: T[],
@@ -813,7 +817,7 @@ Deno.serve(async (req: Request) => {
 
     // Providers and their independent endpoints run concurrently with bounded
     // fetch timeouts so one slow source does not consume the whole Edge budget.
-    const outcomes = await Promise.all(jobs.map(async (job) => {
+    const outcomes = await mapWithConcurrency(jobs, MAX_CONCURRENT_PROVIDERS, async (job) => {
       const id = providerIdFor(job.slug);
       if (!id) return { result: null, error: `${job.slug}: provider is not registered.` };
       if (job.activate) {
