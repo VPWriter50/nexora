@@ -98,3 +98,30 @@ Production promotion is a separate founder-approved operation. Approval for bran
 ## 7. Current release decision
 
 **NO-GO for production promotion.** Branch development and disposable CI validation are passing, but backup/restore rehearsal, real authenticated preview acceptance, security sign-off and provider permission checks remain unverified. Production changes require separate explicit approval after those gates pass.
+
+## 8. Latest live Supabase audit evidence (read-only, 3 December 2026)
+
+A read-only catalog query and Supabase advisors were checked against project `vbsfwjrezueougnjbtfe` on 3 December 2026. No database objects, grants, policies, functions, schedules or secrets were changed by this audit.
+
+| Check | Observed result | Release implication |
+|---|---:|---|
+| PostgreSQL version | 17.12 | Match this major version during restore rehearsal |
+| Public tables | 23 | Current public schema inventory |
+| Tables with RLS enabled | 23 / 23 | RLS is enabled everywhere in the public table inventory |
+| Public RLS policies | 4 | Only four explicit public read policies currently exist |
+| RLS-enabled tables without policies | 19 | These currently deny API-role row access; confirm intended behavior after migration |
+| Public SECURITY DEFINER functions | 1 | `public.rls_auto_enable()` |
+| SECURITY DEFINER advisor findings | 2 | The same function is executable by both `anon` and `authenticated`; revoke API execution only after restored-copy rehearsal |
+| Tables with sensitive API grants | 23 / 23 | The read-only privilege audit detected broad client-role grants; this is a high-priority least-privilege gap |
+| Enabled PostgreSQL event triggers | 7 | Preserve and explicitly test the `ensure_rls` event trigger |
+| Unindexed foreign keys | 8 | Additive indexes are proposed; validate plans and write overhead on restored copy |
+| Unused-index advisor findings | 9 | No indexes were dropped; advisor usage counters are not enough to justify removal |
+
+### Interpretation and immediate priority
+
+- RLS being enabled does not by itself make broad table grants harmless; the policies determine row access, while grants determine which operations can reach RLS evaluation. The current 19 no-policy tables are not evidence of intended staff access.
+- The current live database still has broad client-role table grants. The proposed `security-hardening.sql` is intended to narrow these to the four existing public read surfaces before the staff/public role policies are installed. It remains un-applied.
+- The SECURITY DEFINER finding is the event-trigger helper `public.rls_auto_enable()`. The proposed migration revokes its Data API EXECUTE privileges but preserves the event trigger. Verify event-trigger execution on a restored copy before any live change.
+- The audit query's sensitive-grant count is a conservative flag: it counts a table if `anon` has INSERT/UPDATE/DELETE or `authenticated` has TRUNCATE. The detailed per-role privilege query in `PRODUCTION-READ-ONLY-AUDIT.sql` must be retained for the exact privilege matrix.
+- The live advisor also reports eight unindexed foreign keys and nine unused indexes. Keep the proposed FK indexes for rehearsal; do not drop unused indexes without workload evidence.
+- These results are a point-in-time catalog/advisor snapshot, not a penetration test, backup verification, authenticated role test or production security certification.
