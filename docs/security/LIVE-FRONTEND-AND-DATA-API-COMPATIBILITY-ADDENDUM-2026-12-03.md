@@ -228,3 +228,15 @@ A fresh read-only advisor run was completed after the restored-database ACL rehe
 - These are informational observations, not automatic instructions to create or drop indexes. Validate workload, query plans, write overhead, and index usage over a representative operating period before making any index change. They are not part of the ACL migration and should be tracked as a separate performance task.
 
 **Result:** the advisor refresh corroborates the known function-execution release blocker and records separate informational findings. No remediation was applied by this advisor check.
+
+
+## Data API exposed-schema setting verified from Dashboard — 2026-12-03
+
+The project owner checked Supabase Dashboard → Project Settings → API → Exposed schemas and reported the exact configured list as:
+
+- `graphql_public`
+- `public`
+
+This closes the earlier uncertainty about the configured exposed-schema list. It confirms that both the application `public` schema and the platform `graphql_public` schema are in the Data API exposure boundary. Schema exposure alone does not grant object privileges, but it means objects in either schema must be included in the API-surface inventory. The previously recorded catalog finding remains relevant: the existing `graphql_public.graphql(text,text,jsonb,jsonb)` routine is SECURITY INVOKER, not SECURITY DEFINER. The reserved `supabase_admin` default ACLs for future objects in `graphql_public` remain a platform-imposed residual and must be included in owner acceptance; do not infer that the schema is harmless merely because the current routine is SECURITY INVOKER.
+
+No project setting or production database state was changed during this verification. Before rollout, retain an inventory of all current relations and routines in both exposed schemas, including owner, effective anon/authenticated privileges, and SECURITY DEFINER status, and re-run the same inventory after any migration or extension change.
