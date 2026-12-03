@@ -132,6 +132,21 @@ for (const token of ['nexora_my_roles', 'ingestion_runs', 'ingestion_records', '
 for (const token of ["possibleMatches", "Exact name/slug", "Exact contract address", "from('projects')", "from('tokens')", "Possible existing entities — review before creating", "observationHistory", "Changed since previous observation", "History: unchanged from previous loaded observation", "projects=[],tokens=[]", "githubRepoIdentity", "Exact GitHub repository URL", "github.com"])
   assert.ok(ingestionDesk.includes(token), `Missing conservative entity-resolution hint: ${token}`);
 assert.ok(ingestionDesk.includes('id="severity"'), 'Ingestion inbox must expose severity filtering');
+for (const token of [
+  'fundingSources',
+  'official_funding_programme_candidate',
+  'data-funding-draft',
+  'funding_programmes',
+  'source_slug:record.external_record_id',
+  'publication_status',
+  'Human verification and rights review are still required',
+  'Only approved analysts or admins can create programme drafts'
+]) assert.ok(ingestionDesk.includes(token), `Missing staff-only private funding draft workflow: ${token}`);
+assert.ok(
+  ingestionDesk.includes("if(!record||record.record_type!=='official_funding_programme_candidate'||fundingSources[record.external_record_id]!==record.source_url)"),
+  'Funding draft creation must reject non-allowlisted source candidates'
+);
+
 assert.ok(ingestionDesk.includes("n.severity||''"), 'Candidate cards must display source severity when supplied');
 assert.ok(ingestionDesk.includes("sv==='unknown'"), 'Severity filter must allow unrated candidates');
 
