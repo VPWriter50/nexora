@@ -49,10 +49,10 @@ const webHtmlFiles = [
 for (const relativePage of webHtmlFiles) {
   const pageUrl = new URL(relativePage, import.meta.url);
   const html = readFileSync(pageUrl, 'utf8');
-  const referencePattern = /(?:href|src)\\s*=\\s*["']([^"']+)["']/gi;
+  const referencePattern = /(?:href|src)\s*=\s*["']([^"']+)["']/gi;
   for (const match of html.matchAll(referencePattern)) {
     const reference = match[1].trim();
-    if (!reference || /^(?:https?:|mailto:|tel:|data:|javascript:|\\/\\/)/i.test(reference)) continue;
+    if (!reference || /^(?:https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(reference)) continue;
     const target = new URL(reference, pageUrl);
     if (target.protocol === 'file:') {
       target.hash = '';
@@ -121,7 +121,7 @@ for (const path of [
 ]) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8');
   assert.ok(source.includes('claims.role === "service_role"'), 'Ingestion function must require service_role JWT claim');
-  assert.ok(source.includes('authorization.replace(/^Bearer\\s+/i'), 'Ingestion function must parse the standard Bearer header');
+  assert.ok(source.includes('authorization.replace(/^Bearer\s+/i'), 'Ingestion function must parse the standard Bearer header');
   assert.ok(source.includes('Forbidden:'), 'Ingestion function must reject ordinary users');
 }
 
@@ -847,5 +847,5 @@ assert.ok(productionAudit.includes('has_table_privilege'), 'Production audit mus
 assert.ok(productionAudit.includes('pg_policies'), 'Production audit must inspect row-level security policies');
 assert.ok(productionAudit.includes('pg_event_trigger'), 'Production audit must inspect event triggers');
 assert.ok(productionAudit.includes('pg_default_acl'), 'Production audit must inspect default privileges');
-assert.ok(!/^\\s*(insert|update|delete|alter|drop|create|grant|revoke|truncate|do)\\b/im.test(productionAudit.replace(/^\\s*--.*$/gm, '')), 'Production audit must contain no mutating SQL statements');
+assert.ok(!/^\s*(insert|update|delete|alter|drop|create|grant|revoke|truncate|do)\\b/im.test(productionAudit.replace(/^\s*--.*$/gm, '')), 'Production audit must contain no mutating SQL statements');
 assert.ok(!productionAudit.includes('cron.command') || productionAudit.includes('Never select cron.command'), 'Production audit must warn against exposing scheduled command credentials');
