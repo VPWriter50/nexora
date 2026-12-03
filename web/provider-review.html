@@ -69,16 +69,19 @@ function providerHealthSummary(providerRows,runRows,now=Date.now()){
  const byProvider=new Map();
  for(const run of runRows){if(!byProvider.has(run.provider_id))byProvider.set(run.provider_id,[]);byProvider.get(run.provider_id).push(run)}
  return providerRows.map(provider=>{
-  const history=(byProvider.get(provider.id)||[]).sort((a,b)=>new Date(b.started_at)-new Date(a.started_at));
-  const latest=history[0]||null,success=history.find(x=>x.status==='completed'&&x.completed_at);
-  const age=success?Math.max(0,(now-new Date(success.completed_at).getTime())/3600000):null;
+  const history=(byProvider.get(provider.id)||[]).sort((a,b)=>(Date.parse(b.started_at)||-Infinity)-(Date.parse(a.started_at)||-Infinity));
+  const latest=history[0]||null;
+  const started=Date.parse(latest?.started_at||''),completed=Date.parse(latest?.completed_at||'');
+  const anomaly=!!latest&&(!Number.isFinite(started)||started>now+5*60*1000||(latest.status==='completed'&&!Number.isFinite(completed))||(Number.isFinite(completed)&&(completed>now+5*60*1000||completed<started)));
+  const success=history.find(x=>{const s=Date.parse(x.started_at||''),e=Date.parse(x.completed_at||'');return x.status==='completed'&&Number.isFinite(s)&&Number.isFinite(e)&&s<=now+5*60*1000&&e<=now+5*60*1000&&e>=s});
+  const age=success?Math.max(0,(now-Date.parse(success.completed_at))/3600000):null;
   const threshold=provider.slug==='frankfurter-fx'?36:24;
   let failures=0;for(const run of history){if(run.status==='completed')break;failures++}
   let status='healthy';
   if(!success)status='never_succeeded';
   else if(age>threshold)status='stale';
-  else if(!latest||latest.status!=='completed'||failures>0)status='degraded';
-  return {id:provider.id,slug:provider.slug,name:provider.name||provider.slug,status,latest,success,age,threshold,failures,history:history.length};
+  else if(anomaly||!latest||latest.status!=='completed'||failures>0)status='degraded';
+  return {id:provider.id,slug:provider.slug,name:provider.name||provider.slug,status,latest,success,age,threshold,failures,history:history.length,anomaly};
  });
 }
 function renderProviderHealth(){
@@ -94,7 +97,7 @@ function renderProviderHealth(){
   const discovered=Number(x.latest?.records_discovered||0),processed=Number(x.latest?.records_processed||0),failed=Number(x.latest?.records_failed||0);
   const width=x.age===null?0:Math.max(0,Math.min(100,100-(x.age/x.threshold*100)));
   const error=String(x.latest?.error_details||'').slice(0,400);
-  return '<article class="health-card"><div class="row"><h3>'+esc(x.name)+'</h3><span class="health-status health-'+esc(x.status)+'">'+esc(x.status.replaceAll('_',' '))+'</span></div><div class="health-meta">Last success: '+esc(age)+' · Target '+x.threshold+'h</div><div class="health-bar"><span style="width:'+width+'%"></span></div><div class="health-meta">Latest run: '+esc(latest)+'</div><div class="health-meta">Discovered '+discovered.toLocaleString()+' · Processed '+processed.toLocaleString()+' · Failed '+failed.toLocaleString()+'</div><div class="health-meta">Consecutive unsuccessful runs: '+x.failures+' · History: '+x.history+'</div>'+(error?'<div class="health-error">Latest error: '+esc(error)+'</div>':'')+'</article>';
+  return '<article class="health-card"><div class="row"><h3>'+esc(x.name)+'</h3><span class="health-status health-'+esc(x.status)+'">'+esc(x.status.replaceAll('_',' '))+'</span></div>'+(x.anomaly?'<div class="health-error">Timestamp anomaly: latest run has a missing, future-dated or inconsistent timestamp.</div>':'')+'<div class="health-meta">Last success: '+esc(age)+' · Target '+x.threshold+'h</div><div class="health-bar"><span style="width:'+width+'%"></span></div><div class="health-meta">Latest run: '+esc(latest)+'</div><div class="health-meta">Discovered '+discovered.toLocaleString()+' · Processed '+processed.toLocaleString()+' · Failed '+failed.toLocaleString()+'</div><div class="health-meta">Consecutive unsuccessful runs: '+x.failures+' · History: '+x.history+'</div>'+(error?'<div class="health-error">Latest error: '+esc(error)+'</div>':'')+'</article>';
  }).join('')||'<div class="empty">No provider registry records found.</div>';
 }
 let crossExchangeRows=[];
