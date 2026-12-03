@@ -83,6 +83,21 @@ from public.projects p where p.id=m.project_id and m.provider_slug='snapshot_gov
  (m.governance_space_id='comp-vote.eth' and p.slug in ('dl-compound-v2','dl-compound-v3'))
 );
 
+update public.governance_project_mappings m set mapping_status='rejected',review_notes=case
+ when m.governance_space_id='cakevote.eth' then 'Rejected product-level duplicates: official PancakeSwap documentation describes protocol-wide CAKE voting; the verified parent PancakeSwap Protocol mapping is canonical, not separate AMM versions.'
+ when m.governance_space_id='etherfi-dao.eth' then 'Rejected as Snapshot governance mapping: official ether.fi governance page confirms staked ETHFI governance and proposal voting but does not identify this Snapshot space as its governance platform. Product-level Liquid/Stake records are not DAO entities; require direct official confirmation before creating a parent mapping.'
+ when m.governance_space_id='stgdao.eth' then 'Rejected as obsolete DAO mapping: Stargate DAO governance was dissolved following the 2025 LayerZero acquisition; Stargate continues as a protocol but the old STG/veSTG Snapshot DAO is no longer its governing body.'
+ when m.governance_space_id='ethenagovernance.eth' then 'Rejected as Snapshot governance mapping: current Ethena governance operates through its official governance forum and risk-committee processes; no official evidence establishes this Snapshot space as the governing venue. Product records are not separate governance entities.'
+ when m.governance_space_id='opcollective.eth' then 'Rejected incorrect product scope: Optimism Collective governance is not governance of the Optimism Bridge application. Current Collective governance uses its official forum and governance portal; this Snapshot space is not established by first-party documentation as the canonical protocol voting venue.'
+ else m.review_notes end,reviewed_at=now(),updated_at=now()
+from public.projects p where p.id=m.project_id and m.provider_slug='snapshot_governance' and m.mapping_status='proposed' and (
+ (m.governance_space_id='cakevote.eth' and p.slug in ('dl-pancakeswap-amm','dl-pancakeswap-amm-v3')) or
+ (m.governance_space_id='etherfi-dao.eth' and p.slug in ('dl-ether-fi-liquid','dl-ether-fi-stake')) or
+ (m.governance_space_id='stgdao.eth' and p.slug='dl-stargate-v2') or
+ (m.governance_space_id='ethenagovernance.eth' and p.slug in ('dl-ethena-usde','dl-ethena-usdtb')) or
+ (m.governance_space_id='opcollective.eth' and p.slug='dl-optimism-bridge')
+);
+
 -- Verification gates: all four parent mappings must be verified with first-party sources.
 do $$ begin
  if (select count(*) from public.governance_project_mappings m join public.projects p on p.id=m.project_id where m.provider_slug='snapshot_governance' and m.mapping_status='verified' and ((m.governance_space_id='arbitrumfoundation.eth' and p.slug='arbitrum-one') or (m.governance_space_id='uniswapgovernance.eth' and p.slug='uniswap-protocol') or (m.governance_space_id='morpho.eth' and p.slug='morpho-protocol') or (m.governance_space_id='cakevote.eth' and p.slug='pancakeswap-protocol'))) <> 4 then raise exception 'Governance mapping verification failed'; end if;
