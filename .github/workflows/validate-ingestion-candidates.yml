@@ -1,0 +1,31 @@
+name: Validate ingestion security candidates
+
+on:
+  push:
+    branches:
+      - security/remediation-public-data-boundary
+    paths:
+      - "supabase/deployment-candidates/2026-12-03/**"
+      - ".github/workflows/validate-ingestion-candidates.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Format check
+        run: |
+          deno fmt --check supabase/deployment-candidates/2026-12-03/sync-coingecko-markets/index.ts
+          deno fmt --check supabase/deployment-candidates/2026-12-03/sync-defillama-chains/index.ts
+      - name: Type check
+        run: |
+          deno check supabase/deployment-candidates/2026-12-03/sync-coingecko-markets/index.ts
+          deno check supabase/deployment-candidates/2026-12-03/sync-defillama-chains/index.ts
