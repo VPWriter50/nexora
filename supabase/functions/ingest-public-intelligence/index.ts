@@ -5,6 +5,7 @@ import { parseSolidityVersionBugIndex } from "./solidity-version-index.mjs";
 import { getJson, getText } from "./http-client.mjs";
 import { parseFrankfurterRates } from "./frankfurter.mjs";
 import { parseBybitSpotTickers, parseOkxSpotTickers } from "./exchange-tickers.mjs";
+import { summarizeProviderHealth } from "./provider-health.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
@@ -832,11 +833,33 @@ Deno.serve(async (req: Request) => {
     }
 
     const successCount = results.filter((x: any) => x.status === "completed").length;
+    const providerIds = (registered ?? []).map((provider: any) => provider.id).filter((id: unknown) => typeof id === "string");
+    let providerHealth: unknown = { available: false, reason: "Provider health history could not be loaded." };
+    if (providerIds.length) {
+      const { data: healthRuns, error: healthError } = await supabase.from("ingestion_runs")
+        .select("provider_id,status,started_at,completed_at,records_discovered,records_processed,records_failed,error_details")
+        .in("provider_id", providerIds)
+        .order("started_at", { ascending: false })
+        .limit(250);
+      if (!healthError && Array.isArray(healthRuns)) {
+        providerHealth = {
+          available: true,
+          providers: summarizeProviderHealth(registered ?? [], healthRuns, Date.now(), {
+            "frankfurter-fx": 36,
+          }),
+          generated_at: new Date().toISOString(),
+          history_limit: 250,
+        };
+      } else {
+        providerHealth = { available: false, reason: "Provider health history query failed." };
+      }
+    }
+
     const partialCount = results.filter((x: any) => x.status === "partial").length;
     return Response.json({
       success: fatalErrors.length === 0 && partialCount === 0 && successCount === results.length,
       mode: "candidate_collection_only",
-      providers: results, errors: fatalErrors,
+      providers: results, provider_health: providerHealth, errors: fatalErrors,
       note: "Collected records remain pending in ingestion_records. No projects, tokens, opportunities or public claims are auto-published.",
       completed_at: new Date().toISOString(),
     }, { status: fatalErrors.length ? 207 : 200, headers: corsHeaders });
