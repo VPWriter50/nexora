@@ -12,7 +12,7 @@ Do not try to secure mixed public and staff data by adding row-level policies al
 The target architecture is:
 
 1. **Private source tables:** canonical records, analyst notes, raw provider payloads, evidence, moderation/review history and unpublished material. Not directly exposed to the Supabase Data API.
-2. **Public read model:** explicit allowlisted columns and publication filters, exposed through a small set of `security_invoker` views in the exposed `public` schema. Do not use `SELECT *`.
+2. **Public read model:** explicit allowlisted columns and publication filters, exposed through a small set of public views. Do not use `SELECT *`. The live audit confirms there are currently no views. A `security_invoker` view requires the caller to have privileges on the underlying tables; if those tables remain in the exposed `public` schema, column grants can still permit direct table reads of those approved columns. If the requirement is that clients access views only, move source tables to an unexposed schema or use a separately owned, non-login, `NOBYPASSRLS` view-owner role with carefully designed RLS policies. Do not claim that a `security_invoker` view alone hides its base table endpoint.
 3. **Staff access:** a separate, authenticated and role-checked path to private records. Do not grant all-column base-table SELECT to the general `authenticated` role while permissive public policies remain on those same tables. Prefer private-schema objects and narrowly scoped RPCs/API operations with explicit `auth.uid()` and role checks; any SECURITY DEFINER function requires a separate security review, fixed search_path, strict caller authorization, and minimal EXECUTE grants.
 4. **Ingestion:** service-role-only writes; raw payloads and ingestion candidate records stay private. Public snapshots are derived only after review and have a separate allowlist.
 5. **Fail closed:** a table is not public until its schema, intended audience, licensing/display rights and exact public columns are reviewed.
@@ -78,7 +78,7 @@ The local snapshot is not a complete live Supabase restore. Re-query live grants
 1. Inventory all live public tables, columns, table ACLs, column ACLs, views, view options/definitions, RLS policies, functions and default privileges. Include the four existing public datasets and all proposed tables.
 2. Approve field-level classification and the content/rights review for the conditional fields above.
 3. Redesign staff access so general authenticated users cannot inherit staff-wide base-table access.
-4. Build explicit public views with `security_invoker = true` (PostgreSQL 15+) and only approved columns. Ensure predicates and joins do not require accidentally exposing internal columns through direct base-table grants.
+4. Choose and document the view security model before implementation. For `security_invoker` views, explicitly accept that any underlying column grants also permit direct access to those columns on the exposed base table. If a views-only API is required, move source tables to an unexposed schema or use a dedicated non-login `NOBYPASSRLS` view-owner role; test RLS policies for that role. In either design, use explicit allowlists and publication filters.
 5. Keep base tables inaccessible to `anon` and ordinary `authenticated` users. Give the public API access only to the views.
 6. Add separate private staff RPCs/API operations and prove every operation checks the current caller's `auth.uid()` and role. Review every SECURITY DEFINER function independently.
 7. Test anon, ordinary authenticated, analyst, reviewer, admin and service_role in a real Supabase Auth-enabled isolated environment. Test direct table access, view access, joins, filters, RPCs, updates, deletes and attempts to infer private fields.
@@ -97,3 +97,15 @@ The local snapshot is not a complete live Supabase restore. Re-query live grants
 ## 8. Scope boundary
 
 This is a design record, not executable migration approval. No production SQL has been applied. The companion SQL file is deliberately a non-executable guard until the missing schema, ACL, content and staff-access decisions are resolved.
+
+
+## 9. Live audit clarification — view security and actual ACLs
+
+The live audit dated 2026-12-03 found 23 public tables, zero public views, zero explicit column ACLs, and broad table-level grants to both client roles. The `has_column_privilege` checks on sensitive fields were true because table-level SELECT grants imply column SELECT; they are not separate column grants.
+
+A `security_invoker = true` view does not make its base table inaccessible. The invoking role must hold the necessary privileges on the underlying relations, and the base table remains directly queryable for any granted columns if it remains in an exposed schema. There are two viable patterns:
+
+- **Column-limited base-table API:** revoke table-level client privileges, grant SELECT only on explicitly approved columns, retain row policies, and expose stable allowlisted views. This protects excluded columns but permits direct reads of approved columns from the base table endpoint.
+- **Views-only API:** relocate source tables to a schema not exposed through the Data API, then expose reviewed views. Alternatively, use a dedicated non-login view owner with `NOBYPASSRLS`, grant it only the required source columns, define policies for that owner, and use owner-security views with explicit predicates. This is more complex and requires a dedicated adversarial test plan.
+
+Do not combine the first pattern with a claim that base tables are inaccessible. The final design must choose one model explicitly. Supabase's current documentation describes the distinction between default view-owner permissions and `security_invoker` permissions; see [Supabase Views](https://supabase.com/docs/guides/database/views) and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
