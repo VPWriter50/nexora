@@ -171,7 +171,7 @@ The disposable migration assertions now check the *entire* client-role grant bou
 
 - `anon` must have no write-related table grants.
 - Neither `anon` nor `authenticated` may retain `TRUNCATE`, `REFERENCES` or `TRIGGER` table grants.
-- Authenticated `INSERT` / `UPDATE` / `DELETE` grants are allowlisted to the 18 staff research tables and the two owner-scoped workspace tables (`watchlists`, `alert_rules`); any additional public table grant fails CI.
+- Authenticated `INSERT` / `UPDATE` / `DELETE` grants are allowlisted to the 18 staff research tables, the two owner-scoped workspace tables (`watchlists`, `alert_rules`), the three staff provider-review tables (`provider_directory`, `provider_evidence`, `provider_review_events`) and the notification inbox (`alert_notifications`, with only its `read_at` column intended for authenticated updates); any additional public table grant fails CI.
 - The explicit workspace and staff grants remain covered by the existing behavior and RLS-isolation assertions.
 
 This is fixture-level regression protection for the intended post-migration state. It does not alter or remediate the live database, and it does not replace the required restore rehearsal.
