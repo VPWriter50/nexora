@@ -210,3 +210,21 @@ Any eventual acceptance must be limited to the documented platform-reserved `sup
 - [Supabase Knowledge Base: Revoking privileges on Storage, pg_cron, Vault, and extension objects has no effect](https://supabase.com/kb/troubleshooting/revoking-privileges-on-storage-pg_cron-vault-and-extension-objects-has-no-effect-916576)
 - [Supabase Docs: Using Custom Schemas](https://supabase.com/docs/guides/api/using-custom-schemas)
 - [Supabase Docs: Securing your API](https://supabase.com/docs/guides/api/securing-your-api)
+
+
+## Supabase advisor refresh — 2026-12-03
+
+A fresh read-only advisor run was completed after the restored-database ACL rehearsal. Project status remained `ACTIVE_HEALTHY`; no production SQL, grants, policies, functions, settings, or deployment state was changed by this check.
+
+### Security findings
+
+- The advisor still reports one `SECURITY DEFINER` routine executable by anon and one executable by authenticated: `public.rls_auto_enable()`. This is the known production finding targeted by the proposed ACL release. It remains open until the approved proposal is applied and verified in production.
+- The advisor reports 19 tables with RLS enabled and no policies. These are the intended deny-by-default tables in the current access model. Do not add policies simply to silence the informational lint; any future client access requires a separately specified authorization model and review.
+
+### Performance findings (out of scope)
+
+- Eight foreign-key constraints are reported without covering indexes: `funding_investors.investor_id`, `narratives.parent_narrative_id`, `project_ecosystems.ecosystem_id`, `project_founders.founder_id`, `project_metrics_snapshots.provider_id`, `project_metrics_snapshots.token_id`, `project_updates.source_id`, and `token_unlocks.source_id`.
+- Nine indexes are reported unused in the advisor snapshot: `idx_projects_sector`, `idx_projects_status`, `idx_projects_discovered`, `idx_campaign_project`, `idx_reports_project`, `idx_metrics_project_date`, `idx_metrics_name_date`, `idx_narratives_status`, and `idx_project_narratives_narrative`.
+- These are informational observations, not automatic instructions to create or drop indexes. Validate workload, query plans, write overhead, and index usage over a representative operating period before making any index change. They are not part of the ACL migration and should be tracked as a separate performance task.
+
+**Result:** the advisor refresh corroborates the known function-execution release blocker and records separate informational findings. No remediation was applied by this advisor check.
