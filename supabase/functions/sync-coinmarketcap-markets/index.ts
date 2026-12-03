@@ -55,7 +55,7 @@ Deno.serve(async (req: Request) => {
         endpoint: "/v3/cryptocurrency/listings/latest",
         requested_limit: 250,
         convert: "USD",
-        matching: "persisted CMC ID first; otherwise unique case-normalized symbol on both sides",
+        matching: "persisted CMC ID; then unique exact contract address; then unique case-normalized symbol on both sides",
       },
     }).select("id").single();
     if (runError || !run) throw new Error(`Could not create ingestion run: ${runError?.message ?? "unknown error"}`);
@@ -86,19 +86,43 @@ Deno.serve(async (req: Request) => {
     // This avoids PostgREST's case-sensitive .in() lookup missing lowercase symbols.
     const { data: tokens, error: tokenError } = await supabase
       .from("tokens")
-      .select("id,symbol,coinmarketcap_id")
+      .select("id,symbol,coinmarketcap_id,platforms")
       .limit(1000);
     if (tokenError) throw new Error(`NEXORA token lookup failed: ${tokenError.message}`);
     if ((tokens ?? []).length >= 1000) throw new Error("Token lookup reached its safety limit; refusing potentially incomplete matching.");
 
     const bySymbol = new Map<string, any[]>();
     const byCmcId = new Map<number, any[]>();
+    const byContractAddress = new Map<string, any[]>();
+    const normalizeAddress = (value: unknown): string => {
+      if (typeof value !== "string" || !value.trim()) return "";
+      const address = value.trim();
+      return /^0x[0-9a-fA-F]+$/.test(address) ? address.toLowerCase() : address;
+    };
     for (const token of tokens ?? []) {
       const symbol = normalizeSymbol(token.symbol);
       if (symbol) bySymbol.set(symbol, [...(bySymbol.get(symbol) ?? []), token]);
       if (token.coinmarketcap_id !== null && token.coinmarketcap_id !== undefined) {
         const cmcId = Number(token.coinmarketcap_id);
         if (Number.isSafeInteger(cmcId)) byCmcId.set(cmcId, [...(byCmcId.get(cmcId) ?? []), token]);
+      }
+      const platformAddresses = token.platforms && typeof token.platforms === "object"
+        ? Object.values(token.platforms) : [];
+      for (const rawAddress of platformAddresses) {
+        const address = normalizeAddress(rawAddress);
+        if (address) {
+          const existing = byContractAddress.get(address) ?? [];
+          if (!existing.some((item) => item.id === token.id)) {
+            byContractAddress.set(address, [...existing, token]);
+          }
+        }
+      }
+      const primaryAddress = normalizeAddress(token.contract_address);
+      if (primaryAddress) {
+        const existing = byContractAddress.get(primaryAddress) ?? [];
+        if (!existing.some((item) => item.id === token.id)) {
+          byContractAddress.set(primaryAddress, [...existing, token]);
+        }
       }
     }
 
@@ -127,12 +151,23 @@ Deno.serve(async (req: Request) => {
       } else {
         // Bootstrap a durable provider ID only when the symbol is unique on
         // both sides and the NEXORA token has no conflicting CMC ID.
-        const symbolMatches = bySymbol.get(symbol) ?? [];
-        if (cmcSymbolCounts.get(symbol) !== 1 || symbolMatches.length !== 1) {
+        const cmcContractAddress = normalizeAddress(asset.platform?.token_address);
+        const contractMatches = cmcContractAddress
+          ? byContractAddress.get(cmcContractAddress) ?? []
+          : [];
+        if (contractMatches.length === 1) {
+          token = contractMatches[0];
+        } else if (contractMatches.length > 1) {
           skippedUnmatchedOrAmbiguous++;
           continue;
+        } else {
+          const symbolMatches = bySymbol.get(symbol) ?? [];
+          if (cmcSymbolCounts.get(symbol) !== 1 || symbolMatches.length !== 1) {
+            skippedUnmatchedOrAmbiguous++;
+            continue;
+          }
+          token = symbolMatches[0];
         }
-        token = symbolMatches[0];
         if (token.coinmarketcap_id !== null && token.coinmarketcap_id !== undefined &&
             Number(token.coinmarketcap_id) !== cmcId) {
           skippedUnmatchedOrAmbiguous++;
@@ -164,6 +199,7 @@ Deno.serve(async (req: Request) => {
           slug: asset.slug,
           cmc_rank: asset.cmc_rank,
           last_updated: asset.last_updated,
+          platform: asset.platform ?? null,
           quote,
         },
       });
@@ -200,6 +236,7 @@ Deno.serve(async (req: Request) => {
         requested_limit: 250,
         matched_unique_tokens: processed,
         newly_persisted_cmc_ids: idMappings.length,
+        matching_methods: { persisted_id: "first", exact_contract_address: "second", unique_symbol: "third" },
         skipped_unmatched_or_ambiguous: skippedUnmatchedOrAmbiguous,
         api_credit_count: payload?.status?.credit_count ?? null,
         api_timestamp: payload?.status?.timestamp ?? null,
