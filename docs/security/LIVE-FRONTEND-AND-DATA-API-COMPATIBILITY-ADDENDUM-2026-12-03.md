@@ -263,3 +263,12 @@ After the owner verified the Data API exposed-schema setting as `public` and `gr
 The verified exposed-schema list does not reveal an additional application relation surface in `graphql_public`, but it confirms the GraphQL entry point itself is exposed and callable. The material current application issue remains the broad table-level ACL baseline in `public` combined with the four explicit read policies, plus the callable SECURITY DEFINER helper. The restored-target proposal rehearsal demonstrated the intended narrowed privilege state, but production remains on the current baseline until an approved migration is executed.
 
 No production state was changed by this inventory. The exact dashboard schema list and this catalog inventory are now recorded; the populated-data PostgREST rehearsal, fresh verified recovery checkpoint, residual-risk owner acceptance, and explicit production approval remain release gates.
+
+
+## Owner decision and production change authorization — 2026-12-03
+
+The project owner explicitly replied “go ahead” to the combined decision request to accept the documented `supabase_admin` platform-imposed residual and authorize the exact reviewed ACL proposal for production. Record this as owner acceptance of that residual and authorization in principle for the proposal at SHA `6fcb494ad20c022cae66cf3e3c9425b2452a970c`.
+
+**Execution remains on hold pending the remaining operational safety gates.** The proposal itself is marked “DO NOT RUN IN PRODUCTION YET” and requires a fresh backup and successful rehearsal. At the time of this decision, the fresh recovery checkpoint has not been verified, and populated-data PostgREST HTTP compatibility after the narrowed ACLs has not been demonstrated. The Supabase project migration listing also returned an empty migration history, so the proposal is currently an untracked SQL artifact rather than a recorded production migration. Do not treat owner authorization as evidence that these independent safety checks have passed.
+
+Before execution: obtain and verify a fresh production database backup with a recoverable artifact/restore checkpoint; run the populated-data PostgREST compatibility test on the isolated restored target with the proposal applied (including the four approved endpoints and restricted endpoints); preserve the exact proposal SHA and reviewed rollback; then apply as a tracked production migration and run post-deployment SQL and HTTP verification. If the backup/rehearsal cannot be completed, keep production unchanged and report the specific blocker.
