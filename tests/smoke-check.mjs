@@ -138,7 +138,8 @@ for (const token of [
   'data-funding-draft',
   'funding_programmes',
   'source_slug:record.external_record_id',
-  'publication_status',
+  "db.from('funding_programmes').insert(",
+  'official_programme_url:url',
   'Human verification and rights review are still required',
   'Only approved analysts or admins can create programme drafts'
 ]) assert.ok(ingestionDesk.includes(token), `Missing staff-only private funding draft workflow: ${token}`);
