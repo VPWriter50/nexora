@@ -83,3 +83,22 @@ Other SECURITY DEFINER functions are in platform schemas (`pgbouncer`, `storage`
 - Capture a fresh backup and exact pre/post ACL/default ACL inventories before any production change.
 
 No production SQL or configuration was changed during this review.
+
+
+## Execution-context blocker discovered during migration preparation
+
+The Supabase SQL execution connection reports:
+- `current_user = postgres`
+- `postgres.rolsuper = false`
+- `pg_has_role(current_user, 'postgres', 'MEMBER') = true`
+- `pg_has_role(current_user, 'supabase_admin', 'MEMBER') = false`
+
+PostgreSQL only permits `ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin` to a superuser or a member of `supabase_admin`. The current connector SQL context satisfies neither condition. The staged SQL now has a preflight guard that aborts before any change if the executing role cannot manage both owners' defaults. This avoids a partially applied migration.
+
+This is a real operational blocker, not a syntax issue. Do not try to work around it by changing role membership, ownership, or Supabase platform roles. A supported privileged execution path for the `supabase_admin` defaults must be established before the combined migration can run. If no such path is available to the project owner, the remediation must be redesigned to leave those defaults explicitly documented as residual risk rather than falsely claiming full closure.
+
+The SQL connection's current user is also not a superuser, so it must not be assumed that an SQL script that succeeds for `postgres` can manage platform-owned defaults.
+
+## Function-default residual risk
+
+The staged first-stage SQL removes explicit schema-specific EXECUTE defaults for anon/authenticated/service_role but deliberately does not revoke the implicit global default PUBLIC EXECUTE for newly created functions. PostgreSQL's per-schema default ACL cannot cancel the global PUBLIC default. Revoking that baseline requires a global default-privilege change for each owner and can affect functions created by that owner in other schemas. This remains a separate design and platform-compatibility gate; the staged migration does not claim to solve it.
