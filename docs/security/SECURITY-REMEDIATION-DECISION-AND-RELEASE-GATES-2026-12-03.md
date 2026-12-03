@@ -156,3 +156,18 @@ Strict Deno type checking is not yet green: the CoinGecko candidate reports exis
 ### Final verification qualification
 
 The revised Deno 2.9.8 workflow completed and ran strict type checks independently for both candidates. Both fail on existing untyped Supabase client database query operations whose schema generic resolves to `never`; the diagnostics do not point to the new JWT role-check helper. Both production functions nevertheless passed controlled service-role invocation tests and completed their ingestion runs successfully. A valid anon/authenticated-role rejection request has not yet been independently executed, so that negative-path test remains open.
+
+
+## 13. Fresh production least-privilege audit — 3 December 2026
+
+A fresh read-only `aclexplode` review confirms that all 23 public tables explicitly grant all eight PostgreSQL 17 table privileges (SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN) to each of `anon`, `authenticated`, and `service_role`. No grant option is set. RLS remains enabled on 23/23 tables, FORCE RLS on 0/23, and the only four policies are permissive anonymous SELECT policies on `ecosystems`, `ecosystem_metrics_snapshots`, `tokens`, and `token_market_snapshots`. The other 19 tables have no policies.
+
+Schema-specific default ACLs for both `postgres` and `supabase_admin` reproduce the broad table grants on future public tables, broad sequence privileges, and EXECUTE on future functions. Therefore, a remediation must address current ACLs and defaults for both owner roles; changing only current objects would not be durable. No production ACL/default privilege/policy/RLS change was made.
+
+A detailed read-only report is at `docs/security/PRODUCTION-LEAST-PRIVILEGE-AUDIT-2026-12-03.md`.
+
+### Recommended next security milestone
+
+Design and stage a public-data boundary before changing ACLs: explicitly approve public datasets and columns; create narrow public read models; retain operational and research tables behind server-side authorization; keep service_role server-side; then revoke excessive current client grants and correct defaults for both `postgres` and `supabase_admin`. Validate all app reads and writes, Edge Functions, cron ingestion, and rollback in the isolated local rehearsal environment before production changes.
+
+This is a design recommendation only, not approval to change production ACLs. The valid-anon-JWT runtime rejection test also remains outstanding; service-role invocation is verified.
