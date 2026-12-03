@@ -583,6 +583,18 @@ assert.ok(providerReview.includes("p.verification_status!=='verified'"), 'Unveri
 assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified decisions must require a country scope');
 assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
 
+assert.ok(providerReview.includes('Provider operations monitor'), 'Staff provider dashboard must include operations monitoring');
+assert.ok(providerReview.includes("db.from('data_providers')"), 'Provider health must use the registered provider catalogue');
+assert.ok(providerReview.includes("db.from('ingestion_runs')"), 'Provider health must use persisted ingestion history');
+assert.ok(providerReview.includes("db.rpc('nexora_my_roles')"), 'Provider health must remain behind staff-role authentication');
+assert.ok(providerReview.includes('function providerHealthSummary'), 'Provider dashboard must derive health states from run history');
+assert.ok(providerReview.includes("provider.slug==='frankfurter-fx'?36:24"), 'Provider dashboard must use the documented FX freshness exception');
+assert.ok(providerReview.includes("status==='never_succeeded'"), 'Provider dashboard must identify providers without a successful run');
+assert.ok(providerReview.includes("status==='stale'"), 'Provider dashboard must identify stale successful data');
+assert.ok(providerReview.includes("status==='degraded'"), 'Provider dashboard must identify recent failed or partial runs');
+assert.ok(providerReview.includes('Latest error:'), 'Provider dashboard must expose bounded latest operational error context');
+
+
 for (const [page,label] of [[research,'research'],[portfolio,'portfolio'],[ingestionDesk,'ingestion'],[providerReview,'provider review'],[contractDesk,'contract desk'],[workspace,'watchlists']]) {
  assert.ok(page.includes("protocol==='https:'"), label+' external evidence links must require HTTPS');
  assert.ok(page.includes('!u.username&&!u.password')||page.includes('!url.username&&!url.password'), label+' external links must reject embedded URL credentials');
