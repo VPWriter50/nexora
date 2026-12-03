@@ -9,7 +9,8 @@
 --   * Preserve all four existing anon SELECT RLS policies.
 --   * Preserve service_role table grants and all data.
 --   * Revoke client execution of public.rls_auto_enable().
---   * Narrow schema-specific defaults for postgres and supabase_admin.
+--   * Narrow schema-specific defaults owned by postgres only.
+--   * supabase_admin defaults are platform-reserved and remain an explicit residual risk.
 --
 -- Not included:
 --   * No FORCE RLS, policy changes, schema changes, table/view creation,
@@ -90,9 +91,8 @@ BEGIN
   IF v_policies <> 4 OR v_actual_policies IS DISTINCT FROM v_expected_policies THEN
     RAISE EXCEPTION 'ABORT: public policy inventory differs from reviewed baseline';
   END IF;
-  IF NOT pg_has_role(current_user, 'postgres', 'MEMBER')
-     OR NOT pg_has_role(current_user, 'supabase_admin', 'MEMBER') THEN
-    RAISE EXCEPTION 'ABORT: execution role cannot alter default privileges for both postgres and supabase_admin; obtain an approved privileged execution path first';
+  IF NOT pg_has_role(current_user, 'postgres', 'MEMBER') THEN
+    RAISE EXCEPTION 'ABORT: execution role cannot alter default privileges for postgres';
   END IF;
   IF v_functions <> 1 OR NOT v_trigger THEN
     RAISE EXCEPTION 'ABORT: expected rls_auto_enable function or enabled ensure_rls trigger not found';
@@ -141,7 +141,11 @@ REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated
 REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()
   FROM PUBLIC, anon, authenticated, service_role;
 
--- Narrow future object defaults in public for both known object creators.
+-- Narrow future object defaults in public for objects created by postgres.
+-- Supabase documents supabase_admin defaults as platform-reserved and not
+-- changeable by the project postgres role. Do not attempt role-membership,
+-- ownership, or SET ROLE workarounds. Objects created by supabase_admin may
+-- therefore retain platform-configured API-role defaults.
 -- Service-role receives no automatic privileges on newly created objects;
 -- explicitly grant per-object only when a reviewed server dependency needs it.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
@@ -151,12 +155,6 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated, service_role;
 
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-  REVOKE ALL PRIVILEGES ON TABLES FROM anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-  REVOKE ALL PRIVILEGES ON SEQUENCES FROM anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
-  REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated, service_role;
 
 -- Postflight: abort the transaction if the expected client boundary is not met.
 DO $postflight$
@@ -225,15 +223,10 @@ COMMIT;
 -- ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 --   GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role, postgres;
 --
--- ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
---   GRANT ALL PRIVILEGES ON TABLES TO anon, authenticated, service_role;
--- ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
---   GRANT SELECT, UPDATE, USAGE ON SEQUENCES TO anon, authenticated, service_role;
--- ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
---   GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role, postgres;
 -- COMMIT;
 --
 -- Note: the original database had no public sequences, so the rollback's
 -- sequence grants restore future defaults, not existing sequence objects.
 -- The original implicit default PUBLIC EXECUTE behavior for newly created
--- functions is unchanged by the forward section.
+-- functions is unchanged by the forward section. The platform-reserved
+-- supabase_admin defaults are also unchanged and remain a documented residual.
