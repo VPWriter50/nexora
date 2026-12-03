@@ -31,12 +31,12 @@ create table public.project_founders(project_id uuid references public.projects(
 create table public.investors(id uuid primary key default gen_random_uuid(), name text);
 create table public.funding_rounds(id uuid primary key default gen_random_uuid(), project_id uuid, status text);
 create table public.funding_investors(funding_round_id uuid references public.funding_rounds(id) on delete cascade, investor_id uuid references public.investors(id) on delete cascade);
-create table public.campaigns(id uuid primary key default gen_random_uuid(), project_id uuid, confidence_level text);
+create table public.campaigns(id uuid primary key default gen_random_uuid(), project_id uuid, campaign_name text, campaign_type text, description text, start_date date, end_date date, participation_url text, reward_details text, eligibility_details text, status text, confidence_level text, created_at timestamptz default now());
 create table public.tokens(id uuid primary key default gen_random_uuid(), project_id uuid, name text, symbol text, contract_address text, listing_status text);
 create table public.research_sources(id uuid primary key default gen_random_uuid());
-create table public.evidence(id uuid primary key default gen_random_uuid());
+create table public.evidence(id uuid primary key default gen_random_uuid(), project_id uuid, source_id uuid, claim text, evidence_type text, verification_status text, confidence_score numeric, analyst_notes text, verified_at timestamptz, created_at timestamptz default now());
 create table public.project_updates(id uuid primary key default gen_random_uuid(), project_id uuid references public.projects(id) on delete cascade, source_id uuid references public.research_sources(id));
-create table public.research_reports(id uuid primary key default gen_random_uuid(), publication_status text);
+create table public.research_reports(id uuid primary key default gen_random_uuid(), project_id uuid, title text, slug text, summary text, content text, research_type text, analyst_name text, publication_status text, published_at timestamptz, created_at timestamptz default now());
 create table public.narratives(id uuid primary key default gen_random_uuid(), parent_narrative_id uuid references public.narratives(id) on delete set null);
 create table public.project_narratives(id uuid primary key default gen_random_uuid());
 create table public.token_unlocks(id uuid primary key default gen_random_uuid(), token_id uuid references public.tokens(id) on delete cascade, source_id uuid references public.research_sources(id) on delete set null, verification_status text);
