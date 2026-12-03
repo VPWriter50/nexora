@@ -3,13 +3,25 @@
 ## Current code validation
 
 - Feature branch: `build/nexora-production-foundation`
-- Verified branch/PR head: `f7376f97bee047025d6be6d0b542b80035a21ff7`
+- Verified branch/PR head at last check: `55041ba7f9a0de75eb3a236a2b833dab244408a5`
 - PR: [#1 — NEXORA foundation](https://github.com/VPWriter50/nexora/pull/1) (open, draft, unmerged)
-- Latest full CI run: [run #1024](https://github.com/VPWriter50/nexora/actions/runs/47023680045)
+- Latest verified CI run on that head: [run #1029](https://github.com/VPWriter50/nexora/actions/runs/47024463540)
   - `dashboard-smoke`: passed (Node smoke suite and Deno Edge Function type-checks).
   - `sql-migration-rehearsal`: passed (disposable PostgreSQL 17/Supabase-compatible fixture, proposed migration chain, idempotency rerun, and security/RLS/publication assertions).
+- The paired run [#1028](https://github.com/VPWriter50/nexora/actions/runs/47024457610) also passed both jobs.
 
 This CI fixture is synthetic. It is not a backup of the live project, does not contain production data, and does not prove that a restore from a production archive succeeds.
+
+## Supabase Free-plan backup boundary and no-cost route
+
+Supabase Free does not include Supabase-managed automatic daily backups or point-in-time recovery. The release process does **not** require upgrading solely to make a manual export.
+
+Supabase explicitly recommends that Free-tier projects regularly export their data using the Supabase CLI `db dump` command and keep off-site copies. The documented CLI workflow exports roles, schema and data as separate SQL files. Its default dumps exclude Supabase-managed schemas such as `auth`, `storage`, and extension-created schemas; Storage object bytes and project-level settings are separate concerns. Therefore this is a manual logical database export, not a complete Supabase project backup.
+
+See:
+- [Supabase database backups](https://supabase.com/docs/guides/platform/backups)
+- [Supabase backup/restore using CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+- [NEXORA manual export and restore runbook](BACKUP-RESTORE-RUNBOOK.md)
 
 ## Live database findings (read-only)
 
@@ -22,10 +34,10 @@ The earlier live read-only privilege audit also found broad table privileges for
 
 ## Release gates still open
 
-- [ ] Create a fresh full production database backup/archive using an owner-authorized export path.
-- [ ] Validate the archive and checksum.
-- [ ] Restore the archive into an isolated, disposable PostgreSQL/Supabase-compatible environment and record the restore evidence.
-- [ ] Rehearse the proposed migration chain against that restored production backup, then inspect schema, grants, RLS, policies, functions, triggers, sequences and row counts.
+- [ ] Owner runs the manual Free-plan CLI export (roles, schema and data) and verifies non-empty files, command exit codes, sizes and SHA-256 checksums.
+- [ ] Inventory and separately handle any required Auth users, Storage object files, extension state and project-level configuration omitted from the CLI export.
+- [ ] Restore the exported application database into an isolated, disposable PostgreSQL/Supabase-compatible target and record the restore evidence.
+- [ ] Rehearse the proposed migration chain against that restored copy, then inspect schema, grants, RLS, policies, functions, triggers, sequences and row counts.
 - [ ] Complete source-by-source terms, attribution, commercial-use and redistribution review before enabling optional providers.
 - [ ] Run authenticated browser testing with dedicated user, reviewer, analyst and admin test accounts in a non-production preview.
 - [ ] Review and explicitly approve the production SQL/security remediation separately.
@@ -33,10 +45,10 @@ The earlier live read-only privilege audit also found broad table privileges for
 
 ## Safety boundary
 
-No production SQL or grants, production secrets, scheduled jobs, Edge Functions, Cloudflare production settings, or `main` branch files were changed as part of this release-gate update. No production backup or isolated restore is claimed.
+No production SQL or grants, production secrets, scheduled jobs, Edge Functions, Cloudflare production settings, or `main` branch files were changed as part of this release-gate update. No owner-run export or isolated restore is claimed.
 
 Do not merge PR #1, apply proposed migrations, deploy functions, or promote the preview until the release gates above are satisfied and the owner has separately approved the relevant production actions.
 
-## Available tooling limitation
+## Tooling limitation
 
-The connected Supabase actions expose SQL execution and project restore, but no safe full-project backup/export action. The restore action is destructive and is not an alternative to creating and validating a backup. The owner must run the documented export/restore procedure through an authorized database client or provider-supported backup workflow; credentials must never be placed in source control or chat.
+The connected Supabase actions expose SQL execution and project restore, but no safe full-project export operation. The restore action is destructive and is not an alternative to creating and validating an export. The owner-run CLI route is the documented no-cost option for Free projects; credentials must remain local and must never be placed in source control or chat.
