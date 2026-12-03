@@ -715,6 +715,27 @@ const krakenUsdOnly = buildCrossExchangeComparisons(
 assert.equal(krakenUsdOnly.length,1,'Kraken legacy XBT/ZUSD notation must normalize to BTC/USD');
 assert.equal(krakenUsdOnly[0].quote,'USD');
 
+const skewedComparison = buildCrossExchangeComparisons(
+  [{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}],
+  [
+    {record_type:'binance_spot_ticker',external_record_id:'BTCUSDT',collected_at:'2026-12-03T11:59:00.000Z',normalized_payload:{symbol:'BTCUSDT',last_price:'90000'}},
+    {record_type:'bybit_spot_ticker',external_record_id:'BTCUSDT',collected_at:'2026-12-03T11:55:00.000Z',normalized_payload:{symbol:'BTCUSDT',last_price:'91000'}},
+    {record_type:'okx_spot_ticker',external_record_id:'BTC-USDT',collected_at:'2026-12-03T11:58:30.000Z',normalized_payload:{symbol:'BTC-USDT',last_price:'90100'}},
+  ],
+  {now:comparisonNow},
+);
+assert.equal(skewedComparison.length,1,'Only observations within the comparison-time window should be compared');
+assert.equal(skewedComparison[0].venue_count,2,'Older venue observation must be excluded from a temporally skewed comparison');
+assert.equal(skewedComparison[0].observation_skew_seconds,30);
+assert.equal(buildCrossExchangeComparisons(
+  [{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}],
+  [
+    {record_type:'binance_spot_ticker',external_record_id:'BTCUSDT',collected_at:'2026-12-03T11:59:00.000Z',normalized_payload:{symbol:'BTCUSDT',last_price:'90000'}},
+    {record_type:'bybit_spot_ticker',external_record_id:'BTCUSDT',collected_at:'2026-12-03T11:55:00.000Z',normalized_payload:{symbol:'BTCUSDT',last_price:'91000'}},
+  ],
+  {now:comparisonNow,maxComparisonSkewMs:5*60*1000},
+).length,1,'The comparison skew threshold should be configurable for controlled analysis');
+
 assert.ok(comparisons[0].spread_percent>0);
 assert.throws(()=>buildCrossExchangeComparisons({},[]),/requires token and observation arrays/);
 assert.equal(buildCrossExchangeComparisons(comparisonTokens,comparisonRows,{now:comparisonNow,maxAgeMs:1000}).length,0,'Stale observations must be excluded');
