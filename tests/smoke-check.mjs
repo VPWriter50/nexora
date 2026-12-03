@@ -9,6 +9,7 @@ import { analyzeProxySignals, EIP1967_SLOTS } from '../web/proxy-intelligence.mj
 import { parseSolidityKnownBugs as parseBrowserSolidityBugs, parseSolidityVersionBugIndex as parseBrowserSolidityIndex } from '../web/solidity-catalogue.mjs';
 import { getText, getJson, MAX_TEXT_RESPONSE_BYTES } from '../supabase/functions/ingest-public-intelligence/http-client.mjs';
 import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
+import { parseFrankfurterRates } from '../supabase/functions/ingest-public-intelligence/frankfurter.mjs';
 
 const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
 const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
@@ -600,3 +601,19 @@ assert.ok(cryptoToolsModule.includes('url.protocol===\'https:\'&&!url.username&&
 assert.ok(cryptoToolsModule.includes('!Number.isFinite(reviewedAt)||reviewedAt>Date.now()+5*60*1000'), 'Published provider rows must reject invalid and future review timestamps');
 
 
+
+
+const frankfurterRows = parseFrankfurterRates([
+  { date: '2026-12-02', base: 'USD', quote: 'INR', rate: 89.25 },
+  { date: '2026-12-02', base: 'USD', quote: 'EUR', rate: 0.92 },
+  { date: '2026-12-02', base: 'USD', quote: 'INR', rate: 89.25 },
+  { date: '2026-12-02', base: 'USD', quote: 'BAD', rate: 0 },
+  { date: '2026-02-30', base: 'USD', quote: 'GBP', rate: 0.8 },
+  { date: '2026-12-02', base: 'USD', quote: 'USD', rate: 1 },
+]);
+assert.equal(frankfurterRows.length, 2, 'Frankfurter adapter must retain valid unique FX reference rates only');
+assert.equal(frankfurterRows[0].external_record_id, '2026-12-02:USD:INR');
+assert.equal(frankfurterRows[0].normalized_payload.rate, 89.25);
+assert.equal(frankfurterRows[0].normalized_payload.executable_quote, false, 'FX reference rates must not be presented as executable quotes');
+assert.equal(frankfurterRows[0].normalized_payload.rate_type, 'daily_reference_rate');
+assert.throws(() => parseFrankfurterRates({ rates: [] }), /not an array/, 'Frankfurter adapter must reject unexpected response shapes');
