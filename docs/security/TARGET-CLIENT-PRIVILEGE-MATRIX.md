@@ -106,3 +106,18 @@ Define whether publication expires or becomes stale, how a reviewer approves it,
 ## 8. No production changes
 
 This matrix is a design artifact. No privileges, RLS policies, default ACLs, event triggers, functions, tables or data have been changed. Production changes require a complete migration rehearsal and explicit approval.
+
+
+## 9. Fresh privilege revalidation addendum — 3 December 2026
+
+A second read-only production audit confirmed the current direct table ACLs and schema-specific default privileges. PostgreSQL 17 exposes an additional table privilege, `MAINTAIN`, which was omitted from the earlier seven-privilege summary.
+
+Current effective grants on all 23 public base tables for each of `anon`, `authenticated` and `service_role` include all eight privileges: SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER and MAINTAIN. The direct ACL entries were granted by `postgres`; no grant options were present. All 23 tables are owned by `postgres`, with RLS enabled and not forced.
+
+The default ACLs in schema `public` for both `postgres` and `supabase_admin` reproduce the same broad eight table privileges for all three application roles on future tables. Both owners also default-grant SELECT/UPDATE/USAGE on future sequences and EXECUTE on future functions to client roles. These defaults must be handled as part of any eventual migration, not left as a follow-up.
+
+**Target clarification:** `MAINTAIN` must be explicitly absent from all browser-facing roles. Neither `anon` nor ordinary `authenticated` should receive TRUNCATE, REFERENCES or TRIGGER. The ordinary authenticated role should not receive direct research-table writes; staff actions must remain behind narrowly scoped, server-validated operations. Keep service-role privileges only where the deployed server-side functions require them and never expose its key in browser code.
+
+The `public` schema grants USAGE to PUBLIC and the application roles, but CREATE is limited to `pg_database_owner`; do not change schema CREATE privileges as part of the table-grant remediation without a separate platform-compatibility reason.
+
+This remains a target design only. No production grants, default ACLs, policies, functions or schema privileges have been changed.
