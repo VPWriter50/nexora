@@ -75,3 +75,15 @@ The single-page frontend now loads the pinned Supabase JavaScript v2 UMD client 
 The browser contains only the Supabase publishable key. It does not contain the service-role key. All private workspace operations use the authenticated user's session and the table-level RLS policies; no privileged Edge Function is used for user CRUD.
 
 **Pre-release verification still required:** configure the production and preview site URLs in Supabase Auth URL Configuration (the UI sends the current origin as `emailRedirectTo`); verify email provider delivery and link expiry; test two independent accounts to prove cross-user isolation; test session restoration/sign-out; and verify the Cloudflare Pages deployment. No Auth users existed in production when this UI was committed, so no real email sign-in or multi-user browser test has yet passed.
+
+
+## Authenticated research catalogue (3 Dec 2026)
+Four security-invoker views are available to authenticated users:
+- `v_research_project_catalog`: curated project metadata, ecosystem mappings and evidence counts.
+- `v_research_project_evidence`: claim text, verification state, confidence and source provenance.
+- `v_research_project_funding`: funding rounds and linked investor summaries.
+- `v_research_project_founders`: linked founder profiles.
+
+The views use `security_invoker=true` and underlying RLS. Eleven authenticated read policies cover only the selected research tables. Browser-role grants are column-scoped; for example, `evidence.analyst_notes` remains inaccessible. Anonymous SELECT on the views is denied. Temporary transaction tests confirmed that an authenticated session can read the curated views (3 projects, 38 evidence records, 4 funding rounds and 2 founder links in the current dataset), while the private workspace remains owner-isolated. Test identities and rows were rolled back.
+
+The Project Intelligence page now reads these views after sign-in and displays project profiles, evidence status/source links, funding and founders. This is an initial connected catalogue, not yet a complete project universe; only the records currently in the production database are shown. The page must still be exercised in a real browser after Auth redirect configuration and Cloudflare deployment are confirmed.
