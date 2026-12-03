@@ -60,10 +60,10 @@ begin
   if exists (
     select 1
     from pg_default_acl d
-    join pg_namespace n on n.oid=d.defaclnamespace
+    left join pg_namespace n on n.oid=d.defaclnamespace
     cross join lateral aclexplode(d.defaclacl) a
     join pg_roles grantee on grantee.oid=a.grantee
-    where n.nspname='public'
+    where (d.defaclnamespace=0 or n.nspname='public')
       and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
       and grantee.rolname in ('anon','authenticated')
   ) then
@@ -72,9 +72,9 @@ begin
   if exists (
     select 1
     from pg_default_acl d
-    join pg_namespace n on n.oid=d.defaclnamespace
+    left join pg_namespace n on n.oid=d.defaclnamespace
     cross join lateral aclexplode(d.defaclacl) a
-    where n.nspname='public'
+    where (d.defaclnamespace=0 or n.nspname='public')
       and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
       and d.defaclobjtype='f' and a.grantee=0
       and a.privilege_type='EXECUTE'
