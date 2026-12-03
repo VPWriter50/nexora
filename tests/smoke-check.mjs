@@ -12,6 +12,7 @@ import { normalizePrimaryEvidenceUrl } from '../web/evidence-url.mjs';
 import { parseFrankfurterRates } from '../supabase/functions/ingest-public-intelligence/frankfurter.mjs';
 import { parseBybitSpotTickers, parseOkxSpotTickers } from '../supabase/functions/ingest-public-intelligence/exchange-tickers.mjs';
 import { summarizeProviderHealth } from '../supabase/functions/ingest-public-intelligence/provider-health.mjs';
+import { buildCrossExchangeComparisons } from '../web/market-comparison.mjs';
 
 const sqlFixture = readFileSync(new URL('./sql-fixture.sql', import.meta.url), 'utf8');
 const sqlAssertions = readFileSync(new URL('./sql-migration-assertions.sql', import.meta.url), 'utf8');
@@ -658,6 +659,33 @@ assert.equal(okxTickers[0].normalized_payload.symbol, 'BTC-USDT');
 assert.equal(okxTickers[0].normalized_payload.base_volume_24h, 10);
 assert.throws(() => parseOkxSpotTickers({ code: '500', data: [] }), /non-zero code/);
 
+
+
+const comparisonNow = Date.parse('2026-12-03T12:00:00.000Z');
+const comparisonTokens = [
+  { id:'t1', coingecko_id:'bitcoin', symbol:'btc', name:'Bitcoin' },
+  { id:'t2', coingecko_id:'wrapped-bitcoin', symbol:'btc', name:'Wrapped Bitcoin' },
+  { id:'t3', coingecko_id:'ethereum', symbol:'eth', name:'Ethereum' },
+  { id:'t4', coingecko_id:'dogecoin', symbol:'doge', name:'Dogecoin' },
+];
+const comparisonRows = [
+  { record_type:'binance_spot_ticker', external_record_id:'BTCUSDT', collected_at:'2026-12-03T11:59:00.000Z', normalized_payload:{symbol:'BTCUSDT',last_price:'90000'}, source_url:'https://example.com/binance' },
+  { record_type:'bybit_spot_ticker', external_record_id:'BTCUSDT', collected_at:'2026-12-03T11:58:30.000Z', normalized_payload:{symbol:'BTCUSDT',last_price:'90100'}, source_url:'https://example.com/bybit' },
+  { record_type:'okx_spot_ticker', external_record_id:'BTC-USDT', collected_at:'2026-12-03T11:58:00.000Z', normalized_payload:{symbol:'BTC-USDT',last_price:'89900'} },
+  { record_type:'kraken_spot_ticker', external_record_id:'XXBTZUSD', collected_at:'2026-12-03T11:59:00.000Z', normalized_payload:{pair:'XXBTZUSD',last_price:'90200'} },
+  { record_type:'binance_spot_ticker', external_record_id:'ETHUSDT', collected_at:'2026-12-03T11:59:00.000Z', normalized_payload:{symbol:'ETHUSDT',last_price:'3000'} },
+  { record_type:'bybit_spot_ticker', external_record_id:'ETH-USDT', collected_at:'2026-12-03T11:59:00.000Z', normalized_payload:{symbol:'ETH-USDT',last_price:'3010'} },
+  { record_type:'binance_spot_ticker', external_record_id:'DOGEUSDT', collected_at:'2026-12-03T11:00:00.000Z', normalized_payload:{symbol:'DOGEUSDT',last_price:'0.2'} },
+  { record_type:'binance_spot_ticker', external_record_id:'SOLUSDT', collected_at:'2026-12-03T11:59:00.000Z', normalized_payload:{symbol:'SOLUSDT',last_price:'100'} },
+  { record_type:'bybit_spot_ticker', external_record_id:'SOLUSDC', collected_at:'2026-12-03T11:59:00.000Z', normalized_payload:{symbol:'SOLUSDC',last_price:'100.1'} },
+];
+const comparisons = buildCrossExchangeComparisons(comparisonTokens,comparisonRows,{now:comparisonNow});
+assert.equal(comparisons.length,1,'Ambiguous duplicate token symbols, stale tickers, and different quote assets must not be combined');
+assert.equal(comparisons[0].asset_id,'ethereum');
+assert.equal(comparisons[0].venue_count,2);
+assert.ok(comparisons[0].spread_percent>0);
+assert.throws(()=>buildCrossExchangeComparisons({},[]),/requires token and observation arrays/);
+assert.equal(buildCrossExchangeComparisons(comparisonTokens,comparisonRows,{now:comparisonNow,maxAgeMs:1000}).length,0,'Stale observations must be excluded');
 
 const healthNow = Date.parse('2026-12-03T12:00:00.000Z');
 const health = summarizeProviderHealth(
