@@ -13,11 +13,12 @@ function decodeEntities(value) {
 }
 
 function attribute(tag, name) {
-  const pattern = new RegExp("\\b" + name + "\\s*=\\s*(?:\\"([^\\"]*)\\"|'([^']*)')", "i");
-  const match = tag.match(pattern);
-  return match ? (match[1] ?? match[2] ?? "").trim() : "";
+  const attrs = {};
+  for (const match of tag.matchAll(/\b([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? "";
+  }
+  return (attrs[name.toLowerCase()] ?? "").trim();
 }
-
 function metaContent(html, key) {
   for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
     if (attribute(tag, "name") === key || attribute(tag, "property") === key) {
