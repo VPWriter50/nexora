@@ -57,6 +57,30 @@ begin
   ) then
     raise exception 'Client role has an unexpected public sequence privilege';
   end if;
+  if exists (
+    select 1
+    from pg_default_acl d
+    join pg_namespace n on n.oid=d.defaclnamespace
+    cross join lateral aclexplode(d.defaclacl) a
+    join pg_roles grantee on grantee.oid=a.grantee
+    where n.nspname='public'
+      and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
+      and grantee.rolname in ('anon','authenticated')
+  ) then
+    raise exception 'Client role remains in a public default ACL for postgres or supabase_admin';
+  end if;
+  if exists (
+    select 1
+    from pg_default_acl d
+    join pg_namespace n on n.oid=d.defaclnamespace
+    cross join lateral aclexplode(d.defaclacl) a
+    where n.nspname='public'
+      and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
+      and d.defaclobjtype='f' and a.grantee=0
+      and a.privilege_type='EXECUTE'
+  ) then
+    raise exception 'PUBLIC retains default EXECUTE on future public-schema functions';
+  end if;
   if not exists (select 1 from pg_event_trigger where evtname='ensure_rls' and evtenabled='O') then
     raise exception 'RLS auto-enable event trigger was disabled or removed';
   end if;
