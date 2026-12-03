@@ -694,6 +694,27 @@ const comparisons = buildCrossExchangeComparisons(comparisonTokens,comparisonRow
 assert.equal(comparisons.length,1,'Ambiguous duplicate token symbols, stale tickers, and different quote assets must not be combined');
 assert.equal(comparisons[0].asset_id,'ethereum');
 assert.equal(comparisons[0].venue_count,2);
+
+const krakenOnly = buildCrossExchangeComparisons(
+  [{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}],
+  [
+    {record_type:'kraken_spot_ticker',external_record_id:'XXBTZUSD',collected_at:'2026-12-03T11:59:00.000Z',normalized_payload:{pair:'XXBTZUSD',last_price:'90000'}},
+    {record_type:'bybit_spot_ticker',external_record_id:'BTCUSDT',collected_at:'2026-12-03T11:59:00.000Z',normalized_payload:{symbol:'BTCUSDT',last_price:'90100'}},
+  ],
+  {now:comparisonNow},
+);
+assert.equal(krakenOnly.length,0,'Kraken USD and Bybit USDT must not be combined as if their quote assets were identical');
+const krakenUsdOnly = buildCrossExchangeComparisons(
+  [{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}],
+  [
+    {record_type:'kraken_spot_ticker',external_record_id:'XXBTZUSD',collected_at:'2026-12-03T11:59:00.000Z',normalized_payload:{pair:'XXBTZUSD',last_price:'90000'}},
+    {record_type:'binance_spot_ticker',external_record_id:'BTCUSD',collected_at:'2026-12-03T11:59:00.000Z',normalized_payload:{symbol:'BTCUSD',last_price:'90100'}},
+  ],
+  {now:comparisonNow},
+);
+assert.equal(krakenUsdOnly.length,1,'Kraken legacy XBT/ZUSD notation must normalize to BTC/USD');
+assert.equal(krakenUsdOnly[0].quote,'USD');
+
 assert.ok(comparisons[0].spread_percent>0);
 assert.throws(()=>buildCrossExchangeComparisons({},[]),/requires token and observation arrays/);
 assert.equal(buildCrossExchangeComparisons(comparisonTokens,comparisonRows,{now:comparisonNow,maxAgeMs:1000}).length,0,'Stale observations must be excluded');
