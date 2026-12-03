@@ -7,7 +7,17 @@ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
   if not exists (select 1 from pg_roles where rolname='service_role') then create role service_role nologin bypassrls; end if;
-end $$;
+  if not exists (select 1 from pg_roles where rolname='supabase_admin') then create role supabase_admin nologin; end if;
+end $;
+
+-- Reproduce the live project's broad default ACLs so hardening must remove
+-- both existing grants and future-object grants for each relevant owner.
+alter default privileges for role postgres in schema public grant all on tables to anon, authenticated;
+alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated;
+alter default privileges for role postgres in schema public grant execute on functions to anon, authenticated;
+alter default privileges for role supabase_admin in schema public grant all on tables to anon, authenticated;
+alter default privileges for role supabase_admin in schema public grant all on sequences to anon, authenticated;
+alter default privileges for role supabase_admin in schema public grant execute on functions to anon, authenticated;
 
 create schema if not exists auth;
 create table auth.users(id uuid primary key, email text unique);
