@@ -10,6 +10,7 @@
 <div class="grid"><div class="panel"><div class="muted">Discovery runs</div><div id="run-count" class="metric">—</div></div><div class="panel"><div class="muted">Collected records</div><div id="record-count" class="metric">—</div></div><div class="panel"><div class="muted">Awaiting review</div><div id="pending-count" class="metric">—</div></div></div>
 <section class="panel"><div class="row"><div><h2>Provider reliability</h2><p class="muted">Freshness and ingestion execution history · staff-only operational view</p></div><button id="reload">Refresh</button></div><div class="grid" id="health-summary"><div class="item">Calculating provider health…</div></div><div id="sources"></div><p class="muted">Healthy means a recent completed ingestion run, not verified data accuracy, security, licensing, or endorsement. Default freshness target: 24 hours; Frankfurter daily reference rates: 36 hours.</p></section>
 <section class="panel"><h2>Recent ingestion runs</h2><div id="runs"></div></section>
+<section class="panel"><h2>Funding programme rounds</h2><p class="muted">Staff-only review queue. Create rounds as unverified drafts; verification requires a current official source check, evidence, confirmed application URL and explicit status. Nothing is published here.</p><div id="funding-unavailable" class="muted" hidden></div><div id="funding-rounds"></div><div id="funding-create" hidden><h3>Create unverified round draft</h3><div class="filters"><select id="funding-programme" style="min-width:240px"><option value="">Select programme</option></select><input id="funding-round-name" placeholder="Official round name" maxlength="240"><input id="funding-round-url" placeholder="Official round page URL" type="url"><input id="funding-round-evidence" placeholder="Short source evidence excerpt" maxlength="1000"></div><button id="funding-round-create">Save unverified round draft</button></div></section>
 <section class="panel"><h2>Candidate review inbox</h2><div class="filters"><input id="search" placeholder="Search name, symbol, chain, repository or ID"><select id="provider"><option value="">All providers</option></select><select id="status"><option value="">All statuses</option><option>pending</option><option>accepted</option><option>rejected</option><option>duplicate</option><option>needs_review</option></select><select id="kind"><option value="">All record types</option></select><select id="severity"><option value="">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="moderate">Moderate</option><option value="low">Low</option><option value="unknown">Unrated / not applicable</option></select></div><div id="candidates"></div><p id="pagination" class="muted"></p></section>
 <p class="muted">Accepted means accepted for analyst enrichment only. It does not create a public project, token, funding round or opportunity. Verify primary sources before publishing any claim.</p>
 </section><p id="msg" role="status" class="muted"></p></div>
@@ -17,7 +18,7 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 import {normalizePrimaryEvidenceUrl} from './evidence-url.mjs';
 const db=createClient('https://vbsfwjrezueougnjbtfe.supabase.co','sb_publishable_A7dZVmkNQKqXZXD35_vD6w_5_qUe5Xm');
-const $=id=>document.getElementById(id);let session=null,roles=[],providers=[],records=[],runs=[],projects=[],tokens=[],page=0;const pageSize=50;
+const $=id=>document.getElementById(id);let session=null,roles=[],providers=[],records=[],runs=[],projects=[],tokens=[],fundingProgrammes=[],fundingRounds=[],fundingSchemaReady=false,page=0;const pageSize=50;
 const canWrite=()=>roles.some(x=>['admin','analyst'].includes(x));
 const fundingSources={
  'ethereum-foundation-esp':'https://esp.ethereum.foundation/',
@@ -79,6 +80,16 @@ function renderProviderHealth(){
   return '<article class="health-card" style="margin:10px 0"><div class="row"><div><strong>'+esc(p.name)+'</strong><div class="health-meta">'+esc(p.access_type||'')+'</div></div><span class="health-'+x.status+'">'+x.status.replaceAll('_',' ').toUpperCase()+'</span></div><div class="health-meta">Last successful run: '+esc(last)+' · Freshness: '+esc(age)+' · Target: '+x.limit+'h</div><div class="health-meta">Latest run: '+esc(r?.status||'no runs')+' · Discovered: '+esc(r?.records_discovered??'—')+' · Processed: '+esc(r?.records_processed??'—')+' · Failed: '+esc(r?.records_failed??'—')+' · Consecutive unsuccessful runs: '+x.failures+'</div>'+(safeUrl(p.api_documentation_url)?'<div class="health-meta"><a href="'+esc(safeUrl(p.api_documentation_url))+'" target="_blank" rel="noopener noreferrer">Provider documentation ↗</a></div>':'')+err+'</article>';
  }).join('')||'<p class="muted">No provider registry records.</p>';
 }
+function renderFundingRounds(){
+ const unavailable=$('funding-unavailable'),container=$('funding-rounds'),create=$('funding-create');
+ if(!fundingSchemaReady){unavailable.hidden=false;unavailable.textContent='Funding review tables are not installed in this environment. The migration remains proposed and has not been applied to production.';container.innerHTML='';create.hidden=true;return;}
+ unavailable.hidden=true;create.hidden=!canWrite();
+ $('funding-programme').innerHTML='<option value="">Select programme</option>'+fundingProgrammes.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.programme_name)+' · '+esc(p.verification_status)+' · '+esc(p.publication_status)+'</option>').join('');
+ container.innerHTML=fundingRounds.map(r=>{
+  const p=fundingProgrammes.find(x=>x.id===r.programme_id),editable=canWrite()&&r.verification_status!=='verified';
+  return '<article class="item" data-round-card="'+esc(r.id)+'"><div class="row"><div><strong>'+esc(r.round_name)+'</strong><div class="muted">'+esc(p?.programme_name||'Unknown programme')+'</div></div><span class="tag">'+esc(r.status)+' · '+esc(r.verification_status)+' · '+esc(r.publication_status)+'</span></div><p class="muted"><a href="'+esc(safeUrl(r.official_round_url)||'#')+'" target="_blank" rel="noopener noreferrer">Official round source ↗</a>'+(r.official_application_url?' · <a href="'+esc(safeUrl(r.official_application_url)||'#')+'" target="_blank" rel="noopener noreferrer">Application route ↗</a>':'')+'</p><p class="muted">Deadline: '+esc(r.deadline_at?new Date(r.deadline_at).toLocaleDateString():'Not recorded')+' · Checked: '+esc(r.source_checked_at?new Date(r.source_checked_at).toLocaleString():'Not checked')+' · Reviewed: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'Not reviewed')+'</p><p class="muted">'+esc(r.evidence_excerpt||'No evidence excerpt recorded')+'</p>'+(editable?'<details><summary>Review against the official source</summary><label>Official application URL</label><input data-round-application type="url" placeholder="https://official-domain/apply" style="width:100%"><label>Source-confirmed status</label><select data-round-status><option value="open">Open</option><option value="paused">Paused</option><option value="closed">Closed</option><option value="ended">Ended</option></select><label>Deadline (optional; leave blank if not explicitly stated)</label><input data-round-deadline type="date"><label>Evidence excerpt supporting status and application route</label><textarea data-round-evidence rows="3" maxlength="1000" placeholder="Quote or summarize the official page; include the relevant conditions"></textarea><div class="actions"><button data-verify-round="'+esc(r.id)+'">Save verified review (keep unpublished)</button></div></details>':'')+'</article>';
+ }).join('')||'<p class="muted">No funding rounds recorded. Create a draft from an official programme above.</p>';
+}
 function render(){
 const list=filtered(),start=page*pageSize,items=list.slice(start,start+pageSize);
 $('candidates').innerHTML=items.map(r=>{const n=r.normalized_payload||{},provider=providers.find(p=>p.id===r.provider_id),url=safeUrl(r.source_url),matches=possibleMatches(r),history=observationHistory(r),severity=String(n.severity||'').toLowerCase();return '<article class="item" data-id="'+esc(r.id)+'"><div class="row"><div><h3>'+esc(titleFor(r))+'</h3><span class="tag">'+esc(r.record_type)+'</span><span class="tag">'+esc(provider?.name||'Unknown source')+'</span><span class="tag status-'+esc(r.processing_status||'pending')+'">'+esc(r.processing_status||'pending')+'</span></div><small class="muted">'+esc(new Date(r.collected_at).toLocaleString())+'</small></div><p class="muted">'+esc(n.description||n.category||n.name||n.full_name||'No summary supplied by source')+'</p><p class="muted">External ID: '+esc(r.external_record_id)+'</p>'+history+(matches.length?'<div class="item"><strong>Possible existing entities — review before creating</strong>'+matches.map(m=>'<div class="muted">'+esc(m.kind)+': '+esc(m.name)+' · '+esc(m.reason)+' · '+esc(m.id)+'</div>').join('')+'</div>':'')+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open discovered source ↗</a>':'')+(r.verification_evidence_url&&safeUrl(r.verification_evidence_url)?'<p><strong>Verification evidence:</strong> <a href="'+esc(safeUrl(r.verification_evidence_url))+'" target="_blank" rel="noopener noreferrer">Open corroborating source ↗</a></p>':'')+(canWrite()&&r.record_type==='official_funding_programme_candidate'&&fundingSources[r.external_record_id]===r.source_url?'<div class="actions"><button data-funding-draft="'+esc(r.id)+'">Create private programme draft</button></div>':'')+'<details><summary>Normalized fields and raw source payload</summary><pre>'+esc(JSON.stringify({normalized:n,raw:r.raw_payload},null,2))+(canWrite()?'<label>Official / primary-source evidence URL (required to accept)</label><input data-evidence value="'+esc(r.verification_evidence_url||'')+'" placeholder="https://official-project-domain/announcement" style="width:100%;margin-top:4px"><label>Analyst note (required to accept)</label><input data-note value="'+esc(r.processing_notes||'')+'" placeholder="What was verified, and what remains uncertain?" style="width:100%;margin-top:4px"><div class="actions"><button class="good" data-state="accepted">Accept for enrichment</button><button data-state="needs_review">Needs review</button><button class="bad" data-state="rejected">Reject</button><button data-state="duplicate">Mark duplicate</button></div>':(r.processing_notes?'<p class="muted">Analyst note: '+esc(r.processing_notes)+'</p>':''))+'</article>'}).join('')||'<p class="muted">No candidates match these filters.</p>';
@@ -93,6 +104,14 @@ db.from('projects').select('id,name,slug,website_url').order('name').limit(5000)
 db.from('tokens').select('id,project_id,name,symbol,contract_address').order('name').limit(5000)
 ]);if(p.error)throw p.error;if(r.error)throw r.error;if(c.error)throw c.error;if(pr.error)throw pr.error;if(tok.error)throw tok.error;
 providers=p.data||[];runs=r.data||[];records=c.data||[];projects=pr.data||[];tokens=tok.data||[];
+const [fp,fr]=await Promise.all([
+ db.from('funding_programmes').select('id,source_slug,programme_name,programme_owner,official_programme_url,verification_status,publication_status,terms_review_status,display_rights_status').order('programme_name'),
+ db.from('funding_opportunity_rounds').select('id,programme_id,round_name,official_round_url,official_application_url,status,deadline_at,verification_status,publication_status,source_checked_at,reviewed_at,evidence_excerpt').order('created_at',{ascending:false}).limit(200)
+]);
+fundingSchemaReady=!fp.error&&!fr.error;
+fundingProgrammes=fundingSchemaReady?(fp.data||[]):[];
+fundingRounds=fundingSchemaReady?(fr.data||[]):[];
+renderFundingRounds();
 $('run-count').textContent=runs.length;$('record-count').textContent=records.length;$('pending-count').textContent=records.filter(x=>(x.processing_status||'pending')==='pending').length;
 renderProviderHealth();
 $('runs').innerHTML=runs.map(x=>{const p=providers.find(y=>y.id===x.provider_id);return '<div class="item"><div class="row"><strong>'+esc(p?.name||'Provider')+' · '+esc(x.run_type)+'</strong><span class="tag">'+esc(x.status)+'</span></div><small class="muted">'+esc(new Date(x.started_at).toLocaleString())+' · discovered '+esc(x.records_discovered)+' · stored '+esc(x.records_processed)+' · failed tasks '+esc(x.records_failed)+'</small>'+(x.error_details?'<p class="muted">'+esc(x.error_details)+'</p>':'')+'</div>'}).join('')||'<p class="muted">No ingestion runs yet.</p>';
@@ -106,11 +125,46 @@ if(!session){$('auth').hidden=false;$('app').hidden=true;return;}
 const {data:userRoles,error:roleError}=await db.rpc('nexora_my_roles');if(roleError)throw roleError;
 if(!Array.isArray(userRoles)||!userRoles.some(x=>['admin','analyst','reviewer'].includes(x))){$('auth').hidden=false;$('app').hidden=true;$('authmsg').textContent='This account does not have an approved NEXORA staff role.';return;}
 roles=userRoles;
+$('funding-create').hidden=!canWrite();
 $('auth').hidden=true;$('app').hidden=false;$('signout').hidden=false;await load();
 }
 $('send').onclick=async()=>{const email=$('email').value.trim();if(!email)return $('authmsg').textContent='Enter your staff email.';const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});$('authmsg').textContent=error?error.message:'Sign-in link sent. Check your inbox.'};
 $('signout').onclick=async()=>{await db.auth.signOut();location.reload()};
 $('reload').onclick=()=>load().then(()=>say('Ingestion data refreshed.')).catch(e=>say(e.message,true));
+$('funding-round-create').onclick=async()=>{
+ if(!canWrite())return say('Only approved analysts or admins can create funding round drafts.',true);
+ if(!fundingSchemaReady)return say('Funding schema is not available in this environment. Apply the reviewed proposed migration before using this feature.',true);
+ const programmeId=$('funding-programme').value,programme=fundingProgrammes.find(x=>x.id===programmeId);
+ const roundName=$('funding-round-name').value.trim(),roundUrl=safeUrl($('funding-round-url').value),evidence=$('funding-round-evidence').value.trim();
+ if(!programme)return say('Select an existing funding programme.',true);
+ if(!roundName||!roundUrl)return say('Round name and official round URL are required.',true);
+ if(!normalizePrimaryEvidenceUrl(roundUrl)||!evidence)return say('Provide a valid public HTTPS official round URL and a short evidence excerpt.',true);
+ const sourceHost=new URL(programme.official_programme_url).hostname.toLowerCase(),roundHost=new URL(roundUrl).hostname.toLowerCase();
+ if(roundHost!==sourceHost&&!roundHost.endsWith('.'+sourceHost))return say('Round URL must belong to the programme owner domain; independently verify any alternate official domain before adding it.',true);
+ const button=$('funding-round-create');button.disabled=true;
+ const {data,error}=await db.from('funding_opportunity_rounds').insert({programme_id:programmeId,round_name:roundName,official_round_url:roundUrl,evidence_excerpt:evidence}).select('id,round_name').single();
+ button.disabled=false;if(error)return say('Could not save round draft: '+error.message,true);
+ $('funding-round-name').value='';$('funding-round-url').value='';$('funding-round-evidence').value='';
+ await load();say('Saved unverified, unpublished round draft: '+data.round_name+'. No deadline, amount, eligibility or application status was inferred.');
+};
+$('funding-rounds').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-verify-round]');if(!button)return;
+ if(!canWrite())return say('Only approved analysts or admins can verify funding rounds.',true);
+ const round=fundingRounds.find(x=>x.id===button.dataset.verifyRound);if(!round)return say('Round is no longer in the current review list. Refresh and try again.',true);
+ const card=button.closest('[data-round-card]'),applicationUrl=safeUrl(card.querySelector('[data-round-application]')?.value),status=card.querySelector('[data-round-status]')?.value,deadlineRaw=card.querySelector('[data-round-deadline]')?.value||'',evidence=card.querySelector('[data-round-evidence]')?.value.trim()||'';
+ if(!applicationUrl||!normalizePrimaryEvidenceUrl(applicationUrl))return say('Verification requires a valid official HTTPS application URL.',true);
+ if(!['open','paused','closed','ended'].includes(status))return say('Select an explicit, source-confirmed round status.',true);
+ if(!evidence)return say('Add a source excerpt supporting the status and application route.',true);
+ const programme=fundingProgrammes.find(x=>x.id===round.programme_id);if(!programme)return say('Parent programme is missing; refresh the review desk.',true);
+ const appHost=new URL(applicationUrl).hostname.toLowerCase(),sourceHost=new URL(programme.official_programme_url).hostname.toLowerCase();
+ if(appHost!==sourceHost&&!appHost.endsWith('.'+sourceHost))return say('Application URL must be on the programme owner domain. Do not verify third-party form links here.',true);
+ if(deadlineRaw&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadlineRaw))return say('Deadline must be a valid calendar date.',true);
+ const patch={official_application_url:applicationUrl,status,verification_status:'verified',source_checked_at:new Date().toISOString(),reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),evidence_excerpt:evidence,deadline_at:deadlineRaw?new Date(deadlineRaw+'T23:59:59Z').toISOString():null};
+ button.disabled=true;const {error}=await db.from('funding_opportunity_rounds').update(patch).eq('id',round.id);button.disabled=false;
+ if(error)return say('Could not save round verification: '+error.message,true);
+ await load();say('Round verified with current source evidence. It remains unpublished; programme approval and a separate publication review are still required.');
+});
+
 for(const id of ['search','provider','status','kind','severity'])$(id).addEventListener(id==='search'?'input':'change',()=>{page=0;render()});
 $('candidates').addEventListener('click',async e=>{
 const draftButton=e.target.closest('[data-funding-draft]');
