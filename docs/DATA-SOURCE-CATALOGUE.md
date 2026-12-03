@@ -150,3 +150,21 @@ The provider-intelligence proposal also enforces `published = false OR verificat
 
 
 The proposed provider migration seeds all 44 currently curated tools as private `unverified`, unpublished review drafts, preserving their homepage, category, neutral summary and a conservative custody-model classification. The seed is idempotent by slug and uses `ON CONFLICT DO NOTHING`, so rerunning it does not overwrite an analyst's reviewed record. These seed rows are not endorsements or verified provider facts; they simply pre-populate the internal review queue and remain invisible to the public directory until country-specific evidence is collected and a reviewer publishes them.
+
+
+## Expanded free-first API review — 3 December 2026
+
+The supplied provider catalogue has been evaluated in a separate staged integration plan: [API Integration Roadmap](./API-INTEGRATION-ROADMAP-2026-12-03.md). It records source priorities, free-tier constraints, licensing/redistribution caveats, and implementation waves across market data, exchanges, on-chain, DeFi/DEX, NFTs, news/social, security, derivatives and fiat FX.
+
+Key corrections to common “free API” assumptions:
+- CoinGecko Demo/free access is not a commercial-use licence; attribution alone does not grant commercial rights.
+- CoinMarketCap Basic advertises commercial use, but its terms prohibit standalone data resale/redistribution and limit the end-user usage scope.
+- CoinCap V3 currently requires a bearer token and documents 500 free credits/month at 5 requests/minute.
+- CoinPaprika's free plan remains personal-use only; CoinLore requires written consent for use.
+- DefiLlama's old free yield endpoints are deprecated; current yield endpoints are on its API plan.
+- GeckoTerminal is beta and documents a 30 requests/minute free API limit.
+- GoPlus currently documents free API access at 30 calls/minute.
+- Bitquery's free access is a limited trial/credit allowance, not a durable production quota.
+- CoinGlass Hobbyist is a paid, personal-use plan; NewsAPI Developer is for development/testing; OpenSea API data cannot be commercialized without express written permission.
+
+These findings do not automatically enable or disable production sources. Every adapter remains subject to source-specific terms review, endpoint-level rate limits, attribution, retention and caching controls.
