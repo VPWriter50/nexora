@@ -161,6 +161,10 @@ end
 $funding_gate$;
 update public.funding_programmes set
  verification_status='verified',terms_review_status='approved',display_rights_status='approved',
+ terms_review_evidence_url='https://esp.ethereum.foundation/terms',
+ terms_review_notes='Fixture confirms official programme terms were reviewed.',
+ display_rights_evidence_url='https://esp.ethereum.foundation/legal',
+ display_rights_notes='Fixture confirms permitted display and redistribution rights.',
  reviewed_by='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',reviewed_at=now(),
  publication_status='published'
 where source_slug='ethereum-foundation-esp';
