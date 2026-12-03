@@ -48,18 +48,15 @@ A future ingestion adapter should emit a candidate with at least:
 - `source_checked_at`, `source_published_at`, `evidence_excerpt`, `reviewer_id`
 - `terms_review_status` and `redistribution_status`, kept separate from opportunity verification
 
-## Parser implementation status — 3 December 2026
+## Implementation status — 3 December 2026
 
-A conservative parser now exists at `supabase/functions/ingest-public-intelligence/funding-programmes.mjs` for six fixed official programme landing pages: Ethereum ESP, Solana Foundation Grants, Arbitrum Foundation Grants, Uniswap Foundation Build, Uniswap Foundation Grants and Stellar Community Fund.
+A conservative parser exists at `supabase/functions/ingest-public-intelligence/funding-programmes.mjs` for six fixed official programme landing pages: Ethereum ESP, Solana Foundation Grants, Arbitrum Foundation Grants, Uniswap Foundation Build, Uniswap Foundation Grants and Stellar Community Fund.
 
-The parser:
-- accepts only the fixed source allowlist and requires a usable page title;
-- validates an optional canonical URL against the allowlisted host and path;
-- records the page's title and short meta description as source evidence;
-- emits a programme candidate with `status=unverified`, `publication_status=unpublished`, and null application URL, round, and deadline;
-- never promotes generic links into application URLs or infers a currently open round.
+A proposed schema migration now separates standing programme identities (`funding_programmes`) from individual application windows (`funding_opportunity_rounds`) and records immutable review events in `funding_opportunity_review_events`. The model keeps candidates unpublished by default. Programme publication requires verified source evidence plus approved terms and display rights. Round publication requires a verified, reviewed round with a confirmed application URL and an explicit status. Reviewer-only users can inspect the queue but cannot publish or edit it; admin/analyst roles manage the records. Public roles can read only published programmes and rounds.
 
-Regression fixtures cover valid metadata, unknown sources, missing titles, off-source canonical URLs, oversized pages, and the rule that deadlines/application URLs remain null. This parser is not yet wired to scheduled fetching or the database. Source terms, robots guidance, cache/display rights, and stable page behaviour remain unreviewed; no funding source was activated or scraped.
+The disposable PostgreSQL rehearsal now includes the funding migration twice to test idempotency, publication-gate rejection, staff review, audit logging, reviewer write denial and anonymous visibility. This is a test fixture, not a production backup restore.
+
+The parser remains deliberately disconnected from scheduled fetching and automatic database writes. No source has been activated or scraped. Before any fetch is enabled, review each source's terms, robots guidance, caching/display rights and stable public interface. A reviewer must verify every round's current application route, status and deadline.
 
 ## Next implementation gate
 
