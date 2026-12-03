@@ -1,0 +1,98 @@
+# NEXORA release gate and operator checklist
+
+**Status as of 3 December 2026:** feature branch only; draft PR; not approved for production.
+
+This checklist distinguishes work that can be completed in GitHub/CI from actions that require a production backup, an authorized operator, provider permission or explicit founder approval. A green disposable-fixture CI run is necessary but is not production compatibility evidence.
+
+## 1. Current verified delivery state
+
+- [x] Feature work isolated on `build/nexora-production-foundation`.
+- [x] Draft pull request #1 remains open and unmerged.
+- [x] Node/browser smoke suite passes on the current branch head.
+- [x] Deno Edge Function type-check passes.
+- [x] Proposed SQL migration chain rehearses twice against a disposable PostgreSQL 17 Supabase-compatible fixture.
+- [x] Fixture assertions cover RLS, least-privilege grants, publication gates, user-owned workspace isolation, notification ownership, provider evidence controls and performance indexes.
+- [x] Exchange comparison enforces canonical symbol uniqueness, same quote currency, positive finite prices, 15-minute freshness, future-time tolerance and a two-minute default inter-venue timestamp skew.
+- [x] Staff comparison view reports actual observation skew and explicitly warns that displayed spreads are not executable arbitrage.
+- [x] New market-data adapters remain disabled by default.
+- [x] No production SQL, Edge Function deployment, secret, scheduled job or production Pages configuration was changed during this branch work.
+
+## 2. Required before production SQL
+
+### Backup and restore evidence
+- [ ] Export a fresh complete Supabase database backup from the live project.
+- [ ] Record export timestamp, project reference, PostgreSQL version and export method.
+- [ ] Verify the backup archive is readable and contains schema and required data.
+- [ ] Restore it into an isolated disposable project/database, never over the live project.
+- [ ] Record extensions, roles, grants, policies, constraints, indexes, event triggers, functions and scheduled-job metadata present in the restore.
+- [ ] Rehearse all seven proposed migrations in documented order on the restored copy.
+- [ ] Run the migration chain a second time and verify idempotency.
+- [ ] Compare row counts, constraints, RLS state, policies, grants, event triggers and critical query behavior before/after.
+- [ ] Test a newly created disposable public table to confirm the RLS event trigger remains functional.
+- [ ] Test public, authenticated user, reviewer, analyst, admin and service-role access using separate identities.
+- [ ] Save the rehearsal logs and a written rollback/recovery procedure.
+
+**Important:** the current CI fixture is synthetic. It does not contain the live schema/data and cannot replace these steps. The connected Supabase actions do not provide a verified non-destructive full backup/export-and-restore path; do not use a destructive project restore as a substitute.
+
+### Security review
+- [ ] Review the two live `SECURITY DEFINER` advisor findings for `public.rls_auto_enable()`.
+- [ ] Confirm revoking API EXECUTE rights does not disable the `ensure_rls` event trigger.
+- [ ] Confirm `anon` and `authenticated` retain only the intended public SELECT grants.
+- [ ] Confirm server-side service-role access remains sufficient for existing scheduled ingestion.
+- [ ] Confirm no browser bundle, static asset, log or commit contains a service-role/provider secret.
+- [ ] Validate JWT role checks against the exact deployed scheduled-job credential before deploying guarded function versions.
+- [ ] Review every RLS policy for direct and indirect access, including relationship tables and RPC functions.
+
+## 3. Required before enabling a data provider
+
+For each source independently:
+- [ ] Read current official API terms, licence and acceptable-use policy.
+- [ ] Confirm commercial use, caching, derived data, public display, attribution and redistribution scope in writing where terms are ambiguous.
+- [ ] Record API quota, rate limits, attribution wording, data retention restrictions and contact/escalation details.
+- [ ] Keep adapter disabled until approval is documented.
+- [ ] Verify parser fixtures, malformed payload handling, retry/backoff, response-size limits and provider outage behavior.
+- [ ] Validate source timestamps, units, identity mapping, duplicate handling and provenance.
+- [ ] Confirm public UI does not imply a provider endorses NEXORA or that data is complete.
+- [ ] For exchange tickers, keep venue-specific observations separate and do not market indicative spreads as arbitrage.
+
+A successful unauthenticated API call or a free quota is not evidence of commercial display or redistribution permission.
+
+## 4. Required preview acceptance
+
+- [ ] Deploy the feature branch to an isolated Cloudflare Pages preview project, not the existing production Pages project.
+- [ ] Confirm build output/root directory and all static module paths.
+- [ ] Configure only the Supabase publishable key in browser-facing configuration.
+- [ ] Configure exact Auth redirect URLs for the preview origin.
+- [ ] Test magic-link sign-in, sign-out, expired session and unauthorized-role behavior.
+- [ ] Test public dashboard reads, stale/empty/error states and mobile/desktop layouts.
+- [ ] Test analyst/admin/reviewer permissions separately.
+- [ ] Test create, update, review, reject, duplicate and publish workflows against the restored isolated database.
+- [ ] Reload in a fresh browser session and verify persisted state and audit history.
+- [ ] Inspect browser network requests and console for secrets, unexpected writes and failed requests.
+- [ ] Record screenshots, test identities/roles (not credentials), build SHA and acceptance results.
+
+## 5. Production promotion sequence
+
+Production promotion is a separate founder-approved operation. Approval for branch development does not authorize merging or production changes.
+
+1. Complete Sections 2–4 and attach evidence to PR #1.
+2. Conduct manual code and SQL review; resolve all blocking findings.
+3. Obtain explicit approval to apply the reviewed SQL migration chain to production.
+4. Apply one controlled migration batch with a tested recovery path and verify each postcondition.
+5. Obtain separate explicit approval to deploy each Edge Function/version and configure any new schedules.
+6. Obtain separate explicit approval to change Cloudflare production branch/settings or merge the PR.
+7. Run post-deployment smoke checks, role tests, provider health checks and a rollback decision review.
+8. Enable each licensed provider adapter individually, only after its permission record is approved.
+
+## 6. Rollback and incident controls
+
+- Never use a destructive restore against the live project as an exploratory test.
+- Preserve the pre-change backup and migration logs.
+- Prefer additive migrations; do not drop tables, columns, indexes or existing jobs as an incidental cleanup.
+- If an access regression occurs, disable the affected preview/feature or revert the specific deployment; do not broaden grants as a quick fix.
+- If ingestion creates malformed or duplicate observations, disable the relevant feature flag and retain run IDs/raw evidence for diagnosis.
+- Record incident time, affected source/feature, build SHA, database migration state and recovery action.
+
+## 7. Current release decision
+
+**NO-GO for production promotion.** Branch development and disposable CI validation are passing, but backup/restore rehearsal, real authenticated preview acceptance, security sign-off and provider permission checks remain unverified. Production changes require separate explicit approval after those gates pass.
