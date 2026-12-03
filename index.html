@@ -906,7 +906,7 @@ async function loadResearchCatalog(force = false) {
   status.textContent = "Loading curated research records and provenance…";
   grid.innerHTML = '<div class="empty">Loading project intelligence…</div>';
   try {
-    const [projects, evidence, funding, founders] = await Promise.all([
+    const [projects, evidence, funding, founders, metrics] = await Promise.all([
       NEXORA_AUTH_CLIENT.from("v_research_project_catalog").select("*").order("name"),
       NEXORA_AUTH_CLIENT.from("v_research_project_evidence").select("*").order("created_at", { ascending: false }).limit(1000),
       NEXORA_AUTH_CLIENT.from("v_research_project_funding").select("*").order("announced_date", { ascending: false }),
