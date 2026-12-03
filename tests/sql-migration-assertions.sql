@@ -43,6 +43,10 @@ begin
   if not has_function_privilege('authenticated','public.nexora_my_roles()','execute') then
     raise exception 'Authenticated role cannot call the explicitly approved role-introspection RPC';
   end if;
+  if has_schema_privilege('anon','public','CREATE')
+     or has_schema_privilege('authenticated','public','CREATE') then
+    raise exception 'Client role can create objects in the exposed public schema';
+  end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind='S'
