@@ -24,12 +24,12 @@ This document evaluates the API catalogue supplied for NEXORA and selects a prac
 | P0 | Alternative.me | Daily Fear & Greed | Continue cached snapshot with visible attribution. |
 | P0 | DEX Screener | Pair, liquidity, volume, token and new-pair discovery | Enable only after terms review; strong candidate for DEX discovery. |
 | P0 | GeckoTerminal | On-chain pools, token/pool OHLCV and long-tail DEX coverage | Enable cautiously; beta API has a published 30 calls/minute limit. |
-| P0 | GoPlus Security | Token, address, approval and phishing risk signals | Add a server-side adapter; free API currently documents 30 calls/minute. Treat results as third-party risk signals, not a final verdict. |
+| Hold | GoPlus Security | Token, address, approval and phishing risk signals | Do not integrate into a commercial/customer-facing feature without express written permission: its API licence restricts direct commercial activity using original API data and requires GoPlus branding. The free 30 calls/minute limit does not grant commercial rights. |
 | P1 | CoinMarketCap Basic | Independent market-data cross-check and metadata enrichment | Optional server-side adapter after account setup and terms review. Basic advertises 15,000 monthly credits; commercial rights are limited and do not permit standalone data resale/redistribution. |
 | P1 | Binance, Bybit, OKX, Kraken | Exchange-specific spot/perpetual tickers, candles, depth and funding | Add venue adapters in stages. Public market-data endpoints only; exchange-specific terms and rate limits apply. |
 | P1 | Etherscan V2 / Alchemy | EVM explorer, contract, token and RPC lookups | Use on-demand, scoped requests; respect free-tier endpoint/chain limits. Never crawl all chains or mirror datasets. |
 | P1 | Solana JSON-RPC / Helius | Solana account, transaction and token intelligence | Prefer official Solana RPC for low-volume reads; Helius only as a quota-managed optional provider. |
-| P1 | Frankfurter | Fiat FX reference rates for converter context | Add as a lightweight non-crypto reference source; show reference-rate date and source. |
+| P0 (staged) | Frankfurter | Fiat FX reference rates for converter context | A tested, feature-gated candidate adapter is now in the branch. Keep disabled until intended commercial display/attribution terms are reviewed; show the reference-rate date and never present it as an executable quote. |
 | P2 | CryptoCompare News / CryptoPanic | Crypto news discovery | Evaluate after terms, quota and display rights are checked. Store article metadata and link to publisher; avoid republishing article text. |
 | P2 | Bluesky / Reddit | Public social discussion discovery | Add only as source-linked research leads; OAuth, API rules, privacy and rate limits apply. No sentiment claims from raw post counts alone. |
 | P2 | Alchemy NFT / Reservoir | NFT collection, metadata and marketplace signals | Alchemy is the first candidate; compare endpoint coverage and terms before implementation. |
@@ -103,7 +103,7 @@ Start with Alchemy NFT endpoints only for specific user-facing lookups or select
 
 ### 7. Wallet, security and compliance
 
-**First choice:** GoPlus for token/address/approval/phishing risk indicators. The current docs describe free access at 30 calls/minute. It should become a risk-signal panel with source/time/context, not a binary “safe” badge.
+**Potential source, currently on hold:** GoPlus documents free API access at 30 calls/minute, but its API licence requires GoPlus branding and restricts direct commercial activities using original API data without express written permission. Do not integrate into a commercial/customer-facing NEXORA feature unless written permission is obtained. If permission is granted later, display source/time/context and never use a binary “safe” badge.
 
 **Other candidates:** Etherscan verified source/ABI data, Alchemy or Helius for scoped wallet data, Chainabuse for reported abuse evidence, Zerion for portfolio enrichment. Each requires a separate access/terms and privacy review.
 
@@ -122,13 +122,12 @@ Frankfurter is a good free reference for fiat/ECB FX rates. Keep fiat FX separat
 
 ## Implementation waves
 
-### Wave A — low-risk, high-value (next)
-1. Add provider registry metadata for the selected sources and their endpoint families.
-2. Add DEX Screener and GeckoTerminal behind feature flags and test fixtures.
-3. Add GoPlus as an on-demand, server-side security lookup (not a high-frequency scheduled crawl).
-4. Add Frankfurter as a daily cached fiat reference feed.
-5. Expand exchange market adapters one venue at a time, beginning with Binance and Kraken, then Bybit/OKX.
-6. Add provider health, last-success time, request count, rate-limit response and data freshness to the ingestion monitor.
+### Wave A — low-risk, high-value (current branch status)
+1. Existing DEX Screener, GeckoTerminal, Binance Spot and Kraken public ticker adapters are already implemented in `ingest-public-intelligence`; all remain explicitly feature-gated pending terms/display-rights review. Do not duplicate them.
+2. A Frankfurter v2 reference-rate normalizer and feature-gated ingestion job have been added. It validates dates/currency pairs/rates, deduplicates observations and labels values as daily reference rates, not executable quotes. The feature flag remains off by default.
+3. GoPlus is on hold pending express written permission for commercial use and required branding; free quota alone is insufficient.
+4. Add Bybit and OKX venue adapters only after their endpoint terms and display rights are reviewed.
+5. Add provider health, last-success time, request count, rate-limit response and data freshness to the ingestion monitor.
 
 ### Wave B — on-demand intelligence
 1. Etherscan V2 and Alchemy contract/address lookups.
