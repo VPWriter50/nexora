@@ -30,8 +30,10 @@
 
 ## Mandatory release gates
 
-- [ ] Obtain a fresh, complete production database backup/export using an authorized method.
-- [ ] Restore that exact backup into an isolated PostgreSQL/Supabase-compatible environment.
+- [ ] Owner obtains a fresh Free-plan manual logical export (roles, schema and data) using the documented Supabase CLI workflow; do not describe it as a complete project backup.
+- [ ] Inventory separately any required Auth users, Storage object bytes, extension-created schemas and project-level resources excluded from the default CLI dump.
+- [ ] Verify the three SQL files with `node scripts/verify-manual-export.mjs <export-directory>` and retain the manifest with the encrypted export.
+- [ ] Restore the exported application database into an isolated PostgreSQL/Supabase-compatible environment.
 - [ ] Run the full migration sequence and idempotency rehearsal against the restored copy.
 - [ ] Run `supabase/proposed/security-postflight.sql` and reconcile every role/table/function/sequence grant with the intended application access model.
 - [x] Inventory production object owners and default-privilege owners read-only: current public tables/function are owned by `postgres`; broad defaults exist for both `postgres` and `supabase_admin`.
@@ -42,8 +44,8 @@
 
 ## Do not infer readiness
 
-A passing disposable PostgreSQL rehearsal is not a production backup restore. RLS enabled on every table does not eliminate excessive client grants. Publicly reachable source pages do not establish commercial redistribution rights. A funding candidate is not a verified/open application round. The current PR must remain draft and unmerged until the release gates above are independently satisfied.
+A passing disposable PostgreSQL rehearsal is not a restore rehearsal against a fresh owner-run Free-plan logical export. RLS enabled on every table does not eliminate excessive client grants. Publicly reachable source pages do not establish commercial redistribution rights. A funding candidate is not a verified/open application round. The current PR must remain draft and unmerged until the release gates above are independently satisfied.
 
 ## Current boundary
 
-No production SQL, grants, policies, functions, secrets, scheduled jobs or deployments were changed as part of this work. The PR remains open/draft/unmerged. A production backup and isolated restore have not been completed.
+No production SQL, grants, policies, functions, secrets, scheduled jobs or deployments were changed as part of this work. The PR remains open/draft/unmerged. No fresh owner-run manual logical export or isolated restore has been completed. Supabase Free does not provide managed automatic backups or point-in-time recovery; the documented manual CLI export is a database logical export and excludes managed Auth/Storage schemas and other project-level resources.
