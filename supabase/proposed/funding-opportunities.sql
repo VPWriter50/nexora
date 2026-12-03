@@ -47,11 +47,11 @@ alter table public.funding_programmes
       and source_checked_at is not null
       and terms_review_status = 'approved'
       and terms_review_evidence_url is not null
-      and terms_review_evidence_url ~ '^https://[^[:space:]]+
+      and terms_review_evidence_url like 'https://%'
       and length(btrim(coalesce(terms_review_notes,''))) >= 20
       and display_rights_status = 'approved'
       and display_rights_evidence_url is not null
-      and display_rights_evidence_url ~ '^https://[^[:space:]]+
+      and display_rights_evidence_url like 'https://%'
       and length(btrim(coalesce(display_rights_notes,''))) >= 20
       and reviewed_by is not null
       and reviewed_at is not null
