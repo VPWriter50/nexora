@@ -49,3 +49,11 @@ A passing disposable PostgreSQL rehearsal is not a restore rehearsal against a f
 ## Current boundary
 
 No production SQL, grants, policies, functions, secrets, scheduled jobs or deployments were changed as part of this work. The PR remains open/draft/unmerged. No fresh owner-run manual logical export or isolated restore has been completed. Supabase Free does not provide managed automatic backups or point-in-time recovery; the documented manual CLI export is a database logical export and excludes managed Auth/Storage schemas and other project-level resources.
+
+
+## Fresh project and migration-history check — 3 December 2026
+
+- Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.12; region `ap-south-1`.
+- Existing `sync-coingecko-markets` and `sync-defillama-chains` Edge Functions remain active at version 3 with JWT verification enabled. No deployment or schedule mutation was performed.
+- The Supabase migration-list operation returned no recorded migration entries even though the live schema contains its existing application tables and data. Treat this as an un-reconciled migration-history baseline, not as an empty database. Before production SQL, compare the complete live schema with the proposed migration chain and establish a safe baseline strategy that will not replay existing DDL.
+- The latest issue scan still reports the two `rls_auto_enable()` client-execution warnings, 19 RLS-enabled tables without policies, eight unindexed foreign keys and nine unused-index observations. No production remediation was applied.
