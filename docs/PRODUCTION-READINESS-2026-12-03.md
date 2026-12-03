@@ -11,6 +11,7 @@
 - 23 public tables were found; RLS is enabled on all 23.
 - Direct grants currently give both `anon` and `authenticated` all seven table privileges (SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER) on all 23 public tables.
 - The live public schema currently contains `public.rls_auto_enable()`, a SECURITY DEFINER function executable by both client roles.
+- Client roles have `USAGE` but not `CREATE` on the exposed `public` schema. This is a useful existing boundary; the migration assertions and postflight report now explicitly preserve/check it.
 - Read-only owner inventory found all 23 public tables and the single public function owned by `postgres`. Existing default ACL entries were also found for both `postgres` and `supabase_admin`, granting broad table/sequence privileges to `anon` and `authenticated`, plus function EXECUTE to both roles.
 - The `ensure_rls` event trigger remains enabled. Other Supabase-managed event triggers were also observed enabled.
 - The Supabase Security Advisor independently reports 19 public tables with RLS enabled but no policies, plus two warnings for the same `rls_auto_enable()` SECURITY DEFINER function (anonymous and authenticated execution). The no-policy findings are availability/access-control configuration gaps, not evidence that rows are publicly exposed.
