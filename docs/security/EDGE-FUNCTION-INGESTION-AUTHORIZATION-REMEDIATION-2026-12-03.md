@@ -103,3 +103,23 @@ A GitHub Actions Deno validation workflow was added. Its first run failed at `de
 No controlled valid-anon/authenticated JWT invocation test has been performed yet. The service-role scheduler JWT is the intended allowed caller; the next scheduled ingestion must be checked after deployment to confirm the role gate accepts it and the ingestion completes. The previous scheduled run predates version 5.
 
 No rollback was required. No database schema, ACL, RLS, Vault secret, cron schedule, or application data change was made as part of deployment.
+
+
+### Post-deployment service-role invocation verification
+
+A controlled invocation was sent to each version 5 function using the existing Vault-backed scheduler JWT. The JWT value was used inside the database request and was not returned or logged in this report.
+
+| Function | HTTP status | Function result | Records processed | Failures |
+|---|---:|---|---:|---:|
+| CoinGecko | 200 | success | 100 | 0 |
+| DefiLlama | 200 | success | 426 | 0 |
+
+Both corresponding `ingestion_runs` rows were then queried directly and showed `completed`, the expected discovered/processed counts, zero failures, and `error_details IS NULL`. This proves the new role guard accepts the intended service-role scheduler credential and that both ingestion pipelines still complete after deployment.
+
+The controlled request created normal ingestion-run records and refreshed the same market/ecosystem datasets as the scheduled jobs. No schema or security configuration was changed.
+
+### Deno check findings
+
+The Deno 2.9.8 workflow successfully downloaded dependencies and parsed the CoinGecko candidate, but strict `deno check` failed on existing Supabase client database-generic inference in the ingestion queries: the untyped `createClient` calls infer table operations as `never` (e.g. `provider_id`, `upsert`, `insert`, and `update`). The reported errors are in the existing database operations, not in the newly added JWT claim helper. The first workflow run also failed Deno formatting checks; that is style-only.
+
+The workflow was revised to run both candidate checks independently so the same baseline typing issue can be identified in each. Its latest run is pending. This does not invalidate the successful production invocation tests, but strict static type validation remains an outstanding code-quality issue. Do not add broad `@ts-nocheck` suppressions or change database typings as part of this narrow security patch.
