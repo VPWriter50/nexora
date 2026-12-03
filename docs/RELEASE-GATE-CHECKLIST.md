@@ -16,12 +16,14 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] Staff comparison view reports actual observation skew and explicitly warns that displayed spreads are not executable arbitrage.
 - [x] New market-data adapters remain disabled by default.
 - [x] No production SQL, Edge Function deployment, secret, scheduled job or production Pages configuration was changed during this branch work.
+- [x] Added `docs/PRODUCTION-READ-ONLY-AUDIT.sql` to capture live table/RLS/grant/policy/function/trigger/sequence/default-privilege metadata without exposing scheduled command text or secret values.
 
 ## 2. Required before production SQL
 
 ### Backup and restore evidence
 - [ ] Export a fresh complete Supabase database backup from the live project.
 - [ ] Record export timestamp, project reference, PostgreSQL version and export method.
+- [ ] Run `docs/PRODUCTION-READ-ONLY-AUDIT.sql` before and after rehearsal; save results securely and redact any internal identifiers before sharing.
 - [ ] Verify the backup archive is readable and contains schema and required data.
 - [ ] Restore it into an isolated disposable project/database, never over the live project.
 - [ ] Record extensions, roles, grants, policies, constraints, indexes, event triggers, functions and scheduled-job metadata present in the restore.
