@@ -41,6 +41,7 @@ const alertWorker = readFileSync(new URL('../supabase/functions/evaluate-alerts/
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
 const providerHealthModule = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/provider-health.mjs', import.meta.url), 'utf8');
+const githubDiscoveryModule = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/github-discovery.mjs', import.meta.url), 'utf8');
 
 const webHtmlFiles = [
   '../web/contracts.html', '../web/crypto-tools.html', '../web/index.html',
@@ -438,7 +439,7 @@ assert.ok(ingestion.includes('testnet_discovery_lead'), 'GitHub discovery must c
 assert.ok(ingestion.includes('grant_discovery_lead'), 'GitHub discovery must classify grant leads separately');
 assert.ok(ingestion.includes('accelerator_discovery_lead'), 'GitHub discovery must classify accelerator leads separately');
 assert.ok(ingestion.includes('token_launch_discovery_lead'), 'GitHub discovery must classify token-launch leads separately');
-assert.ok(ingestion.includes('discovery_query: query'), 'Discovery records must retain the originating search query');
+assert.ok(githubDiscoveryModule.includes('discovery_query: query.trim()'), 'Discovery records must retain the originating search query');
 
 assert.ok(alertWorker.includes('!Object.hasOwn(rank, requestedSeverity)'), 'Invalid minimum severity must be rejected');
 assert.ok(alertWorker.includes('invalid minimum_severity; use low, moderate, high or critical.'), 'Invalid severity threshold must be reported');
