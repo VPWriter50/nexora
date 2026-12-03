@@ -603,6 +603,9 @@ assert.ok(providerReview.includes("['binance_spot_ticker','kraken_spot_ticker','
 assert.ok(marketComparisonModule.includes('uniqueAssets'), 'Asset identity matching must exclude ambiguous duplicate symbols');
 assert.ok(marketComparisonModule.includes('maxAgeMs'), 'Comparison must enforce observation freshness');
 assert.ok(marketComparisonModule.includes('futureToleranceMs'), 'Comparison must reject materially future-dated observations');
+assert.ok(marketComparisonModule.includes('maxComparisonSkewMs'), 'Comparison must enforce a maximum inter-venue observation-time skew');
+assert.ok(providerReview.includes('two minutes apart'), 'Staff comparison UI must disclose its observation-time alignment rule');
+assert.ok(providerReview.includes('observation_skew_seconds'), 'Staff comparison UI must display actual observation-time skew');
 assert.ok(marketComparisonModule.includes('same quote'), 'Comparison documentation must state quote-asset matching constraint');
 
 
