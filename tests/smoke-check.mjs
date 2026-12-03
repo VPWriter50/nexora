@@ -438,6 +438,18 @@ assert.ok(ingestion.includes('text(x.status) || "unknown"'), 'Unknown registry l
 assert.ok(ingestion.includes('airdrop_discovery_lead'), 'GitHub discovery must classify airdrop leads separately');
 assert.ok(ingestion.includes('testnet_discovery_lead'), 'GitHub discovery must classify testnet leads separately');
 assert.ok(ingestion.includes('grant_discovery_lead'), 'GitHub discovery must classify grant leads separately');
+for (const token of [
+  'ENABLE_OFFICIAL_FUNDING_DISCOVERY',
+  'FUNDING_SOURCE_TERMS_REVIEWED',
+  'official_funding_programme_candidate',
+  'responseType: "text"',
+  'human_review_required: true',
+  'is_active: false'
+]) assert.ok(ingestion.includes(token), `Funding ingestion must remain gated and candidate-only: ${token}`);
+assert.ok(
+  ingestion.includes('Deno.env.get("ENABLE_OFFICIAL_FUNDING_DISCOVERY") === "true" && Deno.env.get("FUNDING_SOURCE_TERMS_REVIEWED") === "true"'),
+  'Funding source fetches must require both explicit opt-in and source-terms review attestation'
+);
 assert.ok(ingestion.includes('accelerator_discovery_lead'), 'GitHub discovery must classify accelerator leads separately');
 assert.ok(ingestion.includes('token_launch_discovery_lead'), 'GitHub discovery must classify token-launch leads separately');
 assert.ok(githubDiscoveryModule.includes('discovery_query: query.trim()'), 'Discovery records must retain the originating search query');
