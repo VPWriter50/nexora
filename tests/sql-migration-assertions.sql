@@ -378,6 +378,20 @@ begin
 end
 $multi_role_assert$;
 
+-- Trusted service-role ingestion is not subject to the reviewer-only UI guard.
+set role service_role;
+update public.evidence set claim='service-role trusted write'
+where id='71000000-0000-0000-0000-000000000001';
+reset role;
+do $service_role_guard$
+begin
+  if (select claim from public.evidence where id='71000000-0000-0000-0000-000000000001')
+     <> 'service-role trusted write' then
+    raise exception 'Service-role update was blocked by reviewer field guard';
+  end if;
+end
+$service_role_guard$;
+
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
