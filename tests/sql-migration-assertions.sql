@@ -25,6 +25,38 @@ begin
   if has_function_privilege('anon','public.rls_auto_enable()','execute') then
     raise exception 'Anonymous role can execute the RLS event-trigger helper';
   end if;
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public'
+      and has_function_privilege('anon',p.oid,'execute')
+  ) then
+    raise exception 'Anonymous role can execute a public-schema function';
+  end if;
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public'
+      and has_function_privilege('authenticated',p.oid,'execute')
+      and p.proname <> 'nexora_my_roles'
+  ) then
+    raise exception 'Authenticated role can execute an unapproved public-schema function';
+  end if;
+  if not has_function_privilege('authenticated','public.nexora_my_roles()','execute') then
+    raise exception 'Authenticated role cannot call the explicitly approved role-introspection RPC';
+  end if;
+  if exists (
+    select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relkind='S'
+      and (
+        has_sequence_privilege('anon',c.oid,'USAGE')
+        or has_sequence_privilege('anon',c.oid,'SELECT')
+        or has_sequence_privilege('anon',c.oid,'UPDATE')
+        or has_sequence_privilege('authenticated',c.oid,'USAGE')
+        or has_sequence_privilege('authenticated',c.oid,'SELECT')
+        or has_sequence_privilege('authenticated',c.oid,'UPDATE')
+      )
+  ) then
+    raise exception 'Client role has an unexpected public sequence privilege';
+  end if;
   if not exists (select 1 from pg_event_trigger where evtname='ensure_rls' and evtenabled='O') then
     raise exception 'RLS auto-enable event trigger was disabled or removed';
   end if;
