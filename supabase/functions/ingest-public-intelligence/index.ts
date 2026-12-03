@@ -830,7 +830,7 @@ Deno.serve(async (req: Request) => {
       } catch (error) {
         return { result: null, error: `${job.slug}: ${error instanceof Error ? error.message : "unknown error"}` };
       }
-    }));
+    });
     for (const outcome of outcomes) {
       if (outcome.result) results.push(outcome.result);
       if (outcome.error) fatalErrors.push(outcome.error);
