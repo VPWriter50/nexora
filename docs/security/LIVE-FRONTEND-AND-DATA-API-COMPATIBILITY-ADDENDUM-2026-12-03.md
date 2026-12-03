@@ -240,3 +240,26 @@ The project owner checked Supabase Dashboard → Project Settings → API → Ex
 This closes the earlier uncertainty about the configured exposed-schema list. It confirms that both the application `public` schema and the platform `graphql_public` schema are in the Data API exposure boundary. Schema exposure alone does not grant object privileges, but it means objects in either schema must be included in the API-surface inventory. The previously recorded catalog finding remains relevant: the existing `graphql_public.graphql(text,text,jsonb,jsonb)` routine is SECURITY INVOKER, not SECURITY DEFINER. The reserved `supabase_admin` default ACLs for future objects in `graphql_public` remain a platform-imposed residual and must be included in owner acceptance; do not infer that the schema is harmless merely because the current routine is SECURITY INVOKER.
 
 No project setting or production database state was changed during this verification. Before rollout, retain an inventory of all current relations and routines in both exposed schemas, including owner, effective anon/authenticated privileges, and SECURITY DEFINER status, and re-run the same inventory after any migration or extension change.
+
+
+## Production exposed-schema ACL inventory — 2026-12-03
+
+After the owner verified the Data API exposed-schema setting as `public` and `graphql_public`, a fresh read-only SQL catalog inventory was run against production project `vbsfwjrezueougnjbtfe` for relations and routines in both exposed schemas.
+
+### Relation ACLs in `public`
+
+- The inventory found 23 public base tables, all owned by `postgres`, all with RLS enabled and FORCE RLS disabled.
+- Direct relation ACLs currently grant each of `anon`, `authenticated`, and `service_role` all eight PostgreSQL 17 relation privilege types on all 23 tables: SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, and MAINTAIN. This is 184 direct role/privilege entries per role across the 23 tables.
+- This is the current production baseline, not the proposed target state. RLS remains an independent row-level gate: the four existing SELECT policies are the only client-facing read policies; the other 19 tables have no policies, and no client DML policies were found. The proposed migration intentionally removes broad anon/authenticated table-level grants and preserves only the reviewed 31-column anonymous SELECT allowlist on the four approved read tables; service_role retains its operational DML access.
+
+### Objects and routine exposure
+
+- No relations were returned in `graphql_public` by the exposed-schema relation inventory.
+- The only routine returned in the two exposed schemas was `graphql_public.graphql("operationName" text, query text, variables jsonb, extensions jsonb)`, owned by `supabase_admin`, SECURITY INVOKER, with EXECUTE available to `anon`, `authenticated`, and `service_role`. This is the platform GraphQL entry point. SECURITY INVOKER means its database operations run with the invoking role's privileges; it must not be confused with a SECURITY DEFINER privilege escalation.
+- `public.rls_auto_enable()` remains the only other routine in these exposed schemas in this inventory. It is owned by `postgres`, SECURITY DEFINER, and currently executable by all three API roles. This is the direct security finding the proposal is designed to close.
+
+### Interpretation
+
+The verified exposed-schema list does not reveal an additional application relation surface in `graphql_public`, but it confirms the GraphQL entry point itself is exposed and callable. The material current application issue remains the broad table-level ACL baseline in `public` combined with the four explicit read policies, plus the callable SECURITY DEFINER helper. The restored-target proposal rehearsal demonstrated the intended narrowed privilege state, but production remains on the current baseline until an approved migration is executed.
+
+No production state was changed by this inventory. The exact dashboard schema list and this catalog inventory are now recorded; the populated-data PostgREST rehearsal, fresh verified recovery checkpoint, residual-risk owner acceptance, and explicit production approval remain release gates.
