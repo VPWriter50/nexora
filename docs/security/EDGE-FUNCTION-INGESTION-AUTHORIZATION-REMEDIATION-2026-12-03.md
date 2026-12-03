@@ -78,3 +78,28 @@ The claim check is safe only while gateway JWT signature verification remains en
 ## Production decision
 
 The candidate files are prepared, but neither function has been deployed. The current production functions remain unchanged. A production deployment should occur only after candidate validation and explicit approval of the two function deployments. Do not combine this change with ACL/RLS remediation, scheduler timeout changes, or other application changes.
+
+
+## Deployment execution update — 3 December 2026
+
+Following explicit owner approval, both candidates were deployed to the existing production project one at a time:
+
+| Function | Previous version | Deployed version | Status | verify_jwt |
+|---|---:|---:|---|---|
+| `sync-coingecko-markets` | 4 | 5 | ACTIVE | true |
+| `sync-defillama-chains` | 4 | 5 | ACTIVE | true |
+
+The deployed source sizes and SHA-256 values reported by Supabase:
+
+- CoinGecko: 11,909 bytes; `d738aaf60f99443f67149e338614099109583fbae366cb61801c39c32c489c2b`
+- DefiLlama: 7,389 bytes; `3cdaaca5be1a6affaf1c3cf88e54f84fd8934de11068aeda02a57062a5f848db`
+
+The function metadata was re-read after each deployment and confirmed ACTIVE at version 5 with JWT verification enabled.
+
+### Validation caveat
+
+A GitHub Actions Deno validation workflow was added. Its first run failed at `deno fmt --check` because the candidates were not Deno-formatted; the type-check step was skipped by the workflow's fail-fast behavior. The workflow was then revised to run `deno check` independently of formatting. That revised run has not yet returned a result at the time of this update. Therefore, do not mark Deno type validation complete.
+
+No controlled valid-anon/authenticated JWT invocation test has been performed yet. The service-role scheduler JWT is the intended allowed caller; the next scheduled ingestion must be checked after deployment to confirm the role gate accepts it and the ingestion completes. The previous scheduled run predates version 5.
+
+No rollback was required. No database schema, ACL, RLS, Vault secret, cron schedule, or application data change was made as part of deployment.
