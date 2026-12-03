@@ -43,7 +43,11 @@ function allowedRate(userId: string): boolean {
   if (requests.size > MAX_RATE_LIMIT_KEYS) {
     for (const [key, stamps] of requests) {
       if (!stamps.some((stamp) => now - stamp < RATE_WINDOW_MS)) requests.delete(key);
-      if (requests.size <= MAX_RATE_LIMIT_KEYS) break;
+    }
+    while (requests.size > MAX_RATE_LIMIT_KEYS) {
+      const oldestKey = requests.keys().next().value;
+      if (oldestKey === undefined) break;
+      requests.delete(oldestKey);
     }
   }
   return true;
