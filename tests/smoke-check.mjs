@@ -1,4 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { verifyManualExport } from '../scripts/verify-manual-export.mjs';
 import assert from 'node:assert/strict';
 import { parseEthereumFoundationFeed, parseBitcoinCoreAnnouncementsFeed } from '../supabase/functions/ingest-public-intelligence/rss-parser.mjs';
 import { parseSolidityKnownBugs } from '../supabase/functions/ingest-public-intelligence/solidity-bugs.mjs';
@@ -987,3 +991,23 @@ assert.throws(() => parseOfficialFundingProgrammePage('<html><title> </title></h
 assert.throws(() => parseOfficialFundingProgrammePage('<title>Wrong</title><link rel="canonical" href="https://evil.example/"></link>', 'ethereum-foundation-esp'), /Canonical URL/);
 assert.throws(() => parseOfficialFundingProgrammePage('x'.repeat(2_000_001), 'ethereum-foundation-esp'), /exceeds/);
 
+
+const exportFixtureDir = await mkdtemp(join(tmpdir(), 'nexora-export-check-'));
+try {
+  await Promise.all([
+    writeFile(join(exportFixtureDir, 'roles.sql'), 'CREATE ROLE export_test;\\n'),
+    writeFile(join(exportFixtureDir, 'schema.sql'), 'CREATE TABLE public.export_test (id integer);\\n'),
+    writeFile(join(exportFixtureDir, 'data.sql'), 'COPY public.export_test (id) FROM stdin;\\n1\\n\\.\\n'),
+  ]);
+  const exportManifest = await verifyManualExport(exportFixtureDir);
+  assert.equal(exportManifest.files.length, 3);
+  assert.deepEqual(exportManifest.files.map((file) => file.name), ['roles.sql', 'schema.sql', 'data.sql']);
+  assert.ok(exportManifest.files.every((file) => /^[a-f0-9]{64}$/.test(file.sha256) && file.size_bytes > 0));
+  assert.ok(exportManifest.limitations.some((item) => item.includes('does not parse SQL')));
+  await writeFile(join(exportFixtureDir, 'data.sql'), '');
+  await assert.rejects(() => verifyManualExport(exportFixtureDir), /empty/);
+  await rm(join(exportFixtureDir, 'data.sql'));
+  await assert.rejects(() => verifyManualExport(exportFixtureDir), /Missing required/);
+} finally {
+  await rm(exportFixtureDir, { recursive: true, force: true });
+}
