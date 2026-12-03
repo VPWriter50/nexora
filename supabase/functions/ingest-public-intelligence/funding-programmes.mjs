@@ -13,13 +13,13 @@ function decodeEntities(value) {
 }
 
 function attribute(tag, name) {
-  const pattern = new RegExp("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "i");
+  const pattern = new RegExp("\\b" + name + "\\s*=\\s*(?:\\"([^\\"]*)\\"|'([^']*)')", "i");
   const match = tag.match(pattern);
   return match ? (match[1] ?? match[2] ?? "").trim() : "";
 }
 
 function metaContent(html, key) {
-  for (const tag of html.match(/<meta\\b[^>]*>/gi) ?? []) {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
     if (attribute(tag, "name") === key || attribute(tag, "property") === key) {
       return decodeEntities(attribute(tag, "content")).slice(0, 1000);
     }
@@ -34,17 +34,17 @@ export function parseOfficialFundingProgrammePage(html, sourceSlug) {
   if (typeof html !== "string" || html.length === 0 || html.length > 2_000_000) {
     throw new Error("Funding programme page is empty or exceeds the parser limit");
   }
-  const titleMatch = html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i);
-  const title = titleMatch ? decodeEntities(titleMatch[1].replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ")).trim().slice(0, 240) : "";
+  const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  const title = titleMatch ? decodeEntities(titleMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).trim().slice(0, 240) : "";
   if (!title) throw new Error("Official funding page did not expose a usable title");
-  const canonicalTag = (html.match(/<link\\b[^>]*>/gi) ?? []).find((tag) => attribute(tag, "rel").toLowerCase() === "canonical");
+  const canonicalTag = (html.match(/<link\b[^>]*>/gi) ?? []).find((tag) => attribute(tag, "rel").toLowerCase() === "canonical");
   const canonicalHref = canonicalTag ? attribute(canonicalTag, "href") : "";
   if (canonicalHref) {
     let canonical;
     try { canonical = new URL(decodeEntities(canonicalHref), source.url); } catch { throw new Error("Invalid canonical URL"); }
     const expected = new URL(source.url);
     if (canonical.protocol !== "https:" || canonical.hostname !== expected.hostname ||
-        canonical.pathname.replace(/\\/$/, "") !== expected.pathname.replace(/\\/$/, "")) {
+        canonical.pathname.replace(/\/$/, "") !== expected.pathname.replace(/\/$/, "")) {
       throw new Error("Canonical URL does not match the allowlisted official programme page");
     }
   }
