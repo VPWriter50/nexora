@@ -76,6 +76,7 @@ jobs:
             supabase/proposed/intelligence-ingestion.sql \
             supabase/proposed/alert-notifications.sql \
             supabase/proposed/provider-intelligence.sql \
+            supabase/proposed/funding-opportunities.sql \
             supabase/proposed/performance-indexes.sql
           do
             echo "Re-running idempotent migration $migration"
