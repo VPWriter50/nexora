@@ -10,6 +10,8 @@ This checklist distinguishes work that can be completed in GitHub/CI from action
 - [x] Draft pull request #1 remains open and unmerged.
 - [x] Node/browser smoke suite passes on the current branch head.
 - [x] Deno Edge Function type-check passes.
+- [x] GitHub repository discovery parser rejects malformed/mismatched identities, forks, archived repositories and malformed/future timestamps; unknown engagement counts remain unknown, with fixture coverage.
+- [x] GitHub Actions #859 passed smoke tests, Deno type-checking and the disposable PostgreSQL migration rehearsal.
 - [x] Proposed SQL migration chain rehearses twice against a disposable PostgreSQL 17 Supabase-compatible fixture.
 - [x] Fixture assertions cover RLS, least-privilege grants, publication gates, user-owned workspace isolation, notification ownership, provider evidence controls, reviewer field-level denials, multi-role precedence and performance indexes.
 - [x] Exchange comparison enforces canonical symbol uniqueness, same quote currency, positive finite prices, 15-minute freshness, future-time tolerance and a two-minute default inter-venue timestamp skew.
