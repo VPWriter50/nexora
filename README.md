@@ -120,3 +120,12 @@ The market snapshot is periodically refreshed, not a tick-by-tick exchange feed.
 The server-side DefiLlama protocol discovery function has been upgraded from the top 100 to the top 250 protocols by provider-reported TVL. The first production run of version 2 completed successfully: 250 candidates discovered, 250 processed, 250 TVL snapshots saved, 150 new evidence records created, and zero failures. Existing projects are reconciled by normalized name; new candidate records remain unverified. The scheduled daily job continues to run at 00:40 UTC.
 
 The Markets & DeFi dashboard's headline metric is explicitly labelled as the sum of the 12 protocols displayed in its live table, not as global DeFi TVL. This avoids presenting a partial top-12 sum as the entire DeFi market.
+
+
+## Expanded DeFi market intelligence (3 Dec 2026)
+
+The Markets & DeFi page now retrieves four independent public DefiLlama datasets: protocol catalogue (`/protocols`), chain-level TVL (`/v2/chains`), stablecoin circulating supply (`stablecoins.llama.fi/stablecoins`), and daily DEX volume history (`/overview/dexs`). Each dataset is handled independently with `Promise.allSettled`, so a failure in one provider endpoint does not blank the other metrics. The page labels DEX volume as the latest daily aggregate rather than a live tick feed, and chain TVL as a provider-reported sum.
+
+DEX Screener API calls have been removed from the product UI. Its published API terms prohibit using the API to build, enhance or market a product whose primary purpose directly competes with DEX Screener; NEXORA's intended market-data scope makes that a material licensing risk. The provider remains recorded as inactive pending explicit written permission or a revised licensing agreement. GeckoTerminal public API is not being substituted: its site terms incorporate CoinGecko API terms and impose additional restrictions, while CoinGecko commercial display requires an appropriate paid plan and attribution. We will revisit DEX market integrations after securing suitable data rights.
+
+The three added DefiLlama endpoints were production-tested through the Supabase HTTP client on 3 Dec 2026 and returned HTTP 200. At test time the responses contained 426 chain records, 476 pegged assets, and a latest daily DEX-volume point dated 2026-12-03 UTC. The test values are point-in-time observations, not guaranteed live constants.
