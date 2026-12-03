@@ -15,7 +15,8 @@ function splitInstrument(value, venue) {
   if (venue === "Kraken") {
     instrument = instrument.replace(/^XXBT/, "BTC").replace(/^XBT/, "BTC")
       .replace(/^XETH/, "ETH").replace(/^ETHX/, "ETH")
-      .replace(/^XXDG/, "DOGE").replace(/^XDG/, "DOGE");
+      .replace(/^XXDG/, "DOGE").replace(/^XDG/, "DOGE")
+      .replace(/Z(USD|EUR|GBP|CAD|JPY|AUD)$/, "$1");
   }
   for (const quote of QUOTE_ASSETS) {
     if (!instrument.endsWith(quote)) continue;
