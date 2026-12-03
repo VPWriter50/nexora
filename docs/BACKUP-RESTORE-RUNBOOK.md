@@ -106,7 +106,7 @@ Run the repository's local manifest verifier against the private export director
 node scripts/verify-manual-export.mjs "$BACKUP_DIR" > "$BACKUP_DIR/manifest.json"
 ```
 
-The verifier checks that all three expected files are regular, non-symlink, non-empty files and emits byte sizes and SHA-256 hashes. It does not parse SQL, verify semantic completeness or prove restore success. Keep the manifest with the encrypted export copy.
+The verifier opens each expected artifact without following symlinks, checks that it is a regular, non-empty file, and emits byte sizes and SHA-256 hashes without recording the local export-directory path. It does not parse SQL, verify semantic completeness or prove restore success. Keep the manifest with the encrypted export copy.
 
 ## 3. Restore to an isolated target
 
