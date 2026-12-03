@@ -592,6 +592,8 @@ assert.ok(providerReview.includes("p.verification_status!=='verified'"), 'Unveri
 assert.ok(providerReview.includes("status==='verified'&&!country"), 'Verified decisions must require a country scope');
 assert.ok(providerReview.includes('reviewer access'), 'Reviewer role must be read-only');
 
+assert.ok(ingestionWorker.includes('const MAX_CONCURRENT_PROVIDERS = 2;'), 'Ingestion must cap concurrent provider fan-out');
+assert.ok(ingestionWorker.includes('mapWithConcurrency(jobs, MAX_CONCURRENT_PROVIDERS'), 'Provider jobs must use the global concurrency cap');
 assert.ok(providerReview.includes('Provider operations monitor'), 'Staff provider dashboard must include operations monitoring');
 assert.ok(providerReview.includes("db.from('data_providers')"), 'Provider health must use the registered provider catalogue');
 assert.ok(providerReview.includes("db.from('ingestion_runs')"), 'Provider health must use persisted ingestion history');
