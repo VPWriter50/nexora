@@ -116,3 +116,19 @@ This demonstrates the local behavior for functions created by `postgres`. It doe
 No production default privileges or function ACLs were changed. The test used transaction rollback; it was not a persistent migration rehearsal.
 
 **Gate status:** local technical behavior for a global `postgres` creator-default revoke is verified. Production rollout remains blocked pending review of required function allowlists, Supabase-managed creator paths, the reserved `supabase_admin` boundary, fresh backup/recovery verification, and explicit production approval.
+
+
+## Production postgres-owned function inventory and default ACLs
+
+A read-only catalog inventory was run against production project `vbsfwjrezueougnjbtfe`. It did not expose function bodies or modify database state.
+
+- `public`: one `postgres`-owned function, `rls_auto_enable()`. It is `SECURITY DEFINER` and its current ACL grants EXECUTE to `PUBLIC`, `anon`, `authenticated`, and `service_role`. This remains the direct application-facing function targeted by the proposed migration.
+- `extensions`: 49 `postgres`-owned functions; none are `SECURITY DEFINER`. Forty-eight have an explicit `PUBLIC EXECUTE` ACL; `pg_stat_statements_reset(...)` does not. These are existing extension-function ACLs and are not changed by a default-privilege alteration. Do not bulk-revoke them in this release without a separate dependency review.
+- Production `postgres` function defaults currently include schema-specific entries for `public` and `storage`. The `public` entry grants EXECUTE to `postgres`, `anon`, `authenticated`, and `service_role`; the `storage` entry has the same client-role grants. No global `postgres` function-default row was present in the catalog query, so PostgreSQL's built-in global default PUBLIC EXECUTE remains effective unless explicitly revoked.
+- The proposed global revoke affects future functions created by `postgres`; it does not change existing function ACLs. The accompanying `public` schema-specific revokes remove future client-role defaults in `public`. The `storage` schema-specific grants remain unchanged.
+
+### Updated proposed migration scope
+
+The proposal now includes `ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`, plus postflight assertions that the global PUBLIC grant and `public` schema-specific client-role function defaults are absent. The rollback restores the former global PUBLIC default explicitly. This is still a proposal on the remediation branch, not a production change.
+
+The separate `supabase_admin` default-privilege boundary remains unresolved and is not modified. Platform-created functions owned by `supabase_admin` may still receive the reserved schema-specific defaults. A function-by-function review of extension APIs or `storage` functions is outside this release's scope.
