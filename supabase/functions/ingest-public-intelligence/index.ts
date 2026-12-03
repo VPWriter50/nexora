@@ -6,6 +6,7 @@ import { getJson, getText } from "./http-client.mjs";
 import { parseFrankfurterRates } from "./frankfurter.mjs";
 import { parseBybitSpotTickers, parseOkxSpotTickers } from "./exchange-tickers.mjs";
 import { summarizeProviderHealth } from "./provider-health.mjs";
+import { parseGitHubRepositorySearch } from "./github-discovery.mjs";
 
 // The live Supabase schema has not yet been generated into a Database type.
 // Keep the admin client boundary explicit until that type-generation step is complete.
@@ -568,21 +569,9 @@ function githubTasks() {
     endpoint: `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=30`,
     recordType,
     map: (data: any) => {
-      if (!Array.isArray(data?.items)) throw new Error("GitHub repository search response was not recognised");
-      return data.items.flatMap((x: any) => {
-        const fullName = text(x.full_name);
-        if (!fullName) return [];
-        return [toCandidate(recordType, fullName.toLowerCase(), text(x.html_url), x, {
-          discovery_query: query, lead_category: recordType,
-          full_name: fullName, description: text(x.description) || null,
-          language: text(x.language) || null, stars: Number(x.stargazers_count) || 0,
-          forks: Number(x.forks_count) || 0, open_issues: Number(x.open_issues_count) || 0,
-          pushed_at: text(x.pushed_at) || null, created_at: text(x.created_at) || null,
-          topics: Array.isArray(x.topics) ? x.topics : [],
-          owner: text(x.owner?.login) || null, archived: Boolean(x.archived),
-          evidence_note: "GitHub repository search result is a discovery lead only. It does not verify a live campaign, grant, accelerator, launchpad, testnet or airdrop. Confirm against official project sources before acceptance.",
-        })];
-      });
+      return parseGitHubRepositorySearch(data, query, recordType).map((item) =>
+        toCandidate(recordType, item.external_record_id, item.source_url, item.raw_payload, item.normalized_payload)
+      );
     },
   }));
 }
