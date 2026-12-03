@@ -104,13 +104,18 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 </div>
 </section>
 <section id="intelligence" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">SIGNAL MONITOR</div><h1>Intelligence feed</h1><p class="sub">Meaningful changes should be distinguished from routine website or social activity.</p></div></div>
-<div class="notice">This feed contains demonstration entries only. No live source polling or automatic alerting is active in this prototype.</div>
-<div class="panel"><div class="panel-head"><h2>Research signals</h2><span>Editorial status</span></div>
-<div class="feed-item"><div class="feed-icon">◈</div><div><strong>Candidate universe: AI and autonomous systems</strong><p>Research candidates include Bittensor, Ritual, Allora, Sahara AI and Gensyn. Verify current project stage and evidence before publishing.</p><span class="tag amber">Pending review</span></div><div class="feed-time">Research</div></div>
-<div class="feed-item"><div class="feed-icon">⬡</div><div><strong>DePIN coverage allocation</strong><p>Candidate set includes Filecoin, Arweave, Helium, Hivemapper and io.net.</p><span class="tag">Coverage note</span></div><div class="feed-time">Research</div></div>
-<div class="feed-item"><div class="feed-icon">⌁</div><div><strong>Milestone verification standard</strong><p>Announced, in-progress, completed, delayed, cancelled and unverified must remain distinct states.</p><span class="tag green">Methodology</span></div><div class="feed-time">Policy</div></div>
-</div></section>
+<div class="page-head"><div><div class="eyebrow">AUTHENTICATED RESEARCH CATALOGUE</div><h1>Project intelligence</h1><p class="sub">Structured project profiles with traceable evidence, source provenance, funding and founder context.</p></div><button class="btn" type="button" onclick="loadResearchCatalog(true)">↻ Refresh catalogue</button></div>
+<div class="notice">Research records are not investment recommendations. Verification status and source reliability are displayed separately; unverified claims are never presented as confirmed facts.</div>
+<div class="stats">
+<div class="stat"><div class="stat-label">Projects indexed</div><div class="stat-value" id="researchProjectCount">—</div><div class="stat-foot">Curated database catalogue</div></div>
+<div class="stat"><div class="stat-label">Evidence records</div><div class="stat-value" id="researchEvidenceCount">—</div><div class="stat-foot">Claims with source links</div></div>
+<div class="stat"><div class="stat-label">Verified claims</div><div class="stat-value" id="researchVerifiedCount">—</div><div class="stat-foot">Explicit verification state</div></div>
+<div class="stat"><div class="stat-label">Funding rounds</div><div class="stat-value" id="researchFundingCount">—</div><div class="stat-foot">Recorded announcements</div></div>
+</div>
+<div class="project-toolbar"><input id="researchProjectSearch" class="field search" placeholder="Search projects, descriptions, sectors or ecosystems…"><select id="researchSectorFilter" class="field"><option value="">All sectors</option></select><select id="researchStatusFilter" class="field"><option value="">All statuses</option><option value="researching">Researching</option><option value="verified">Verified</option><option value="published">Published</option></select></div>
+<div id="researchCatalogStatus" class="auth-meta" role="status" aria-live="polite">Sign in to load the authenticated research catalogue.</div>
+<div class="project-grid" id="researchProjectGrid"><div class="empty">Sign in to view the curated research catalogue.</div></div>
+</section>
 <section id="markets" class="page hidden"><div class="page-head"><div><div class="eyebrow">LIVE PUBLIC DATA</div><h1>Markets & DeFi</h1><p class="sub">Public market signals and protocol metrics from external APIs.</p></div><button class="btn" onclick="loadLiveData(true)">↻ Refresh data</button></div><div class="notice">Live API values are supplied by external providers and may be delayed. Verify against primary sources before research publication.</div><div class="stats"><div class="stat"><div class="stat-label">DeFi protocols</div><div class="stat-value" id="protocolCount">—</div><div class="stat-foot">DefiLlama public API</div></div><div class="stat"><div class="stat-label">Total DeFi TVL</div><div class="stat-value" id="totalTvl">—</div><div class="stat-foot">Provider-reported aggregate</div></div><div class="stat"><div class="stat-label">DEX search results</div><div class="stat-value" id="dexCount">—</div><div class="stat-foot">DEX Screener query</div></div><div class="stat"><div class="stat-label">Last refreshed</div><div class="stat-value" style="font-size:17px" id="lastRefresh">—</div><div class="stat-foot">Browser session</div></div></div><div class="panel"><div class="panel-head"><h2>Largest DeFi protocols by TVL</h2><span>Live · DefiLlama</span></div><div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Category</th><th>Chain</th><th>TVL (USD)</th></tr></thead><tbody id="protocolRows"><tr><td colspan="4">Loading public data…</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head"><h2>DEX token search</h2><span>Live · DEX Screener</span></div><div class="project-toolbar"><input id="dexQuery" class="field search" value="solana" placeholder="Token, symbol or chain"><button class="btn primary" onclick="loadDexSearch()">Search</button></div><div class="table-wrap"><table><thead><tr><th>Pair</th><th>DEX</th><th>Price USD</th><th>Liquidity</th><th>24h volume</th></tr></thead><tbody id="dexRows"><tr><td colspan="5">Loading public data…</td></tr></tbody></table></div></div></section>
 <section id="testnets" class="page hidden"><div class="page-head"><div><div class="eyebrow">EARLY ECOSYSTEM PARTICIPATION</div><h1>Testnets & incentives</h1><p class="sub">Track testnet campaigns, devnets, points programmes and ecosystem participation.</p></div></div><div class="notice">Campaign status is not populated from an authoritative global API yet. Records must be submitted with official campaign links and reviewed before publication.</div><div class="panel"><h2>Testnet research record</h2><div class="detail-section"><h3>Required fields</h3><p>Project · Network · Campaign name · Start/end date · Official instructions · Eligibility · Rewards status · Wallet/security warnings · Source evidence · Last checked date.</p></div><div class="detail-section"><h3>Lifecycle statuses</h3><p>Upcoming · Active · Ended · Rewards announced · Distributed · Cancelled · Unverified.</p></div></div></section>
 <section id="airdrops" class="page hidden"><div class="page-head"><div><div class="eyebrow">USER OPPORTUNITIES</div><h1>Airdrops & points</h1><p class="sub">Confirmed, potential, ongoing and completed airdrop programmes.</p></div></div><div class="notice">We will never label a project as having a confirmed airdrop without an official announcement. Potential airdrop speculation will be separated and clearly marked.</div><div class="panel"><h2>Airdrop intelligence fields</h2><div class="detail-section"><h3>Campaign details</h3><p>Project · Network · Official campaign URL · Tasks · Eligibility · Snapshot · Claim window · Token allocation if disclosed · Distribution status · Scam-risk checks.</p></div><div class="detail-section"><h3>Safety controls</h3><p>Warn about seed phrase requests, malicious approvals, fake claim pages, impersonation and suspicious wallet connections.</p></div></div></section>
@@ -238,7 +243,7 @@ let custom=JSON.parse(localStorage.getItem("nexoraCustom")||"[]");
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML=`<div class="toast">${msg}</div>`;setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
-function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));const target=$("#"+p);if(!target)return;target.classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();window.scrollTo(0,0)}
+function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));const target=$("#"+p);if(!target)return;target.classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();window.scrollTo(0,0)}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
@@ -699,6 +704,9 @@ async function handleNexoraSession(session) {
   if (document.getElementById("notes") && !document.getElementById("notes").classList.contains("hidden")) {
     await loadResearchNotes();
   }
+  if (document.getElementById("intelligence") && !document.getElementById("intelligence").classList.contains("hidden")) {
+    await loadResearchCatalog(true);
+  }
 }
 async function signOutNexora() {
   if (!NEXORA_AUTH_CLIENT) return;
@@ -843,9 +851,133 @@ async function deleteResearchNote(id) {
   if (error) { toast("Note could not be deleted: " + error.message); return; }
   toast("Research note deleted."); await loadResearchNotes();
 }
+
+// ==========================================
+// CURATED PROJECT INTELLIGENCE CATALOGUE
+// ==========================================
+window.NEXORA_RESEARCH_CATALOG = null;
+function safeResearchUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
+  } catch { return ""; }
+}
+function researchUsd(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "Undisclosed";
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Number(value));
+}
+function researchDate(value) {
+  if (!value) return "Date not disclosed";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Date not disclosed" : date.toLocaleDateString();
+}
+async function loadResearchCatalog(force = false) {
+  const status = document.getElementById("researchCatalogStatus");
+  const grid = document.getElementById("researchProjectGrid");
+  if (!status || !grid) return;
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) {
+    status.textContent = "Sign in to access the authenticated project catalogue.";
+    grid.innerHTML = '<div class="empty">This research catalogue requires a NEXORA account. <button class="btn primary" type="button" onclick="openAccount()">Sign in / Create account</button></div>';
+    return;
+  }
+  if (window.NEXORA_RESEARCH_CATALOG && !force) { renderResearchCatalog(); return; }
+  status.textContent = "Loading curated research records and provenance…";
+  grid.innerHTML = '<div class="empty">Loading project intelligence…</div>';
+  try {
+    const [projects, evidence, funding, founders] = await Promise.all([
+      NEXORA_AUTH_CLIENT.from("v_research_project_catalog").select("*").order("name"),
+      NEXORA_AUTH_CLIENT.from("v_research_project_evidence").select("*").order("created_at", { ascending: false }).limit(1000),
+      NEXORA_AUTH_CLIENT.from("v_research_project_funding").select("*").order("announced_date", { ascending: false }),
+      NEXORA_AUTH_CLIENT.from("v_research_project_founders").select("*").order("name")
+    ]);
+    for (const result of [projects, evidence, funding, founders]) if (result.error) throw result.error;
+    window.NEXORA_RESEARCH_CATALOG = {
+      projects: projects.data || [], evidence: evidence.data || [],
+      funding: funding.data || [], founders: founders.data || [],
+      loadedAt: new Date().toISOString()
+    };
+    const sectors = [...new Set(window.NEXORA_RESEARCH_CATALOG.projects.map(p => p.sector).filter(Boolean))].sort();
+    const sectorSelect = document.getElementById("researchSectorFilter");
+    if (sectorSelect) {
+      const selected = sectorSelect.value;
+      sectorSelect.innerHTML = '<option value="">All sectors</option>' + sectors.map(s => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join("");
+      sectorSelect.value = sectors.includes(selected) ? selected : "";
+    }
+    status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Source records are shown with their own verification states.";
+    renderResearchCatalog();
+  } catch (error) {
+    status.textContent = "Research catalogue unavailable: " + (error?.message || "Unknown error");
+    grid.innerHTML = '<div class="empty">Could not load research catalogue. Refresh to retry.</div>';
+  }
+}
+function renderResearchCatalog() {
+  const catalog = window.NEXORA_RESEARCH_CATALOG;
+  const grid = document.getElementById("researchProjectGrid");
+  if (!catalog || !grid) return;
+  const search = (document.getElementById("researchProjectSearch")?.value || "").trim().toLowerCase();
+  const sector = document.getElementById("researchSectorFilter")?.value || "";
+  const status = document.getElementById("researchStatusFilter")?.value || "";
+  const verified = catalog.evidence.filter(e => e.verification_status === "verified").length;
+  document.getElementById("researchProjectCount").textContent = catalog.projects.length.toLocaleString();
+  document.getElementById("researchEvidenceCount").textContent = catalog.evidence.length.toLocaleString();
+  document.getElementById("researchVerifiedCount").textContent = verified.toLocaleString();
+  document.getElementById("researchFundingCount").textContent = catalog.funding.length.toLocaleString();
+  const rows = catalog.projects.filter(p => {
+    const haystack = [p.name,p.description,p.sector,p.sub_sector,p.project_stage,...(p.ecosystems||[]).map(e=>e.name)].join(" ").toLowerCase();
+    return (!search || haystack.includes(search)) && (!sector || p.sector === sector) && (!status || p.status === status);
+  });
+  grid.innerHTML = rows.map(p => {
+    const ecosystems = (p.ecosystems || []).map(e => e.name).join(", ");
+    const links = [
+      ["Website",p.website_url],["Docs",p.whitepaper_url],["GitHub",p.github_url]
+    ].filter(x => safeResearchUrl(x[1]));
+    return `<article class="project-card">
+      <div class="project-top"><div class="avatar">${escapeHtml((p.name||"?").slice(0,1).toUpperCase())}</div><span class="tag">${escapeHtml(p.status||"Status unknown")}</span></div>
+      <h3>${escapeHtml(p.name)}</h3>
+      <div class="ticker">${escapeHtml(p.sector||"Sector unclassified")}${p.sub_sector ? " · "+escapeHtml(p.sub_sector) : ""}</div>
+      <p>${escapeHtml(p.description||"No project description recorded.")}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${escapeHtml(p.project_stage||"Stage undisclosed")}</span><span class="tag">${escapeHtml(p.confidence_level||"Confidence unassessed")}</span></div>
+      <div class="meta"><span>${Number(p.verified_evidence_count||0)} verified / ${Number(p.evidence_count||0)} claims · ${escapeHtml(ecosystems||"Ecosystem not mapped")}</span></div>
+      <div class="note-actions"><button class="btn primary" type="button" data-research-project="${escapeHtml(p.id)}">Open research profile ↗</button>${links.map(([label,url])=>'<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(safeResearchUrl(url))+'">'+label+'</a>').join("")}</div>
+    </article>`;
+  }).join("") || '<div class="empty">No research records match these filters.</div>';
+  grid.querySelectorAll("[data-research-project]").forEach(button => button.addEventListener("click", () => openResearchProject(button.dataset.researchProject)));
+}
+function openResearchProject(projectId) {
+  const catalog = window.NEXORA_RESEARCH_CATALOG;
+  const p = catalog?.projects.find(item => item.id === projectId);
+  if (!p) return;
+  const evidence = catalog.evidence.filter(item => item.project_id === projectId);
+  const funding = catalog.funding.filter(item => item.project_id === projectId);
+  const founders = catalog.founders.filter(item => item.project_id === projectId);
+  const sourceLink = item => {
+    const url = safeResearchUrl(item.source_url);
+    return url ? '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.source_name||"Open source")+'</a>' : escapeHtml(item.source_name||"Source URL unavailable");
+  };
+  const evidenceHtml = evidence.map(item => `<div class="detail-section">
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag ${item.verification_status==="verified"?"green":"amber"}">${escapeHtml(item.verification_status||"unverified")}</span><span class="tag">${escapeHtml(item.evidence_type||"Evidence")}</span><span class="tag">${escapeHtml(item.reliability_level||"Reliability unassessed")}</span></div>
+    <p style="margin:8px 0">${escapeHtml(item.claim)}</p>
+    <p>${sourceLink(item)} · ${escapeHtml(item.publisher||"Publisher unknown")} · Retrieved ${escapeHtml(researchDate(item.retrieved_at))} · Confidence ${item.confidence_score==null?"Not scored":Math.round(Number(item.confidence_score)*100)+"%"}</p>
+  </div>`).join("") || '<div class="empty">No evidence records are linked to this project yet.</div>';
+  const fundingHtml = funding.map(item => `<div class="detail-section"><h3>${escapeHtml(item.round_name||"Funding event")} · ${escapeHtml(researchUsd(item.amount_usd))}</h3><p>${escapeHtml(researchDate(item.announced_date))} · ${escapeHtml(item.status||"Status unknown")}${item.lead_investor ? " · Lead: "+escapeHtml(item.lead_investor) : ""}</p><p>Investors: ${escapeHtml((item.investors||[]).map(i=>i.name).filter(Boolean).join(", ")||"Not recorded")}</p></div>`).join("") || '<div class="empty">No funding rounds recorded.</div>';
+  const founderHtml = founders.map(item => `<div class="detail-section"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.role||"Role not recorded")} · ${escapeHtml(item.biography||"No biography recorded.")}</p></div>`).join("") || '<div class="empty">No founder records linked.</div>';
+  const links = [["Website",p.website_url],["Whitepaper",p.whitepaper_url],["GitHub",p.github_url],["X",p.twitter_url],["Discord",p.discord_url]].filter(x=>safeResearchUrl(x[1]));
+  document.getElementById("modalRoot").innerHTML = `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(850px,100%);max-height:88vh;overflow:auto">
+    <div class="detail-title"><div class="avatar">${escapeHtml((p.name||"?").slice(0,1).toUpperCase())}</div><div><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.sector||"Sector unclassified")} · ${escapeHtml(p.project_stage||"Stage undisclosed")}</p></div></div>
+    <div class="detail-section"><h3>Project overview</h3><p>${escapeHtml(p.description||"No description recorded.")}</p><p style="margin-top:8px">Status: ${escapeHtml(p.status||"Unknown")} · Risk: ${escapeHtml(p.risk_level||"Unassessed")} · Confidence: ${escapeHtml(p.confidence_level||"Unassessed")} · Updated: ${escapeHtml(researchDate(p.updated_at))}</p><p style="margin-top:8px">${links.map(([label,url])=>'<a href="'+escapeHtml(safeResearchUrl(url))+'" target="_blank" rel="noopener noreferrer">'+label+'</a>').join(" · ")}</p></div>
+    <div class="detail-section"><h3>Evidence & source provenance (${evidence.length})</h3>${evidenceHtml}</div>
+    <div class="detail-section"><h3>Funding history (${funding.length})</h3>${fundingHtml}</div>
+    <div class="detail-section"><h3>Founders (${founders.length})</h3>${founderHtml}</div>
+    <div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">Close profile</button></div>
+  </div></div>`;
+}
+
 function initializeNexoraAuth() {
   document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
   document.getElementById("noteResetButton")?.addEventListener("click", clearNoteForm);
+  document.getElementById("researchProjectSearch")?.addEventListener("input", renderResearchCatalog);
+  document.getElementById("researchSectorFilter")?.addEventListener("change", renderResearchCatalog);
+  document.getElementById("researchStatusFilter")?.addEventListener("change", renderResearchCatalog);
   if (!NEXORA_AUTH_CLIENT) {
     const button = document.getElementById("accountButton");
     if (button) button.textContent = "Auth unavailable";
