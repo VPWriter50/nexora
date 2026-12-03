@@ -5,6 +5,13 @@
 - Follow-up validation completed in [GitHub Actions #859](https://github.com/VPWriter50/nexora/actions/runs/47017261833) on commit `9741ffdad65df3b95a1053fc0f5bbfb7b5325c06`: dashboard smoke tests, Deno Edge Function type-checking, disposable PostgreSQL migration rehearsal, migration idempotency and RLS/publication/user-isolation/provider-evidence assertions all passed.
 - The PostgreSQL job uses a disposable Supabase-compatible fixture. It is not a restore from the current production database and does not remove the fresh-backup/isolated-restore release blocker.
 
+## Official funding-source coverage — 3 December 2026
+
+- Added [the primary funding-source catalogue](./PRIMARY-FUNDING-SOURCE-CATALOGUE-2026-12-03.md), covering official Ethereum Foundation ESP, Solana Foundation, Arbitrum Foundation, Uniswap Foundation and Stellar Community Fund entry points, plus discovery-only aggregators.
+- The catalogue separates standing programmes from individual funding rounds, historical award records from open calls, and opportunity verification from commercial redistribution permission.
+- No new funding source has been activated or scraped. Stable interfaces, terms, robots guidance and representative payloads must be checked before an ingestion adapter is implemented.
+- Current source pages describe different eligibility models: for example, Ethereum ESP emphasizes open-source public goods, while Solana distinguishes public-good grants from convertible grants for projects with commercial components. These differences must remain visible in any future eligibility model.
+
 # NEXORA API Integration Roadmap — 3 December 2026
 
 ## Purpose
