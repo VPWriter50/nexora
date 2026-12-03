@@ -844,20 +844,18 @@ async function deleteResearchNote(id) {
   toast("Research note deleted."); await loadResearchNotes();
 }
 function initializeNexoraAuth() {
+  document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
+  document.getElementById("noteResetButton")?.addEventListener("click", clearNoteForm);
   if (!NEXORA_AUTH_CLIENT) {
     const button = document.getElementById("accountButton");
     if (button) button.textContent = "Auth unavailable";
     return;
   }
+  // INITIAL_SESSION is emitted by Supabase Auth when the client restores
+  // persisted state; use one listener to avoid duplicate initial syncs.
   NEXORA_AUTH_CLIENT.auth.onAuthStateChange((_event, session) => {
     Promise.resolve().then(() => handleNexoraSession(session));
   });
-  NEXORA_AUTH_CLIENT.auth.getSession().then(({ data, error }) => {
-    if (error) console.error("NEXORA session restore:", error);
-    handleNexoraSession(data?.session || null);
-  });
-  document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
-  document.getElementById("noteResetButton")?.addEventListener("click", clearNoteForm);
 }
 
 // ==========================================
