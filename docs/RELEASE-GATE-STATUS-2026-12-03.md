@@ -3,12 +3,12 @@
 ## Current code validation
 
 - Feature branch: `build/nexora-production-foundation`
-- Verified branch/PR head at last check: `55041ba7f9a0de75eb3a236a2b833dab244408a5`
+- Verified branch/PR head at last check: `f0a594e40d8ef545829da924a02b13f8b67a3ffc`
 - PR: [#1 — NEXORA foundation](https://github.com/VPWriter50/nexora/pull/1) (open, draft, unmerged)
-- Latest verified CI run on that head: [run #1029](https://github.com/VPWriter50/nexora/actions/runs/47024463540)
+- Latest verified CI run on that head: [run #1050](https://github.com/VPWriter50/nexora/actions/runs/47025932949)
   - `dashboard-smoke`: passed (Node smoke suite and Deno Edge Function type-checks).
   - `sql-migration-rehearsal`: passed (disposable PostgreSQL 17/Supabase-compatible fixture, proposed migration chain, idempotency rerun, and security/RLS/publication assertions).
-- The paired run [#1028](https://github.com/VPWriter50/nexora/actions/runs/47024457610) also passed both jobs.
+- Both jobs passed on the latest run: `dashboard-smoke` (Node smoke suite and Deno Edge Function type-checks) and `sql-migration-rehearsal` (all eight proposed migrations, idempotency rerun, and security/RLS/publication assertions against a disposable PostgreSQL 17/Supabase-compatible fixture).
 
 This CI fixture is synthetic. It is not a backup of the live project, does not contain production data, and does not prove that a restore from a production archive succeeds.
 
