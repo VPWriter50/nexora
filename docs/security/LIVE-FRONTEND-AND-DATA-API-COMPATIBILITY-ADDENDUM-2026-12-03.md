@@ -193,7 +193,7 @@ Supabase's current Knowledge Base explains that `supabase_admin` is a reserved i
 
 ### Decision and compensating controls
 
-**Decision: formally accept the reserved `supabase_admin` default-ACL residual for this release; do not attempt to modify it.** This is a platform-imposed boundary, and attempts to change it using `postgres` are unsupported and fail by design. The current snapshot has no `supabase_admin`-owned objects in `public`, and no installed extension is currently located in `public`.
+**Recommended disposition: treat the reserved `supabase_admin` default-ACL boundary as a documented, platform-imposed residual; do not attempt to modify it. Owner acceptance is still pending and must be recorded before production approval.** This is a platform-imposed boundary, and attempts to change it using `postgres` are unsupported and fail by design. The current snapshot has no `supabase_admin`-owned objects in `public`, and no installed extension is currently located in `public`.
 
 Apply these operational controls going forward:
 
@@ -202,7 +202,7 @@ Apply these operational controls going forward:
 3. Do not attempt blanket revokes against platform-owned `cron`, `vault`, `storage`, `extensions`, or `realtime` objects. Supabase documents that these grants are platform-managed and may not be revocable by `postgres`; platform APIs and RLS govern their intended access.
 4. Keep the application-facing `public` schema grants and RLS policies explicitly managed by the `postgres` role as in the proposed ACL migration. This does not eliminate the reserved creator path, but it closes the application-owned object path.
 
-This acceptance is limited to the documented platform-reserved `supabase_admin` creator defaults. It is not an acceptance of arbitrary future objects in `public`, nor a blanket approval of the `graphql_public` API surface. The exact exposed-schema setting remains a dashboard verification item.
+Any eventual acceptance must be limited to the documented platform-reserved `supabase_admin` creator defaults. It must not be interpreted as acceptance of arbitrary future objects in `public` or blanket approval of the `graphql_public` API surface. Owner sign-off is pending, and the exact exposed-schema setting remains a dashboard verification item.
 
 ### References
 
