@@ -48,15 +48,16 @@ order by c.relname;
 -- Default privileges for both known public-object owners. Expected: no
 -- anon/authenticated grants and no PUBLIC EXECUTE on future public functions.
 select d.defaclrole::regrole::text as object_owner,
+       coalesce(n.nspname,'<global>') as privilege_scope,
        d.defaclobjtype as object_type,
        grantee.rolname as grantee,
        a.privilege_type,
        a.is_grantable
 from pg_default_acl d
-join pg_namespace n on n.oid=d.defaclnamespace
+left join pg_namespace n on n.oid=d.defaclnamespace
 cross join lateral aclexplode(d.defaclacl) a
 left join pg_roles grantee on grantee.oid=a.grantee
-where n.nspname='public'
+where (d.defaclnamespace=0 or n.nspname='public')
   and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
   and (grantee.rolname in ('anon','authenticated') or a.grantee=0)
 order by 1,2,3,4;
