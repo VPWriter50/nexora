@@ -32,6 +32,15 @@ join pg_namespace n on n.oid=p.pronamespace
 where n.nspname='public'
 order by 1;
 
+-- Exposed public schema: clients may use it for Data API resolution but
+-- must not be able to create objects there.
+select r.rolname as role_name,
+       has_schema_privilege(r.rolname,'public','USAGE') as can_use_public,
+       has_schema_privilege(r.rolname,'public','CREATE') as can_create_public
+from pg_roles r
+where r.rolname in ('anon','authenticated')
+order by r.rolname;
+
 -- Client sequence grants should be absent.
 select c.relname as sequence_name,
        has_sequence_privilege('anon',c.oid,'USAGE') as anon_usage,
