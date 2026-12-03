@@ -8,7 +8,7 @@ const corsHeaders = {
 
 function hasServiceRoleClaim(req: Request): boolean {
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   try {
