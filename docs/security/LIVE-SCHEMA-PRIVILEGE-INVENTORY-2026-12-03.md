@@ -198,3 +198,72 @@ Supabase references consulted:
 - [Views and security_invoker](https://supabase.com/docs/guides/database/views)
 - [Securing your data](https://supabase.com/docs/guides/database/secure-data)
 - [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+
+## 10. Fresh read-only privilege revalidation — 3 December 2026
+
+A second read-only catalog audit was run against the live project after the local event-trigger rehearsal. The database returned audit timestamp `2026-12-03T08:31:28.030686+00:00`. No DDL, DML, grants, policy changes, function changes or deployments were performed.
+
+### 10.1 Effective table privileges — PostgreSQL 17 correction
+
+The fresh audit confirms that each of `anon`, `authenticated` and `service_role` has effective privileges on **all 23 of 23 public base tables** for:
+
+- SELECT
+- INSERT
+- UPDATE
+- DELETE
+- TRUNCATE
+- REFERENCES
+- TRIGGER
+- MAINTAIN
+
+The previous seven-privilege summary omitted PostgreSQL 17's `MAINTAIN` privilege. A separate `has_table_privilege(..., 'MAINTAIN')` check returned 23/23 for each of the three roles. The explicit table ACL catalog also showed `MAINTAIN` grants on all 23 tables for all three roles. No grant option was found on these direct ACL entries.
+
+All 23 tables are owned by `postgres`. All 23 have RLS enabled and none has FORCE ROW LEVEL SECURITY.
+
+### 10.2 Direct table ACL source
+
+The table ACL expansion shows direct grants to `anon`, `authenticated` and `service_role` with `postgres` as grantor across all 23 public tables. These are actual object ACL entries, not merely role-membership-derived privileges.
+
+### 10.3 Public schema privileges
+
+The `public` schema grants USAGE to PUBLIC and the three application roles. CREATE is held by `pg_database_owner`; the application roles do not have CREATE on the schema. This is not the source of the table-level overgrant.
+
+### 10.4 Default privileges — fresh confirmation
+
+Schema-specific default ACLs in `public` were confirmed for both object creators `postgres` and `supabase_admin`:
+
+- Future tables: both owners default-grant all eight privileges listed above to `anon`, `authenticated` and `service_role`.
+- Future sequences: both owners default-grant SELECT, UPDATE and USAGE to those three roles.
+- Future functions: both owners default-grant EXECUTE to those three roles and `postgres`.
+
+No grant option was present in these default ACL entries. The fresh query did not find global default ACL entries; the broad entries are explicitly schema-scoped to `public`.
+
+### 10.5 Role attributes and memberships
+
+- `anon` and `authenticated`: neither superuser nor BYPASSRLS.
+- `service_role`: BYPASSRLS is true; it is not a superuser.
+- `postgres`: BYPASSRLS, CREATEROLE and CREATEDB are true; it owns all 23 public tables.
+- `supabase_admin`: superuser.
+- The `authenticator` role has SET membership in `anon`, `authenticated` and `service_role` with inheritance disabled, consistent with switching to the JWT-selected API role. The application roles do not inherit each other's privileges.
+
+### 10.6 Current RLS policy coverage reconfirmed
+
+Exactly four public policies remain, each a permissive SELECT policy to `anon` with predicate `true`:
+
+- `ecosystems`
+- `ecosystem_metrics_snapshots`
+- `tokens`
+- `token_market_snapshots`
+
+The remaining 19 public tables have RLS enabled but no policies. This blocks row access for `anon` and ordinary `authenticated` sessions under RLS, but it does not make their unnecessary table grants safe. In particular, TRUNCATE is not governed by row policies; MAINTAIN, REFERENCES and TRIGGER are also not appropriate browser-client privileges.
+
+### 10.7 Remediation design implications
+
+1. Treat the current client ACLs as overbroad even where RLS presently denies row access.
+2. Do not revoke or change grants yet. First map exact browser, authenticated-user, staff and server-side operations to the intended access model.
+3. The four existing anonymous read paths should be preserved deliberately, with explicit field-level/publication review; the other 19 tables should remain private by default.
+4. Review and correct defaults for both `postgres` and `supabase_admin`; changing only existing table ACLs would allow future public objects to inherit the same overbroad access.
+5. Preserve `service_role` only for trusted server-side operations. Its BYPASSRLS attribute makes browser exposure unacceptable.
+6. Rehearse any eventual ACL/default-ACL migration on the disposable local database first. The local rehearsal does not provide hosted Auth/PostgREST verification.
+7. No production changes are authorized or implied by this inventory.
