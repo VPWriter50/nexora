@@ -113,3 +113,10 @@ The DefiLlama protocol discovery job runs daily at 00:40 UTC. Its scheduler requ
 The CoinGecko market sync now requests up to 250 assets per run (previously 100), validates that each candidate has a finite numeric current price, and reports partial ingestion as `completed_with_warnings` rather than a clean completion. A production invocation of Edge Function version 6 returned HTTP 200 and saved 250 token records plus 250 market snapshots with zero failed records. CoinGecko's coin-list endpoint also returned 21,084 metadata records during that run. The public Token Intelligence page now requests up to 300 token registry rows so the complete 250-asset market set is not truncated by its prior 200-row client limit.
 
 The market snapshot is periodically refreshed, not a tick-by-tick exchange feed. CoinGecko's Demo API is intended for exploration/testing; commercial production use and redistribution rights must be checked against the provider's current plan and terms before launch. NEXORA links to CoinGecko as the data source and must preserve provider attribution where the selected plan requires it.
+
+
+## Expanded DeFi protocol discovery (3 Dec 2026)
+
+The server-side DefiLlama protocol discovery function has been upgraded from the top 100 to the top 250 protocols by provider-reported TVL. The first production run of version 2 completed successfully: 250 candidates discovered, 250 processed, 250 TVL snapshots saved, 150 new evidence records created, and zero failures. Existing projects are reconciled by normalized name; new candidate records remain unverified. The scheduled daily job continues to run at 00:40 UTC.
+
+The Markets & DeFi dashboard's headline metric is explicitly labelled as the sum of the 12 protocols displayed in its live table, not as global DeFi TVL. This avoids presenting a partial top-12 sum as the entire DeFi market.
