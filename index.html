@@ -112,6 +112,15 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="stat"><div class="stat-label">Verified claims</div><div class="stat-value" id="researchVerifiedCount">—</div><div class="stat-foot">Explicit verification state</div></div>
 <div class="stat"><div class="stat-label">Funding rounds</div><div class="stat-value" id="researchFundingCount">—</div><div class="stat-foot">Recorded announcements</div></div>
 </div>
+<div class="panel" aria-live="polite">
+  <div class="panel-head"><h2>Research quality &amp; freshness</h2><span>Calculated from linked evidence records</span></div>
+  <div class="stats" style="margin:0">
+    <div class="stat"><div class="stat-label">Source-linked claims</div><div class="stat-value" id="researchSourceCoverage">—</div><div class="stat-foot">Evidence with a source URL</div></div>
+    <div class="stat"><div class="stat-label">Verification posture</div><div class="stat-value" id="researchVerificationPosture">—</div><div class="stat-foot">Verified vs. pending claims</div></div>
+    <div class="stat"><div class="stat-label">Stale evidence</div><div class="stat-value" id="researchStaleEvidence">—</div><div class="stat-foot">Last source retrieval over 7 days ago</div></div>
+    <div class="stat"><div class="stat-label">Latest source retrieval</div><div class="stat-value" style="font-size:17px" id="researchLastSourceCheck">—</div><div class="stat-foot" id="researchFreshnessLabel">Waiting for catalogue data</div></div>
+  </div>
+</div>
 <div class="project-toolbar"><input id="researchProjectSearch" class="field search" placeholder="Search projects, descriptions, sectors or ecosystems…"><select id="researchSectorFilter" class="field"><option value="">All sectors</option></select><select id="researchStatusFilter" class="field"><option value="">All statuses</option><option value="researching">Researching</option><option value="verified">Verified</option><option value="published">Published</option></select></div>
 <div id="researchCatalogStatus" class="auth-meta" role="status" aria-live="polite">Sign in to load the authenticated research catalogue.</div>
 <div class="project-grid" id="researchProjectGrid"><div class="empty">Sign in to view the curated research catalogue.</div></div>
@@ -935,11 +944,34 @@ function renderResearchCatalog() {
   document.getElementById("researchEvidenceCount").textContent = catalog.evidence.length.toLocaleString();
   document.getElementById("researchVerifiedCount").textContent = verified.toLocaleString();
   document.getElementById("researchFundingCount").textContent = catalog.funding.length.toLocaleString();
+  const sourceDates = catalog.evidence.map(e => e.retrieved_at).filter(Boolean).map(v => new Date(v)).filter(d => !Number.isNaN(d.getTime()));
+  const latestSourceDate = sourceDates.length ? new Date(Math.max(...sourceDates.map(d => d.getTime()))) : null;
+  const staleEvidence = catalog.evidence.filter(e => e.retrieved_at && (Date.now() - new Date(e.retrieved_at).getTime()) > 7 * 86400000).length;
+  const linkedEvidence = catalog.evidence.filter(e => safeResearchUrl(e.source_url)).length;
+  const pendingEvidence = catalog.evidence.length - verified;
+  const coverageNode = document.getElementById("researchSourceCoverage");
+  const verificationNode = document.getElementById("researchVerificationPosture");
+  const staleNode = document.getElementById("researchStaleEvidence");
+  const latestNode = document.getElementById("researchLastSourceCheck");
+  const freshnessNode = document.getElementById("researchFreshnessLabel");
+  if (coverageNode) coverageNode.textContent = linkedEvidence.toLocaleString() + " / " + catalog.evidence.length.toLocaleString();
+  if (verificationNode) verificationNode.textContent = verified.toLocaleString() + " / " + pendingEvidence.toLocaleString();
+  if (staleNode) staleNode.textContent = staleEvidence.toLocaleString();
+  if (latestNode) latestNode.textContent = latestSourceDate ? latestSourceDate.toLocaleDateString() : "Not recorded";
+  if (freshnessNode) {
+    const ageDays = latestSourceDate ? Math.floor((Date.now() - latestSourceDate.getTime()) / 86400000) : null;
+    freshnessNode.textContent = ageDays == null ? "No retrieval timestamps" : ageDays > 7 ? "Latest check is stale" : ageDays > 3 ? "Latest check is aging" : "Recently retrieved";
+  }
   const rows = catalog.projects.filter(p => {
     const haystack = [p.name,p.description,p.sector,p.sub_sector,p.project_stage,...(p.ecosystems||[]).map(e=>e.name)].join(" ").toLowerCase();
     return (!search || haystack.includes(search)) && (!sector || p.sector === sector) && (!status || p.status === status);
   });
   grid.innerHTML = rows.map(p => {
+    const projectEvidence = catalog.evidence.filter(e => e.project_id === p.id);
+    const projectDates = projectEvidence.map(e => e.retrieved_at).filter(Boolean).map(v => new Date(v)).filter(d => !Number.isNaN(d.getTime()));
+    const projectLatestDate = projectDates.length ? new Date(Math.max(...projectDates.map(d => d.getTime()))) : null;
+    const projectAgeDays = projectLatestDate ? Math.floor((Date.now() - projectLatestDate.getTime()) / 86400000) : null;
+    const projectFreshness = projectAgeDays == null ? "No source checks" : projectAgeDays > 7 ? "Stale source checks" : projectAgeDays > 3 ? "Aging source checks" : "Recently checked";
     const ecosystems = (p.ecosystems || []).map(e => e.name).join(", ");
     const links = [
       ["Website",p.website_url],["Docs",p.whitepaper_url],["GitHub",p.github_url]
@@ -951,6 +983,7 @@ function renderResearchCatalog() {
       <p>${escapeHtml(p.description||"No project description recorded.")}</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${escapeHtml(p.project_stage||"Stage undisclosed")}</span><span class="tag">${escapeHtml(p.confidence_level||"Confidence unassessed")}</span></div>
       <div class="meta"><span>${Number(p.verified_evidence_count||0)} verified / ${Number(p.evidence_count||0)} claims · ${escapeHtml(ecosystems||"Ecosystem not mapped")}</span></div>
+      <div class="ticker" style="margin-top:7px">Source check: ${escapeHtml(projectLatestDate ? researchDate(projectLatestDate.toISOString()) : "Not recorded")} · ${escapeHtml(projectFreshness)}</div>
       <div class="note-actions"><button class="btn primary" type="button" data-research-project="${escapeHtml(p.id)}">Open research profile ↗</button>${links.map(([label,url])=>'<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(safeResearchUrl(url))+'">'+label+'</a>').join("")}</div>
     </article>`;
   }).join("") || '<div class="empty">No research records match these filters.</div>';
