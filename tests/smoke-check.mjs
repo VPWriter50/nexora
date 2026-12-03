@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyManualExport } from '../scripts/verify-manual-export.mjs';
@@ -1008,6 +1008,8 @@ try {
   await assert.rejects(() => verifyManualExport(exportFixtureDir), /empty/);
   await rm(join(exportFixtureDir, 'data.sql'));
   await assert.rejects(() => verifyManualExport(exportFixtureDir), /Missing required/);
+  await symlink(join(exportFixtureDir, 'roles.sql'), join(exportFixtureDir, 'data.sql'));
+  await assert.rejects(() => verifyManualExport(exportFixtureDir), /non-symlink/);
 } finally {
   await rm(exportFixtureDir, { recursive: true, force: true });
 }
