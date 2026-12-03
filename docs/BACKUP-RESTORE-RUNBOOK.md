@@ -92,6 +92,14 @@ shasum -a 256 "$BACKUP_DIR"/*.sql
 
 Record each command's exit code, file size, SHA-256 checksum, source project ref and UTC capture time in a private operational record. Keep a second encrypted off-site copy. Do not upload database exports to this public repository.
 
+Run the repository's local manifest verifier against the private export directory:
+
+```sh
+node scripts/verify-manual-export.mjs "$BACKUP_DIR" > "$BACKUP_DIR/manifest.json"
+```
+
+The verifier checks that all three expected files are regular, non-symlink, non-empty files and emits byte sizes and SHA-256 hashes. It does not parse SQL, verify semantic completeness or prove restore success. Keep the manifest with the encrypted export copy.
+
 ## 3. Restore to an isolated target
 
 Provision a separate disposable Supabase project or compatible PostgreSQL target. Confirm its host/project ref is not production. Keep external ingestion, cron jobs, Edge Function schedules and provider calls disabled.
