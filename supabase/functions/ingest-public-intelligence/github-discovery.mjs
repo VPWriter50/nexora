@@ -34,11 +34,18 @@ export function parseGitHubRepositorySearch(data, query, recordType) {
     if (!safeGitHubRepositoryUrl(clean(item?.html_url), fullName)) return [];
     if (item.archived === true || item.fork === true || item.disabled === true) return [];
     const pushedAt = clean(item.pushed_at);
+    const createdAt = clean(item.created_at);
     const pushedMs = pushedAt ? Date.parse(pushedAt) : NaN;
-    if (Number.isFinite(pushedMs) && pushedMs > Date.now() + 24 * 60 * 60 * 1000) return [];
-    const stars = Number(item.stargazers_count);
-    const forks = Number(item.forks_count);
-    const issues = Number(item.open_issues_count);
+    const createdMs = createdAt ? Date.parse(createdAt) : NaN;
+    // Missing dates are allowed for partial upstream fixtures; malformed or future dates are not.
+    if ((pushedAt && !Number.isFinite(pushedMs)) || (createdAt && !Number.isFinite(createdMs))) return [];
+    if ((Number.isFinite(pushedMs) && pushedMs > Date.now() + 24 * 60 * 60 * 1000) ||
+        (Number.isFinite(createdMs) && createdMs > Date.now() + 24 * 60 * 60 * 1000)) return [];
+    const safeCount = (value) => {
+      if (value === null || value === undefined || value === '') return null;
+      const count = Number(value);
+      return Number.isSafeInteger(count) && count >= 0 ? count : null;
+    };
     return [{
       external_record_id: fullName.toLowerCase(),
       source_url: `https://github.com/${fullName}`,
@@ -49,11 +56,11 @@ export function parseGitHubRepositorySearch(data, query, recordType) {
         full_name: fullName,
         description: clean(item.description) || null,
         language: clean(item.language) || null,
-        stars: Number.isFinite(stars) && stars >= 0 ? stars : 0,
-        forks: Number.isFinite(forks) && forks >= 0 ? forks : 0,
-        open_issues: Number.isFinite(issues) && issues >= 0 ? issues : 0,
+        stars: safeCount(item.stargazers_count),
+        forks: safeCount(item.forks_count),
+        open_issues: safeCount(item.open_issues_count),
         pushed_at: pushedAt || null,
-        created_at: clean(item.created_at) || null,
+        created_at: createdAt || null,
         topics: Array.isArray(item.topics) ? item.topics.filter((v) => typeof v === "string").slice(0, 30) : [],
         owner: fullName.split("/")[0],
         archived: false,
