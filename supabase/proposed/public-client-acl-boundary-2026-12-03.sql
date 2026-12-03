@@ -29,6 +29,13 @@ DECLARE
   v_policies integer;
   v_functions integer;
   v_trigger boolean;
+  v_expected_policies text[] := ARRAY[
+    'Public can read ecosystem metrics',
+    'Public can read ecosystems',
+    'Public can read token market snapshots',
+    'Public can read tokens'
+  ]::text[];
+  v_actual_policies text[];
   v_expected text[] := ARRAY[
     'campaigns','data_providers','ecosystem_metrics_snapshots','ecosystems',
     'evidence','founders','funding_investors','funding_rounds',
@@ -68,6 +75,9 @@ BEGIN
     WHERE evtname='ensure_rls' AND evtenabled <> 'D'
   ) INTO v_trigger;
 
+  SELECT array_agg(policyname::text ORDER BY policyname) INTO v_actual_policies
+  FROM pg_policies WHERE schemaname='public';
+
   IF v_tables <> 23 OR v_actual IS DISTINCT FROM v_expected THEN
     RAISE EXCEPTION 'ABORT: public base-table inventory differs from reviewed 23-table baseline';
   END IF;
@@ -77,8 +87,12 @@ BEGIN
   IF v_rls_tables <> 23 THEN
     RAISE EXCEPTION 'ABORT: RLS is not enabled on all 23 public base tables';
   END IF;
-  IF v_policies <> 4 THEN
-    RAISE EXCEPTION 'ABORT: public policy count differs from reviewed baseline';
+  IF v_policies <> 4 OR v_actual_policies IS DISTINCT FROM v_expected_policies THEN
+    RAISE EXCEPTION 'ABORT: public policy inventory differs from reviewed baseline';
+  END IF;
+  IF NOT pg_has_role(current_user, 'postgres', 'MEMBER')
+     OR NOT pg_has_role(current_user, 'supabase_admin', 'MEMBER') THEN
+    RAISE EXCEPTION 'ABORT: execution role cannot alter default privileges for both postgres and supabase_admin; obtain an approved privileged execution path first';
   END IF;
   IF v_functions <> 1 OR NOT v_trigger THEN
     RAISE EXCEPTION 'ABORT: expected rls_auto_enable function or enabled ensure_rls trigger not found';
