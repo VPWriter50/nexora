@@ -1,6 +1,6 @@
 # NEXORA — Crypto Intelligence Platform (early access build 0.2)
 
-A free-first, research-led crypto intelligence web application. The supplied `index.html` is a static frontend that can be previewed immediately. It includes project discovery, candidate profiles, local watchlists, research desk, methodology, funding structure, lifecycle tracking, markets/DeFi, testnet, airdrop, token sale, token intelligence, research/report, alerts and admin/source pages.
+A free-first, research-led crypto intelligence web application. The `index.html` frontend includes project discovery, candidate profiles, local watchlists, research desk, methodology, funding structure, lifecycle tracking, markets/DeFi, testnet, airdrop, token sale, token intelligence, research/report, alerts and admin/source pages. The Ecosystem Intelligence page and Token Intelligence page read approved public fields from the live Supabase database. Project discovery, editorial actions, watchlists and several opportunity modules remain prototype/local-only until their secure data and authentication workflows are implemented.
 
 ## Live integrations included
 - DefiLlama public endpoint: `https://api.llama.fi/protocols` (protocol catalogue and TVL).
@@ -9,9 +9,7 @@ A free-first, research-led crypto intelligence web application. The supplied `in
 These are browser-side public integrations for the initial static preview. API availability, CORS, rate limits and provider terms may change. Market data is not independently verified research. Other sections are structured product modules, not falsely represented as live populated data.
 
 ## Database
-`schema.sql` is a Supabase/PostgreSQL starting schema covering projects, sectors, ecosystems, people, sources, claims/evidence, milestones, funding, investors, campaigns, token sales, tokens, unlocks, market snapshots, protocol snapshots, events, reports, API sources, ingestion runs, watchlists and alerts.
-
-It is a foundation, not a completed production backend. Before public production use, configure admin roles, public-read policies for approved content, RLS for every table, migrations, audit logging, backups and ingestion workers. Never put a Supabase service-role key or provider secret in frontend JavaScript.
+The live Supabase project is `vbsfwjrezueougnjbtfe` (PostgreSQL 17). Its current production schema is the 23-table application model; `schema.sql` is an earlier starter schema and is not the canonical production schema. The frontend uses the public publishable key and a narrowly scoped anonymous column allowlist for four read endpoints. RLS is enabled on all 23 public tables; four anonymous SELECT policies remain in place. Do not grant broad browser access to the other tables. Never put a Supabase service-role key or provider secret in frontend JavaScript.
 
 ## Preview locally
 Open `index.html` in a modern browser, or run a local static server:
@@ -29,22 +27,19 @@ Then open `http://localhost:8000`.
 4. Select the repository. Framework preset: None. Build command: leave empty. Build output directory: `/` (or `.` if prompted).
 5. Deploy. Cloudflare will provide a `*.pages.dev` address. No custom domain is required for this first preview.
 
-## Connect the database
-1. Create a Supabase project on the Free plan.
-2. Open SQL Editor and run `schema.sql`.
-3. Copy the Project URL and anon/publishable key into a future application configuration. The static build does not yet connect to Supabase.
-4. Keep service-role keys only in server-side environment variables.
+## Database connection
+The deployed frontend is already connected to the existing NEXORA Supabase project using its public publishable key. Do not rerun the legacy `schema.sql` against production: it does not match the current 23-table production schema. Browser requests are limited to the approved read columns. Privileged ingestion uses server-side Supabase Edge Functions with JWT verification and service-role authorization; service-role credentials must never be placed in frontend code.
 
-## API integration roadmap
-| Source | Role | Credential / next step |
+## API integration status
+| Source | Role | Current implementation |
 |---|---|---|
-| DefiLlama | TVL, protocols, chains, yields | Public endpoints used in frontend preview; confirm endpoint-specific terms |
-| DEX Screener | DEX pairs, liquidity, volume | Public endpoint used in frontend preview; obey published rate limits |
-| RootData | Project discovery, funding, investors, calendars | Create API account; free tier currently advertises 1,000 monthly credits; store key server-side |
-| CoinGecko | Prices, market cap, token metadata | Create Demo API key; server-side integration recommended |
-| GitHub | Repositories, releases, developer activity | Public REST API; token recommended for higher rate limits |
-| Etherscan | Contract and chain explorer data | API key and supported-chain plan vary |
-| Official project sources | Testnets, airdrops, token sales, milestones | Curated source registry and reviewed ingestion; no universal reliable free API exists |
+| DefiLlama | TVL, protocols and chains | Public browser endpoints for live protocol/TVL discovery; server-side `sync-defillama-chains` Edge Function is deployed |
+| DEX Screener | DEX pairs, liquidity and volume | Public browser-side pair search; obey provider rate limits |
+| CoinGecko | Prices, market cap and token metadata | Server-side `sync-coingecko-markets` Edge Function is deployed; requires its server-side API key |
+| GitHub | Repositories, releases and developer activity | Not yet connected to the live ingestion workflow |
+| RootData | Project discovery, funding and investors | Not yet connected; credentials must remain server-side |
+| Etherscan | Contract and chain explorer data | Not yet connected; API access and supported chains depend on provider plan |
+| Official project sources | Testnets, airdrops, token sales and milestones | Requires curated source registry and reviewed ingestion; no universal reliable free API exists |
 
 ## What is not yet production-ready
 - Supabase connection, authentication, admin roles and database-backed forms.
