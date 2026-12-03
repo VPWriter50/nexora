@@ -11,9 +11,10 @@
 - 23 public tables were found; RLS is enabled on all 23.
 - Direct grants currently give both `anon` and `authenticated` all seven table privileges (SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER) on all 23 public tables.
 - The live public schema currently contains `public.rls_auto_enable()`, a SECURITY DEFINER function executable by both client roles.
+- Read-only owner inventory found all 23 public tables and the single public function owned by `postgres`. Existing default ACL entries were also found for both `postgres` and `supabase_admin`, granting broad table/sequence privileges to `anon` and `authenticated`, plus function EXECUTE to both roles.
 - The `ensure_rls` event trigger remains enabled. Other Supabase-managed event triggers were also observed enabled.
 - These grants are a least-privilege finding, not proof of row-level exposure: RLS remains enabled. Nevertheless, client grants should be reduced to the intended access model.
-- Proposed security hardening revokes client table/sequence privileges, restores the explicitly intended public read surface, prevents future postgres-owned objects from receiving client grants, and revokes API execution from all existing public-schema functions. Later reviewed migrations explicitly grant the required staff/workspace capabilities and the authenticated `nexora_my_roles` RPC.
+- Proposed security hardening revokes client table/sequence privileges, restores the explicitly intended public read surface, prevents future `postgres`- and `supabase_admin`-owned objects from receiving client grants, and revokes API execution from all existing public-schema functions. Later reviewed migrations explicitly grant the required staff/workspace capabilities and the authenticated `nexora_my_roles` RPC.
 - The proposed SQL migration suite has been rehearsed in disposable PostgreSQL 17 CI, not against a restored production backup.
 
 ## Security remediation package
@@ -31,7 +32,8 @@
 - [ ] Restore that exact backup into an isolated PostgreSQL/Supabase-compatible environment.
 - [ ] Run the full migration sequence and idempotency rehearsal against the restored copy.
 - [ ] Run `supabase/proposed/security-postflight.sql` and reconcile every role/table/function/sequence grant with the intended application access model.
-- [ ] Confirm the exact production table owners and default-privilege owners. The proposed default-privilege changes are scoped to owner `postgres`; adjust only after owner inventory and restore rehearsal.
+- [x] Inventory production object owners and default-privilege owners read-only: current public tables/function are owned by `postgres`; broad defaults exist for both `postgres` and `supabase_admin`.
+- [ ] Rehearse the proposed default-privilege revocations for both owners on the isolated restore, confirming the migration runner can alter each owner's defaults.
 - [ ] Test public dashboard reads, staff login, admin/analyst/reviewer workflows, owner-scoped workspace isolation and both ingestion functions.
 - [ ] Review every enabled data provider's API terms, caching, attribution, display and redistribution rights.
 - [ ] Obtain explicit approval for the specific production migration, permission changes, secrets/schedules (if any), deployment and PR merge.
