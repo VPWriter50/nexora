@@ -69,8 +69,8 @@ The single-page frontend now loads the pinned Supabase JavaScript v2 UMD client 
 - Email OTP / magic-link registration and sign-in via Supabase Auth.
 - Session persistence and restoration, plus sign-out.
 - Owner-scoped profile display-name editing.
-- Cloud-backed project watchlist merge and persistence, retaining local browser state as a fallback.
-- Private research-note creation, editing, listing and deletion (up to the latest 100 notes per account).
+- Account-scoped cloud project watchlist sync and persistence; anonymous browser watchlists are isolated from signed-in accounts to prevent cross-account cache contamination.
+- Private research-note creation, editing, listing and deletion (up to the latest 100 notes per account), with explicit project/token/ecosystem association.
 
 The browser contains only the Supabase publishable key. It does not contain the service-role key. All private workspace operations use the authenticated user's session and the table-level RLS policies; no privileged Edge Function is used for user CRUD.
 
