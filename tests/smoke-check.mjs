@@ -37,6 +37,7 @@ const alertSql = readFileSync(new URL('../supabase/proposed/alert-notifications.
 const alertWorker = readFileSync(new URL('../supabase/functions/evaluate-alerts/index.ts', import.meta.url), 'utf8');
 const ingestionSql = readFileSync(new URL('../supabase/proposed/intelligence-ingestion.sql', import.meta.url), 'utf8');
 const sourceCatalogue = readFileSync(new URL('../docs/DATA-SOURCE-CATALOGUE.md', import.meta.url), 'utf8');
+const providerHealthModule = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/provider-health.mjs', import.meta.url), 'utf8');
 const rssParser = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/rss-parser.mjs', import.meta.url), 'utf8');
 const httpClient = readFileSync(new URL('../supabase/functions/ingest-public-intelligence/http-client.mjs', import.meta.url), 'utf8');
 
@@ -596,8 +597,8 @@ assert.ok(providerReview.includes("status='never_succeeded'"), 'Provider dashboa
 
 assert.ok(providerReview.includes('completed>now'), 'Provider dashboard must reject materially future-dated successful runs');
 assert.ok(providerReview.includes('Timestamp anomaly: latest run has a missing, future-dated or inconsistent timestamp.'), 'Provider dashboard must disclose anomalous run timestamps');
-assert.ok(providerReview.includes('timestamp_anomaly'), 'Provider health summaries must expose timestamp anomalies');
-assert.ok(providerReview.includes('latestTimestampAnomaly'), 'Provider health worker must not count future or inconsistent runs as healthy');
+assert.ok(providerHealthModule.includes('timestamp_anomaly'), 'Provider health summaries must expose timestamp anomalies');
+assert.ok(providerHealthModule.includes('latestTimestampAnomaly'), 'Provider health worker must not count future or inconsistent runs as healthy');
 
 assert.ok(providerReview.includes("status='stale'"), 'Provider dashboard must identify stale successful data');
 assert.ok(providerReview.includes("status='degraded'"), 'Provider dashboard must identify recent failed or partial runs');
