@@ -593,6 +593,12 @@ assert.ok(providerReview.includes("db.rpc('nexora_my_roles')"), 'Provider health
 assert.ok(providerReview.includes('function providerHealthSummary'), 'Provider dashboard must derive health states from run history');
 assert.ok(providerReview.includes("provider.slug==='frankfurter-fx'?36:24"), 'Provider dashboard must use the documented FX freshness exception');
 assert.ok(providerReview.includes("status='never_succeeded'"), 'Provider dashboard must identify providers without a successful run');
+
+assert.ok(providerReview.includes('completed>now+5*60*1000'), 'Provider dashboard must reject materially future-dated successful runs');
+assert.ok(providerReview.includes('Timestamp anomaly: latest run has a missing, future-dated or inconsistent timestamp.'), 'Provider dashboard must disclose anomalous run timestamps');
+assert.ok(providerReview.includes('timestamp_anomaly'), 'Provider health summaries must expose timestamp anomalies');
+assert.ok(providerReview.includes('latestTimestampAnomaly'), 'Provider health worker must not count future or inconsistent runs as healthy');
+
 assert.ok(providerReview.includes("status='stale'"), 'Provider dashboard must identify stale successful data');
 assert.ok(providerReview.includes("status='degraded'"), 'Provider dashboard must identify recent failed or partial runs');
 assert.ok(providerReview.includes('Latest error:'), 'Provider dashboard must expose bounded latest operational error context');
