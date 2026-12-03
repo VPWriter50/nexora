@@ -97,21 +97,20 @@ order by owner_role.rolname,schema_ns.nspname,d.defaclobjtype;
 -- contain bearer tokens or other credentials. An empty result is valid when
 -- pg_cron is not installed or the caller cannot read its catalog.
 select to_regclass('cron.job') as cron_catalog_available;
-select jobid, schedule, jobname, active
-from cron.job
-order by jobid;
-
+-- If cron.job is present, run this optional metadata-only query separately:
+-- select jobid, schedule, jobname, active from cron.job order by jobid;
+-- Never select cron.command; it may contain credentials.
+--
 -- 10. Vault metadata only. Never select decrypted secrets or secret values.
 select to_regclass('vault.secrets') as vault_catalog_available;
-select id, name, description, created_at, updated_at
-from vault.secrets
-order by name;
-
--- 11. Migration history (if Supabase migration metadata is exposed).
+-- If vault.secrets is present and access is authorized, run separately:
+-- select id, name, description, created_at, updated_at
+-- from vault.secrets order by name;
+--
+-- 11. Migration history availability.
 select to_regclass('supabase_migrations.schema_migrations') as migration_history_available;
-select version, name
-from supabase_migrations.schema_migrations
-order by version;
+-- If migration history is present, run separately:
+-- select version, name from supabase_migrations.schema_migrations order by version;
 
 -- Review notes:
 -- * A missing catalog/permission error for optional cron, vault or migration
