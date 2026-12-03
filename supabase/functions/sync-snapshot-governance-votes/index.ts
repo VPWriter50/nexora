@@ -40,6 +40,7 @@ Deno.serve(async (req: Request) => {
       .select("proposal_id,space_id,proposal_title,proposal_state,expected_vote_count,attempt_count")
       .in("status", ["queued", "retry", "completed"]).lte("next_attempt_at", now)
       .order("last_attempt_at", { ascending: true, nullsFirst: true })
+      .order("proposal_state", { ascending: true })
       .order("expected_vote_count", { ascending: false }).limit(8);
     if (queueError) throw new Error("Queue read failed: " + queueError.message);
     let discovered = 0, upserted = 0, pagesFetched = 0, failed = 0, truncatedProposals = 0, rateLimited = false, requestCount = 0;
