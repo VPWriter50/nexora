@@ -33,7 +33,7 @@ The deployed frontend is already connected to the existing NEXORA Supabase proje
 ## API integration status
 | Source | Role | Current implementation |
 |---|---|---|
-| DefiLlama | TVL, protocols and chains | Public browser endpoints for live protocol/TVL discovery; server-side `sync-defillama-chains` Edge Function is deployed |
+| DefiLlama | TVL, protocols and chains | Public browser endpoints plus server-side chain sync and daily top-100 protocol discovery; latest TVL snapshots stored in `project_metrics_snapshots` and exposed through an authenticated read-only view |
 | DEX Screener | DEX pairs, liquidity and volume | Public browser-side pair search; obey provider rate limits |
 | CoinGecko | Prices, market cap and token metadata | Server-side `sync-coingecko-markets` Edge Function is deployed; requires its server-side API key |
 | GitHub | Open-source blockchain project discovery and repository metadata | Server-side `discover-github-projects` Edge Function; daily scheduled discovery across Ethereum, DeFi, zero-knowledge and Layer 2 topics; candidate-only records remain unverified |
@@ -44,6 +44,7 @@ The deployed frontend is already connected to the existing NEXORA Supabase proje
 ## What is not yet production-ready
 - Frontend email-link authentication, session restoration, account/profile editing, cloud watchlist sync, and private research-note CRUD are now implemented in `index.html`. The private database foundation uses owner-scoped profiles, watchlist items and research notes with RLS. End-to-end email delivery, redirect allow-list configuration, authenticated multi-user isolation, and Cloudflare deployment still require live browser verification. Admin roles and database-backed editorial forms remain unimplemented.
 - Automated GitHub discovery now runs daily and stores repository metadata, source provenance, ingestion audit records and explicitly unverified project candidates. This is a discovery feed, not a complete global project universe or independent project verification.
+- Automated DefiLlama discovery now runs daily, imports the top 100 protocols with positive provider-reported TVL, stores source-linked candidate records and daily TVL snapshots, and keeps the research evidence explicitly unverified.
 - RootData funding/investor connector, Etherscan contract intelligence, source-change monitoring, retry/dead-letter handling and alert delivery remain to be built.
 - A verified global testnet/airdrop/IDO/ICO dataset. Candidate records must be collected and checked; the prototype intentionally does not fabricate active opportunities.
 - Security review, privacy policy, terms, monitoring, backups and domain/trademark clearance.
@@ -96,3 +97,12 @@ The server-side `discover-github-projects` Edge Function is deployed with JWT ve
 A successful initial run on 3 Dec 2026 discovered and processed 58 repository candidates with zero failed records. The database then contained 61 projects, 96 evidence records and 81 registered research sources. All 58 automated GitHub evidence records remain unverified. The run and each processed repository are retained in `ingestion_runs` and `ingestion_records`.
 
 A daily `pg_cron` job runs this discovery at 00:30 UTC, after the existing DefiLlama (00:00 UTC) and CoinGecko (00:15 UTC) jobs. GitHub's unauthenticated search API has rate limits; the function uses a small fixed query set and does not require a paid token. Candidate discovery is only an input to human research and does not establish project legitimacy, security, adoption or investment merit.
+
+
+## DefiLlama protocol discovery and TVL snapshots (3 Dec 2026)
+
+The server-side `discover-defillama-protocols` Edge Function consumes the public `https://api.llama.fi/protocols` catalogue. It selects the 100 highest-TVL protocol entries with positive provider-reported TVL, reconciles exact normalized project names against existing records, and creates namespaced `dl-` candidates only when no matching project exists. Each candidate receives a DefiLlama source record and an explicitly unverified catalogue evidence statement. The run stores an audit record for every processed protocol and a timestamped `total_value_locked` row in `project_metrics_snapshots`.
+
+The initial run on 3 Dec 2026 processed 100 of 100 protocols, saved 100 TVL snapshots and created 100 source-linked evidence records with zero failures. The authenticated, security-invoker view `v_research_project_metrics` exposes only the latest TVL snapshot per project to signed-in users. The Project Intelligence catalogue displays the latest reported TVL and observation date; provider metrics are not independently verified and are not investment recommendations.
+
+The DefiLlama protocol discovery job runs daily at 00:40 UTC. Its scheduler request timeout is 60 seconds. Existing DefiLlama chain synchronization remains at 00:00 UTC, GitHub candidate discovery at 00:30 UTC, and CoinGecko market synchronization at 00:15 UTC.
