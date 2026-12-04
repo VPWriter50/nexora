@@ -864,7 +864,7 @@ function openAccount() {
   const email = nexoraUser?.email || "";
   const display = nexoraUser ? escapeHtml(email) : "";
   document.getElementById("modalRoot").innerHTML = nexoraUser
-    ? `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>Account</h2><p>Signed in as <strong>${display}</strong></p><form id="profileForm"><label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" name="display_name" maxlength="100" placeholder="Your name" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Close</button><button class="btn primary" type="submit">Save profile</button><button type="button" class="btn" id="signOutButton">Sign out</button></div><p class="auth-meta">Your profile, watchlist and research notes are protected by account-scoped database policies.</p></form></div></div>`
+    ? `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h2>Account</h2><p>Signed in as <strong>${display}</strong></p><form id="profileForm"><label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" name="display_name" maxlength="100" placeholder="Your name" style="width:100%"><p class="auth-meta" id="profileMessage" role="status" aria-live="polite">Loading profile…</p><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Close</button><button class="btn primary" type="submit">Save profile</button><button type="button" class="btn" id="signOutButton">Sign out</button></div><p class="auth-meta">Your profile, watchlist and research notes are protected by account-scoped database policies.</p></form></div></div>`
     : `<div class="modal-back" onclick="if(event.target===this)closeModal()"><form class="modal" id="authForm"><h2>Access your NEXORA workspace</h2><p>Sign in or create an account using a secure email link. No password is stored by NEXORA.</p><label for="authEmail">Email address</label><input class="field" id="authEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" style="width:100%"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="authSubmit" type="submit">Email me a sign-in link</button></div><p class="auth-meta" id="authMessage" role="status" aria-live="polite">The link will return you to this NEXORA site. Check your inbox and spam folder.</p></form></div></div>`;
   if (nexoraUser) {
     loadProfileIntoForm();
@@ -969,12 +969,25 @@ async function handleNexoraSession(session) {
 }
 async function signOutNexora() {
   if (!NEXORA_AUTH_CLIENT) return;
-  const { error } = await NEXORA_AUTH_CLIENT.auth.signOut();
-  if (error) { toast("Sign out failed: " + error.message); return; }
-  closeModal();
-  toast("Signed out. Private workspace data is no longer available in this session.");
-  watch = new Set(readStoredArray("nexoraWatch").filter(value => typeof value === "string"));
-  updateWatchlistUI();
+  const requestingUserId = nexoraUser?.id;
+  const sessionGeneration = authSessionGeneration;
+  const form = document.getElementById("profileForm");
+  const button = form?.querySelector("#signOutButton");
+  if (button) { button.disabled = true; button.textContent = "Signing out…"; }
+  try {
+    const { error } = await NEXORA_AUTH_CLIENT.auth.signOut();
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId) return;
+    if (error) throw error;
+    closeModal();
+    toast("Signed out. Private workspace data is no longer available in this session.");
+    watch = new Set(readStoredArray("nexoraWatch").filter(value => typeof value === "string"));
+    updateWatchlistUI();
+  } catch (error) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form?.isConnected) {
+      toast("Sign out failed: " + (error?.message || "Unknown error"));
+      if (button?.isConnected) { button.disabled = false; button.textContent = "Sign out"; }
+    }
+  }
 }
 async function loadProfileIntoForm() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
@@ -982,6 +995,7 @@ async function loadProfileIntoForm() {
   const sessionGeneration = authSessionGeneration;
   const form = document.getElementById("profileForm");
   const input = form?.elements.display_name;
+  const status = form?.querySelector("#profileMessage");
   if (!input) return;
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_profiles")
@@ -989,9 +1003,11 @@ async function loadProfileIntoForm() {
     if (error) throw error;
     if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId || !form.isConnected) return;
     if (data) input.value = data.display_name || "";
+    if (status) status.textContent = "Profile loaded. You can update your display name.";
   } catch (error) {
-    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form.isConnected) {
       console.error("NEXORA profile load:", error);
+      if (status) status.textContent = "Profile details could not be loaded. You can still enter a display name and save.";
     }
   }
 }
