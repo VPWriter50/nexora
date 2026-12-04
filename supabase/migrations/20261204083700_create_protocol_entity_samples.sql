@@ -22,3 +22,4 @@ create index if not exists idx_protocol_entity_samples_latest
 alter table public.protocol_entity_samples enable row level security;
 revoke all on table public.protocol_entity_samples from anon,authenticated;
 grant all on table public.protocol_entity_samples to service_role;
+create index if not exists idx_protocol_entity_samples_provider_id on public.protocol_entity_samples(provider_id);
