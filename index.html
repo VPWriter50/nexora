@@ -389,11 +389,12 @@ function toggleWatch(n){
  const adding=!watch.has(n);
  adding?watch.add(n):watch.delete(n);
  const storageKey=nexoraUser?("nexoraWatch:"+nexoraUser.id):"nexoraWatch";
+ let localSaved=true;
  try{localStorage.setItem(storageKey,JSON.stringify([...watch]));}
- catch(error){console.warn("NEXORA: watchlist could not be saved locally.",error);}
+ catch(error){localSaved=false;console.warn("NEXORA: watchlist could not be saved locally.",error);}
  updateWatchlistUI();
  if(typeof persistWatchItem==="function")persistWatchItem(n,adding);
- toast(adding?"Added to watchlist":"Removed from watchlist");
+ toast(localSaved?(adding?"Added to watchlist":"Removed from watchlist"):"Updated for this session only; browser storage is unavailable");
 }
 function renderPriority(){
  const container=$("#priorityProjects");
@@ -957,7 +958,7 @@ async function syncWatchlistFromCloud() {
     // A response started under a previous account must never replace the
     // current account's watchlist after a sign-out or account switch.
     if (nexoraUser?.id !== requestingUserId) return;
-    const cloudProjects = (data || []).filter(x => x.entity_type === "project").map(x => x.entity_ref);
+    const cloudProjects = (data || []).filter(x => x.entity_type === "project" && typeof x.entity_ref === "string").map(x => x.entity_ref);
     watch = new Set(cloudProjects);
     try { localStorage.setItem("nexoraWatch:" + requestingUserId, JSON.stringify([...watch])); }
     catch (storageError) { console.warn("NEXORA: cloud watchlist cache could not be stored locally.", storageError); }
