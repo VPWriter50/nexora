@@ -12,7 +12,7 @@ function numeric(value: unknown): number | null { if (value === null || value ==
 function epochDate(value: unknown): string | null { const n = Number(value); return Number.isFinite(n) && n > 0 ? new Date(n * 1000).toISOString() : null; }
 async function graph(query: string) {
   const response = await fetch("https://hub.snapshot.org/graphql", { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ query }), signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw new Error("Snapshot GraphQL HTTP " + response.status);
+  if (!response.ok) { const body = (await response.text()).slice(0, 800); throw new Error("Snapshot GraphQL HTTP " + response.status + (body ? ": " + body : "")); }
   const json = await response.json();
   if (json.errors?.length) throw new Error("Snapshot GraphQL: " + json.errors.map((e: any) => e.message).join("; ").slice(0, 1500));
   if (!json.data || !Array.isArray(json.data.votes)) throw new Error("Snapshot GraphQL response missing votes array");
@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
     if (providerError || !provider) throw new Error("Snapshot provider registry entry missing");
     const { data: run, error: runError } = await db.from("ingestion_runs").insert({
       provider_id: provider.id, run_type: "snapshot_governance_votes_sync", status: "running", started_at: new Date().toISOString(),
-      metadata: { provider: "Snapshot Hub GraphQL", endpoint: "https://hub.snapshot.org/graphql", batch_limit: 8, max_pages_per_proposal: 5, page_size: 1000, rate_control: "one request per second", scope: "individual votes for tracked major DAO proposals" },
+      metadata: { provider: "Snapshot Hub GraphQL", endpoint: "https://hub.snapshot.org/graphql", batch_limit: 8, max_pages_per_proposal: 5, page_size: 1000, adaptive_fallback_sizes: [500, 250, 125], rate_control: "one request per second", scope: "individual votes for tracked major DAO proposals" },
     }).select("id").single();
     if (runError || !run) throw new Error("Could not create ingestion run: " + runError?.message);
     runId = run.id;
@@ -52,11 +52,28 @@ Deno.serve(async (req: Request) => {
       await db.from("snapshot_governance_vote_sync_queue").update({ status: "running", attempt_count: task.attempt_count + 1, last_attempt_at: started, updated_at: started, last_error: null }).eq("proposal_id", task.proposal_id);
       let taskDiscovered = 0, taskUpserted = 0, taskPages = 0, taskTruncated = false;
       try {
+        let pageSize = 1000;
         for (let page = 0; page < 5; page++) {
-          if (requestCount > 0) await wait(1000);
-          const skip = taskStartSkip + page * 1000;
-          const query = 'query { votes(first:1000, skip:' + skip + ', where:{proposal:' + JSON.stringify(task.proposal_id) + '}, orderBy:"created", orderDirection:desc) { id voter vp vp_by_strategy vp_state created proposal { id } choice space { id } } }';
-          const votes = await graph(query); requestCount++; taskPages++; pagesFetched++; taskDiscovered += votes.length; discovered += votes.length;
+          let votes: any[] | null = null;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            if (requestCount > 0) await wait(1000);
+            const skip = taskStartSkip + taskDiscovered;
+            const query = 'query { votes(first:' + pageSize + ', skip:' + skip + ', where:{proposal:' + JSON.stringify(task.proposal_id) + '}, orderBy:"created", orderDirection:desc) { id voter vp vp_by_strategy vp_state created proposal { id } choice space { id } } }';
+            requestCount++;
+            try {
+              votes = await graph(query);
+              break;
+            } catch (error) {
+              const message = error instanceof Error ? error.message : "Unknown error";
+              if (message.includes("HTTP 500") && pageSize > 125 && attempt < 3) {
+                pageSize = Math.max(125, Math.floor(pageSize / 2));
+                continue;
+              }
+              throw error;
+            }
+          }
+          if (!votes) throw new Error("Snapshot vote page could not be fetched after adaptive retries.");
+          taskPages++; pagesFetched++; taskDiscovered += votes.length; discovered += votes.length;
           const observed = new Date().toISOString();
           const rows = votes.filter((v: any) => v && typeof v.id === "string" && v.id.length > 0).map((v: any) => ({
             vote_id: v.id, proposal_id: typeof v.proposal?.id === "string" ? v.proposal.id : task.proposal_id,
@@ -74,7 +91,7 @@ Deno.serve(async (req: Request) => {
             if (touchError) throw new Error("Vote last-seen update failed: " + touchError.message);
             taskUpserted += chunk.length; upserted += chunk.length;
           }
-          if (votes.length < 1000) break;
+          if (votes.length < pageSize) break;
           if (page === 4) taskTruncated = true;
         }
         if (taskTruncated) truncatedProposals++;
@@ -101,7 +118,7 @@ Deno.serve(async (req: Request) => {
     const { error: updateError } = await db.from("ingestion_runs").update({
       status, completed_at: completed, records_discovered: discovered, records_processed: upserted, records_failed: failed,
       error_details: failed ? outcomes.filter((x) => x.error).map((x) => x.error).join("; ").slice(0, 4000) : null,
-      metadata: { batch_tasks: tasks?.length ?? 0, pages_fetched: pagesFetched, requests: requestCount, votes_seen: discovered, vote_rows_touched: upserted, failed_tasks: failed, truncated_proposals: truncatedProposals, rate_limited: rateLimited, max_pages_per_proposal: 5, pagination_strategy: "closed proposals continue from persisted next_skip; active proposals refresh from newest votes", outcomes },
+      metadata: { batch_tasks: tasks?.length ?? 0, pages_fetched: pagesFetched, requests: requestCount, votes_seen: discovered, vote_rows_touched: upserted, failed_tasks: failed, truncated_proposals: truncatedProposals, rate_limited: rateLimited, max_pages_per_proposal: 5, pagination_strategy: "closed proposals continue from persisted next_skip using sequential offsets; page size falls back from 1000 to 500, 250, or 125 on HTTP 500; active proposals refresh from newest votes", outcomes },
     }).eq("id", runId);
     if (updateError) throw new Error("Could not complete ingestion log: " + updateError.message);
     return Response.json({ success: failed === 0, status, batch_tasks: tasks?.length ?? 0, pages_fetched: pagesFetched, requests: requestCount, votes_seen: discovered, vote_rows_touched: upserted, failed_tasks: failed, truncated_proposals: truncatedProposals, rate_limited: rateLimited, ingestion_run_id: runId, synchronized_at: completed }, { headers: corsHeaders });
