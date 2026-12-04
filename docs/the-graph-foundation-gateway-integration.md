@@ -16,18 +16,22 @@
 
 ## Storage and normalization
 - the_graph_subgraph_snapshots stores bounded raw GraphQL payloads, subgraph/deployment IDs, indexed block, source URL and observation time. Internal-only.
-- protocol_metric_snapshots stores normalized numeric metrics with units, indexed block and source metadata. Internal-only and idempotent by subgraph/deployment/block/metric.
-- v_protocol_metric_snapshots_latest is a service-role-only security-invoker view.
-- Current normalized extraction is limited to Uniswap v3 Ethereum factory-level pool_count, transaction_count and cumulative_volume_usd.
+- protocol_metric_snapshots stores normalized numeric metrics with units, metric dates, indexed block and source metadata. Internal-only and idempotent by subgraph/deployment/block/metric/date.
+- v_protocol_metric_snapshots_latest is a service-role-only security-invoker view. The internal sentinel date used for cumulative metrics is returned as NULL.
+- Normalized Uniswap v3 Ethereum metrics: pool_count, cumulative transaction_count, cumulative_volume_usd, daily_volume_usd, daily_tvl_usd and daily_transaction_count.
+- Daily metrics are stored by UTC date. Current-day values carry metadata partial_period=true and must not be presented as a complete day.
 - Lido Arbitrum and ENS remain raw snapshots. Small samples cannot support total transfer counts, TVL, total names or other aggregate metrics.
 
 ## Verified extraction
-Manual run on 2026-12-04 returned HTTP 200 and saved fresh snapshots for all three validated subgraphs. Uniswap v3 saved three normalized metrics at indexed block 26,555,612:
+Manual run on 2026-12-04 returned HTTP 200 and saved fresh snapshots for Uniswap v3, Lido Arbitrum One and ENS. Uniswap v3 saved 12 normalized metrics at indexed block 26,555,625:
 - pool_count: 74,787 pools
-- transaction_count: 160,096,092 transactions
-- cumulative_volume_usd: 1,949,500,428,582.701884991533865688667 USD
+- transaction_count: 160,096,686 cumulative transactions
+- cumulative_volume_usd: 1,949,508,008,581.178979710638488962212 USD
+- daily_volume_usd: 229,931,188.84 USD (2026-12-02); 1,112,277,229.29 USD (2026-12-03); 175,952,754.96 USD (2026-12-04, partial UTC day)
+- daily_tvl_usd: 1,377,281,341,974.08 USD (2026-12-02); 1,355,613,478,604.20 USD (2026-12-03); 1,304,929,613,944.19 USD (2026-12-04, partial UTC day)
+- daily_transaction_count: 159,890,057 (2026-12-02); 160,039,557 (2026-12-03); 160,096,685 (2026-12-04, partial UTC day)
 
-These are subgraph-reported cumulative factory values, not 24-hour activity or audited financial figures.
+These are subgraph-reported values, not audited financial figures. Current-day values are incomplete and must be labelled accordingly.
 
 ## Security and billing
 RLS is enabled. anon and authenticated have no SELECT privilege on normalized metric storage; service_role only. No public frontend is wired to this data. Foundation Gateway queries are billed against the Studio API key; a free monthly allowance exists and paid usage may apply beyond it. Restrict keys to intended subgraphs and set a conservative monthly spending limit before recurring use.
