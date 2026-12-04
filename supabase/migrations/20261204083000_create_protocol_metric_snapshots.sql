@@ -21,3 +21,4 @@ from public.protocol_metric_snapshots
 order by protocol_name,network_name,metric_name,metric_date,observed_at desc,indexed_block desc;
 revoke all on public.v_protocol_metric_snapshots_latest from anon,authenticated;
 grant select on public.v_protocol_metric_snapshots_latest to service_role;
+create index if not exists idx_protocol_metric_snapshots_provider_id on public.protocol_metric_snapshots(provider_id);
