@@ -1,30 +1,33 @@
 # The Graph Foundation Gateway integration
 
-## Status
-- API key authentication verified from a Supabase Edge Function.
-- Manual bounded ingestion deployed as `sync-graph-subgraph-snapshots`.
-- The provider remains inactive and no cron schedule is installed. This deliberately prevents background queries and unplanned usage charges.
-- Snapshots are internal-only, protected by RLS, and inaccessible to anon/authenticated roles.
+## Operating mode
+- API key authentication is verified from Supabase Edge Functions.
+- Provider record remains inactive; ingestion is manual only and no cron schedule exists.
+- GRAPH_API_KEY is read from Supabase Edge Function Secrets, never source control or client-side code.
+- Do not enable recurring ingestion until key spending limits and subgraph restrictions are checked and dataset licensing/redistribution terms are reviewed.
 
-## Validated candidate subgraphs
-| Dataset | Subgraph ID | Validation |
+## Validated candidates
+| Dataset | Subgraph ID | Result |
 |---|---|---|
-| Uniswap v3 Ethereum | `5zvR82QoaXYFyDEKLZ9t6v9adgnptxYpKpSbxtgVENFV` | GraphQL schema/data valid; no indexing errors |
-| Lido Arbitrum One | `Sxx812XgeKyzQPaBpR5YZWmGV5fZuBaPdh7DFhzSwiQ` | GraphQL schema/data valid; no indexing errors |
-| ENS | `5XqPmWe6gjyrJtFn9cLy237i4cWw2j9HcUJEXsP5qGtH` | GraphQL schema/data valid; no indexing errors |
-| Uniswap v4 Ethereum | `DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G` | Excluded: `_meta.hasIndexingErrors=true` |
+| Uniswap v3 Ethereum | 5zvR82QoaXYFyDEKLZ9t6v9adgnptxYpKpSbxtgVENFV | Valid GraphQL; no indexing errors |
+| Lido Arbitrum One | Sxx812XgeKyzQPaBpR5YZWmGV5fZuBaPdh7DFhzSwiQ | Valid GraphQL; no indexing errors |
+| ENS | 5XqPmWe6gjyrJtFn9cLy237i4cWw2j9HcUJEXsP5qGtH | Valid GraphQL; no indexing errors |
+| Uniswap v4 Ethereum | DiYPVdygkfjDWhbxGSqAQxwBKmfKnkWQojqeM2rkLb3G | Excluded: _meta.hasIndexingErrors=true |
 
-## Storage
-Migration creates `public.the_graph_subgraph_snapshots`. Each row stores one bounded GraphQL response, source subgraph/deployment identifiers, indexed block, indexing-error status, and observation timestamp. Unique identity is (subgraph_id, deployment_id, indexed_block), preventing duplicate snapshots.
+## Storage and normalization
+- the_graph_subgraph_snapshots stores bounded raw GraphQL payloads, subgraph/deployment IDs, indexed block, source URL and observation time. Internal-only.
+- protocol_metric_snapshots stores normalized numeric metrics with units, indexed block and source metadata. Internal-only and idempotent by subgraph/deployment/block/metric.
+- v_protocol_metric_snapshots_latest is a service-role-only security-invoker view.
+- Current normalized extraction is limited to Uniswap v3 Ethereum factory-level pool_count, transaction_count and cumulative_volume_usd.
+- Lido Arbitrum and ENS remain raw snapshots. Small samples cannot support total transfer counts, TVL, total names or other aggregate metrics.
 
-## Execution
-The Edge Function `sync-graph-subgraph-snapshots`:
-- Requires a service-role JWT.
-- Reads `GRAPH_API_KEY`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` from server-side Edge Function environment.
-- Queries only the three validated subgraphs with small fixed result limits.
-- Rejects GraphQL errors, missing metadata, or indexing-error responses.
-- Writes via service-role PostgREST.
-- Is not scheduled. Run manually only while monitoring the Studio billing/usage page.
+## Verified extraction
+Manual run on 2026-12-04 returned HTTP 200 and saved fresh snapshots for all three validated subgraphs. Uniswap v3 saved three normalized metrics at indexed block 26,555,612:
+- pool_count: 74,787 pools
+- transaction_count: 160,096,092 transactions
+- cumulative_volume_usd: 1,949,500,428,582.701884991533865688667 USD
 
-## Cost and publication safeguards
-The Graph Foundation Gateway bills queries to the Studio API key; a free monthly allowance applies, with paid usage possible beyond the allowance. Keep a conservative per-key spending limit and review actual plan/usage before installing a schedule. Do not expose this data publicly or redistribute until applicable subgraph licenses and provider terms have been reviewed.
+These are subgraph-reported cumulative factory values, not 24-hour activity or audited financial figures.
+
+## Security and billing
+RLS is enabled. anon and authenticated have no SELECT privilege on normalized metric storage; service_role only. No public frontend is wired to this data. Foundation Gateway queries are billed against the Studio API key; a free monthly allowance exists and paid usage may apply beyond it. Restrict keys to intended subgraphs and set a conservative monthly spending limit before recurring use.
