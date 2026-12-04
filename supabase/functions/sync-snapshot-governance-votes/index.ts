@@ -56,11 +56,12 @@ Deno.serve(async (req: Request) => {
         let pageSize = 1000;
         let reachedMaxSkip = false;
         for (let page = 0; page < 6; page++) {
+          const pageSkip = taskStartSkip + taskDiscovered;
           let votes: any[] | null = null;
           for (let attempt = 0; attempt < 4; attempt++) {
             if (requestCount > 0) await wait(1000);
-            const skip = taskStartSkip + taskDiscovered;
-            if (skip === 5000) reachedMaxSkip = true;
+            const skip = pageSkip;
+            if (pageSkip === 5000) reachedMaxSkip = true;
             const query = 'query { votes(first:' + pageSize + ', skip:' + skip + ', where:{proposal:' + JSON.stringify(task.proposal_id) + '}, orderBy:"created", orderDirection:desc) { id voter vp vp_by_strategy vp_state created proposal { id } choice space { id } } }';
             requestCount++;
             try {
@@ -94,7 +95,7 @@ Deno.serve(async (req: Request) => {
             if (touchError) throw new Error("Vote last-seen update failed: " + touchError.message);
             taskUpserted += chunk.length; upserted += chunk.length;
           }
-          if (skip === 5000) {
+          if (pageSkip === 5000) {
             if (Number(task.expected_vote_count ?? 0) > taskStartSkip + taskDiscovered) taskTruncated = true;
             break;
           }
