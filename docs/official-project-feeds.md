@@ -2,7 +2,7 @@
 
 ## Curated coverage
 
-NEXORA currently polls 12 official RSS/Atom feeds spanning ten ecosystems/project families:
+NEXORA currently polls 23 official RSS/Atom feeds. The feeds are sourced from official project foundations or their official development organizations.
 
 | Publisher / project | Feed purpose | Official source |
 |---|---|---|
@@ -18,24 +18,23 @@ NEXORA currently polls 12 official RSS/Atom feeds spanning ten ecosystems/projec
 | Paradigm | Reth execution client releases | https://github.com/paradigmxyz/reth/releases |
 | StarkWare | Cairo language releases | https://github.com/starkware-libs/cairo-lang/releases |
 | Wormhole Foundation | Wormhole protocol releases | https://github.com/wormhole-foundation/wormhole/releases |
+| OP Labs | Optimism releases | https://github.com/ethereum-optimism/optimism/releases |
+| Chainlink | Chainlink node/client releases | https://github.com/smartcontractkit/chainlink/releases |
+| Celestia | Celestia application releases | https://github.com/celestiaorg/celestia-app/releases |
+| Mysten Labs | Sui releases | https://github.com/MystenLabs/sui/releases |
+| Aptos Labs | Aptos core releases | https://github.com/aptos-labs/aptos-core/releases |
+| NEAR | NEAR protocol client releases | https://github.com/near/nearcore/releases |
+| Parity Technologies | Polkadot SDK releases | https://github.com/paritytech/polkadot-sdk/releases |
+| Matter Labs | ZKsync Era releases | https://github.com/matter-labs/zksync-era/releases |
+| Scroll | Scroll client releases | https://github.com/scroll-tech/scroll/releases |
+| Eigen Labs | EigenLayer contracts releases | https://github.com/Layr-Labs/eigenlayer-contracts/releases |
+| Starknet | Starknet.js releases | https://github.com/starknet-io/starknet.js/releases |
 
-## First expanded production sync
+## Expanded production sync
 
-On 4 December 2026, all 12 feeds returned HTTP 200. The sync stored 131 entries:
-- 40 Ethereum Foundation blog posts
-- 10 Go Ethereum releases
-- 10 Agave releases
-- 10 Arbitrum Nitro releases
-- 10 AvalancheGo releases
-- 10 Cairo language releases
-- 10 Cosmos SDK releases
-- 10 Polygon Bor releases
-- 10 Reth releases
-- 10 Uniswap v4 core releases
-- 1 Aave V3 origin release
-- 0 Wormhole releases in the feed response at that check
+On 4 December 2026, all 23 feeds returned HTTP 200. The sync stored 241 entries with zero failed feeds or records. The first 12-feed run stored 131 entries; the expanded run added 110 additional entries. Counts represent unique feed/item records currently stored after idempotent upserts.
 
-The 131 count is a first ingestion snapshot and includes 40 most recent Ethereum Foundation items plus up to 10 GitHub release entries for the other feeds. The worker's configured maximum is 40 entries per feed per run.
+The worker accepts up to 40 entries per feed per run. The 241 records include up to 40 recent Ethereum Foundation blog entries and up to 10 entries from each GitHub release feed where available; feeds can legitimately return fewer entries or an empty release list.
 
 ## Ingestion behavior
 
@@ -60,4 +59,4 @@ The 131 count is a first ingestion snapshot and includes 40 most recent Ethereum
 
 ## Next expansion
 
-Add sources only after verifying that the feed is controlled by the project or its official development organization. Prioritize security advisories, testnet announcements, grant programs and governance forums. Do not scrape third-party social platforms or republish their content without explicit permission.
+Prioritize first-party security advisories, testnet and grant announcements, official governance forums, token distribution notices and audit disclosures. Add sources only after confirming the source is controlled by the project or its official development organization. Do not scrape third-party social platforms or republish their content without explicit permission.
