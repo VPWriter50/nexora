@@ -65,7 +65,21 @@ Deno.serve(async (req:Request)=>{
      metricsSaved=Array.isArray(metricData)?metricData.length:0;
     }
    }
-   results.push({name:target.name,ok:true,indexed_block:meta.block.number,snapshot_saved:Array.isArray(savedRows)&&savedRows.length>0,metrics_saved:metricsSaved});
+   let entitiesSaved=0;
+   const entityRows:any[]=[];
+   if(target.name==="Lido Arbitrum One"){
+    for(const entity of (payload?.lidoTransfers??[])){if(entity?.id)entityRows.push({provider_id:provider.id,subgraph_id:target.id,deployment_id:meta.deployment,protocol_name:"Lido",network_name:"Arbitrum One",entity_type:"lido_transfer",entity_id:String(entity.id),entity_payload:entity,indexed_block:meta.block.number,observed_at:observedAt,source_url:sourceUrl,sample_limit:3});}
+   }
+   if(target.name==="ENS"){
+    for(const entity of (payload?.domains??[])){if(entity?.id&&entity.name)entityRows.push({provider_id:provider.id,subgraph_id:target.id,deployment_id:meta.deployment,protocol_name:"ENS",network_name:"Ethereum",entity_type:"ens_domain",entity_id:String(entity.id),entity_payload:entity,indexed_block:meta.block.number,observed_at:observedAt,source_url:sourceUrl,sample_limit:3});}
+    for(const entity of (payload?.transfers??[])){if(entity?.id)entityRows.push({provider_id:provider.id,subgraph_id:target.id,deployment_id:meta.deployment,protocol_name:"ENS",network_name:"Ethereum",entity_type:"ens_transfer",entity_id:String(entity.id),entity_payload:entity,indexed_block:meta.block.number,observed_at:observedAt,source_url:sourceUrl,sample_limit:3});}
+   }
+   if(entityRows.length){
+    const entityRes=await fetch(supabaseUrl+"/rest/v1/protocol_entity_samples?on_conflict=subgraph_id,deployment_id,entity_type,entity_id",{method:"POST",headers:{...headers,Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify(entityRows)});
+    if(!entityRes.ok){results.push({name:target.name,ok:false,error:"entity_sample_write_failed",status:entityRes.status,snapshot_saved:true});continue;}
+    const entityData=await entityRes.json().catch(()=>[]);entitiesSaved=Array.isArray(entityData)?entityData.length:0;
+   }
+   results.push({name:target.name,ok:true,indexed_block:meta.block.number,snapshot_saved:Array.isArray(savedRows)&&savedRows.length>0,metrics_saved:metricsSaved,entities_saved:entitiesSaved});
   }catch(e){results.push({name:target.name,ok:false,error:e instanceof Error?e.name:"request_error"});}
  }
  return Response.json({provider:"The Graph Foundation Gateway",mode:"manual_bounded_ingestion",scheduled:false,results,completed_at:new Date().toISOString()});
