@@ -13,10 +13,11 @@ Deno.serve(async(req:Request)=>{
   if(pe||!provider)throw new Error("Provider registry entry missing");
   const {data:run,error:re}=await db.from("ingestion_runs").insert({provider_id:provider.id,run_type:"evm_chain_registry_sync",status:"running",started_at:new Date().toISOString(),metadata:{catalogue:"MIT-licensed public EVM chain registry",public_display:false}}).select("id").single();
   if(re||!run)throw new Error("Could not create ingestion run: "+re?.message);runId=run.id;
-  const listing=await fetch("https://api.github.com/repos/ethereum-lists/chains/contents/_data/chains?per_page=1000",{headers:{accept:"application/vnd.github+json","user-agent":"NEXORA-Chain-Registry/1.0"},signal:AbortSignal.timeout(20000)});
-  if(!listing.ok)throw new Error("Registry directory request failed: HTTP "+listing.status);
-  const files=await listing.json();if(!Array.isArray(files))throw new Error("Unexpected registry directory response");
-  const jsonFiles=files.filter((f:any)=>f.type==="file"&&/^eip155-\d+\.json$/.test(f.name));
+  const listing=await fetch("https://api.github.com/repos/ethereum-lists/chains/git/trees/master?recursive=1",{headers:{accept:"application/vnd.github+json","user-agent":"NEXORA-Chain-Registry/1.0"},signal:AbortSignal.timeout(30000)});
+  if(!listing.ok)throw new Error("Registry tree request failed: HTTP "+listing.status);
+  const tree=await listing.json();if(!Array.isArray(tree.tree))throw new Error("Unexpected registry tree response");
+  if(tree.truncated)throw new Error("Registry tree was truncated; refusing an incomplete catalogue");
+  const jsonFiles=tree.tree.filter((f:any)=>f.type==="blob"&&/^_data\/chains\/eip155-\d+\.json$/.test(f.path)).map((f:any)=>({name:f.path.split("/").pop()}));
   const seeds=jsonFiles.map((f:any)=>({chain_file:f.name,chain_id:Number(f.name.match(/^eip155-(\d+)\.json$/)?.[1]),status:"queued"}));
   if(seeds.length){const {error}=await db.from("evm_chain_registry_sync_queue").upsert(seeds,{onConflict:"chain_file",ignoreDuplicates:true});if(error)throw new Error("Queue seed failed: "+error.message)}
   const {data:batch,error:be}=await db.from("evm_chain_registry_sync_queue").select("id,chain_file,chain_id,attempts").in("status",["queued","retry"]).order("chain_id",{ascending:true}).limit(100);
