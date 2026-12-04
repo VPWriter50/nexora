@@ -53,7 +53,7 @@ Deno.serve(async (req:Request)=>{
       for(const m of [
        {metric_name:"daily_volume_usd",metric_value:day.volumeUSD,metric_unit:"USD"},
        {metric_name:"daily_tvl_usd",metric_value:day.tvlUSD,metric_unit:"USD"},
-       {metric_name:"daily_transaction_count",metric_value:day.txCount,metric_unit:"transactions"}
+       {metric_name:"cumulative_transaction_count_by_day",metric_value:day.txCount,metric_unit:"transactions"}
       ]){
        if(m.metric_value==null)continue;
        metricRows.push({provider_id:provider.id,subgraph_id:target.id,deployment_id:meta.deployment,protocol_name:target.protocol,network_name:target.network,...m,metric_date:metricDate,indexed_block:meta.block.number,observed_at:observedAt,source_url:sourceUrl,metadata:{factory_address:factory.id,metric_extraction_version:2,period:"UTC day",partial_period:partial}});
