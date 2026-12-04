@@ -306,8 +306,17 @@ const projects=[
 {name:"Treasure",ticker:"MAGIC",sector:"Gaming & consumer",ecosystem:"Arbitrum ecosystem",stage:"Post-launch",desc:"Web3 gaming ecosystem and infrastructure research candidate.",mark:"T"}
 ];
 const sectors=["AI & autonomous systems","DePIN","DeFi","RWA","Blockchain infrastructure","Developer infrastructure","Gaming & consumer","DeSci / privacy / security","Consumer crypto","Emerging cross-sector"];
-let watch=new Set(JSON.parse(localStorage.getItem("nexoraWatch")||"[]"));
-let custom=JSON.parse(localStorage.getItem("nexoraCustom")||"[]");
+function readStoredArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (error) {
+    console.warn("NEXORA: ignoring invalid local storage value for", key);
+    return [];
+  }
+}
+let watch=new Set(readStoredArray("nexoraWatch").filter(value => typeof value === "string"));
+let custom=readStoredArray("nexoraCustom").filter(value => value && typeof value === "object" && !Array.isArray(value));
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML=`<div class="toast">${msg}</div>`;setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
@@ -760,7 +769,7 @@ async function handleNexoraSession(session) {
     if (catalogGrid) catalogGrid.innerHTML = '<div class="empty">Sign in to view the curated research catalogue. <button class="btn primary" type="button" onclick="openAccount()">Sign in / Create account</button></div>';
     const catalogStatus = document.getElementById("researchCatalogStatus");
     if (catalogStatus) catalogStatus.textContent = "Sign in to access the authenticated project catalogue.";
-    watch = new Set(JSON.parse(localStorage.getItem("nexoraWatch") || "[]"));
+    watch = new Set(readStoredArray("nexoraWatch").filter(value => typeof value === "string"));
     updateWatchlistUI();
     return;
   }
@@ -787,7 +796,7 @@ async function signOutNexora() {
   if (error) { toast("Sign out failed: " + error.message); return; }
   closeModal();
   toast("Signed out. Private workspace data is no longer available in this session.");
-  watch = new Set(JSON.parse(localStorage.getItem("nexoraWatch") || "[]"));
+  watch = new Set(readStoredArray("nexoraWatch").filter(value => typeof value === "string"));
   updateWatchlistUI();
 }
 async function loadProfileIntoForm() {
@@ -957,18 +966,16 @@ async function loadResearchCatalog(force = false) {
   status.textContent = "Loading curated research records and provenance…";
   grid.innerHTML = '<div class="empty">Loading project intelligence…</div>';
   try {
-    const [projects, evidence, funding, founders, metrics] = await Promise.all([
+    const [projects, evidence, funding, founders] = await Promise.all([
       NEXORA_AUTH_CLIENT.from("v_research_project_catalog").select("*").order("name"),
       NEXORA_AUTH_CLIENT.from("v_research_project_evidence").select("*").order("created_at", { ascending: false }).limit(1000),
       NEXORA_AUTH_CLIENT.from("v_research_project_funding").select("*").order("announced_date", { ascending: false }),
       NEXORA_AUTH_CLIENT.from("v_research_project_founders").select("*").order("name"),
-      NEXORA_AUTH_CLIENT.from("v_research_project_metrics").select("*").order("observed_at", { ascending: false })
     ]);
-    for (const result of [projects, evidence, funding, founders, metrics]) if (result.error) throw result.error;
+    for (const result of [projects, evidence, funding, founders]) if (result.error) throw result.error;
     window.NEXORA_RESEARCH_CATALOG = {
       projects: projects.data || [], evidence: evidence.data || [],
       funding: funding.data || [], founders: founders.data || [],
-      metrics: metrics.data || [],
       loadedAt: new Date().toISOString()
     };
     const sectors = [...new Set(window.NEXORA_RESEARCH_CATALOG.projects.map(p => p.sector).filter(Boolean))].sort();
@@ -1025,8 +1032,6 @@ function renderResearchCatalog() {
     const projectLatestDate = projectDates.length ? new Date(Math.max(...projectDates.map(d => d.getTime()))) : null;
     const projectAgeDays = projectLatestDate ? Math.floor((Date.now() - projectLatestDate.getTime()) / 86400000) : null;
     const projectFreshness = projectAgeDays == null ? "No source checks" : projectAgeDays > 7 ? "Stale source checks" : projectAgeDays > 3 ? "Aging source checks" : "Recently checked";
-    const latestTvl = (catalog.metrics || []).find(m => m.project_id === p.id && m.metric_name === "total_value_locked");
-    const tvlLabel = latestTvl ? researchUsd(latestTvl.metric_value) + " · " + researchDate(latestTvl.observed_at) : "Not tracked";
     const ecosystems = (p.ecosystems || []).map(e => e.name).join(", ");
     const links = [
       ["Website",p.website_url],["Docs",p.whitepaper_url],["GitHub",p.github_url]
@@ -1039,7 +1044,7 @@ function renderResearchCatalog() {
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${escapeHtml(p.project_stage||"Stage undisclosed")}</span><span class="tag">${escapeHtml(p.confidence_level||"Confidence unassessed")}</span></div>
       <div class="meta"><span>${Number(p.verified_evidence_count||0)} verified / ${Number(p.evidence_count||0)} claims · ${escapeHtml(ecosystems||"Ecosystem not mapped")}</span></div>
       <div class="ticker" style="margin-top:7px">Source check: ${escapeHtml(projectLatestDate ? researchDate(projectLatestDate.toISOString()) : "Not recorded")} · ${escapeHtml(projectFreshness)}</div>
-      <div class="ticker" style="margin-top:5px">Latest reported TVL: ${escapeHtml(tvlLabel)} · <a href="#" onclick="setPage('sources');return false;">Sources &amp; credits</a></div>
+      <div class="ticker" style="margin-top:5px">TVL: Withheld pending provider display and redistribution permission.</div>
       <div class="note-actions"><button class="btn primary" type="button" data-research-project="${escapeHtml(p.id)}">Open research profile ↗</button>${links.map(([label,url])=>'<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(safeResearchUrl(url))+'">'+label+'</a>').join("")}</div>
     </article>`;
   }).join("") || '<div class="empty">No research records match these filters.</div>';
@@ -1067,7 +1072,7 @@ function openResearchProject(projectId) {
   document.getElementById("modalRoot").innerHTML = `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(850px,100%);max-height:88vh;overflow:auto">
     <div class="detail-title"><div class="avatar">${escapeHtml((p.name||"?").slice(0,1).toUpperCase())}</div><div><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.sector||"Sector unclassified")} · ${escapeHtml(p.project_stage||"Stage undisclosed")}</p></div></div>
     <div class="detail-section"><h3>Project overview</h3><p>${escapeHtml(p.description||"No description recorded.")}</p><p style="margin-top:8px">Status: ${escapeHtml(p.status||"Unknown")} · Risk: ${escapeHtml(p.risk_level||"Unassessed")} · Confidence: ${escapeHtml(p.confidence_level||"Unassessed")} · Updated: ${escapeHtml(researchDate(p.updated_at))}</p><p style="margin-top:8px">${links.map(([label,url])=>'<a href="'+escapeHtml(safeResearchUrl(url))+'" target="_blank" rel="noopener noreferrer">'+label+'</a>').join(" · ")}</p></div>
-    <div class="detail-section"><h3>Latest on-chain metric</h3>${(() => { const metric = (catalog.metrics || []).find(item => item.project_id === projectId && item.metric_name === "total_value_locked"); if (!metric) return '<p>No TVL snapshot recorded.</p>'; return '<p><strong>Reported TVL:</strong> ' + escapeHtml(researchUsd(metric.metric_value)) + ' · observed ' + escapeHtml(researchDate(metric.observed_at)) + '</p><p><a href="#" onclick="setPage(\'sources\');return false;">Sources &amp; credits</a></p>'; })()}</div>
+    <div class="detail-section"><h3>On-chain metrics</h3><p>TVL and other provider-dependent metrics are withheld pending confirmation of public display and redistribution rights.</p></div>
     <div class="detail-section"><h3>Evidence & source provenance (${evidence.length})</h3>${evidenceHtml}</div>
     <div class="detail-section"><h3>Funding history (${funding.length})</h3>${fundingHtml}</div>
     <div class="detail-section"><h3>Founders (${founders.length})</h3>${founderHtml}</div>
