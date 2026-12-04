@@ -133,6 +133,11 @@ Perform with two separately controlled test accounts, A and B.
 - [ ] Text and controls meet reasonable contrast expectations in dark and light browser settings.
 - [ ] Status/error messages are perceivable without relying on colour alone.
 - [ ] Reduced-motion preferences are respected where animation is present.
+
+- [ ] Create local drafts containing apostrophes, quotation marks, ampersands, angle brackets, emoji and long Unicode text; confirm they display as text and never create markup or executable attributes.
+- [ ] Open draft dossiers and toggle watchlist controls for names containing quotes and punctuation; confirm each control acts only on its intended project.
+- [ ] Reload after saving a local draft; confirm normalized draft fields render safely and malformed stored entries are ignored without a startup failure.
+- [ ] Simulate local-storage write failure where practical; confirm the UI reports failure rather than claiming the draft was saved.
 - [ ] Browser zoom to 200% does not make core actions inaccessible.
 
 ## 10. Browser console, network, and security review
