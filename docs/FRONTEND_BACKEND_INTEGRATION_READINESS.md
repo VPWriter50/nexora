@@ -223,3 +223,5 @@ A further source review identified an asynchronous account-switch race: a privat
 **Limitations:** this is source-level verification, not a two-account runtime test. The browser QA must still exercise a delayed request followed by sign-out/account switch, including notes, catalogue and watchlist flows, and verify that no prior-account content appears after the transition.
 
 No Supabase schema, rows, grants, RLS, Auth configuration, ingestion, Cloudflare deployment, Figma, paid services, or provider activation was changed.
+
+A small follow-up in frontend commit `ed70fe46b34ddb1be10a84dc0969cfa7f8bd886d` also makes local watchlist-cache write failures non-fatal and communicates when a change is only retained for the current browser session. Cloud-synced project references are restricted to string values before entering the in-memory watchlist. This does not alter the database contract or guarantee persistence when browser storage is unavailable.
