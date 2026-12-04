@@ -165,3 +165,22 @@ Source-level verification confirms no direct DefiLlama API host or public ecosys
 
 
 A final Sources & Credits clarification was included in frontend commit `a250caf24aa3859fe498c3825f6b8c6f38a13469`: the DefiLlama entry now describes it as a documentation/methodology reference and explicitly states that NEXORA's public display is disabled pending written permission. The terms link points directly to DefiLlama's Terms of Use.
+
+
+
+## 10. Follow-up frontend inspection — 4 December 2026
+
+A source-level inspection against the browser QA checklist identified one additional provider-rights exposure in the authenticated research catalogue: the browser was querying `v_research_project_metrics` and rendering `total_value_locked` values in project cards and dossiers. Authentication does not itself grant republication rights, so this was not an acceptable workaround for the public TVL display restriction.
+
+**Corrective commit:** `3479e147c5324a6bf93984b954f672ce408a465e`
+
+- Removed the authenticated browser query to `v_research_project_metrics`.
+- Removed the corresponding client-side TVL metric rendering from research cards and project dossiers.
+- Replaced it with an explicit notice that TVL and provider-dependent on-chain metrics remain withheld pending confirmation of public display and redistribution rights.
+- Added guarded local-storage array parsing for anonymous watchlist and local research-candidate state, so malformed or unexpected stored JSON no longer prevents the application from starting.
+- Kept the five curated research views' remaining project, evidence, funding and founder reads unchanged.
+- No Supabase view, table, data, grants, RLS, Auth configuration, ingestion, or Cloudflare deployment was changed.
+
+**Source-level verification:** fetched the committed `index.html` again and confirmed that the metrics view request and `catalog.metrics` rendering are absent; research cards and dossiers show the withheld state; guarded local-storage parsing is present; the previously removed public CoinGecko, ecosystem TVL and DefiLlama requests remain absent.
+
+**Limitations:** this is static source verification only. It does not establish browser runtime correctness, provider permission, database access behaviour, or deployed-preview parity. The browser QA checklist remains unexecuted.
