@@ -62,7 +62,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <main>
 <section id="overview" class="page">
 <div class="page-head"><div><div class="eyebrow">THURSDAY · RESEARCH TERMINAL</div><h1>Intelligence overview</h1><p class="sub">A structured view of emerging crypto ecosystems and project developments.</p></div><button class="btn primary" id="discoverBtn">Explore projects ↗</button></div>
-<div class="notice">NEXORA early access build · Research candidate records are not investment recommendations. Market and DeFi panels show refreshed public data snapshots; other research records require database ingestion and verification.</div>
+<div class="notice">NEXORA early access build · Research candidate records are not investment recommendations. Public DeFi market metrics are currently withheld pending provider display and redistribution permission; registry and research records remain available.</div>
 <div class="stats">
 <div class="stat"><div class="stat-label">Ecosystems indexed</div><div class="stat-value" id="dashboardEcosystems">—</div><div class="stat-foot">Live NEXORA registry</div></div>
 <div class="stat"><div class="stat-label">Categories represented</div><div class="stat-value" id="dashboardCategories">—</div><div class="stat-foot">From ecosystem metadata</div></div>
@@ -91,17 +91,17 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="project-grid" id="allProjects"></div>
 </section>
 <section id="ecosystems" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">ON-CHAIN LANDSCAPE</div><h1>Ecosystem intelligence</h1><p class="sub">Browse the NEXORA ecosystem registry and its latest recorded TVL metrics.</p></div><button class="btn" onclick="loadNexoraDatabase()">↻ Refresh database</button></div>
+<div class="page-head"><div><div class="eyebrow">ON-CHAIN LANDSCAPE</div><h1>Ecosystem intelligence</h1><p class="sub">Browse the NEXORA ecosystem registry. Historical TVL metrics are withheld pending provider-rights review.</p></div><button class="btn" onclick="loadNexoraDatabase()">↻ Refresh database</button></div>
 <div class="stats">
 <div class="stat"><div class="stat-label">Ecosystems indexed</div><div class="stat-value" id="ecosystemTotal">—</div><div class="stat-foot">NEXORA database</div></div>
 <div class="stat"><div class="stat-label">Categories represented</div><div class="stat-value" id="ecosystemCategories">—</div><div class="stat-foot">Recorded metadata</div></div>
 <div class="stat"><div class="stat-label">With token symbol</div><div class="stat-value" id="ecosystemTokens">—</div><div class="stat-foot">Registry metadata</div></div>
-<div class="stat"><div class="stat-label">With TVL snapshot</div><div class="stat-value" id="ecosystemTvlCount">—</div><div class="stat-foot">Latest recorded metric</div></div>
+<div class="stat"><div class="stat-label">TVL metrics</div><div class="stat-value" id="ecosystemTvlCount">Withheld</div><div class="stat-foot">Pending provider permission</div></div>
 </div>
 <div class="panel">
 <div class="project-toolbar"><input id="ecosystemSearch" class="field search" placeholder="Search ecosystem, category or token…"><select id="ecosystemCategory" class="field"><option value="">All categories</option></select></div>
 <div class="table-wrap"><table><thead><tr><th>Ecosystem</th><th>Category</th><th>Token</th><th>Latest TVL</th><th>Observed</th></tr></thead><tbody id="ecosystemRows"><tr><td colspan="5" class="empty">Connecting to NEXORA database…</td></tr></tbody></table></div>
-<p class="footer">TVL values are historical recorded observations, not guaranteed real-time values.</p>
+<p class="footer">Historical TVL values are withheld until the provider permissions for public display and redistribution are confirmed. Registry metadata remains available.</p>
 </div>
 </section>
 <section id="intelligence" class="page hidden">
@@ -126,7 +126,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div id="researchCatalogStatus" class="auth-meta" role="status" aria-live="polite">Sign in to load the authenticated research catalogue.</div>
 <div class="project-grid" id="researchProjectGrid"><div class="empty">Sign in to view the curated research catalogue.</div></div>
 </section>
-<section id="markets" class="page hidden"><div class="page-head"><div><div class="eyebrow">LIVE PUBLIC DATA</div><h1>Markets & DeFi</h1><p class="sub">Public market signals and protocol metrics, refreshed periodically.</p></div><button class="btn" onclick="loadLiveData(true)">↻ Refresh data</button></div><div class="notice">Live values may be delayed. Verify important figures before research publication. Usage and attribution notes are maintained on the Sources &amp; credits page. <a href="#" onclick="setPage('sources');return false;">View sources &amp; credits</a>.</div><div class="stats"><div class="stat"><div class="stat-label">Crypto sentiment · Fear &amp; Greed</div><div class="stat-value" id="fearGreedValue">—</div><div class="stat-foot" id="fearGreedLabel">Loading latest sentiment data</div></div><div class="stat"><div class="stat-label">USD / INR reference</div><div class="stat-value" id="usdInrRate">—</div><div class="stat-foot" id="usdInrDate">Loading latest reference rate</div></div><div class="stat"><div class="stat-label">DeFi protocols</div><div class="stat-value" id="protocolCount">—</div><div class="stat-foot">Recorded protocol metrics</div></div><div class="stat"><div class="stat-label">Tracked chain TVL</div><div class="stat-value" id="totalTvl">—</div><div class="stat-foot">Sum of reported chain TVL</div></div><div class="stat"><div class="stat-label">Stablecoin supply</div><div class="stat-value" id="stablecoinSupply">—</div><div class="stat-foot">USD-pegged circulating supply</div></div><div class="stat"><div class="stat-label">Latest daily DEX volume</div><div class="stat-value" id="dexVolume">—</div><div class="stat-foot" id="dexVolumeDate">Daily aggregate</div></div></div><div class="panel"><div class="panel-head"><h2>Largest DeFi protocols by TVL · Live top 12</h2><span>Live dataset</span></div><div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Category</th><th>Chain</th><th>TVL (USD)</th></tr></thead><tbody id="protocolRows"><tr><td colspan="4">Loading public data…</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head"><h2>Leading blockchain ecosystems by TVL</h2><span>Live dataset</span></div><div class="table-wrap"><table><thead><tr><th>Chain</th><th>Native token</th><th>TVL (USD)</th></tr></thead><tbody id="chainRows"><tr><td colspan="3">Loading chain data…</td></tr></tbody></table></div></div><div class="notice">Data credits, methodology and usage notes are listed on the Sources &amp; credits page. DEX volume is the latest daily aggregate, not a live tick feed. Chain TVL and stablecoin supply are reported aggregates and may change as methodology or coverage changes.</div></section>
+<section id="markets" class="page hidden"><div class="page-head"><div><div class="eyebrow">APPROVED REFERENCE DATA</div><h1>Markets & DeFi</h1><p class="sub">Sentiment and foreign-exchange reference data. DeFi market metrics are withheld pending provider permission.</p></div><button class="btn" onclick="loadLiveData(true)">↻ Refresh data</button></div><div class="notice">Provider-rights safeguard: NEXORA is not displaying DefiLlama-backed protocol, chain TVL, stablecoin or DEX-volume data until the required public display and redistribution permissions are confirmed. <a href="#" onclick="setPage('sources');return false;">View sources &amp; credits</a>.</div><div class="stats"><div class="stat"><div class="stat-label">Crypto sentiment · Fear &amp; Greed</div><div class="stat-value" id="fearGreedValue">—</div><div class="stat-foot" id="fearGreedLabel">Loading latest sentiment data</div><div class="stat-foot"><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Source: Alternative.me</a></div></div><div class="stat"><div class="stat-label">USD / INR reference</div><div class="stat-value" id="usdInrRate">—</div><div class="stat-foot" id="usdInrDate">Loading latest reference rate</div><div class="stat-foot"><a href="https://frankfurter.dev/license/" target="_blank" rel="noopener noreferrer">Source: Frankfurter · underlying rate terms</a></div></div><div class="stat"><div class="stat-label">DeFi protocols</div><div class="stat-value" id="protocolCount">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Tracked chain TVL</div><div class="stat-value" id="totalTvl">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Stablecoin supply</div><div class="stat-value" id="stablecoinSupply">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Latest daily DEX volume</div><div class="stat-value" id="dexVolume">Withheld</div><div class="stat-foot" id="dexVolumeDate">Pending provider permission</div></div></div><div class="panel"><div class="panel-head"><h2>Largest DeFi protocols by TVL</h2><span>Withheld pending permission</span></div><div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Category</th><th>Chain</th><th>TVL (USD)</th></tr></thead><tbody id="protocolRows"><tr><td colspan="4">DefiLlama-backed data withheld pending permission.</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head"><h2>Leading blockchain ecosystems by TVL</h2><span>Withheld pending permission</span></div><div class="table-wrap"><table><thead><tr><th>Chain</th><th>Native token</th><th>TVL (USD)</th></tr></thead><tbody id="chainRows"><tr><td colspan="3">DefiLlama-backed data withheld pending permission.</td></tr></tbody></table></div></div><div class="notice">Reference data can be delayed or revised. Fear &amp; Greed is attributed to Alternative.me beside the metric. USD/INR is an indicative reference rate, not an executable quote; check originating-source terms before relying on it for tax, accounting or legal purposes.</div></section>
 <section id="testnets" class="page hidden"><div class="page-head"><div><div class="eyebrow">EARLY ECOSYSTEM PARTICIPATION</div><h1>Testnets & incentives</h1><p class="sub">Track testnet campaigns, devnets, points programmes and ecosystem participation.</p></div></div><div class="notice">Campaign status is not yet populated from a comprehensive authoritative catalogue. Records must be submitted with official campaign links and reviewed before publication.</div><div class="panel"><h2>Testnet research record</h2><div class="detail-section"><h3>Required fields</h3><p>Project · Network · Campaign name · Start/end date · Official instructions · Eligibility · Rewards status · Wallet/security warnings · Source evidence · Last checked date.</p></div><div class="detail-section"><h3>Lifecycle statuses</h3><p>Upcoming · Active · Ended · Rewards announced · Distributed · Cancelled · Unverified.</p></div></div></section>
 <section id="airdrops" class="page hidden"><div class="page-head"><div><div class="eyebrow">USER OPPORTUNITIES</div><h1>Airdrops & points</h1><p class="sub">Confirmed, potential, ongoing and completed airdrop programmes.</p></div></div><div class="notice">We will never label a project as having a confirmed airdrop without an official announcement. Potential airdrop speculation will be separated and clearly marked.</div><div class="panel"><h2>Airdrop intelligence fields</h2><div class="detail-section"><h3>Campaign details</h3><p>Project · Network · Official campaign URL · Tasks · Eligibility · Snapshot · Claim window · Token allocation if disclosed · Distribution status · Scam-risk checks.</p></div><div class="detail-section"><h3>Safety controls</h3><p>Warn about seed phrase requests, malicious approvals, fake claim pages, impersonation and suspicious wallet connections.</p></div></div></section>
 <section id="launches" class="page hidden"><div class="page-head"><div><div class="eyebrow">TOKEN GENERATION & CAPITAL MARKETS</div><h1>IDO / ICO / IEO & launchpads</h1><p class="sub">Upcoming, live and completed token sales with terms and source records.</p></div></div><div class="panel"><h2>Launch calendar data model</h2><div class="detail-section"><h3>Sale terms</h3><p>Project · Sale type · Launchpad · Dates · Token price · FDV · Allocation · Vesting · Accepted assets · Jurisdiction restrictions · Official participation link.</p></div><div class="detail-section"><h3>Verification</h3><p>Each sale requires an official project or launchpad source. Unconfirmed dates and estimated valuations remain labelled.</p></div></div></section>
@@ -330,7 +330,8 @@ const counts=sectors.map(s=>[s,all.filter(p=>p.sector===s).length]);$("#sectorBa
 $("#watchCount").textContent=watch.size;$("#watchStat").textContent=watch.size;renderPriority();renderProjects();renderWatch();
 
 async function loadLiveData(force=false){
- const status=document.getElementById('apiStatus'); if(status)status.textContent='Fetching approved public datasets…';
+ const status=document.getElementById('apiStatus');
+ if(status)status.textContent='Refreshing approved reference datasets…';
  const health=document.getElementById('apiHealth');
  const getJson=async(url)=>{
   const controller=new AbortController();
@@ -351,54 +352,43 @@ async function loadLiveData(force=false){
    clearTimeout(timeoutId);
   }
  };
+ // DefiLlama calls are intentionally disabled. Public API availability does
+ // not grant NEXORA permission to republish the resulting datasets.
  const results=await Promise.allSettled([
-  getJson('https://api.llama.fi/protocols'),
-  getJson('https://api.llama.fi/v2/chains'),
-  getJson('https://stablecoins.llama.fi/stablecoins'),
-  getJson('https://api.llama.fi/overview/dexs'),
   getJson('https://api.alternative.me/fng/?limit=1'),
   getJson('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR')
  ]);
- const [protocolResult,chainResult,stableResult,dexResult,fngResult,fxResult]=results;
+ const [fngResult,fxResult]=results;
  const failures=[];
- if(protocolResult.status==='fulfilled'){
-  const data=Array.isArray(protocolResult.value)?protocolResult.value:[];
-  const rows=data.filter(x=>Number.isFinite(Number(x.tvl))&&Number(x.tvl)>0).sort((a,b)=>Number(b.tvl)-Number(a.tvl)).slice(0,12);
-  document.getElementById('protocolCount').textContent=data.length.toLocaleString();
-  document.getElementById('protocolRows').innerHTML=rows.map(x=>'<tr><td><strong>'+escapeHtml(x.name||'—')+'</strong></td><td>'+escapeHtml(x.category||'—')+'</td><td>'+escapeHtml(x.chain||'Multi-chain')+'</td><td>'+fmtUsd(x.tvl)+'</td></tr>').join('')||'<tr><td colspan="4">No protocol records returned.</td></tr>';
- }else{failures.push('protocols');document.getElementById('protocolRows').innerHTML='<tr><td colspan="4">Protocol data temporarily unavailable.</td></tr>';}
- if(chainResult.status==='fulfilled'){
-  const chains=Array.isArray(chainResult.value)?chainResult.value:[];
-  const valid=chains.filter(x=>Number.isFinite(Number(x.tvl))&&Number(x.tvl)>=0);
-  const total=valid.reduce((sum,x)=>sum+Number(x.tvl),0);
-  document.getElementById('totalTvl').textContent=fmtUsd(total);
-  document.getElementById('chainRows').innerHTML=valid.sort((a,b)=>Number(b.tvl)-Number(a.tvl)).slice(0,12).map(x=>'<tr><td><strong>'+escapeHtml(x.name||'—')+'</strong></td><td>'+escapeHtml(x.tokenSymbol||'—')+'</td><td>'+fmtUsd(x.tvl)+'</td></tr>').join('')||'<tr><td colspan="3">No chain records returned.</td></tr>';
- }else{failures.push('chain TVL');document.getElementById('totalTvl').textContent='—';document.getElementById('chainRows').innerHTML='<tr><td colspan="3">Chain data temporarily unavailable.</td></tr>';}
- if(stableResult.status==='fulfilled'){
-  const assets=Array.isArray(stableResult.value?.peggedAssets)?stableResult.value.peggedAssets:[];
-  const total=assets.reduce((sum,x)=>{const n=Number(x?.circulating?.peggedUSD);return sum+(Number.isFinite(n)&&n>0?n:0);},0);
-  document.getElementById('stablecoinSupply').textContent=fmtUsd(total);
- }else{failures.push('stablecoin supply');document.getElementById('stablecoinSupply').textContent='—';}
- if(dexResult.status==='fulfilled'){
-  const chart=Array.isArray(dexResult.value?.totalDataChart)?dexResult.value.totalDataChart:[];
-  const latest=chart.filter(p=>Array.isArray(p)&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))).sort((a,b)=>Number(b[0])-Number(a[0]))[0];
-  document.getElementById('dexVolume').textContent=latest?fmtUsd(latest[1]):'—';
-  document.getElementById('dexVolumeDate').textContent=latest?'Daily aggregate · '+new Date(Number(latest[0])*1000).toISOString().slice(0,10)+' UTC':'Daily aggregate unavailable';
- }else{failures.push('DEX volume');document.getElementById('dexVolume').textContent='—';document.getElementById('dexVolumeDate').textContent='Temporarily unavailable';}
+ document.getElementById('protocolCount').textContent='Withheld';
+ document.getElementById('totalTvl').textContent='Withheld';
+ document.getElementById('stablecoinSupply').textContent='Withheld';
+ document.getElementById('dexVolume').textContent='Withheld';
+ document.getElementById('dexVolumeDate').textContent='Pending provider permission';
+ document.getElementById('protocolRows').innerHTML='<tr><td colspan="4">DefiLlama-backed data withheld pending permission.</td></tr>';
+ document.getElementById('chainRows').innerHTML='<tr><td colspan="3">DefiLlama-backed data withheld pending permission.</td></tr>';
  if(fngResult.status==='fulfilled'){
   const item=Array.isArray(fngResult.value?.data)?fngResult.value.data[0]:null;
   const value=Number(item?.value);
   document.getElementById('fearGreedValue').textContent=Number.isFinite(value)?value+'/100':'—';
   document.getElementById('fearGreedLabel').textContent=item?.value_classification||'Latest sentiment unavailable';
- }else{failures.push('Fear & Greed');document.getElementById('fearGreedValue').textContent='—';document.getElementById('fearGreedLabel').textContent='Sentiment temporarily unavailable';}
+ }else{
+  failures.push('Fear & Greed');
+  document.getElementById('fearGreedValue').textContent='—';
+  document.getElementById('fearGreedLabel').textContent='Sentiment temporarily unavailable';
+ }
  if(fxResult.status==='fulfilled'){
   const rate=Number(fxResult.value?.rates?.INR);
   document.getElementById('usdInrRate').textContent=Number.isFinite(rate)?'₹'+rate.toFixed(2):'—';
   document.getElementById('usdInrDate').textContent=fxResult.value?.date?'1 USD · '+fxResult.value.date:'Reference rate temporarily unavailable';
- }else{failures.push('USD/INR FX');document.getElementById('usdInrRate').textContent='—';document.getElementById('usdInrDate').textContent='FX temporarily unavailable';}
+ }else{
+  failures.push('USD/INR FX');
+  document.getElementById('usdInrRate').textContent='—';
+  document.getElementById('usdInrDate').textContent='FX temporarily unavailable';
+ }
  document.getElementById('lastRefresh').textContent=new Date().toLocaleTimeString();
- if(status)status.textContent=failures.length?'Partial data refresh':'Public data refreshed';
- if(health)health.innerHTML='<div class="feed-icon">'+(failures.length?'!':'✓')+'</div><div><strong>'+(failures.length?'Partial data refresh':'Public data refreshed')+'</strong><p>'+(failures.length?'Some market, protocol, sentiment or reference-rate data could not be refreshed.':'Market, protocol, sentiment and reference-rate data refreshed independently.')+'</p><span class="tag '+(failures.length?'amber':'green')+'">'+(6-failures.length)+'/6 datasets available</span></div>';
+ if(status)status.textContent=failures.length?'Partial reference-data refresh':'Approved reference data refreshed · DeFi metrics withheld';
+ if(health)health.innerHTML='<div class="feed-icon">'+(failures.length?'!':'✓')+'</div><div><strong>'+(failures.length?'Partial reference-data refresh':'Approved reference data refreshed')+'</strong><p>'+(failures.length?'Some approved sentiment or FX reference data could not be refreshed.':'Sentiment and FX reference data refreshed. DefiLlama-backed market metrics remain withheld pending permission.')+'</p><span class="tag '+(failures.length?'amber':'green')+'">'+(2-failures.length)+'/2 approved reference datasets available</span></div>';
 }
 function fmtUsd(v){if(v==null||!Number.isFinite(Number(v)))return '—';return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}).format(Number(v));}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -585,11 +575,11 @@ function renderNexoraEcosystems() {
         category.dataset.ready = "true";
     }
     const withToken = ecosystems.filter(x => x.token_symbol).length;
-    const withTvl = ecosystems.filter(x => metrics.has(x.id)).length;
+    const withTvl = 0;
     document.getElementById("ecosystemTotal").textContent = ecosystems.length.toLocaleString();
     document.getElementById("ecosystemCategories").textContent = categories.length.toLocaleString();
     document.getElementById("ecosystemTokens").textContent = withToken.toLocaleString();
-    document.getElementById("ecosystemTvlCount").textContent = withTvl.toLocaleString();
+    document.getElementById("ecosystemTvlCount").textContent = "Withheld";
     document.getElementById("ecosystemNavCount").textContent = ecosystems.length.toLocaleString();
     const render = () => {
         const q = (search?.value || "").trim().toLowerCase();
@@ -600,8 +590,7 @@ function renderNexoraEcosystems() {
         );
         rows.innerHTML = filtered.map(x => {
             const metric = metrics.get(x.id);
-            const tvl = metric?.metric_value == null ? "—" :
-                new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:2}).format(Number(metric.metric_value));
+            const tvl = "Withheld";
             return '<tr><td><strong>' + window.escapeTokenHTML(x.name) + '</strong></td>' +
                 '<td>' + window.escapeTokenHTML(x.category || "—") + '</td>' +
                 '<td>' + window.escapeTokenHTML(x.token_symbol || "—") + '</td>' +
@@ -624,10 +613,9 @@ async function loadNexoraDatabase() {
         console.log("NEXORA: Connecting to research database...");
         const results = await Promise.allSettled([
             nexoraFetch("ecosystems","select=id,name,category,token_symbol&order=name.asc&limit=500"),
-            nexoraFetch("ecosystem_metrics_snapshots","select=ecosystem_id,metric_name,metric_value,metric_unit,observed_at&metric_name=eq.total_value_locked&order=observed_at.desc.nullslast&limit=1000"),
             nexoraFetch("tokens","select=id,name,symbol,blockchain,listing_status,circulating_supply,official_reported_circulating_supply,adjusted_circulating_supply,adjusted_supply_status,supply_methodology,supply_observed_at&order=name.asc&limit=300")
         ]);
-        const names = ["ecosystems","ecosystem_metrics_snapshots","tokens"];
+        const names = ["ecosystems","tokens"];
         const loadErrors = [];
         const values = results.map((result,index) => {
             if (result.status === "fulfilled") return result.value;
@@ -636,9 +624,10 @@ async function loadNexoraDatabase() {
             loadErrors.push({ endpoint:names[index], message });
             return [];
         });
-        const [ecosystems,ecosystemMetrics,tokens] = values;
-        // CoinGecko Demo snapshots are intentionally not requested by the public
-        // client until public display and redistribution rights are confirmed.
+        const [ecosystems,tokens] = values;
+        const ecosystemMetrics = [];
+        // Provider-restricted market and TVL snapshots are intentionally not requested
+        // by the public client until display and redistribution rights are confirmed.
         const tokenSnapshots = [];
 
         const latestEcosystemMetrics = new Map();
