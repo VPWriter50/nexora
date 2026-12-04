@@ -167,4 +167,10 @@ The public Data API read surface remains column-scoped: anonymous access is gran
 
 ## Enrichment recovery cadence (4 Dec 2026)
 
-To drain the remaining historical queues while preserving upstream rate controls, the Snapshot time-window worker now runs at minutes `2,12,22,32,42,52` UTC (two windows per invocation, one GraphQL request/second). The ETHBEAT project-detail worker now runs at minutes `5,25,45` UTC (20 tasks per invocation, one request/second). Both schedules are active and verified in `cron.job`. Queue completion is tracked independently; scheduled throughput does not imply full historical coverage.
+The Snapshot time-window worker runs at minutes `2,12,22,32,42,52` UTC (two windows per invocation, approximately one GraphQL request/second). The ETHBEAT project-detail worker runs at minutes `5,25,45` UTC (40 tasks per invocation, approximately one request/second, 120-second scheduler timeout). Both schedules are active and verified in `cron.job`.
+
+The historical ETHBEAT detail queue completed on 4 Dec 2026: all 596 contract/token tasks completed with zero failed tasks. The snapshot tables contain 4,749 contract rows and 3,450 token rows; these are timestamped observations, not counts of unique deployed contracts or unique tokens. New projects are automatically queued, and completed detail tasks are eligible for refresh after 30 days.
+
+## Bitcoin network telemetry (4 Dec 2026)
+
+A backend-only integration now collects low-frequency Bitcoin network observations from the public Mempool.space REST API: mempool activity, recommended fee rates, block-tip height, difficulty-adjustment progress and weekly hashrate/difficulty. Five endpoints are requested sequentially with a one-second pause; the scheduled worker runs every 30 minutes. The first production test succeeded across all five endpoints and saved 15 metric observations with zero failures. RLS is enabled and browser roles have no access. Commercial display and redistribution permissions have not been established, so these observations remain internal until provider terms are clarified. See `docs/bitcoin-network-telemetry.md`.
