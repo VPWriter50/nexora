@@ -204,3 +204,22 @@ A source-level review of the Discover workspace found that local project-candida
 **Limitations:** these checks inspect source only. They do not prove runtime safety, complete DOM-XSS absence, browser compatibility, or deployed-preview parity. The manual browser QA checklist remains pending and should include adversarial draft values such as quotes, apostrophes, ampersands, angle brackets, and long Unicode strings.
 
 No Supabase schema, data, grants, RLS, Auth configuration, ingestion, Cloudflare deployment, Figma, paid service, or provider activation was changed.
+
+## 12. Follow-up session-transition hardening — 4 December 2026
+
+A further source review identified an asynchronous account-switch race: a private notes, catalogue, or watchlist request started for one signed-in user could complete after the session changed. Without a current-session check, an old response could overwrite the newly active account's visible state.
+
+**Corrective frontend commit:** `0eaddc43db4993756cd1788cd5a164b94e226af3`
+
+- Added request-generation counters for private notes and the authenticated research catalogue.
+- Invalidated pending private-data responses and cleared cached catalogue state when the active user changes.
+- Required both the request generation and current user ID to match before rendering notes or catalogue results/errors.
+- Ensured an older notes request cannot reset the loading flag belonging to a newer request.
+- Captured the requesting user ID for cloud watchlist sync and discarded responses after a session change.
+- Handled local watchlist-cache write failures without treating a successful cloud read as a failed sync.
+
+**Static verification:** 11 targeted source assertions passed, covering request invalidation, response/user checks, loading-state cleanup, watchlist response guards, preservation of draft-rendering protections, and continued exclusion of restricted market/TVL browser queries.
+
+**Limitations:** this is source-level verification, not a two-account runtime test. The browser QA must still exercise a delayed request followed by sign-out/account switch, including notes, catalogue and watchlist flows, and verify that no prior-account content appears after the transition.
+
+No Supabase schema, rows, grants, RLS, Auth configuration, ingestion, Cloudflare deployment, Figma, paid services, or provider activation was changed.
