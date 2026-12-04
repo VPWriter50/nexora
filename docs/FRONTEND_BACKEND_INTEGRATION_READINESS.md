@@ -1,0 +1,128 @@
+# Frontend–Backend Integration Readiness Audit
+
+**Audit date:** 4 December 2026  
+**Repository:** `VPWriter50/nexora`  
+**Branch:** `main`  
+**Frontend:** static `index.html` (no package/build step)  
+**Backend:** Supabase project `vbsfwjrezueougnjbtfe`  
+**Status:** implementation review only; no application, database, or deployment changes made.
+
+## Executive summary
+
+NEXORA already has a meaningful working foundation. The current static frontend connects to four narrowly exposed public datasets, a curated authenticated research catalogue, and owner-scoped private workspace tables. The next development phase should be a controlled hardening and integration pass—not a rewrite or another parallel schema.
+
+The design work remains in progress. This audit therefore records implementation facts and release blockers without changing UI code ahead of the final Figma design.
+
+## 1. Existing frontend integration
+
+### Public data
+
+The current `index.html` directly calls the Supabase REST API using the publishable key and reads:
+
+- `ecosystems`
+- `ecosystem_metrics_snapshots`
+- `tokens`
+- `token_market_snapshots`
+
+The ecosystem and token renderers already implement search/filter controls, latest-observation selection, empty states, and partial-load handling. Market/protocol context also fetches public DefiLlama, Alternative.me and Frankfurter endpoints independently and reports partial failures.
+
+### Authenticated research
+
+The browser uses Supabase Auth email OTP/magic links and reads five curated views:
+
+- `v_research_project_catalog`
+- `v_research_project_evidence`
+- `v_research_project_founders`
+- `v_research_project_funding`
+- `v_research_project_metrics`
+
+The catalogue currently loads all five views together, then renders project cards and a project dossier with linked evidence, funding, founder and metric sections. It distinguishes evidence verification status and source provenance.
+
+### Private workspace
+
+The frontend uses:
+
+- `user_profiles` for display-name/profile data
+- `user_watchlist_items` for authenticated cloud watchlists
+- `research_notes` for private note CRUD
+
+The current implementation avoids merging an anonymous browser watchlist cache into an authenticated account. Keep that isolation behaviour.
+
+## 2. Verified backend boundary
+
+The latest backend audit recorded:
+
+- 59 public tables; RLS enabled on all 59.
+- Anonymous column-scoped reads on four public data tables only.
+- Authenticated research reads through the five curated views above.
+- Owner-scoped policies for the three private workspace tables.
+- Operational, ingestion and internal research tables remain unavailable to browser roles.
+- Public execution of the public security-definer helper is revoked from client roles.
+
+**Implementation rule:** do not add direct browser reads to operational tables or internal research tables to make a screen appear populated. Continue to use the curated views or an appropriately authenticated server-side workflow.
+
+## 3. Confirmed coverage and honest UI states
+
+Latest audited snapshot:
+
+| Dataset | Current count | Product treatment |
+|---|---:|---|
+| Projects | 343 | Curated authenticated catalogue |
+| Ecosystems | 427 | Public registry; show observation coverage |
+| Tokens | 255 | Public token metadata; market data needs provider-rights gate |
+| Research sources | 392 | Internal provenance records |
+| Evidence | 471 | 21 verified; 450 unverified |
+| Funding rounds | 4 | Sparse sourced coverage; never imply comprehensive coverage |
+| Campaigns | 0 | Empty state; no invented opportunities |
+| Research reports | 0 | Planned/publishing workflow, not a populated report library |
+| Official feed items | 283 | Internal review only; not a public news feed |
+
+Automated discovery, source retrieval and feed health are not equivalent to verification, editorial approval, or publication rights.
+
+## 4. Release blocker: CoinGecko Demo data in the public token UI
+
+A targeted database check identified the provider attached to the current token-market query:
+
+- Provider: CoinGecko
+- Access type: `free_demo_api_key_noncommercial`
+- Provider record explicitly says Demo/free access is for exploration/testing, not commercial product use; commercial launch requires an appropriate plan, and redistribution/resale requires separate rights.
+- The current public frontend query hardcodes this provider ID and fetches token price, market cap, volume and supply snapshots from `token_market_snapshots`.
+- The matching provider currently has 1,850 snapshots covering 254 tokens; latest observation in the check was 4 December 2026 00:15 UTC.
+
+**Required before public/commercial release:** remove this provider's data from public browser display until the applicable rights are confirmed, or replace it with a provider/source whose terms permit the intended display. Do not assume that an API key or public database grant creates display or redistribution rights. Do not silently relabel these values as another provider's data.
+
+This audit did not change grants, RLS, rows, provider status, or the frontend. The current preview should be treated as a pre-release environment until this gate is resolved.
+
+## 5. Other product and operational gates
+
+1. **Authentication:** test magic-link delivery, redirect allow-lists, session restoration and sign-out on the actual preview and production domains. Test at least two independent accounts for watchlist and note isolation.
+2. **Auth hardening:** leaked-password protection was disabled in the latest audit; enable it before public account onboarding.
+3. **Editorial review:** official feeds remain internal-review-only. The current local review interactions are not a database-backed editorial approval system.
+4. **Reports and alerts:** these are specifications/prototypes, not completed publishing or notification services.
+5. **Governance:** retain internal-only boundaries and document incomplete historical pagination; do not expose restricted governance views.
+6. **Legal and attribution:** review provider terms, Privacy Policy, Terms, risk/non-advice disclosure, credits and contact route before public launch.
+7. **Deployment:** verify Cloudflare Pages project configuration, actual deployed commit, headers, redirects and preview/production URL configuration with the owner before release.
+
+## 6. Recommended implementation sequence
+
+### Phase A — after final Figma sign-off
+
+1. Freeze the screen inventory and map every component to an existing view/table or a clearly labelled planned/empty state.
+2. Create a small frontend data-access layer in the existing static application; centralise Supabase URL/key configuration, request handling, timeout/error states and query definitions without introducing a build system.
+3. Remove the hardcoded CoinGecko Demo market-snapshot request from public rendering until rights are cleared.
+4. Add explicit dataset freshness, provider attribution and “reported observation” labels to market and ecosystem metrics.
+5. Align the research catalogue and project dossier to the final Figma field hierarchy; retain per-claim verification and source links.
+6. Keep Campaigns, Reports, public News and public Tools empty or internal until their data and review workflows are genuinely ready.
+
+### Phase B — verification
+
+1. Browser-test anonymous access and each authenticated workflow separately.
+2. Verify account isolation for notes and watchlists with two accounts.
+3. Test partial provider failure, empty datasets, stale snapshots and malformed external URLs.
+4. Check responsive layouts, keyboard navigation, focus states, contrast and safe external-link handling.
+5. Re-run Supabase security/health checks after any backend change.
+6. Verify the deployed Cloudflare commit and production configuration before describing the product as publicly launched.
+
+## 7. Scope of this audit
+
+Read-only inspection of the GitHub repository and targeted read-only Supabase queries. No files were changed by this audit, no SQL migrations or grants were applied, no ingestion was triggered, no paid service was enabled, and no deployment was made.
