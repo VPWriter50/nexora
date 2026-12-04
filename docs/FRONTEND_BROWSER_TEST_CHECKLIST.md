@@ -106,6 +106,7 @@ Use only designated test accounts. Do not change production authentication setti
 - [ ] Unverified evidence is not visually presented as verified.
 - [ ] Source links resolve to the cited source and use safe external-link behaviour.
 - [ ] Empty reports/campaigns/news sections remain honest empty or planned states; no internal feed items appear as public editorial content.
+- [ ] Authenticated research catalogue does not request `v_research_project_metrics` or display provider-dependent TVL/on-chain metric values; the UI shows the withheld-permission notice.
 
 ## 8. Private workspace and account isolation
 
