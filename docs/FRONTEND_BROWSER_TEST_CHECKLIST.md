@@ -1,0 +1,193 @@
+# NEXORA Frontend Browser QA Checklist
+
+**Prepared:** 4 December 2026  
+**Repository:** `VPWriter50/nexora`  
+**Target:** static `index.html` application  
+**Status:** manual test plan; execution pending browser access and an approved deployment  
+**Scope:** verify the committed frontend without changing production data, permissions, ingestion, or deployment settings.
+
+> This checklist is a test plan, not evidence that any test has passed. Record the tested URL, deployed commit, browser/version, date, tester, result, and evidence for every executed test.
+
+## 0. Test controls and release safety
+
+- [ ] Confirm the tested URL and whether it is preview or production.
+- [ ] Confirm the deployed commit SHA matches the intended GitHub commit. Do not assume the current Cloudflare preview has the latest source.
+- [ ] Use test accounts and non-sensitive sample content. Do not create, edit, or delete real user research notes or watchlist items during QA.
+- [ ] Obtain explicit owner approval before deploying, changing Cloudflare settings, changing Supabase schema/grants/RLS, running ingestion, or enabling paid services.
+- [ ] Keep provider-restricted datasets withheld. Do not use browser inspection as a reason to re-enable an unlicensed feed.
+- [ ] Capture console errors, failed network requests, screenshots, and exact reproduction steps. Redact access tokens, OTPs, cookies, authorization headers, and personal data.
+
+## 1. Navigation and page structure
+
+- [ ] Load the application from a clean browser session; confirm no blank screen or uncaught startup exception.
+- [ ] Visit every primary navigation destination and verify the correct section becomes active.
+- [ ] Verify active navigation state, page title, breadcrumbs (if present), and browser back/forward behaviour.
+- [ ] Verify internal links remain within the application and external links open the intended destination.
+- [ ] Verify empty, loading, error, and populated states do not overlap or leave stale content visible.
+- [ ] Refresh while on a deep-linked or selected section; confirm the application recovers gracefully.
+- [ ] Verify there are no dead buttons, inert controls presented as actions, or duplicate event responses.
+
+## 2. Responsive layout
+
+Test at minimum: desktop wide (1440 px), laptop (1280 px), tablet portrait (768 px), and mobile (390 px and 360 px).
+
+- [ ] No horizontal page overflow at any viewport.
+- [ ] Navigation remains usable; mobile menu opens, closes, and exposes all destinations.
+- [ ] Cards, tables, charts, dialogs, and filters reflow without clipped content.
+- [ ] Long project names, token symbols, addresses, URLs, and source titles wrap or truncate safely.
+- [ ] Sticky headers/footers do not cover content or keyboard focus.
+- [ ] Touch targets are comfortably usable on mobile.
+- [ ] Orientation changes do not strand the user in a broken layout.
+
+## 3. Public registry data
+
+### Ecosystems
+
+- [ ] Ecosystem registry loads when the public Supabase request succeeds.
+- [ ] Search, filters, sorting, and pagination (if present) return consistent results.
+- [ ] Empty search results show a clear empty state.
+- [ ] Failed, delayed, malformed, or empty responses show a recoverable state rather than fabricated values.
+- [ ] Ecosystem TVL values and summary totals remain clearly marked **Withheld** pending provider permission.
+- [ ] No historical ecosystem TVL snapshot is requested by the public browser client.
+
+### Tokens
+
+- [ ] Token metadata loads independently of market data.
+- [ ] Search, filters, sorting, and pagination (if present) work on registry metadata.
+- [ ] Market price, market cap, volume, percentage change, and related market totals remain **Withheld**.
+- [ ] No public browser request is made to `token_market_snapshots`.
+- [ ] No CoinGecko Demo provider identifier, key, or direct market-data request appears in browser source/network traffic.
+- [ ] Token metadata remains usable when market data is unavailable.
+
+## 4. Markets & DeFi provider-rights safeguards
+
+- [ ] No browser request is made to DefiLlama API hosts for protocol metrics, chain TVL, stablecoin supply, or DEX volume.
+- [ ] Protocol and chain tables explain that DefiLlama-backed data is withheld pending permission.
+- [ ] Protocol count, chain TVL, stablecoin supply, and DEX volume cards do not show cached, stale, or hard-coded values as live data.
+- [ ] Ecosystem TVL summaries and rows remain withheld.
+- [ ] Fear & Greed value, if successfully loaded, has a visible Alternative.me attribution immediately adjacent to the value.
+- [ ] USD/INR reference rate, if successfully loaded, has a visible Frankfurter/source licence reference immediately adjacent to the value.
+- [ ] Attribution links point to the correct provider information and are keyboard accessible.
+- [ ] If either approved reference feed fails, times out, or returns malformed data, the UI reports unavailable/refresh failure without inventing a replacement value.
+- [ ] No restricted/internal-only source is exposed through a public browser request.
+
+## 5. External request resilience
+
+- [ ] Supabase public requests terminate within the configured timeout when the endpoint is deliberately made unreachable in a safe test environment.
+- [ ] External reference-feed requests terminate within their configured timeout.
+- [ ] Failed requests do not block unrelated sections from rendering.
+- [ ] Non-2xx responses, invalid JSON, and non-array Supabase responses are handled safely.
+- [ ] Refresh/retry controls do not create duplicate concurrent requests or duplicate UI rows.
+- [ ] The browser does not persist sensitive response data in an unintended cache.
+- [ ] Network errors do not expose secrets, raw authorization headers, stack traces, or excessive provider response bodies.
+
+## 6. Authentication and session lifecycle
+
+Use only designated test accounts. Do not change production authentication settings as part of this checklist.
+
+- [ ] Signed-out visitor can use public registry sections without being prompted to sign in unnecessarily.
+- [ ] Email OTP/magic-link request displays clear success and failure messages.
+- [ ] Test message delivery and redirect using an approved preview/production redirect URL.
+- [ ] Expired, invalid, reused, and delayed links fail safely and explain the next step.
+- [ ] Session persists after a normal reload where expected.
+- [ ] Sign-out clears authenticated UI and returns to the signed-out state.
+- [ ] Expired/revoked sessions do not leave private data visible.
+- [ ] Authentication errors do not reveal whether an unrelated person's account exists.
+- [ ] Confirm leaked-password protection is enabled before public account onboarding; this is a release gate to verify in Supabase Auth settings, not a browser-only test.
+
+## 7. Research catalogue and dossier
+
+- [ ] Authenticated catalogue loads only from the five curated research views.
+- [ ] Project cards show correct project identity and available fields.
+- [ ] Project search/filter behaviour is consistent with the displayed dataset.
+- [ ] Opening a project dossier shows linked evidence, founder, funding, and metric sections where available.
+- [ ] Missing founder/funding/metric data is shown as unavailable/empty, not inferred or fabricated.
+- [ ] Each evidence claim preserves source provenance and verification status.
+- [ ] Unverified evidence is not visually presented as verified.
+- [ ] Source links resolve to the cited source and use safe external-link behaviour.
+- [ ] Empty reports/campaigns/news sections remain honest empty or planned states; no internal feed items appear as public editorial content.
+
+## 8. Private workspace and account isolation
+
+Perform with two separately controlled test accounts, A and B.
+
+- [ ] Account A can create and view its own test watchlist item.
+- [ ] Account B cannot read, update, or delete Account A's watchlist item.
+- [ ] Account A can create and view its own test research note.
+- [ ] Account B cannot read, update, or delete Account A's research note.
+- [ ] Profile data is scoped to the authenticated account.
+- [ ] Signing out removes private workspace content from the visible UI.
+- [ ] Signing in as B does not reveal A's cached/private content.
+- [ ] Anonymous/local watchlist state is not silently merged into an authenticated account.
+- [ ] Cleanup of test records is performed only for records created during this test and only after confirming account ownership.
+
+## 9. Accessibility and interaction quality
+
+- [ ] All interactive controls are reachable and operable by keyboard.
+- [ ] Focus order follows the visual and reading order.
+- [ ] Focus indicator is clearly visible and not obscured.
+- [ ] Inputs have persistent accessible labels; placeholders are not the only labels.
+- [ ] Buttons and links have descriptive names and distinct semantics.
+- [ ] Dialogs announce their purpose, manage focus, and return focus to the invoking control.
+- [ ] Text and controls meet reasonable contrast expectations in dark and light browser settings.
+- [ ] Status/error messages are perceivable without relying on colour alone.
+- [ ] Reduced-motion preferences are respected where animation is present.
+- [ ] Browser zoom to 200% does not make core actions inaccessible.
+
+## 10. Browser console, network, and security review
+
+- [ ] No uncaught JavaScript exceptions on initial load or while navigating.
+- [ ] No repeated 401/403/404/5xx requests caused by incorrect frontend integration.
+- [ ] No unexpected direct reads from operational, ingestion, private, or internal-review tables.
+- [ ] No Supabase service-role key, provider secret, private token, or privileged credential is present in downloaded frontend assets.
+- [ ] Public client requests use only the intended publishable/anon credential and permitted endpoints.
+- [ ] External links use safe target/rel handling where opened in a new tab.
+- [ ] No mixed-content warnings, certificate errors, or unexpected redirects.
+- [ ] No personal or authentication data is written to console logs or URL query strings.
+- [ ] Confirm deployed response headers and redirect behaviour separately during the approved deployment review.
+
+## 11. Release decision record
+
+Complete this section only after actual testing.
+
+| Field | Record |
+|---|---|
+| Tested URL | Pending |
+| Preview or production | Pending |
+| Deployed commit SHA | Pending |
+| Browser and version | Pending |
+| Test date / timezone | Pending |
+| Tester | Pending |
+| Passed / failed / blocked counts | Pending |
+| Critical defects | Pending |
+| Evidence location | Pending |
+| Release decision | Not assessed |
+
+### Severity guidance
+
+- **Blocker:** private data exposure, restricted provider data displayed publicly, secret/privileged credential exposed, or application unusable.
+- **High:** core authentication, account isolation, research catalogue, or primary navigation fails.
+- **Medium:** important responsive, data-state, attribution, or interaction defect with a viable workaround.
+- **Low:** cosmetic or minor usability issue without data/security impact.
+
+### Release gates
+
+Do not describe NEXORA as publicly launched until all of the following are satisfied:
+
+1. No provider-restricted data is displayed or redistributed without written permission for the intended use.
+2. Authenticated data access and two-account isolation have been verified.
+3. Leaked-password protection and required Auth redirect settings have been checked.
+4. Privacy, Terms, risk/non-advice disclosures, source credits, and contact route have been reviewed.
+5. The final Figma design is signed off and the implemented screens are checked against it.
+6. The owner approves deployment; the actual deployed commit and Cloudflare configuration are verified.
+7. Critical and high-severity defects are resolved or explicitly accepted by the owner.
+
+## 12. Explicit exclusions
+
+This checklist does not authorize or perform:
+- Supabase schema, row, grant, RLS, Auth-setting, or policy changes.
+- Ingestion, cron, scheduled jobs, or provider reactivation.
+- Cloudflare Pages deployment, DNS, headers, or production configuration changes.
+- Paid services, subscriptions, API plans, or commercial provider commitments.
+- Public release of internal-review feeds, governance data, or provider-restricted metrics.
+- Legal conclusions about provider terms or NEXORA's compliance.
