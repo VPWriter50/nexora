@@ -158,3 +158,9 @@ NEXORA uses provider-specific integration controls. A public or free endpoint is
 
 ### Frontend live data
 The Markets & DeFi workspace independently requests six datasets: DefiLlama protocols, chain TVL, stablecoins and DEX daily volume; Alternative.me sentiment; and Frankfurter USD/INR reference FX. Each request is isolated with `Promise.allSettled`; provider failures are displayed as partial availability rather than hiding successful datasets.
+
+## Public token-market page reliability fix (4 Dec 2026)
+
+The static frontend now loads its four public database datasets independently with `Promise.allSettled`. A failed ecosystem endpoint can no longer prevent the Token Intelligence page from rendering successfully retrieved token registry and market data. The browser market query is limited to the CoinGecko provider and the most recent seven days, so it does not mix in CoinMarketCap snapshots whose public commercial display permissions remain under review, and it avoids pulling the full historical snapshot table on every page load.
+
+The public Data API read surface remains column-scoped: anonymous access is granted only to the ecosystem fields used by the public catalogue and the market snapshot provider identifier needed for the CoinGecko filter. Existing RLS policies remain enabled; raw provider payloads, API secrets and internal research/governance tables are not exposed. The production registry currently contains 255 tokens, with 254 having CoinGecko market snapshots in the latest seven-day window. Values are provider observations, not tick-by-tick prices.
