@@ -13,11 +13,12 @@ Official reference: https://github.com/snapshot-labs/snapshot-docs/blob/master/t
 - `snapshot_governance_vote_sync_queue` remains the proposal-level queue for normal vote collection.
 - `snapshot_governance_vote_window_sync_queue` handles the 19 proposals previously marked truncated.
 - Initial proposal windows are six hours long and use half-open ranges: `created_gte = window_start`, `created_lt = window_end`.
-- Each window has independent status, attempt count, timestamps, page counts, and row counters.
+- Each window has independent status, attempt count, timestamps, page counts, and row counters. Per-page heartbeats checkpoint progress so interrupted work can be identified and resumed safely.
 - Vote rows are upserted by the unique `vote_id`; repeated pages and recovery retries are idempotent.
 - A window that reaches the bounded offset ceiling is subdivided into six smaller windows. Subdivision continues to a maximum depth of four; unresolved windows are explicitly marked `truncated`, never silently called complete.
 - Requests are paced at approximately one request per second. Page sizes adapt downward on HTTP 500 responses.
-- The function recovers stale running tasks and retries transient failures with backoff.
+- The function recovers running tasks after 15 minutes without a page heartbeat and retries transient failures with backoff.
+- Historical vote rows are append-only during recovery: unique vote IDs are inserted with conflict-ignore semantics, avoiding unnecessary update calls for already stored votes.
 
 ## Operations
 
