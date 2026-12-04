@@ -201,3 +201,8 @@ This checklist does not authorize or perform:
 - Paid services, subscriptions, API plans, or commercial provider commitments.
 - Public release of internal-review feeds, governance data, or provider-restricted metrics.
 - Legal conclusions about provider terms or NEXORA's compliance.
+
+- [ ] Begin a profile-name load for Account A, then switch accounts before it completes; confirm the late response cannot populate Account B's profile form.
+- [ ] Begin a profile save or research-note create/update/delete for Account A, then sign out or switch to Account B before completion; confirm stale completion cannot clear B's form, show a success message in B's session, or trigger a B-scoped refresh.
+- [ ] Confirm research-note update and delete operations are constrained to the active account's user ID in the request, in addition to the database's row-level security policies.
+- [ ] Switch from signed-out to Account A on initial session restoration; confirm stale note drafts/catalogue state is invalidated and only A's private data is loaded.
