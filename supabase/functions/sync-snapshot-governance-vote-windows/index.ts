@@ -87,7 +87,7 @@ Deno.serve(async (req: Request) => {
     runId = run.id;
 
     const now = new Date().toISOString();
-    const staleCutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const staleCutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString();
     await db.from("snapshot_governance_vote_window_sync_queue")
       .update({
         status: "retry",
@@ -214,6 +214,16 @@ Deno.serve(async (req: Request) => {
             taskTouched += chunk.length;
             touched += chunk.length;
           }
+
+          const heartbeat = new Date().toISOString();
+          const { error: heartbeatError } = await db.from("snapshot_governance_vote_window_sync_queue").update({
+            records_discovered: taskDiscovered,
+            records_upserted: taskTouched,
+            pages_fetched: taskPages,
+            last_attempt_at: heartbeat,
+            updated_at: heartbeat,
+          }).eq("id", task.id);
+          if (heartbeatError) throw new Error("Could not checkpoint Snapshot vote window progress: " + heartbeatError.message);
 
           if (votes.length < pageSize) {
             exhausted = true;
