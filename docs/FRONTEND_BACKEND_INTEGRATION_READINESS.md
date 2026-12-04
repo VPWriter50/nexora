@@ -143,3 +143,6 @@ The public frontend was updated after the initial audit:
 **Verification:** the committed file was fetched again from the default branch and statically checked for removal of the CoinGecko provider ID/query, presence of the empty market-snapshot state, withheld market totals, timeout handling and response-shape validation. This was a source-level verification, not a browser runtime test.
 
 **Remaining:** confirm provider display rights before re-enabling market prices; test the deployed preview in a browser; review the other direct public-provider calls separately before commercial release. No Supabase database changes or Cloudflare deployment were made by this patch.
+
+
+A second small hardening commit, `29fd117ae73477fcb0ea140af309a46b116508c2`, also adds 15-second abort timeouts and no-store fetch behaviour to the six external public-data requests used by the Markets & DeFi dashboard. This prevents a stalled upstream provider from leaving the refresh pending indefinitely. The source-level verification was repeated against the latest committed `index.html`.
