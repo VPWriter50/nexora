@@ -830,6 +830,7 @@ let notesLoading = false;
 let notesRequestId = 0;
 let catalogRequestId = 0;
 let authSessionGeneration = 0;
+let watchlistSyncRequestId = 0;
 
 function authMessage(message) {
   const node = document.getElementById("authMessage");
@@ -984,21 +985,25 @@ async function syncWatchlistFromCloud() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
   const requestingUserId = nexoraUser.id;
   const sessionGeneration = authSessionGeneration;
-  const isCurrentSession = () =>
-    sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId;
+  const requestId = ++watchlistSyncRequestId;
+  const isCurrentRequest = () =>
+    requestId === watchlistSyncRequestId &&
+    sessionGeneration === authSessionGeneration &&
+    nexoraUser?.id === requestingUserId;
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
       .select("entity_type,entity_ref,label").eq("user_id", requestingUserId);
     if (error) throw error;
-    // Reject stale responses even when the same account signs out and back in.
-    if (!isCurrentSession()) return;
+    // Reject stale responses across account/session changes and overlapping
+    // refreshes within the same account session.
+    if (!isCurrentRequest()) return;
     const cloudProjects = (data || []).filter(x => x.entity_type === "project" && typeof x.entity_ref === "string").map(x => x.entity_ref);
     watch = new Set(cloudProjects);
     try { localStorage.setItem("nexoraWatch:" + requestingUserId, JSON.stringify([...watch])); }
     catch (storageError) { console.warn("NEXORA: cloud watchlist cache could not be stored locally.", storageError); }
     updateWatchlistUI();
   } catch (error) {
-    if (!isCurrentSession()) return;
+    if (!isCurrentRequest()) return;
     console.error("NEXORA watchlist sync:", error);
     toast("Cloud watchlist sync unavailable; local watchlist is preserved.");
   }
