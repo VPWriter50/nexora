@@ -13,12 +13,12 @@ Deno.serve(async(req:Request)=>{
  try{
   const {data:provider,error:pe}=await db.from("data_providers").select("id").eq("slug","l2beat").single();
   if(pe||!provider)throw new Error("ETHBEAT provider registry entry missing");
-  const {data:run,error:re}=await db.from("ingestion_runs").insert({provider_id:provider.id,run_type:"ethbeat_project_details_sync",status:"running",started_at:new Date().toISOString(),metadata:{provider:"ETHBEAT",batch_limit:20,rate_control:"one request per second",endpoints:["/v1/project/{projectId}/contracts","/v1/project/{projectId}/tokens"]}}).select("id").single();
+  const {data:run,error:re}=await db.from("ingestion_runs").insert({provider_id:provider.id,run_type:"ethbeat_project_details_sync",status:"running",started_at:new Date().toISOString(),metadata:{provider:"ETHBEAT",batch_limit:40,rate_control:"one request per second",endpoints:["/v1/project/{projectId}/contracts","/v1/project/{projectId}/tokens"]}}).select("id").single();
   if(re||!run)throw new Error("Could not create ingestion run: "+re?.message);runId=run.id;
   const staleCutoff=new Date(Date.now()-60*60*1000).toISOString();
   const recoveryTime=new Date().toISOString();
   await db.from("ethbeat_project_detail_sync_queue").update({status:"retry",next_attempt_at:recoveryTime,last_error:"Recovered stale running task after an interrupted prior sync.",updated_at:recoveryTime}).eq("status","running").lt("last_attempt_at",staleCutoff);
-  const {data:tasks,error:qe}=await db.from("ethbeat_project_detail_sync_queue").select("id,project_id,project_slug,project_name,detail_type,attempt_count").in("status",["queued","retry"]).lte("next_attempt_at",new Date().toISOString()).order("attempt_count",{ascending:true}).order("created_at",{ascending:true}).limit(20);
+  const {data:tasks,error:qe}=await db.from("ethbeat_project_detail_sync_queue").select("id,project_id,project_slug,project_name,detail_type,attempt_count").in("status",["queued","retry"]).lte("next_attempt_at",new Date().toISOString()).order("attempt_count",{ascending:true}).order("created_at",{ascending:true}).limit(40);
   if(qe)throw new Error("Queue read failed: "+qe.message);
   let discovered=0,processed=0,failed=0,notAvailable=0,rateLimited=false;const outcomes:any[]=[];
   for(let i=0;i<(tasks??[]).length;i++){
@@ -32,8 +32,8 @@ Deno.serve(async(req:Request)=>{
      notAvailable++;await db.from("ethbeat_project_detail_sync_queue").update({status:"not_available",completed_at:new Date().toISOString(),records_discovered:0,records_processed:0,last_error:"ETHBEAT returned 404: no detail record available for this project endpoint.",updated_at:new Date().toISOString()}).eq("id",task.id);
      outcomes.push({project_id:task.project_id,detail_type:task.detail_type,status:"not_available"});
     }else if(response.status===429){
-     failed++;rateLimited=true;const msg="ETHBEAT API rate limit (429); deferred to next daily batch.";
-     await db.from("ethbeat_project_detail_sync_queue").update({status:"retry",next_attempt_at:new Date(Date.now()+24*3600*1000).toISOString(),last_error:msg,updated_at:new Date().toISOString()}).eq("id",task.id);
+     failed++;rateLimited=true;const msg="ETHBEAT API rate limit (429); deferred for one hour before retry.";
+     await db.from("ethbeat_project_detail_sync_queue").update({status:"retry",next_attempt_at:new Date(Date.now()+60*60*1000).toISOString(),last_error:msg,updated_at:new Date().toISOString()}).eq("id",task.id);
      outcomes.push({project_id:task.project_id,detail_type:task.detail_type,status:"rate_limited"});
      break;
     }else if(!response.ok){throw new Error("HTTP "+response.status)}
