@@ -829,6 +829,7 @@ let nexoraUser = null;
 let notesLoading = false;
 let notesRequestId = 0;
 let catalogRequestId = 0;
+let authSessionGeneration = 0;
 
 function authMessage(message) {
   const node = document.getElementById("authMessage");
@@ -873,16 +874,12 @@ async function requestMagicLink(event) {
 }
 async function handleNexoraSession(session) {
   const previousUserId = nexoraUser?.id || null;
-  nexoraSession = session || null;
-  nexoraUser = session?.user || null;
-  const accountButton = document.getElementById("accountButton");
-  if (accountButton) accountButton.textContent = nexoraUser ? (nexoraUser.email || "Account") : "Sign in";
-  const addProject = document.getElementById("addProjectTop");
-  if (addProject) {
-    addProject.title = nexoraUser ? "Create a local research candidate draft" : "Sign in to access private workspace features";
-  }
-  if (previousUserId && previousUserId !== nexoraUser?.id) {
-    // Invalidate pending private-data responses before another account can render.
+  const nextUser = session?.user || null;
+  const nextUserId = nextUser?.id || null;
+  if (previousUserId !== nextUserId) {
+    authSessionGeneration++;
+    // Invalidate private reads and drafts on every identity transition,
+    // including the initial signed-out -> signed-in transition.
     notesRequestId++;
     catalogRequestId++;
     notesLoading = false;
@@ -892,6 +889,17 @@ async function handleNexoraSession(session) {
     if (notesList) notesList.innerHTML = '<div class="empty">Sign in to access your private research notes.</div>';
     const noteCount = document.getElementById("noteCount");
     if (noteCount) noteCount.textContent = "Private";
+    const catalogGrid = document.getElementById("researchProjectGrid");
+    if (catalogGrid) catalogGrid.innerHTML = '<div class="empty">Sign in to view the curated research catalogue.</div>';
+  }
+  const sessionGeneration = authSessionGeneration;
+  nexoraSession = session || null;
+  nexoraUser = nextUser;
+  const accountButton = document.getElementById("accountButton");
+  if (accountButton) accountButton.textContent = nexoraUser ? (nexoraUser.email || "Account") : "Sign in";
+  const addProject = document.getElementById("addProjectTop");
+  if (addProject) {
+    addProject.title = nexoraUser ? "Create a local research candidate draft" : "Sign in to access private workspace features";
   }
   if (!nexoraUser) {
     window.NEXORA_RESEARCH_CATALOG = null;
@@ -910,9 +918,12 @@ async function handleNexoraSession(session) {
     );
     if (error) throw error;
   } catch (error) {
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== nextUserId) return;
     console.error("NEXORA profile initialization:", error);
   }
+  if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== nextUserId) return;
   await syncWatchlistFromCloud();
+  if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== nextUserId) return;
   if (document.getElementById("notes") && !document.getElementById("notes").classList.contains("hidden")) {
     await loadResearchNotes();
   }
@@ -931,22 +942,42 @@ async function signOutNexora() {
 }
 async function loadProfileIntoForm() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
-  const input = document.getElementById("profileDisplayName");
+  const requestingUserId = nexoraUser.id;
+  const sessionGeneration = authSessionGeneration;
+  const form = document.getElementById("profileForm");
+  const input = form?.elements.display_name;
   if (!input) return;
-  const { data, error } = await NEXORA_AUTH_CLIENT.from("user_profiles")
-    .select("display_name").eq("id", nexoraUser.id).maybeSingle();
-  if (!error && data) input.value = data.display_name || "";
+  try {
+    const { data, error } = await NEXORA_AUTH_CLIENT.from("user_profiles")
+      .select("display_name").eq("id", requestingUserId).maybeSingle();
+    if (error) throw error;
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId || !form.isConnected) return;
+    if (data) input.value = data.display_name || "";
+  } catch (error) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId) {
+      console.error("NEXORA profile load:", error);
+    }
+  }
 }
 async function saveProfile(event) {
   event.preventDefault();
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  const requestingUserId = nexoraUser.id;
+  const sessionGeneration = authSessionGeneration;
   const display_name = document.getElementById("profileDisplayName").value.trim();
-  const { error } = await NEXORA_AUTH_CLIENT.from("user_profiles").upsert(
-    { id: nexoraUser.id, display_name, updated_at: new Date().toISOString() },
-    { onConflict: "id" }
-  );
-  if (error) { toast("Profile could not be saved: " + error.message); return; }
-  toast("Profile saved."); closeModal();
+  try {
+    const { error } = await NEXORA_AUTH_CLIENT.from("user_profiles").upsert(
+      { id: requestingUserId, display_name, updated_at: new Date().toISOString() },
+      { onConflict: "id" }
+    );
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId) return;
+    if (error) throw error;
+    toast("Profile saved."); closeModal();
+  } catch (error) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId) {
+      toast("Profile could not be saved: " + (error?.message || "Unknown error"));
+    }
+  }
 }
 async function syncWatchlistFromCloud() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
@@ -1052,27 +1083,48 @@ function editResearchNote(id, notes) {
 async function saveResearchNote(event) {
   event.preventDefault();
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) { openAccount(); return; }
+  const requestingUserId = nexoraUser.id;
+  const sessionGeneration = authSessionGeneration;
   const form = event.currentTarget;
   const title = form.elements.title.value.trim();
   const entity = form.elements.entity_ref.value.trim();
   const payload = {
-    user_id: nexoraUser.id, title, content: form.elements.content.value,
+    user_id: requestingUserId, title, content: form.elements.content.value,
     entity_type: entity ? form.elements.entity_type.value : null, entity_ref: entity || null,
     status: form.elements.status.value, updated_at: new Date().toISOString()
   };
   const id = form.elements.id.value;
-  const result = id
-    ? await NEXORA_AUTH_CLIENT.from("research_notes").update(payload).eq("id", id).select("id").maybeSingle()
-    : await NEXORA_AUTH_CLIENT.from("research_notes").insert(payload).select("id").single();
-  if (result.error) { toast("Note could not be saved: " + result.error.message); return; }
-  clearNoteForm(); toast(id ? "Research note updated." : "Research note saved.");
-  await loadResearchNotes();
+  try {
+    const result = id
+      ? await NEXORA_AUTH_CLIENT.from("research_notes").update(payload).eq("id", id).eq("user_id", requestingUserId).select("id").maybeSingle()
+      : await NEXORA_AUTH_CLIENT.from("research_notes").insert(payload).select("id").single();
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId) return;
+    if (result.error) throw result.error;
+    if (id && !result.data) throw new Error("The note was not found in this account.");
+    clearNoteForm(); toast(id ? "Research note updated." : "Research note saved.");
+    await loadResearchNotes();
+  } catch (error) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId) {
+      toast("Note could not be saved: " + (error?.message || "Unknown error"));
+    }
+  }
 }
 async function deleteResearchNote(id) {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT || !confirm("Delete this research note permanently?")) return;
-  const { error } = await NEXORA_AUTH_CLIENT.from("research_notes").delete().eq("id", id);
-  if (error) { toast("Note could not be deleted: " + error.message); return; }
-  toast("Research note deleted."); await loadResearchNotes();
+  const requestingUserId = nexoraUser.id;
+  const sessionGeneration = authSessionGeneration;
+  try {
+    const { data, error } = await NEXORA_AUTH_CLIENT.from("research_notes").delete()
+      .eq("id", id).eq("user_id", requestingUserId).select("id").maybeSingle();
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId) return;
+    if (error) throw error;
+    if (!data) throw new Error("The note was not found in this account.");
+    toast("Research note deleted."); await loadResearchNotes();
+  } catch (error) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId) {
+      toast("Note could not be deleted: " + (error?.message || "Unknown error"));
+    }
+  }
 }
 
 // ==========================================
