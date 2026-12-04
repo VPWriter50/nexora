@@ -1,0 +1,1 @@
+select cron.alter_job(22, schedule := '*/2 * * * *');
