@@ -826,6 +826,8 @@ const NEXORA_AUTH_CLIENT = window.supabase?.createClient
 let nexoraSession = null;
 let nexoraUser = null;
 let notesLoading = false;
+let notesRequestId = 0;
+let catalogRequestId = 0;
 
 function authMessage(message) {
   const node = document.getElementById("authMessage");
@@ -879,6 +881,11 @@ async function handleNexoraSession(session) {
     addProject.title = nexoraUser ? "Create a local research candidate draft" : "Sign in to access private workspace features";
   }
   if (previousUserId && previousUserId !== nexoraUser?.id) {
+    // Invalidate pending private-data responses before another account can render.
+    notesRequestId++;
+    catalogRequestId++;
+    notesLoading = false;
+    window.NEXORA_RESEARCH_CATALOG = null;
     clearNoteForm();
     const notesList = document.getElementById("researchNotesList");
     if (notesList) notesList.innerHTML = '<div class="empty">Sign in to access your private research notes.</div>';
@@ -942,17 +949,21 @@ async function saveProfile(event) {
 }
 async function syncWatchlistFromCloud() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  const requestingUserId = nexoraUser.id;
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
-      .select("entity_type,entity_ref,label").eq("user_id", nexoraUser.id);
+      .select("entity_type,entity_ref,label").eq("user_id", requestingUserId);
     if (error) throw error;
-    // Never merge the anonymous browser cache into an authenticated account:
-    // that cache may belong to another person using the same device.
+    // A response started under a previous account must never replace the
+    // current account's watchlist after a sign-out or account switch.
+    if (nexoraUser?.id !== requestingUserId) return;
     const cloudProjects = (data || []).filter(x => x.entity_type === "project").map(x => x.entity_ref);
     watch = new Set(cloudProjects);
-    localStorage.setItem("nexoraWatch:" + nexoraUser.id, JSON.stringify([...watch]));
+    try { localStorage.setItem("nexoraWatch:" + requestingUserId, JSON.stringify([...watch])); }
+    catch (storageError) { console.warn("NEXORA: cloud watchlist cache could not be stored locally.", storageError); }
     updateWatchlistUI();
   } catch (error) {
+    if (nexoraUser?.id !== requestingUserId) return;
     console.error("NEXORA watchlist sync:", error);
     toast("Cloud watchlist sync unavailable; local watchlist is preserved.");
   }
@@ -994,12 +1005,16 @@ async function loadResearchNotes() {
     return;
   }
   if (notesLoading) return;
-  notesLoading = true; list.innerHTML = '<div class="empty">Loading your private notes…</div>';
+  notesLoading = true;
+  const requestId = ++notesRequestId;
+  const requestingUserId = nexoraUser.id;
+  list.innerHTML = '<div class="empty">Loading your private notes…</div>';
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("research_notes")
       .select("id,title,content,entity_type,entity_ref,status,created_at,updated_at")
       .order("updated_at", { ascending: false }).limit(100);
     if (error) throw error;
+    if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;
     document.getElementById("noteCount").textContent = (data || []).length + " notes";
     list.innerHTML = (data || []).map(note => `
       <article class="note-item" data-note-id="${escapeHtml(note.id)}">
@@ -1013,8 +1028,11 @@ async function loadResearchNotes() {
     list.querySelectorAll("[data-edit-note]").forEach(button => button.addEventListener("click", () => editResearchNote(button.dataset.editNote, data)));
     list.querySelectorAll("[data-delete-note]").forEach(button => button.addEventListener("click", () => deleteResearchNote(button.dataset.deleteNote)));
   } catch (error) {
+    if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;
     list.innerHTML = '<div class="empty">Could not load notes: ' + escapeHtml(error.message) + '</div>';
-  } finally { notesLoading = false; }
+  } finally {
+    if (requestId === notesRequestId) notesLoading = false;
+  }
 }
 function editResearchNote(id, notes) {
   const note = notes.find(item => item.id === id);
@@ -1085,6 +1103,8 @@ async function loadResearchCatalog(force = false) {
     return;
   }
   if (window.NEXORA_RESEARCH_CATALOG && !force) { renderResearchCatalog(); return; }
+  const requestId = ++catalogRequestId;
+  const requestingUserId = nexoraUser.id;
   status.textContent = "Loading curated research records and provenance…";
   grid.innerHTML = '<div class="empty">Loading project intelligence…</div>';
   try {
@@ -1095,6 +1115,7 @@ async function loadResearchCatalog(force = false) {
       NEXORA_AUTH_CLIENT.from("v_research_project_founders").select("*").order("name"),
     ]);
     for (const result of [projects, evidence, funding, founders]) if (result.error) throw result.error;
+    if (requestId !== catalogRequestId || nexoraUser?.id !== requestingUserId) return;
     window.NEXORA_RESEARCH_CATALOG = {
       projects: projects.data || [], evidence: evidence.data || [],
       funding: funding.data || [], founders: founders.data || [],
@@ -1110,6 +1131,7 @@ async function loadResearchCatalog(force = false) {
     status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Source records are shown with their own verification states.";
     renderResearchCatalog();
   } catch (error) {
+    if (requestId !== catalogRequestId || nexoraUser?.id !== requestingUserId) return;
     status.textContent = "Research catalogue unavailable: " + (error?.message || "Unknown error");
     grid.innerHTML = '<div class="empty">Could not load research catalogue. Refresh to retry.</div>';
   }
