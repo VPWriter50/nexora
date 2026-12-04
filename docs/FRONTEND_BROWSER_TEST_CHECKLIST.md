@@ -221,3 +221,13 @@ This checklist does not authorize or perform:
 - [ ] Close each modal using its visible close/cancel control and backdrop; confirm focus returns to the opener.
 - [ ] Confirm keyboard focus remains visible and the first field/button is usable without a pointer.
 - [ ] Verify these behaviours with a screen reader and on a narrow viewport; this source-level change is not a substitute for runtime accessibility testing.
+
+
+## 14. Authentication lifecycle and async modal regression checks
+
+- [ ] Start a magic-link request, close the sign-in modal, open another modal, then let the request complete; confirm the new modal is not modified by the old request.
+- [ ] Start a profile save, close the account modal before the response returns, and open another modal; confirm the late response does not close or update the new modal.
+- [ ] Confirm the profile modal announces loading/success/failure status through its polite live region and remains usable if profile retrieval fails.
+- [ ] Start sign-out and verify the control disables while pending; if the session changes during the request, confirm stale completion does not affect the next account's UI.
+- [ ] Switch accounts while private reads are pending; confirm old account data and errors never appear in the new account's workspace.
+- [ ] Repeat the above with slow network throttling and browser console monitoring. These checks remain pending until performed in a browser.
