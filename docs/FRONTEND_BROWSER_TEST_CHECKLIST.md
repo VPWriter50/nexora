@@ -55,6 +55,7 @@ Test at minimum: desktop wide (1440 px), laptop (1280 px), tablet portrait (768 
 - [ ] Token metadata loads independently of market data.
 - [ ] Search, filters, sorting, and pagination (if present) work on registry metadata.
 - [ ] Market price, market cap, volume, percentage change, and related market totals remain **Withheld**.
+- [ ] Inject or retain a stale token-market snapshot in a safe test fixture; confirm the token renderer still shows **Withheld** for price, market cap, volume, and percentage change rather than rendering snapshot values.
 - [ ] No public browser request is made to `token_market_snapshots`.
 - [ ] No CoinGecko Demo provider identifier, key, or direct market-data request appears in browser source/network traffic.
 - [ ] Token metadata remains usable when market data is unavailable.
