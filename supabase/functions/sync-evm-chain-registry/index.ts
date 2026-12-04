@@ -19,7 +19,7 @@ Deno.serve(async(req:Request)=>{
   const jsonFiles=files.filter((f:any)=>f.type==="file"&&/^eip155-\d+\.json$/.test(f.name));
   const seeds=jsonFiles.map((f:any)=>({chain_file:f.name,chain_id:Number(f.name.match(/^eip155-(\d+)\.json$/)?.[1]),status:"queued"}));
   if(seeds.length){const {error}=await db.from("evm_chain_registry_sync_queue").upsert(seeds,{onConflict:"chain_file",ignoreDuplicates:true});if(error)throw new Error("Queue seed failed: "+error.message)}
-  const {data:batch,error:be}=await db.from("evm_chain_registry_sync_queue").select("id,chain_file,chain_id,attempts").in("status",["queued","retry"]).order("chain_id",{ascending:true}).limit(40);
+  const {data:batch,error:be}=await db.from("evm_chain_registry_sync_queue").select("id,chain_file,chain_id,attempts").in("status",["queued","retry"]).order("chain_id",{ascending:true}).limit(100);
   if(be)throw new Error("Queue read failed: "+be.message);
   let processed=0,failed=0;const failures:string[]=[];
   for(const task of batch??[]){
