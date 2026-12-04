@@ -206,3 +206,6 @@ This checklist does not authorize or perform:
 - [ ] Begin a profile save or research-note create/update/delete for Account A, then sign out or switch to Account B before completion; confirm stale completion cannot clear B's form, show a success message in B's session, or trigger a B-scoped refresh.
 - [ ] Confirm research-note update and delete operations are constrained to the active account's user ID in the request, in addition to the database's row-level security policies.
 - [ ] Switch from signed-out to Account A on initial session restoration; confirm stale note drafts/catalogue state is invalidated and only A's private data is loaded.
+- [ ] Start two overlapping cloud-watchlist syncs for the same account with deliberately different response delays; confirm an older response cannot overwrite the newest completed state.
+- [ ] Start a cloud-watchlist save/removal, then sign out or switch accounts before it completes; confirm the old operation cannot display a stale success/error message in the new session.
+- [ ] Repeat watchlist sync and mutation tests across sign-out/sign-in to the same account; confirm prior-session responses are discarded, not merely responses from a different user ID.
