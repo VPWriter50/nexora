@@ -203,16 +203,14 @@ Deno.serve(async (req: Request) => {
               last_seen_at: observed,
             }));
 
-          for (let offset = 0; offset < rows.length; offset += 200) {
-            const chunk = rows.slice(offset, offset + 200);
+          // Historical recovery is append-only: ignore duplicate vote IDs and avoid
+          // a second UPDATE round-trip for every inserted chunk.
+          for (let offset = 0; offset < rows.length; offset += 500) {
+            const chunk = rows.slice(offset, offset + 500);
             if (!chunk.length) continue;
             const { error: upsertError } = await db.from("snapshot_governance_vote_snapshots")
               .upsert(chunk, { onConflict: "vote_id", ignoreDuplicates: true });
             if (upsertError) throw new Error("Vote upsert failed: " + upsertError.message);
-            const ids = chunk.map((row: any) => row.vote_id);
-            const { error: touchError } = await db.from("snapshot_governance_vote_snapshots")
-              .update({ last_seen_at: observed }).in("vote_id", ids);
-            if (touchError) throw new Error("Vote last-seen update failed: " + touchError.message);
             taskTouched += chunk.length;
             touched += chunk.length;
           }
