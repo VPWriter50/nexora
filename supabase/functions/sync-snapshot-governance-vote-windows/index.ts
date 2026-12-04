@@ -103,6 +103,7 @@ Deno.serve(async (req: Request) => {
       .select("id,proposal_id,space_id,proposal_title,expected_vote_count,window_start_at,window_end_at,window_depth,attempt_count")
       .in("status", ["queued", "retry"])
       .lte("next_attempt_at", now)
+      .order("expected_vote_count", { ascending: false, nullsFirst: false })
       .order("window_start_at", { ascending: true })
       .order("attempt_count", { ascending: true })
       .limit(8);
