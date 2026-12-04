@@ -402,6 +402,36 @@ function renderPriority(){
  container.innerHTML=projects.filter(p=>p.priority).map(card).join("");
  bindProjectCardActions(container);
 }
+let modalReturnFocus = null;
+function activateModal(){
+ const root=$("#modalRoot");
+ const modal=root?.querySelector(".modal");
+ if(!modal)return;
+ modalReturnFocus=document.activeElement;
+ const heading=modal.querySelector("h2");
+ modal.setAttribute("role","dialog");
+ modal.setAttribute("aria-modal","true");
+ modal.tabIndex=-1;
+ if(heading){
+  if(!heading.id)heading.id="activeModalTitle";
+  modal.setAttribute("aria-labelledby",heading.id);
+ }
+ const focusable=modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+ (focusable[0]||modal).focus();
+}
+document.addEventListener("keydown",event=>{
+ const modal=$("#modalRoot .modal");
+ if(!modal)return;
+ if(event.key==="Escape"){event.preventDefault();closeModal();return;}
+ if(event.key!=="Tab")return;
+ const focusable=[...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(node=>node.getClientRects().length>0);
+ if(!focusable.length){event.preventDefault();modal.focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(event.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){event.preventDefault();last.focus();}
+ else if(!event.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){event.preventDefault();first.focus();}
+});
+const modalRootNode=$("#modalRoot");
+if(modalRootNode)new MutationObserver(()=>activateModal()).observe(modalRootNode,{childList:true});
 function openDetail(index){
  const p=all[index];
  if(!p)return;
@@ -419,7 +449,12 @@ function openDetail(index){
  root.querySelector("[data-close-modal]").addEventListener("click",closeModal);
  root.querySelector("[data-detail-watch-index]").addEventListener("click",()=>{toggleWatch(p.name);closeModal();});
 }
-function closeModal(){$("#modalRoot").innerHTML="";}
+function closeModal(){
+ $("#modalRoot").innerHTML="";
+ const returnTarget=modalReturnFocus;
+ modalReturnFocus=null;
+ if(returnTarget?.isConnected&&typeof returnTarget.focus==="function")returnTarget.focus();
+}
 function addModal(){
  $("#modalRoot").innerHTML='<div class="modal-back"><form class="modal" id="newProjectForm"><h2>Add research candidate</h2><p>Create a local draft record. It will not be published or independently verified.</p>'+
  '<label for="draftProjectName">Project name</label><input class="field" id="draftProjectName" name="name" maxlength="120" required placeholder="e.g. Project name">'+
