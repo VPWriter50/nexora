@@ -126,3 +126,20 @@ This audit did not change grants, RLS, rows, provider status, or the frontend. T
 ## 7. Scope of this audit
 
 Read-only inspection of the GitHub repository and targeted read-only Supabase queries. No files were changed by this audit, no SQL migrations or grants were applied, no ingestion was triggered, no paid service was enabled, and no deployment was made.
+
+
+## 8. Follow-up implementation patch — 4 December 2026
+
+**Commit:** `54365b708e0f6ff76ae2ee808bbe86715a7bdb57`
+
+The public frontend was updated after the initial audit:
+
+- Removed the CoinGecko Demo `token_market_snapshots` request and its hardcoded provider filter from the browser.
+- Token registry metadata remains readable; public market price, market-cap, 24-hour volume and change values now display as withheld rather than implying licensed live market data.
+- The token page now explains why market fields are withheld and links to the provider credits/terms page.
+- The public Supabase fetch helper now has a 15-second abort timeout, explicit JSON accept header, no-store cache mode, bounded error text, and JSON-array response validation.
+- The public registry loader now makes three calls rather than four: ecosystems, ecosystem TVL snapshots, and token metadata.
+
+**Verification:** the committed file was fetched again from the default branch and statically checked for removal of the CoinGecko provider ID/query, presence of the empty market-snapshot state, withheld market totals, timeout handling and response-shape validation. This was a source-level verification, not a browser runtime test.
+
+**Remaining:** confirm provider display rights before re-enabling market prices; test the deployed preview in a browser; review the other direct public-provider calls separately before commercial release. No Supabase database changes or Cloudflare deployment were made by this patch.
