@@ -79,3 +79,6 @@ Completed in the public frontend:
 - Ecosystem and token registry queries remain present.
 
 **Not yet performed:** deployed browser testing, Cloudflare deployment, legal review, written provider permission, or any Supabase database changes. The current code is committed on GitHub but the deployed preview may still serve the previous version until a deployment occurs.
+
+
+A final Sources & Credits clarification was included in frontend commit `a250caf24aa3859fe498c3825f6b8c6f38a13469`: the DefiLlama entry now describes it as a documentation/methodology reference and explicitly states that NEXORA's public display is disabled pending written permission. The terms link points directly to DefiLlama's Terms of Use.
