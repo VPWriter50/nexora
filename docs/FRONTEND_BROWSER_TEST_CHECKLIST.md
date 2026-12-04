@@ -110,6 +110,10 @@ Use only designated test accounts. Do not change production authentication setti
 
 ## 8. Private workspace and account isolation
 
+- [ ] Start a notes/catalogue/watchlist request for Account A, then sign out or switch to Account B before the response completes; verify the late Account A response cannot render or replace Account B's state.
+- [ ] Repeat with delayed and failed responses; verify stale errors do not overwrite the new account's status and an older notes request cannot clear a newer request's loading state.
+- [ ] Confirm cached catalogue data is cleared on account change and reloaded under the newly authenticated account.
+
 Perform with two separately controlled test accounts, A and B.
 
 - [ ] Account A can create and view its own test watchlist item.
