@@ -162,3 +162,6 @@ The follow-up provider review resulted in a public frontend-only safeguard patch
 Frontend commits: `4eb33d8b5598f24002ee2ac4d7c170d2d1f36b70` and `7276693294497fa0717916654ffefff032f503eb`.
 
 Source-level verification confirms no direct DefiLlama API host or public ecosystem TVL snapshot query remains in `index.html`, while the ecosystem and token registry queries remain. This is not a browser runtime test; deploy-preview validation remains pending.
+
+
+A final Sources & Credits clarification was included in frontend commit `a250caf24aa3859fe498c3825f6b8c6f38a13469`: the DefiLlama entry now describes it as a documentation/methodology reference and explicitly states that NEXORA's public display is disabled pending written permission. The terms link points directly to DefiLlama's Terms of Use.
