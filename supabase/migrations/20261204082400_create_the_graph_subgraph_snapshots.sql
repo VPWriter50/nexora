@@ -19,3 +19,5 @@ alter table public.the_graph_subgraph_snapshots enable row level security;
 revoke all on table public.the_graph_subgraph_snapshots from anon, authenticated;
 grant all on table public.the_graph_subgraph_snapshots to service_role;
 comment on table public.the_graph_subgraph_snapshots is 'Internal-only raw protocol snapshots from validated The Graph Foundation Gateway subgraphs. No public redistribution enabled.';
+
+create index if not exists idx_the_graph_subgraph_snapshots_provider_id on public.the_graph_subgraph_snapshots(provider_id);
