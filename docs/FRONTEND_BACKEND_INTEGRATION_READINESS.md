@@ -184,3 +184,23 @@ A source-level inspection against the browser QA checklist identified one additi
 **Source-level verification:** fetched the committed `index.html` again and confirmed that the metrics view request and `catalog.metrics` rendering are absent; research cards and dossiers show the withheld state; guarded local-storage parsing is present; the previously removed public CoinGecko, ecosystem TVL and DefiLlama requests remain absent.
 
 **Limitations:** this is static source verification only. It does not establish browser runtime correctness, provider permission, database access behaviour, or deployed-preview parity. The browser QA checklist remains unexecuted.
+
+## 11. Follow-up frontend safety review — 4 December 2026
+
+A source-level review of the Discover workspace found that local project-candidate fields were interpolated into HTML without escaping, while project names were inserted into inline JavaScript event-handler attributes. A locally stored draft containing markup or quote characters could therefore alter rendered markup or interfere with the interaction code.
+
+**Corrective frontend commit:** `61716ad0281bbd701d860f82c5138e2bb553ec13`
+
+- Escaped project name, mark, ticker, ecosystem, description, sector and lifecycle text before rendering project cards and the local project dossier.
+- Replaced project-card inline JavaScript handlers with data attributes and event listeners bound after rendering.
+- Replaced inline modal click handlers in the local dossier and add-draft dialog with event listeners.
+- Normalized locally stored custom project records to bounded string fields and ignored malformed records without a usable name.
+- Added maximum lengths to draft inputs and handled local-storage write failures without leaving a misleading success state.
+- Escaped toast text before inserting it into the page.
+- Kept the existing watchlist key semantics and local-only draft behaviour; no database or provider access was added.
+
+**Static source checks:** all 11 targeted assertions passed against the newly fetched committed file, including escaped card/dossier text, absence of inline project watch/profile handlers, delegated actions, normalized drafts, bounded input fields, handled storage failure, escaped toast text, and retention of the previous provider-rights exclusions.
+
+**Limitations:** these checks inspect source only. They do not prove runtime safety, complete DOM-XSS absence, browser compatibility, or deployed-preview parity. The manual browser QA checklist remains pending and should include adversarial draft values such as quotes, apostrophes, ampersands, angle brackets, and long Unicode strings.
+
+No Supabase schema, data, grants, RLS, Auth configuration, ingestion, Cloudflare deployment, Figma, paid service, or provider activation was changed.
