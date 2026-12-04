@@ -876,11 +876,19 @@ function openAccount() {
 }
 async function requestMagicLink(event) {
   event.preventDefault();
-  if (!NEXORA_AUTH_CLIENT) { authMessage("Authentication library did not load. Refresh and try again."); return; }
-  const button = document.getElementById("authSubmit");
-  const email = document.getElementById("authEmail").value.trim();
+  const form = event.currentTarget;
+  if (!NEXORA_AUTH_CLIENT) {
+    const message = form.querySelector("#authMessage");
+    if (message) message.textContent = "Authentication library did not load. Refresh and try again.";
+    return;
+  }
+  const button = form.querySelector("#authSubmit");
+  const emailInput = form.querySelector("#authEmail");
+  if (!button || !emailInput) return;
+  const email = emailInput.value.trim();
   button.disabled = true; button.textContent = "Sending…";
-  authMessage("Requesting a secure sign-in link…");
+  const message = form.querySelector("#authMessage");
+  if (message) message.textContent = "Requesting a secure sign-in link…";
   try {
     const { error } = await NEXORA_AUTH_CLIENT.auth.signInWithOtp({
       email,
@@ -889,11 +897,13 @@ async function requestMagicLink(event) {
         emailRedirectTo: window.location.origin + window.location.pathname
       }
     });
+    if (!form.isConnected) return;
     if (error) throw error;
-    authMessage("If this address is eligible, a sign-in link has been sent. Open it on this device or browser to finish signing in.");
+    if (message?.isConnected) message.textContent = "If this address is eligible, a sign-in link has been sent. Open it on this device or browser to finish signing in.";
     button.textContent = "Link requested";
   } catch (error) {
-    authMessage("Could not send the link: " + (error?.message || "Unknown authentication error") + ". If the redirect URL is not allowed, it must be added to Supabase Auth URL Configuration.");
+    if (!form.isConnected) return;
+    if (message?.isConnected) message.textContent = "Could not send the link: " + (error?.message || "Unknown authentication error") + ". If the redirect URL is not allowed, it must be added to Supabase Auth URL Configuration.";
     button.disabled = false; button.textContent = "Try again";
   }
 }
@@ -988,20 +998,27 @@ async function loadProfileIntoForm() {
 async function saveProfile(event) {
   event.preventDefault();
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
+  const form = event.currentTarget;
   const requestingUserId = nexoraUser.id;
   const sessionGeneration = authSessionGeneration;
-  const display_name = document.getElementById("profileDisplayName").value.trim();
+  const input = form.elements.display_name;
+  if (!input) return;
+  const display_name = input.value.trim();
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Saving…"; }
   try {
     const { error } = await NEXORA_AUTH_CLIENT.from("user_profiles").upsert(
       { id: requestingUserId, display_name, updated_at: new Date().toISOString() },
       { onConflict: "id" }
     );
-    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId) return;
+    if (sessionGeneration !== authSessionGeneration || nexoraUser?.id !== requestingUserId || !form.isConnected) return;
     if (error) throw error;
-    toast("Profile saved."); closeModal();
+    toast("Profile saved.");
+    closeModal();
   } catch (error) {
-    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId) {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form.isConnected) {
       toast("Profile could not be saved: " + (error?.message || "Unknown error"));
+      if (submitButton?.isConnected) { submitButton.disabled = false; submitButton.textContent = "Save profile"; }
     }
   }
 }
