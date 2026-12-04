@@ -39,6 +39,7 @@ Deno.serve(async (req: Request) => {
     const { data: tasks, error: queueError } = await db.from("snapshot_governance_vote_sync_queue")
       .select("proposal_id,space_id,proposal_title,proposal_state,expected_vote_count,attempt_count,next_skip")
       .in("status", ["queued", "retry", "completed"]).lte("next_attempt_at", now)
+      .order("attempt_count", { ascending: false })
       .order("last_attempt_at", { ascending: true, nullsFirst: true })
       .order("proposal_state", { ascending: true })
       .order("expected_vote_count", { ascending: false }).limit(8);
