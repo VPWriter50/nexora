@@ -146,3 +146,19 @@ The public frontend was updated after the initial audit:
 
 
 A second small hardening commit, `29fd117ae73477fcb0ea140af309a46b116508c2`, also adds 15-second abort timeouts and no-store fetch behaviour to the six external public-data requests used by the Markets & DeFi dashboard. This prevents a stalled upstream provider from leaving the refresh pending indefinitely. The source-level verification was repeated against the latest committed `index.html`.
+
+
+## 9. Public provider-rights safeguards — 4 December 2026
+
+The follow-up provider review resulted in a public frontend-only safeguard patch.
+
+- DefiLlama direct browser requests for protocol metrics, chain TVL, stablecoin supply and DEX volume have been removed pending written permission.
+- Public ecosystem TVL snapshots are no longer queried from `ecosystem_metrics_snapshots`; the ecosystem registry and token metadata remain available.
+- Fear & Greed retains its Alternative.me data feed and now has an adjacent linked attribution in its metric card.
+- USD/INR retains its Frankfurter reference-rate feed and now has an adjacent linked source/licence reference.
+- CoinGecko Demo market snapshots remain excluded from public browser queries.
+- No Supabase schema, data, grants, RLS policies, ingestion jobs or Cloudflare deployment were changed.
+
+Frontend commits: `4eb33d8b5598f24002ee2ac4d7c170d2d1f36b70` and `7276693294497fa0717916654ffefff032f503eb`.
+
+Source-level verification confirms no direct DefiLlama API host or public ecosystem TVL snapshot query remains in `index.html`, while the ecosystem and token registry queries remain. This is not a browser runtime test; deploy-preview validation remains pending.
