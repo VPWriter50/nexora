@@ -26,7 +26,8 @@ Edge Function: `sync-snapshot-governance-vote-windows`
 
 - JWT verification remains enabled; the function additionally verifies the service-role claim.
 - Each invocation handles two windows to keep high-volume runs bounded.
-- Cron schedule: `10,30,50 * * * *` (UTC).
+- Cron schedule: `2,12,22,32,42,52 * * * *` (UTC), six invocations per hour.
+- Each invocation still processes only two windows; API requests remain paced at approximately one per second.
 - The original proposal-level Snapshot vote worker continues at minute 20 each hour.
 - ETHBEAT project details continue at minute 5 each hour.
 
