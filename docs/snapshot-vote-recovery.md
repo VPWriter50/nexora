@@ -26,8 +26,8 @@ Edge Function: `sync-snapshot-governance-vote-windows`
 
 - JWT verification remains enabled; the function additionally verifies the service-role claim.
 - Each invocation handles two windows to keep high-volume runs bounded.
-- Cron schedule: `2,12,22,32,42,52 * * * *` (UTC), six invocations per hour.
-- Each invocation still processes only two windows; API requests remain paced at approximately one per second.
+- Cron schedule: `*/3 * * * *` (UTC), 20 invocations per hour.
+- Each invocation still processes at most two windows; API requests remain paced at approximately one per second. The 150-second HTTP timeout and three-minute interval leave a buffer between scheduled invocations.
 - The original proposal-level Snapshot vote worker continues at minute 20 each hour.
 - ETHBEAT project details continue at minute 5 each hour.
 
@@ -53,3 +53,4 @@ The saved Supabase notebook **NEXORA Snapshot Vote Recovery** provides the opera
 - `20261204060000_create_snapshot_vote_time_window_queue.sql`
 - `20261204061000_add_snapshot_vote_window_recovery_views.sql`
 - `20261204062000_tune_snapshot_vote_window_schedule.sql`
+- `20261204080000_accelerate_snapshot_vote_window_recovery_to_every_3m.sql`
