@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
           }
           if (requests > 0) await wait(1000);
 
-          const query = 'query { votes(first:' + pageSize + ', skip:' + pageSkip +
+          let query = 'query { votes(first:' + pageSize + ', skip:' + pageSkip +
             ', where:{proposal:' + JSON.stringify(task.proposal_id) +
             ',created_gte:' + startEpoch + ',created_lt:' + endEpoch +
             '}, orderBy:"created", orderDirection:asc) { id voter vp vp_by_strategy vp_state created proposal { id } choice space { id } } }';
@@ -167,19 +167,10 @@ Deno.serve(async (req: Request) => {
               const message = error instanceof Error ? error.message : "Unknown error";
               if (message.includes("HTTP 500") && pageSize > 125 && attempt < 3) {
                 pageSize = Math.max(125, Math.floor(pageSize / 2));
-                const retryQuery = 'query { votes(first:' + pageSize + ', skip:' + pageSkip +
+                query = 'query { votes(first:' + pageSize + ', skip:' + pageSkip +
                   ', where:{proposal:' + JSON.stringify(task.proposal_id) +
                   ',created_gte:' + startEpoch + ',created_lt:' + endEpoch +
                   '}, orderBy:"created", orderDirection:asc) { id voter vp vp_by_strategy vp_state created proposal { id } choice space { id } } }';
-                // Retry this same page at a smaller size.
-                if (requests > 0) await wait(1000);
-                try {
-                  requests++;
-                  votes = await fetchVotes(retryQuery);
-                  break;
-                } catch (retryError) {
-                  if (attempt === 2) throw retryError;
-                }
                 continue;
               }
               throw error;
