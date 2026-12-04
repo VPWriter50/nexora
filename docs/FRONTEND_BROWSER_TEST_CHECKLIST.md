@@ -211,3 +211,13 @@ This checklist does not authorize or perform:
 - [ ] Start two overlapping cloud-watchlist syncs in the same signed-in session; make the earlier request finish last and confirm only the latest request can update the visible watchlist or report an error.
 - [ ] Start a cloud-watchlist save/removal, then sign out or switch accounts before it completes; confirm the old operation cannot display a stale success/error message in the new session.
 - [ ] Repeat watchlist sync and mutation tests across sign-out/sign-in to the same account; confirm prior-session responses are discarded, not merely responses from a different user ID.
+
+
+## 13. Modal keyboard and assistive-technology checks
+
+- [ ] Open each modal (project detail, add candidate, account/sign-in, and research profile); confirm it exposes dialog semantics, `aria-modal="true"`, and an accessible name from its heading.
+- [ ] Confirm focus moves into the modal when it opens and remains inside when cycling forward and backward with Tab / Shift+Tab.
+- [ ] Press Escape in each modal; confirm it closes and focus returns to the control that opened it.
+- [ ] Close each modal using its visible close/cancel control and backdrop; confirm focus returns to the opener.
+- [ ] Confirm keyboard focus remains visible and the first field/button is usable without a pointer.
+- [ ] Verify these behaviours with a screen reader and on a narrow viewport; this source-level change is not a substitute for runtime accessibility testing.
