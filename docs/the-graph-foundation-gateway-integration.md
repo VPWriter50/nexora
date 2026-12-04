@@ -25,14 +25,14 @@
 - Lido Arbitrum and ENS entity samples are not totals or protocol-wide metrics.
 
 ## Verified extraction
-A manual run on 2026-12-04 returned HTTP 200 and saved snapshots for Uniswap v3, Lido Arbitrum One and ENS. The latest run saved 12 normalized Uniswap v3 metric rows, 3 Lido transfer samples, 3 ENS domain samples and 3 ENS transfer samples. Repeated observations are deduplicated by stable entity ID.
-At indexed block 26,555,625, the verified Uniswap v3 values included:
-- pool_count: 74,787 pools
-- transaction_count: 160,096,686 cumulative transactions
-- cumulative_volume_usd: 1,949,508,008,581.178979710638488962212 USD
-- daily_volume_usd: 229,931,188.84 USD (2026-12-02); 1,112,277,229.29 USD (2026-12-03); 175,952,754.96 USD (2026-12-04, partial UTC day)
-- daily_tvl_usd: 1,377,281,341,974.08 USD (2026-12-02); 1,355,613,478,604.20 USD (2026-12-03); 1,304,929,613,944.19 USD (2026-12-04, partial UTC day)
-- cumulative_transaction_count_by_day: 159,890,057 (2026-12-02); 160,039,557 (2026-12-03); 160,096,685 (2026-12-04, partial UTC day)
+The latest manual run on 2026-12-04 returned HTTP 200 and saved snapshots for Uniswap v3, Lido Arbitrum One and ENS. It saved 12 normalized Uniswap v3 metric rows, 3 Lido transfer samples, 3 ENS domain samples and 3 ENS transfer samples. Repeated observations are deduplicated by stable entity ID.
+Latest Uniswap v3 values at indexed block 26,555,635:
+- pool_count: 74,777 pools
+- transaction_count: 160,097,580 cumulative transactions
+- cumulative_volume_usd: 1,949,512,304,616.096749280820097260354 USD
+- daily_volume_usd: 229,931,188.84 USD (2026-12-02); 1,112,277,229.29 USD (2026-12-03); 178,381,662.61 USD (2026-12-04, partial UTC day)
+- daily_tvl_usd: 1,377,281,092,942.59 USD (2026-12-02); 1,355,613,265,196.41 USD (2026-12-03); 1,303,843,123,661.28 USD (2026-12-04, partial UTC day)
+- cumulative_transaction_count_by_day: 159,890,573 (2026-12-02); 160,040,073 (2026-12-03); 160,097,579 (2026-12-04, partial UTC day)
 
 These are subgraph-reported values, not audited financial figures. Current-day values are incomplete and must be labelled accordingly.
 
