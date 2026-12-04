@@ -883,6 +883,7 @@ async function handleNexoraSession(session) {
     notesRequestId++;
     catalogRequestId++;
     notesLoading = false;
+    closeModal();
     window.NEXORA_RESEARCH_CATALOG = null;
     clearNoteForm();
     const notesList = document.getElementById("researchNotesList");
