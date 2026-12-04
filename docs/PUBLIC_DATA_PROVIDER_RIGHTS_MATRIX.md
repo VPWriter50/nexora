@@ -54,3 +54,28 @@ Frankfurter is an aggregation service for official reference rates. It says it d
 - Ethereum Chain Registry: https://github.com/ethereum-lists/chains
 
 **Limitations:** This review covers the public frontend paths inspected on 4 December 2026 and the provider records available in NEXORA's database. It is not a full audit of every upstream field, historical ingestion record, contract, jurisdiction, or account-specific plan. Terms can change; re-check before launch.
+
+
+## Implementation follow-up — 4 December 2026
+
+**Frontend commits:**
+- `4eb33d8b5598f24002ee2ac4d7c170d2d1f36b70` — gated unapproved DefiLlama metrics and added adjacent reference-source links.
+- `7276693294497fa0717916654ffefff032f503eb` — clarified the ecosystem TVL table's withheld status.
+
+Completed in the public frontend:
+- Removed all direct DefiLlama API requests from the browser.
+- The Markets & DeFi page now displays protocol count, chain TVL, stablecoin supply, DEX volume and protocol/chain tables as withheld pending permission.
+- Removed the public browser query to `ecosystem_metrics_snapshots`; historical ecosystem TVL values are no longer exposed through the public ecosystem table. Ecosystem registry metadata remains available.
+- Kept the backend snapshots and ingestion untouched.
+- Added a linked Alternative.me source credit immediately below the Fear & Greed value.
+- Added a linked Frankfurter licence/source credit immediately below the USD/INR reference value.
+- Updated the overview and Markets & DeFi explanatory copy to distinguish approved reference feeds from withheld DeFi data.
+
+**Source-level verification against the committed GitHub file:**
+- No direct `api.llama.fi`, `stablecoins.llama.fi`, or `pro-api.llama.fi` browser endpoint remains.
+- No public browser fetch to `ecosystem_metrics_snapshots` remains.
+- No CoinGecko `token_market_snapshots` browser request has been reintroduced.
+- Alternative.me and Frankfurter links are present within their respective metric cards.
+- Ecosystem and token registry queries remain present.
+
+**Not yet performed:** deployed browser testing, Cloudflare deployment, legal review, written provider permission, or any Supabase database changes. The current code is committed on GitHub but the deployed preview may still serve the previous version until a deployment occurs.
