@@ -529,144 +529,84 @@ function renderNexoraEcosystems() {
 // ==========================================
 
 async function loadNexoraDatabase() {
-
     try {
-
         console.log("NEXORA: Connecting to research database...");
-
-
-        const [
-            ecosystems,
-            ecosystemMetrics,
-            tokens,
-            tokenSnapshots
-        ] = await Promise.all([
-
-            nexoraFetch(
-                "ecosystems",
-                "select=id,name,category,gecko_id,token_symbol&order=name.asc&limit=500"
-            ),
-
-            nexoraFetch(
-                "ecosystem_metrics_snapshots",
-                "select=ecosystem_id,metric_name,metric_value,metric_unit,observed_at&metric_name=eq.total_value_locked&order=observed_at.desc.nullslast&limit=1000"
-            ),
-
-            nexoraFetch(
-                "tokens",
-                "select=id,name,symbol,blockchain,listing_status,coingecko_id,circulating_supply,official_reported_circulating_supply,adjusted_circulating_supply,adjusted_supply_status,supply_methodology,supply_observed_at&order=name.asc&limit=300"
-            ),
-
+        const marketSnapshotCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const results = await Promise.allSettled([
+            nexoraFetch("ecosystems","select=id,name,category,gecko_id,token_symbol&order=name.asc&limit=500"),
+            nexoraFetch("ecosystem_metrics_snapshots","select=ecosystem_id,metric_name,metric_value,metric_unit,observed_at&metric_name=eq.total_value_locked&order=observed_at.desc.nullslast&limit=1000"),
+            nexoraFetch("tokens","select=id,name,symbol,blockchain,listing_status,coingecko_id,circulating_supply,official_reported_circulating_supply,adjusted_circulating_supply,adjusted_supply_status,supply_methodology,supply_observed_at&order=name.asc&limit=300"),
             nexoraFetch(
                 "token_market_snapshots",
-                "select=token_id,price_usd,market_cap_usd,volume_24h_usd,price_change_24h_percent,circulating_supply,total_supply,max_supply,observed_at&order=observed_at.desc.nullslast&limit=500"
+                "select=token_id,price_usd,market_cap_usd,volume_24h_usd,price_change_24h_percent,circulating_supply,total_supply,max_supply,observed_at" +
+                "&provider_id=eq.4acda707-7d85-46a6-af37-9c068ed576b8" +
+                "&observed_at=gte." + encodeURIComponent(marketSnapshotCutoff) +
+                "&order=observed_at.desc.nullslast&limit=2500"
             )
-
         ]);
+        const names = ["ecosystems","ecosystem_metrics_snapshots","tokens","token_market_snapshots"];
+        const loadErrors = [];
+        const values = results.map((result,index) => {
+            if (result.status === "fulfilled") return result.value;
+            const message = result.reason?.message || String(result.reason || "Unknown request error");
+            console.error("NEXORA database endpoint failed:", names[index], message);
+            loadErrors.push({ endpoint:names[index], message });
+            return [];
+        });
+        const [ecosystems,ecosystemMetrics,tokens,tokenSnapshots] = values;
 
-
-        // Keep the newest snapshot for each ecosystem.
         const latestEcosystemMetrics = new Map();
-
         ecosystemMetrics.forEach(metric => {
-
             if (!latestEcosystemMetrics.has(metric.ecosystem_id)) {
-
-                latestEcosystemMetrics.set(
-                    metric.ecosystem_id,
-                    metric
-                );
-
+                latestEcosystemMetrics.set(metric.ecosystem_id,metric);
             }
-
         });
-
-
-        // Keep the newest market snapshot for each token.
         const latestTokenSnapshots = new Map();
-
         tokenSnapshots.forEach(snapshot => {
-
             if (!latestTokenSnapshots.has(snapshot.token_id)) {
-
-                latestTokenSnapshots.set(
-                    snapshot.token_id,
-                    snapshot
-                );
-
+                latestTokenSnapshots.set(snapshot.token_id,snapshot);
             }
-
         });
 
-
-        // Make database information available to NEXORA.
         window.NEXORA_DATA = {
-
-            ecosystems,
-
-            ecosystemMetrics,
-
-            latestEcosystemMetrics,
-
-            tokens,
-
-            tokenSnapshots,
-
-            latestTokenSnapshots,
-
-            loadedAt: new Date().toISOString()
-
+            ecosystems,ecosystemMetrics,latestEcosystemMetrics,
+            tokens,tokenSnapshots,latestTokenSnapshots,loadErrors,
+            loadedAt:new Date().toISOString()
         };
 
+        console.log("NEXORA DATABASE CONNECTION COMPLETED", {
+            ecosystems:ecosystems.length,
+            ecosystemMetrics:ecosystemMetrics.length,
+            tokens:tokens.length,
+            tokenSnapshots:tokenSnapshots.length,
+            uniqueTokensWithMarketData:latestTokenSnapshots.size,
+            partialErrors:loadErrors
+        });
 
-        console.log("NEXORA DATABASE CONNECTION SUCCESSFUL");
-
-        console.log("Ecosystems:", ecosystems.length);
-
-        console.log("Ecosystem TVL snapshots:", ecosystemMetrics.length);
-
-        console.log("Tokens:", tokens.length);
-
-        console.log("Token market snapshots:", tokenSnapshots.length);
-
-
-        // Render database-backed public research pages.
         renderNexoraTokenMarket();
         renderNexoraEcosystems();
-        document.getElementById("dashboardEcosystems").textContent = ecosystems.length.toLocaleString();
-        document.getElementById("dashboardCategories").textContent = new Set(ecosystems.map(x => x.category).filter(Boolean)).size.toLocaleString();
-        document.getElementById("dashboardTokens").textContent = tokens.length.toLocaleString();
+        const ecosystemCount = document.getElementById("dashboardEcosystems");
+        const categoryCount = document.getElementById("dashboardCategories");
+        const tokenCount = document.getElementById("dashboardTokens");
+        if (ecosystemCount) ecosystemCount.textContent = ecosystems.length.toLocaleString();
+        if (categoryCount) categoryCount.textContent = new Set(ecosystems.map(x=>x.category).filter(Boolean)).size.toLocaleString();
+        if (tokenCount) tokenCount.textContent = tokens.length.toLocaleString();
 
-        return window.NEXORA_DATA;
-
-
-    } catch (error) {
-
-        console.error(
-            "NEXORA database connection failed:",
-            error
-        );
-
-        const tbody =
-            document.getElementById("nexoraTokenTable");
-
-        if (tbody) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="6"
-                        style="padding:20px;text-align:center">
-                        Unable to load token data. Check the database connection.
-                    </td>
-                </tr>
-            `;
+        const tokenStatus = document.getElementById("nexoraTokenUpdated");
+        if (tokenStatus && loadErrors.length) {
+            const failed = loadErrors.map(x=>x.endpoint).join(", ");
+            tokenStatus.textContent = "Partial database response · unavailable: " + failed;
         }
-
+        return window.NEXORA_DATA;
+    } catch (error) {
+        console.error("NEXORA database loader failed:",error);
+        const tbody=document.getElementById("nexoraTokenTable");
+        if(tbody) tbody.innerHTML='<tr><td colspan="8" style="padding:20px;text-align:center">Unable to initialise token data. Refresh the page and try again.</td></tr>';
+        const status=document.getElementById("nexoraTokenUpdated");
+        if(status) status.textContent="Database connection failed · "+(error?.message||"unknown error");
         return null;
-
     }
-
 }
-
 
 
 // ==========================================
