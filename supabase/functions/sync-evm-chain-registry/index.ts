@@ -7,8 +7,16 @@ Deno.serve(async(req:Request)=>{
  if(!trusted(req))return Response.json({error:"Forbidden"},{status:403,headers});
  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!key)return Response.json({error:"Server configuration missing"},{status:500,headers});
- const db=createClient(url,key);let runId:string|null=null;
+ const db=createClient(url,key);let runId:string|null=null;let lockToken:string|null=null;
  try{
+  const candidate=crypto.randomUUID();
+  const nowIso=new Date().toISOString();
+  const {data:lock,error:lockError}=await db.from("evm_chain_registry_worker_lock")
+   .update({lock_owner:candidate,locked_until:new Date(Date.now()+15*60*1000).toISOString(),updated_at:nowIso})
+   .eq("id",1).or("locked_until.is.null,locked_until.lt."+nowIso).select("id").maybeSingle();
+  if(lockError)throw new Error("Worker lock failed: "+lockError.message);
+  if(!lock)return Response.json({success:true,skipped:"worker_already_running"},{status:202,headers});
+  lockToken=candidate;
   const {data:provider,error:pe}=await db.from("data_providers").select("id").eq("slug","ethereum_chain_registry").single();
   if(pe||!provider)throw new Error("Provider registry entry missing");
   const {data:run,error:re}=await db.from("ingestion_runs").insert({provider_id:provider.id,run_type:"evm_chain_registry_sync",status:"running",started_at:new Date().toISOString(),metadata:{catalogue:"MIT-licensed public EVM chain registry",public_display:false}}).select("id").single();
@@ -38,5 +46,5 @@ Deno.serve(async(req:Request)=>{
   const done=new Date().toISOString();const status=failed?"completed_with_warnings":"completed";
   await db.from("ingestion_runs").update({status,completed_at:done,records_discovered:jsonFiles.length,records_processed:processed,records_failed:failed,error_details:failures.length?failures.join("; ").slice(0,4000):null,metadata:{catalogue_files:jsonFiles.length,queued:seeds.length,processed,failed,remaining_estimate:Math.max(0,jsonFiles.length-processed),failures}}).eq("id",runId);
   return Response.json({success:failed===0,status,catalogue_files:jsonFiles.length,processed,failed,failures,ingestion_run_id:runId},{headers});
- }catch(e){const msg=e instanceof Error?e.message:"Unknown error";if(runId)await db.from("ingestion_runs").update({status:"failed",completed_at:new Date().toISOString(),records_failed:1,error_details:msg.slice(0,4000)}).eq("id",runId);return Response.json({success:false,error:msg,ingestion_run_id:runId},{status:500,headers})}
+ }catch(e){const msg=e instanceof Error?e.message:"Unknown error";if(runId)await db.from("ingestion_runs").update({status:"failed",completed_at:new Date().toISOString(),records_failed:1,error_details:msg.slice(0,4000)}).eq("id",runId);return Response.json({success:false,error:msg,ingestion_run_id:runId},{status:500,headers})}finally{if(lockToken)await db.from("evm_chain_registry_worker_lock").update({lock_owner:null,locked_until:null,updated_at:new Date().toISOString()}).eq("id",1).eq("lock_owner",lockToken)}
 });
