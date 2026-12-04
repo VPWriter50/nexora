@@ -316,24 +316,146 @@ function readStoredArray(key) {
   }
 }
 let watch=new Set(readStoredArray("nexoraWatch").filter(value => typeof value === "string"));
-let custom=readStoredArray("nexoraCustom").filter(value => value && typeof value === "object" && !Array.isArray(value));
+function cleanDraftText(value, maxLength, fallback = "") {
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : fallback;
+}
+function normalizeCustomProject(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const name = cleanDraftText(value.name, 120);
+  if (!name) return null;
+  return {
+    name,
+    ticker: cleanDraftText(value.ticker, 24, "—") || "—",
+    sector: cleanDraftText(value.sector, 80, "Unclassified") || "Unclassified",
+    ecosystem: cleanDraftText(value.ecosystem, 100, "Not specified") || "Not specified",
+    stage: cleanDraftText(value.stage, 60, "Concept / pre-launch") || "Concept / pre-launch",
+    desc: cleanDraftText(value.desc, 500, "New candidate awaiting research and evidence review.") || "New candidate awaiting research and evidence review.",
+    mark: cleanDraftText(value.mark, 2, name.slice(0, 1)).slice(0, 2) || name.slice(0, 1),
+    priority: false
+  };
+}
+let custom=readStoredArray("nexoraCustom").map(normalizeCustomProject).filter(Boolean);
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
-function toast(msg){$("#toastRoot").innerHTML=`<div class="toast">${msg}</div>`;setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
+function toast(msg){$("#toastRoot").innerHTML='<div class="toast">'+escapeHtml(msg)+'</div>';setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
 function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));const target=$("#"+p);if(!target)return;target.classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();window.scrollTo(0,0)}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
-function card(p){let idx=all.indexOf(p);return `<article class="project-card"><div class="project-top"><div class="avatar">${p.mark||p.name[0]}</div><button class="watch ${watch.has(p.name)?"on":""}" title="Toggle watchlist" onclick="toggleWatch('${p.name.replace(/'/g,"")}')">${watch.has(p.name)?"★":"☆"}</button></div><h3>${p.name}</h3><div class="ticker">${p.ticker||"—"} · ${p.ecosystem}</div><p>${p.desc}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${p.sector}</span><span class="tag amber">${p.stage}</span></div><div class="meta"><span>Research candidate · verify status</span><button class="btn ghost" style="padding:4px 8px" onclick="openDetail('${p.name.replace(/'/g,"")}')">Profile ↗</button></div></article>`}
-function renderProjects(){let q=$("#searchProjects").value.toLowerCase(),s=$("#sectorFilter").value,st=$("#stageFilter").value;let filtered=all.filter(p=>(p.name+" "+p.sector+" "+p.ecosystem).toLowerCase().includes(q)&&(!s||p.sector===s)&&(!st||p.stage===st));$("#allProjects").innerHTML=filtered.map(card).join("")||'<div class="empty">No projects match these filters.</div>'}
-function renderWatch(){$("#watchProjects").innerHTML=all.filter(p=>watch.has(p.name)).map(card).join("")||'<div class="empty">Your watchlist is empty. Save projects from Discover to keep them here.</div>'}
-function toggleWatch(n){const adding=!watch.has(n);adding?watch.add(n):watch.delete(n);const storageKey=nexoraUser?("nexoraWatch:"+nexoraUser.id):"nexoraWatch";localStorage.setItem(storageKey,JSON.stringify([...watch]));updateWatchlistUI();if(typeof persistWatchItem==="function")persistWatchItem(n,adding);toast(adding?"Added to watchlist":"Removed from watchlist")}
-function renderPriority(){$("#priorityProjects").innerHTML=projects.filter(p=>p.priority).map(card).join("")}
-function openDetail(n){let p=all.find(x=>x.name===n);if(!p)return;$("#modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="detail-title"><div class="avatar">${p.mark}</div><div><h2>${p.name}</h2><p>${p.sector} · ${p.ecosystem}</p></div></div><div class="detail-section"><h3>Project overview</h3><p>${p.desc}</p></div><div class="detail-section"><h3>Lifecycle classification</h3><p>${p.stage} — preliminary classification only; verify with dated primary-source evidence before publication.</p></div><div class="detail-section"><h3>Evidence status</h3><p>Profile not yet independently researched. Team, funding, product, tokenomics and milestone claims remain unverified.</p></div><div class="detail-section"><h3>Research checklist</h3><p>Official website · Documentation · Team and backers · Funding · Product evidence · Repository · Milestones · Risks</p></div><div class="modal-actions"><button class="btn" onclick="closeModal()">Close</button><button class="btn primary" onclick="toggleWatch('${p.name}');closeModal()">☆ Save to watchlist</button></div></div></div>`}
-function closeModal(){$("#modalRoot").innerHTML=""}
-function addModal(){$("#modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><form class="modal" id="newProjectForm"><h2>Add research candidate</h2><p>Create a local draft record. It will not be published or independently verified.</p><label>Project name</label><input class="field" name="name" required placeholder="e.g. Project name"><label>Sector</label><select class="field" name="sector">${sectors.map(s=>`<option>${s}</option>`).join("")}</select><label>Ecosystem</label><input class="field" name="ecosystem" placeholder="e.g. Ethereum"><label>Current research note</label><input class="field" name="desc" placeholder="Short neutral description"><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary">Save draft</button></div></form></div>`;$("#newProjectForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),name=f.get("name").trim();if(all.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast("A project with that name already exists");return}let p={name,ticker:"—",sector:f.get("sector"),ecosystem:f.get("ecosystem")||"Not specified",stage:"Concept / pre-launch",desc:f.get("desc")||"New candidate awaiting research and evidence review.",mark:name[0].toUpperCase()};custom.push(p);all.push(p);localStorage.setItem("nexoraCustom",JSON.stringify(custom));closeModal();renderProjects();toast("Draft candidate added")}}
-$("#addProject").onclick=addModal;$("#addProjectTop").onclick=addModal;
-$("#searchProjects").addEventListener("input",renderProjects);$("#sectorFilter").innerHTML+=[...new Set(all.map(p=>p.sector))].map(s=>`<option>${s}</option>`).join("");$("#sectorFilter").addEventListener("change",renderProjects);$("#stageFilter").addEventListener("change",renderProjects);
+function card(p){
+ const index=all.indexOf(p);
+ const name=escapeHtml(p.name);
+ const mark=escapeHtml(p.mark||p.name.slice(0,1));
+ const ticker=escapeHtml(p.ticker||"—");
+ const ecosystem=escapeHtml(p.ecosystem||"Not specified");
+ const desc=escapeHtml(p.desc||"No research note recorded.");
+ const sector=escapeHtml(p.sector||"Unclassified");
+ const stage=escapeHtml(p.stage||"Stage unknown");
+ const isWatched=watch.has(p.name);
+ return '<article class="project-card"><div class="project-top"><div class="avatar">'+mark+'</div>'+
+ '<button class="watch '+(isWatched?"on":"")+'" type="button" title="Toggle watchlist" aria-label="'+(isWatched?"Remove from":"Add to")+' watchlist" data-watch-index="'+index+'">'+(isWatched?"★":"☆")+'</button></div>'+
+ '<h3>'+name+'</h3><div class="ticker">'+ticker+' · '+ecosystem+'</div><p>'+desc+'</p>'+
+ '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">'+sector+'</span><span class="tag amber">'+stage+'</span></div>'+
+ '<div class="meta"><span>Research candidate · verify status</span><button class="btn ghost" style="padding:4px 8px" type="button" data-profile-index="'+index+'">Profile ↗</button></div></article>';
+}
+function bindProjectCardActions(container){
+ if(!container)return;
+ container.querySelectorAll("[data-watch-index]").forEach(button=>button.addEventListener("click",()=>{
+  const project=all[Number(button.dataset.watchIndex)];
+  if(project)toggleWatch(project.name);
+ }));
+ container.querySelectorAll("[data-profile-index]").forEach(button=>button.addEventListener("click",()=>{
+  const index=Number(button.dataset.profileIndex);
+  if(Number.isInteger(index))openDetail(index);
+ }));
+}
+function renderProjects(){
+ const q=($("#searchProjects")?.value||"").toLowerCase();
+ const s=$("#sectorFilter")?.value||"";
+ const st=$("#stageFilter")?.value||"";
+ const filtered=all.filter(p=>(p.name+" "+p.sector+" "+p.ecosystem).toLowerCase().includes(q)&&(!s||p.sector===s)&&(!st||p.stage===st));
+ const container=$("#allProjects");
+ if(!container)return;
+ container.innerHTML=filtered.map(card).join("")||'<div class="empty">No projects match these filters.</div>';
+ bindProjectCardActions(container);
+}
+function renderWatch(){
+ const container=$("#watchProjects");
+ if(!container)return;
+ container.innerHTML=all.filter(p=>watch.has(p.name)).map(card).join("")||'<div class="empty">Your watchlist is empty. Save projects from Discover to keep them here.</div>';
+ bindProjectCardActions(container);
+}
+function toggleWatch(n){
+ const adding=!watch.has(n);
+ adding?watch.add(n):watch.delete(n);
+ const storageKey=nexoraUser?("nexoraWatch:"+nexoraUser.id):"nexoraWatch";
+ try{localStorage.setItem(storageKey,JSON.stringify([...watch]));}
+ catch(error){console.warn("NEXORA: watchlist could not be saved locally.",error);}
+ updateWatchlistUI();
+ if(typeof persistWatchItem==="function")persistWatchItem(n,adding);
+ toast(adding?"Added to watchlist":"Removed from watchlist");
+}
+function renderPriority(){
+ const container=$("#priorityProjects");
+ if(!container)return;
+ container.innerHTML=projects.filter(p=>p.priority).map(card).join("");
+ bindProjectCardActions(container);
+}
+function openDetail(index){
+ const p=all[index];
+ if(!p)return;
+ const safeName=escapeHtml(p.name);
+ const safeMark=escapeHtml(p.mark||p.name.slice(0,1));
+ $("#modalRoot").innerHTML='<div class="modal-back"><div class="modal">'+
+ '<div class="detail-title"><div class="avatar">'+safeMark+'</div><div><h2>'+safeName+'</h2><p>'+escapeHtml(p.sector)+' · '+escapeHtml(p.ecosystem)+'</p></div></div>'+
+ '<div class="detail-section"><h3>Project overview</h3><p>'+escapeHtml(p.desc)+'</p></div>'+
+ '<div class="detail-section"><h3>Lifecycle classification</h3><p>'+escapeHtml(p.stage)+' — preliminary classification only; verify with dated primary-source evidence before publication.</p></div>'+
+ '<div class="detail-section"><h3>Evidence status</h3><p>Profile not yet independently researched. Team, funding, product, tokenomics and milestone claims remain unverified.</p></div>'+
+ '<div class="detail-section"><h3>Research checklist</h3><p>Official website · Documentation · Team and backers · Funding · Product evidence · Repository · Milestones · Risks</p></div>'+
+ '<div class="modal-actions"><button class="btn" type="button" data-close-modal>Close</button><button class="btn primary" type="button" data-detail-watch-index="'+index+'">☆ Save to watchlist</button></div></div></div>';
+ const root=$("#modalRoot");
+ root.querySelector(".modal-back").addEventListener("click",event=>{if(event.target===event.currentTarget)closeModal();});
+ root.querySelector("[data-close-modal]").addEventListener("click",closeModal);
+ root.querySelector("[data-detail-watch-index]").addEventListener("click",()=>{toggleWatch(p.name);closeModal();});
+}
+function closeModal(){$("#modalRoot").innerHTML="";}
+function addModal(){
+ $("#modalRoot").innerHTML='<div class="modal-back"><form class="modal" id="newProjectForm"><h2>Add research candidate</h2><p>Create a local draft record. It will not be published or independently verified.</p>'+
+ '<label for="draftProjectName">Project name</label><input class="field" id="draftProjectName" name="name" maxlength="120" required placeholder="e.g. Project name">'+
+ '<label for="draftProjectSector">Sector</label><select class="field" id="draftProjectSector" name="sector">'+sectors.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("")+'</select>'+
+ '<label for="draftProjectEcosystem">Ecosystem</label><input class="field" id="draftProjectEcosystem" name="ecosystem" maxlength="100" placeholder="e.g. Ethereum">'+
+ '<label for="draftProjectDesc">Current research note</label><input class="field" id="draftProjectDesc" name="desc" maxlength="500" placeholder="Short neutral description">'+
+ '<div class="modal-actions"><button type="button" class="btn" data-cancel-draft>Cancel</button><button class="btn primary" type="submit">Save draft</button></div></form></div>';
+ const root=$("#modalRoot");
+ root.querySelector(".modal-back").addEventListener("click",event=>{if(event.target===event.currentTarget)closeModal();});
+ root.querySelector("[data-cancel-draft]").addEventListener("click",closeModal);
+ root.querySelector("#newProjectForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const form=new FormData(event.currentTarget);
+  const name=cleanDraftText(form.get("name"),120);
+  if(!name){toast("Enter a project name");return;}
+  if(all.some(project=>project.name.toLowerCase()===name.toLowerCase())){toast("A project with that name already exists");return;}
+  const draft=normalizeCustomProject({
+   name,ticker:"—",sector:form.get("sector"),ecosystem:form.get("ecosystem")||"Not specified",
+   stage:"Concept / pre-launch",desc:form.get("desc")||"New candidate awaiting research and evidence review."
+  });
+  if(!draft){toast("Draft could not be validated");return;}
+  custom.push(draft);
+  try{localStorage.setItem("nexoraCustom",JSON.stringify(custom));}
+  catch(error){custom.pop();toast("Draft could not be saved in this browser");return;}
+  all.push(draft);
+  closeModal();
+  renderProjects();
+  renderPriority();
+  toast("Draft candidate added");
+ });
+}
+$("#addProject").onclick=addModal;
+$("#addProjectTop").onclick=addModal;
+$("#searchProjects").addEventListener("input",renderProjects);
+$("#sectorFilter").innerHTML+=[...new Set(all.map(p=>p.sector))].map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");
+$("#sectorFilter").addEventListener("change",renderProjects);
+$("#stageFilter").addEventListener("change",renderProjects);
 function reviewAction(btn){let item=btn.closest(".review");item.style.opacity=".4";item.querySelectorAll("button").forEach(b=>b.disabled=true);item.insertAdjacentHTML("beforeend",`<span class="tag green">${btn.textContent==="Approve"?"Approved locally":"On hold"}</span>`);let n=$("#reviewItems").querySelectorAll(".review:not([style*='opacity'])").length;$("#reviewCount").textContent=n+" pending";toast("Review action recorded in this browser")}
 const counts=sectors.map(s=>[s,all.filter(p=>p.sector===s).length]);$("#sectorBars").innerHTML=counts.map(([s,n])=>`<div class="sector-row"><span>${s}</span><span>${n} projects</span><div class="bar"><i style="width:${Math.max(4,n/5*100)}%"></i></div></div>`).join("");
 $("#watchCount").textContent=watch.size;$("#watchStat").textContent=watch.size;renderPriority();renderProjects();renderWatch();
