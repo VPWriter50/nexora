@@ -983,37 +983,50 @@ async function saveProfile(event) {
 async function syncWatchlistFromCloud() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
   const requestingUserId = nexoraUser.id;
+  const sessionGeneration = authSessionGeneration;
+  const isCurrentSession = () =>
+    sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId;
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
       .select("entity_type,entity_ref,label").eq("user_id", requestingUserId);
     if (error) throw error;
-    // A response started under a previous account must never replace the
-    // current account's watchlist after a sign-out or account switch.
-    if (nexoraUser?.id !== requestingUserId) return;
+    // Reject stale responses even when the same account signs out and back in.
+    if (!isCurrentSession()) return;
     const cloudProjects = (data || []).filter(x => x.entity_type === "project" && typeof x.entity_ref === "string").map(x => x.entity_ref);
     watch = new Set(cloudProjects);
     try { localStorage.setItem("nexoraWatch:" + requestingUserId, JSON.stringify([...watch])); }
     catch (storageError) { console.warn("NEXORA: cloud watchlist cache could not be stored locally.", storageError); }
     updateWatchlistUI();
   } catch (error) {
-    if (nexoraUser?.id !== requestingUserId) return;
+    if (!isCurrentSession()) return;
     console.error("NEXORA watchlist sync:", error);
     toast("Cloud watchlist sync unavailable; local watchlist is preserved.");
   }
 }
 async function persistWatchItem(name, add) {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
-  const query = NEXORA_AUTH_CLIENT.from("user_watchlist_items")
-    .delete().eq("user_id", nexoraUser.id).eq("entity_type", "project").eq("entity_ref", name);
-  if (!add) {
-    const { error } = await query;
-    if (error) toast("Could not remove cloud watchlist item: " + error.message);
-    return;
+  const requestingUserId = nexoraUser.id;
+  const sessionGeneration = authSessionGeneration;
+  const isCurrentSession = () =>
+    sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId;
+  try {
+    let error;
+    if (add) {
+      ({ error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items").upsert({
+        user_id: requestingUserId, entity_type: "project", entity_ref: name, label: name
+      }, { onConflict: "user_id,entity_type,entity_ref" }));
+    } else {
+      ({ error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items").delete()
+        .eq("user_id", requestingUserId).eq("entity_type", "project").eq("entity_ref", name));
+    }
+    if (!isCurrentSession()) return;
+    if (error) throw error;
+  } catch (error) {
+    if (isCurrentSession()) {
+      toast((add ? "Cloud watchlist save failed: " : "Could not remove cloud watchlist item: ") +
+        (error?.message || "Unknown error"));
+    }
   }
-  const { error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items").upsert({
-    user_id: nexoraUser.id, entity_type: "project", entity_ref: name, label: name
-  }, { onConflict: "user_id,entity_type,entity_ref" });
-  if (error) toast("Cloud watchlist save failed: " + error.message);
 }
 function updateWatchlistUI() {
   const count = document.getElementById("watchCount");
