@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
       .order("expected_vote_count", { ascending: false, nullsFirst: false })
       .order("window_start_at", { ascending: true })
       .order("attempt_count", { ascending: true })
-      .limit(8);
+      .limit(2);
     if (queueError) throw new Error("Time-window queue read failed: " + queueError.message);
 
     let discovered = 0;
