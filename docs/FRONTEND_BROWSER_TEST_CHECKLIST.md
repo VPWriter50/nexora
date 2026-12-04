@@ -231,3 +231,14 @@ This checklist does not authorize or perform:
 - [ ] Start sign-out and verify the control disables while pending; if the session changes during the request, confirm stale completion does not affect the next account's UI.
 - [ ] Switch accounts while private reads are pending; confirm old account data and errors never appear in the new account's workspace.
 - [ ] Repeat the above with slow network throttling and browser console monitoring. These checks remain pending until performed in a browser.
+
+## 15. Research-note mutation lifecycle regression checks
+
+- [ ] Submit a new note and an edited note on a throttled connection; confirm the submit control disables with an accurate pending label and is restored after success or failure.
+- [ ] Confirm save success and failure are announced in the note form's polite live region, not only through a transient toast.
+- [ ] Start a note save, then sign out or switch accounts before it completes; confirm the old response cannot clear, overwrite, or report status in the next account's form.
+- [ ] Start a note save, remove or replace the form before completion where practical; confirm the detached form is not updated and no unrelated modal is affected.
+- [ ] Trigger a note delete; confirm only that row's delete control enters the pending state, and a failed delete restores the control.
+- [ ] Start a note delete, then switch accounts before it completes; confirm no stale success/error message is shown in the new session.
+- [ ] Confirm note-list updates are announced to assistive technology and note titles/content remain rendered as text, including hostile markup-like input.
+- [ ] Confirm create/update/delete requests include the active account's user ID filter or payload and remain subject to database row-level security.
