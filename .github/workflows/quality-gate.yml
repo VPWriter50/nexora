@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "market-data/**"
+      - "data-sources/**"
       - ".github/workflows/quality-gate.yml"
   pull_request:
     branches: [main]
@@ -26,6 +27,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Test provider-neutral market-data contract
         run: node --test market-data/contract.test.mjs
+      - name: Test fail-closed open data source catalogue
+        run: node --test data-sources/catalog.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
