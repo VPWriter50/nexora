@@ -36,6 +36,8 @@ jobs:
         run: node --test data-sources/catalog.test.mjs
       - name: Test source-specific permission gate
         run: node --test data-sources/permission-gate.test.mjs
+      - name: Test canonical on-chain observation schema
+        run: node --test data-sources/chain-observation.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
