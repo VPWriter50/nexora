@@ -38,7 +38,12 @@ test("detects non-monotonic block heights in source order", () => {
   assert.ok(r.issues.includes("NON_MONOTONIC_BLOCK_HEIGHTS"));
 });
 
-test("ignores non-block observations when checking block continuity", () => {\n  const mixed = [row(100, "block-a"), { ...row(100, "tx-a"), entity_type: "transaction" }, row(101, "block-b")];\n  assert.equal(assessChainBatch(mixed, { now }).valid, true);\n});\n\ntest("detects block gaps only when the caller explicitly expects contiguous heights", () => {
+test("ignores non-block observations when checking block continuity", () => {
+  const mixed = [row(100, "block-a"), { ...row(100, "tx-a"), entity_type: "transaction" }, row(101, "block-b")];
+  assert.equal(assessChainBatch(mixed, { now }).valid, true);
+});
+
+test("detects block gaps only when the caller explicitly expects contiguous heights", () => {
   const sample = [row(100, "a"), row(103, "b")];
   assert.equal(assessChainBatch(sample, { now }).valid, true);
   const strict = assessChainBatch(sample, { now, expectContiguousBlocks: true });
