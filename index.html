@@ -30,6 +30,14 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 .note-item{padding:14px 0;border-bottom:1px solid var(--line)}.note-item:last-child{border-bottom:0}
 .note-item h3{font-size:14px;margin:0 0 5px}.note-item p{font-size:12px;color:#a9b6c9;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
 .note-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+
+.news-metric,.tools-metric{min-width:0}
+#providerRows tr[hidden]{display:none}
+#providerRows td{vertical-align:top}
+#providerRows td:first-child{min-width:155px}
+#providerRows td:nth-child(2){min-width:125px}
+#providerRows td:nth-child(3),#providerRows td:nth-child(4){white-space:nowrap}
+@media(max-width:720px){#providerRows td{padding:10px 8px}}
 </style></head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><button class="btn ghost" id="accountButton" type="button" onclick="openAccount()">Sign in</button></div></header>
@@ -57,6 +65,9 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <button class="nav" data-page="admin"><span class="ico">⚙</span>Admin</button>
 <button class="nav" data-page="sources"><span class="ico">◎</span>Sources & credits</button>
 <button class="nav" data-page="methodology"><span class="ico">◎</span>Methodology</button>
+<button class="nav" data-page="news"><span class="ico">▤</span>News <span class="count">291</span></button>
+<button class="nav" data-page="tools"><span class="ico">◇</span>Tools <span class="count">24</span></button>
+
 <div class="side-note"><strong>Evidence-first research</strong><p>Claims are separated from sources. Unverified information stays labelled until reviewed.</p></div>
 </aside>
 <main>
@@ -204,6 +215,77 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 
         <p class="notice" style="margin-top:14px">Market price, market-cap, volume and price-change values are currently withheld. The connected CoinGecko Demo access is not approved for public commercial display or redistribution. Token registry metadata and recorded supply fields remain available. See <a href="#" onclick="setPage('sources');return false;">Sources &amp; credits</a>.</p>
     </div>
+</section>
+
+<section id="news" class="page hidden">
+  <div class="page-head"><div><div class="eyebrow">EDITORIAL WORKSPACE</div><h1>News</h1><p class="sub">Official project updates, reviewed before they reach the public.</p></div><span class="tag amber">Internal review</span></div>
+  <div class="notice">Editorial control · All 291 stored feed items remain internal and unreviewed. Verify the original source, attribution, factual claims and usage rights before publication.</div>
+  <div class="project-toolbar"><span class="pill">All feeds</span><span class="pill">Unreviewed</span><span class="pill">Official project feeds</span><span class="pill">Public approvals: 0</span></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Stored feed items</div><div class="stat-value">291</div><div class="stat-foot">All currently unreviewed</div></div>
+    <div class="stat"><div class="stat-label">Official feeds</div><div class="stat-value">27</div><div class="stat-foot">Active feed registry records</div></div>
+    <div class="stat"><div class="stat-label">Publicly approved</div><div class="stat-value">0</div><div class="stat-foot">No items cleared for public display</div></div>
+    <div class="stat"><div class="stat-label">Editorial status</div><div class="stat-value" style="font-size:19px">Internal only</div><div class="stat-foot">Publication workflow remains gated</div></div>
+  </div>
+  <div class="grid-main">
+    <div class="panel">
+      <div class="panel-head"><h2>Editorial review queue</h2><span class="tag amber">INTERNAL ONLY</span></div>
+      <p class="sub">291 items are stored from official project feeds. Item-level records are not exposed through the current public frontend access model, so this page does not display feed titles or summaries.</p>
+      <div class="detail-section"><h3>Review checklist</h3>
+        <div class="review"><div><strong>01 · Confirm publisher and primary source</strong><p>Verify the original publisher and source URL before assessing the claim.</p></div><span class="tag">Required</span></div>
+        <div class="review"><div><strong>02 · Check attribution and usage rights</strong><p>Do not republish feed text or media without the required rights.</p></div><span class="tag">Required</span></div>
+        <div class="review"><div><strong>03 · Assess factual claims and confidence</strong><p>Separate confirmed facts from leads; record evidence and uncertainty.</p></div><span class="tag">Required</span></div>
+        <div class="review"><div><strong>04 · Approve, hold, or reject</strong><p>Only reviewed, rights-cleared items can move toward public display.</p></div><span class="tag">Required</span></div>
+      </div>
+      <div class="notice">Feed item titles, publishers, publication times and source links will appear here when a properly authorised editorial review workflow is connected. No database permissions have been widened for this page.</div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h2>Feed health</h2><span class="tag green">Registry snapshot</span></div>
+        <div class="stats" style="grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="stat"><div class="stat-value">27</div><div class="stat-label">Active feeds</div></div>
+          <div class="stat"><div class="stat-value">—</div><div class="stat-label">Latest HTTP status</div></div>
+          <div class="stat"><div class="stat-value">0</div><div class="stat-label">Public approvals</div></div>
+        </div>
+        <div class="detail-section"><h3>Editorial safeguards</h3><p>• Publisher attribution is retained</p><p>• Original source links remain visible</p><p>• Feed items are not public by default</p><p>• Rights and licensing require separate review</p></div>
+        <div class="detail-section"><h3>Data status</h3><p>Successful feed checks do not mean content is verified, licensed, or approved for publication.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="footer">Counts reflect the database snapshot checked on 05 Dec 2026. Feed records and editorial decisions remain separate from public research content.</p>
+</section>
+
+<section id="tools" class="page hidden">
+  <div class="page-head"><div><div class="eyebrow">TOOLS DIRECTORY</div><h1>Curated tools</h1><p class="sub">A transparent directory of verified research and workflow tools.</p></div><span class="tag amber">Directory pending</span></div>
+  <div class="notice">Directory status · The curated public tools directory is not yet populated. Internal provider integrations are shown separately and are not public recommendations.</div>
+  <div class="project-toolbar">
+    <input id="providerSearch" class="field search" type="search" placeholder="Search internal providers…" aria-label="Search internal providers">
+    <select id="providerCategory" class="field" aria-label="Filter internal providers"><option value="">All categories</option><option value="market">Market data</option><option value="governance">Governance</option><option value="chain">Chain metadata</option><option value="telemetry">Telemetry</option><option value="explorer">Explorer</option><option value="sentiment">Sentiment</option><option value="developer">Developer activity</option><option value="news">News</option><option value="fx">FX</option><option value="defi">DeFi</option></select>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Curated public tools</div><div class="stat-value">0</div><div class="stat-foot">Directory not yet populated</div></div>
+    <div class="stat"><div class="stat-label">Internal provider records</div><div class="stat-value">24</div><div class="stat-foot">Integration inventory · not a public directory</div></div>
+    <div class="stat"><div class="stat-label">Active internal providers</div><div class="stat-value">17</div><div class="stat-foot">7 inactive · 17 attribution-required</div></div>
+    <div class="stat"><div class="stat-label">Attribution-required</div><div class="stat-value">17</div><div class="stat-foot">Provider terms need to be respected</div></div>
+  </div>
+  <div class="grid-main">
+    <div class="panel">
+      <div class="panel-head"><h2>Curated tools directory</h2><span class="tag amber">NOT YET POPULATED</span></div>
+      <div class="empty" style="border:1px dashed #2b3d59;border-radius:12px;padding:40px 22px">
+        <h2 style="margin:0 0 10px;color:var(--text)">No curated tools yet</h2>
+        <p>A verified public directory will appear here once tools have been researched and reviewed.</p>
+        <p>Each listing should include purpose, supported chains, official website and documentation, provider, last checked, limitations, and verification status.</p>
+      </div>
+      <p class="footer">This directory is separate from NEXORA’s internal data-provider integrations. No unverified integration is presented as a public recommendation.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Internal integrations</h2><span class="tag">INTERNAL INVENTORY</span></div>
+      <p class="sub">Operational records used by NEXORA’s own ingestion and research systems. These are not public recommendations.</p>
+      <div class="detail-section"><h3>Provider inventory</h3><div class="table-wrap"><table><thead><tr><th>Provider</th><th>Purpose</th><th>Status</th><th>Attribution</th></tr></thead><tbody id="providerRows"><tr data-provider-row data-name="alternative.me" data-category="sentiment"><td><strong>Alternative.me</strong></td><td>Sentiment</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="blockscout" data-category="multichain explorer"><td><strong>Blockscout</strong></td><td>Multichain explorer</td><td><span class="tag amber">Inactive</span></td><td>Required</td></tr><tr data-provider-row data-name="blockscout api" data-category="blockchain explorer api"><td><strong>Blockscout API</strong></td><td>Blockchain explorer API</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="cactus governance (formerly tally)" data-category="governance api"><td><strong>Cactus Governance (formerly Tally)</strong></td><td>Governance API</td><td><span class="tag amber">Inactive</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="coingecko" data-category="crypto market data"><td><strong>CoinGecko</strong></td><td>Crypto market data</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="coinlore" data-category="market data"><td><strong>CoinLore</strong></td><td>Market data</td><td><span class="tag amber">Inactive</span></td><td>Required</td></tr><tr data-provider-row data-name="coinmarketcap" data-category="market data"><td><strong>CoinMarketCap</strong></td><td>Market data</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="cosmos chain registry" data-category="community chain metadata"><td><strong>Cosmos Chain Registry</strong></td><td>Community chain metadata</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="cosmos directory public rpc" data-category="network telemetry"><td><strong>Cosmos Directory public RPC</strong></td><td>Network telemetry</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="cryptopanic" data-category="news aggregation"><td><strong>CryptoPanic</strong></td><td>News aggregation</td><td><span class="tag amber">Inactive</span></td><td>Required</td></tr><tr data-provider-row data-name="defillama" data-category="defi analytics"><td><strong>DefiLlama</strong></td><td>DeFi analytics</td><td><span class="tag green">Active</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="dex screener" data-category="dex market data"><td><strong>DEX Screener</strong></td><td>DEX market data</td><td><span class="tag amber">Inactive</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="ethbeat (formerly l2beat)" data-category="l2 risk and ecosystem data"><td><strong>ETHBEAT (formerly L2BEAT)</strong></td><td>L2 risk and ecosystem data</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="ethereum chain registry" data-category="open chain metadata"><td><strong>Ethereum Chain Registry</strong></td><td>Open chain metadata</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="etherscan" data-category="on-chain explorer"><td><strong>Etherscan</strong></td><td>On-chain explorer</td><td><span class="tag amber">Inactive</span></td><td>Required</td></tr><tr data-provider-row data-name="etherscan api v2" data-category="evm chain registry"><td><strong>Etherscan API V2</strong></td><td>EVM chain registry</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="frankfurter" data-category="fx reference rates"><td><strong>Frankfurter</strong></td><td>FX reference rates</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="geckoterminal" data-category="dex pool discovery"><td><strong>GeckoTerminal</strong></td><td>DEX pool discovery</td><td><span class="tag green">Active</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="github" data-category="developer activity"><td><strong>GitHub</strong></td><td>Developer activity</td><td><span class="tag green">Active</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="mempool.space" data-category="bitcoin telemetry"><td><strong>Mempool.space</strong></td><td>Bitcoin telemetry</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="official project feeds" data-category="project announcements"><td><strong>Official Project Feeds</strong></td><td>Project announcements</td><td><span class="tag green">Active</span></td><td>Required</td></tr><tr data-provider-row data-name="snapshot governance" data-category="off-chain governance"><td><strong>Snapshot Governance</strong></td><td>Off-chain governance</td><td><span class="tag green">Active</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="solana json-rpc" data-category="solana network telemetry"><td><strong>Solana JSON-RPC</strong></td><td>Solana network telemetry</td><td><span class="tag green">Active</span></td><td>Not flagged</td></tr><tr data-provider-row data-name="the graph foundation gateway" data-category="indexed blockchain data"><td><strong>The Graph Foundation Gateway</strong></td><td>Indexed blockchain data</td><td><span class="tag amber">Inactive</span></td><td>Required</td></tr></tbody></table></div></div>
+      <div class="detail-section"><h3>Public listing requirements</h3><p>• Official website and documentation</p><p>• Purpose and supported chains</p><p>• Provider and last-checked timestamp</p><p>• Limitations and verification status</p><p>• Rights and attribution review</p></div>
+    </div>
+  </div>
+  <p class="footer">Provider counts and statuses reflect the database snapshot checked on 05 Dec 2026. Recheck terms and operational status before any public listing.</p>
 </section>
 <section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">ORIGINAL RESEARCH</div><h1>Research & reports</h1><p class="sub">NEXORA's proprietary analysis, sector maps and project deep dives.</p></div></div><div class="panel"><h2>Research publishing workflow</h2><div class="detail-section"><h3>Research brief</h3><p>Thesis · Market map · Product analysis · Team and backers · Technical evidence · Tokenomics · Adoption · Risks · Catalysts · Sources · Analyst confidence.</p></div><div class="detail-section"><h3>Publication states</h3><p>Draft · Under review · Approved · Published · Updated · Retracted.</p></div></div></section>
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
@@ -1568,6 +1650,37 @@ function initializeNexoraAuth() {
 // ==========================================
 // START NEXORA DATA LOADERS
 // ==========================================
+
+
+(function initializeEditorialPages(){
+  const search=document.getElementById("providerSearch");
+  const category=document.getElementById("providerCategory");
+  const rows=[...document.querySelectorAll("[data-provider-row]")];
+  function filterProviders(){
+    const q=(search?.value||"").trim().toLowerCase();
+    const cat=category?.value||"";
+    rows.forEach(row=>{
+      const name=row.dataset.name||"";
+      const type=row.dataset.category||"";
+      const matchesText=!q||name.includes(q)||type.includes(q);
+      const matchesCategory=!cat||type.includes(cat)||(
+        cat==="market"&&type.includes("market")||
+        cat==="governance"&&type.includes("governance")||
+        cat==="chain"&&type.includes("chain")||
+        cat==="telemetry"&&type.includes("telemetry")||
+        cat==="explorer"&&type.includes("explorer")||
+        cat==="sentiment"&&type.includes("sentiment")||
+        cat==="developer"&&type.includes("developer")||
+        cat==="news"&&type.includes("news")||
+        cat==="fx"&&type.includes("fx")||
+        cat==="defi"&&type.includes("defi")
+      );
+      row.hidden=!(matchesText&&matchesCategory);
+    });
+  }
+  search?.addEventListener("input",filterProviders);
+  category?.addEventListener("change",filterProviders);
+})();
 
 initializeNexoraAuth();
 
