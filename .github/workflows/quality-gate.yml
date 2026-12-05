@@ -1,4 +1,5 @@
 name: NEXORA quality gate
+# Data-first quality gate: catalogue and permission controls must remain fail-closed.
 
 on:
   push:
