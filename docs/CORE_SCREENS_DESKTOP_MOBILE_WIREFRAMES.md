@@ -243,3 +243,48 @@ Overview; Markets; Exchanges; Tokenomics; Unlocks; Holders/On-chain; Project; Go
 - [ ] Existing backend mapping approved per screen.
 - [ ] Prototype-only and unimplemented capabilities visibly labelled.
 - [ ] User approves design before frontend implementation.
+
+
+## Screen 17 — Company & Workspace
+
+### Purpose and boundary
+- Organization workspace for product identity, team access and shared research operations.
+- Clearly separate NEXORA's product/project profile from legal incorporation, registration, statutory address and other legal-entity claims.
+- Private organization membership and profile state are loaded only after authentication and server/database authorization.
+
+### Desktop layout
+- Header identifies the Organization area and displays current private workspace connection state.
+- Organization identity card: organization name/slug, product description, profile draft/published state and membership role.
+- Profile editor: tagline, about, mission, website and public contact. Public visibility is owner-controlled; public fields are explicitly distinguished from legal/registration details.
+- Team administration: invitation by confirmed email, role selection, one-time invitation link, members, pending invitations and organization audit events.
+- Product architecture card separates:
+  - Existing research foundations: ecosystems, projects, tokens, funding research, evidence/sources, watchlists and research notes.
+  - Roadmap/data-dependent areas: token sales/launchpads, exchange history, wallet/on-chain, DeFi pools, opportunities, unlocks and performance.
+  - Partially implemented publishing/operations: editorial approval, public reports, alert delivery and team research collections.
+  - Provider permission gates: attribution, freshness, verification and commercial display/republication rights.
+- Access model documents owner, administrator, research editor, researcher and viewer. Role assignment is not a claim that every role-specific workflow is complete.
+
+### Mobile layout
+- Stack organization identity, profile and membership cards.
+- Invite form becomes single-column; member and audit rows stack vertically.
+- Keep public-visibility controls and role-sensitive actions visibly distinct.
+- Preserve the private/public boundary and role authorization labels.
+
+## Screen 18 — Admin & Operations
+
+### Purpose and boundary
+- Restricted operational-readiness and governance view, not a platform superuser console.
+- Organization membership administration remains in Company & Workspace.
+- Platform-wide identity controls, provider secrets, database operations, ingestion triggers and production configuration remain server-side and are not exposed as client controls.
+
+### Desktop layout
+- Header and boundary notice establish restricted/read-only scope.
+- Readiness cards: platform identity protection, read-only ingestion operations, organization-scoped audit coverage and provider permission review.
+- Governance panels: provider attribution/redistribution review, human editorial approval, evidence/methodology and public publishing approval gates.
+- Security safeguards: backend-only credentials, least privilege, source-specific access controls and production change control.
+- Navigation actions lead to existing Sources & Credits, Research Desk, Methodology and Company pages; no unsupported operational action is shown.
+
+### Mobile layout
+- Stack readiness cards in two columns where readable, then one column on narrow widths.
+- Governance and safeguard rows become stacked cards with status labels and accessible navigation targets.
+- No dangerous or privileged controls are introduced on mobile.
