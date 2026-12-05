@@ -46,7 +46,7 @@ export function assessChainBatch(observations, {
       if (current - observed > maxAgeMs) staleIndexes.push(index);
     }
 
-    if (nonEmpty(item.chain_id) && integerHeight(item.block_number)) {
+    if (item.entity_type === "block" && nonEmpty(item.chain_id) && integerHeight(item.block_number)) {
       if (!byChain.has(item.chain_id)) byChain.set(item.chain_id, []);
       byChain.get(item.chain_id).push({ height: BigInt(item.block_number), index });
     }
