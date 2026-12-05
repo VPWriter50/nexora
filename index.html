@@ -1114,7 +1114,10 @@ async function loadProfileIntoForm() {
   const form = document.getElementById("profileForm");
   const input = form?.elements.display_name;
   const status = form?.querySelector("#profileMessage");
-  if (!input) return;
+  const submitButton = form?.querySelector('button[type="submit"]');
+  if (!input || !form) return;
+  input.disabled = true;
+  if (submitButton) submitButton.disabled = true;
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_profiles")
       .select("display_name").eq("id", requestingUserId).maybeSingle();
@@ -1126,6 +1129,11 @@ async function loadProfileIntoForm() {
     if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form.isConnected) {
       console.error("NEXORA profile load:", error);
       if (status) status.textContent = "Profile details could not be loaded. You can still enter a display name and save.";
+    }
+  } finally {
+    if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form.isConnected) {
+      input.disabled = false;
+      if (submitButton) submitButton.disabled = false;
     }
   }
 }
@@ -1151,7 +1159,8 @@ async function saveProfile(event) {
     closeModal();
   } catch (error) {
     if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form.isConnected) {
-      toast("Profile could not be saved: " + (error?.message || "Unknown error"));
+      console.error("NEXORA profile save:", error);
+      toast("Profile could not be saved. Please try again.");
       if (submitButton?.isConnected) { submitButton.disabled = false; submitButton.textContent = "Save profile"; }
     }
   }
@@ -1214,8 +1223,8 @@ async function persistWatchItem(name, add) {
     await mutation;
   } catch (error) {
     if (isCurrentSession()) {
-      toast((add ? "Cloud watchlist save failed: " : "Could not remove cloud watchlist item: ") +
-        (error?.message || "Unknown error"));
+      console.error("NEXORA watchlist mutation:", error);
+      toast(add ? "Cloud watchlist save failed. Your local change is preserved." : "Cloud watchlist removal failed. Your local change is preserved.");
     }
   } finally {
     if (watchMutationQueues.get(queueKey) === mutation) watchMutationQueues.delete(queueKey);
@@ -1270,7 +1279,8 @@ async function loadResearchNotes() {
     list.querySelectorAll("[data-delete-note]").forEach(button => button.addEventListener("click", () => deleteResearchNote(button.dataset.deleteNote, button)));
   } catch (error) {
     if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;
-    list.innerHTML = '<div class="empty">Could not load notes: ' + escapeHtml(error.message) + '</div>';
+    console.error("NEXORA research notes load:", error);
+    list.innerHTML = '<div class="empty">Could not load private notes. Check your connection and try again.</div>';
   } finally {
     if (requestId === notesRequestId) notesLoading = false;
   }
@@ -1322,7 +1332,8 @@ async function saveResearchNote(event) {
     await loadResearchNotes();
   } catch (error) {
     if (sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId && form.isConnected) {
-      if (status) status.textContent = "Note could not be saved: " + (error?.message || "Unknown error");
+      console.error("NEXORA research note save:", error);
+      if (status) status.textContent = "Note could not be saved. Check your connection and try again.";
       toast("Note could not be saved. Review the message beside the form.");
     }
   } finally {
