@@ -73,6 +73,10 @@ An affiliate approval does not approve market data. A data licence does not appr
 - Do not claim NEXORA has users, revenue, incorporation, funding, exchange partnerships or licences unless verified.
 - Describe NEXORA accurately as a founder-led product in development / private pilot stage.
 - Request free pilot access or startup credits, but offer paid options if no-cost access is unavailable.
+- Disclose the project stage accurately: founder-led, early prototype/development, bootstrapped, pre-revenue and no external funding raised (reconfirm before each submission).
+- It is appropriate to ask about pre-seed investment, grants, accelerators, incubators, sponsored pilots and in-kind API/cloud credits. Direct investment questions to the provider's venture or ecosystem team where appropriate.
+- Do not disclose the founder's personal financial hardship or imply that a provider must rescue or urgently finance the project.
+- Do not state a funding target, valuation, round status, runway or traction metric unless the founder has approved and substantiated it.
 - Do not promise referral volume, audience size or user conversions.
 - Do not submit identity, tax, banking, wallet or account information without the founder's review.
 - Keep copies of submitted forms, terms and responses in the provider evidence folder.
