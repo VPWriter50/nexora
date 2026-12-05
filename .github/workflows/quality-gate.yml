@@ -4,7 +4,7 @@ name: NEXORA quality gate
 
 on:
   push:
-    branches: [main, "design/a-to-z-intelligence-ux"]
+    branches: [main]
     paths:
       - "index.html"
       - "market-data/**"
@@ -53,6 +53,8 @@ jobs:
         run: node --test data-sources/offline-dataset-reconciliation.test.mjs
       - name: Test permission-gated real dataset intake
         run: node --test data-sources/real-dataset-intake.test.mjs
+      - name: Test frontend security and responsive contracts
+        run: node --test tests/frontend-security-contract.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'

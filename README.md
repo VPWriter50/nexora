@@ -14,3 +14,5 @@
 - [Real dataset intake and validation protocol](docs/REAL_DATASET_INTAKE_AND_VALIDATION.md)
 - [A–Z product delivery matrix](docs/A_TO_Z_PRODUCT_DELIVERY_MATRIX_2026-12-05.md)
 - The local real-dataset intake gate requires a source-matched, time-bounded permission record and verifies payload checksum, row count, identity uniqueness and timestamps. It does not fetch or persist provider data.
+
+- [Frontend security and responsive source review](docs/FRONTEND_SECURITY_RESPONSIVE_REVIEW_2026-12-05.md)
