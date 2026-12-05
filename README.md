@@ -113,6 +113,13 @@ Open `http://localhost:8000`. Do not deploy the legacy starter schema. For datab
 - Never infer security, legitimacy, adoption or endorsement from a registry entry, GitHub repository, ranking, provider metric or CROPS assessment.
 - Research and market data are informational and are not investment, legal, tax or accounting advice.
 
+## Free data and startup-support workstream
+
+- [Free data and support programme strategy](docs/FREE_DATA_AND_SUPPORT_PROGRAMME_STRATEGY_2026-12-05.md)
+- [Machine-readable open data source catalogue](data-sources/catalog.json)
+- [Catalogue rights-guardrail tests](data-sources/catalog.test.mjs)
+- Data-source entries are research metadata only. No newly researched source is enabled for ingestion, public display, commercial use or redistribution until its applicable rights are verified.
+
 ## Operational documentation
 
 - [Launch readiness and remaining gates](docs/LAUNCH_READINESS.md)
