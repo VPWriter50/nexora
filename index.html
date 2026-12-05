@@ -836,7 +836,12 @@ let nexoraDatabaseRequestId = 0;
 async function loadNexoraDatabase() {
     const requestId = ++nexoraDatabaseRequestId;
     const isCurrentRequest = () => requestId === nexoraDatabaseRequestId;
+    const refreshButton = document.querySelector('#ecosystems button[onclick="loadNexoraDatabase()"]');
     const initialTokenStatus = document.getElementById("nexoraTokenUpdated");
+    if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.setAttribute("aria-busy", "true");
+    }
     if (initialTokenStatus) initialTokenStatus.textContent = "Refreshing registry metadata…";
     try {
         console.log("NEXORA: Connecting to research database...");
@@ -900,9 +905,13 @@ async function loadNexoraDatabase() {
         if (categoryCount && loadErrors.some(x=>x.endpoint==="ecosystems")) categoryCount.textContent = "Unavailable";
 
         const tokenStatus = document.getElementById("nexoraTokenUpdated");
-        if (tokenStatus && loadErrors.length) {
-            const failed = loadErrors.map(x=>x.endpoint).join(", ");
-            tokenStatus.textContent = "Partial database response · unavailable: " + failed;
+        if (tokenStatus) {
+            if (loadErrors.length) {
+                const failed = loadErrors.map(x=>x.endpoint).join(", ");
+                tokenStatus.textContent = "Partial database response · unavailable: " + failed;
+            } else {
+                tokenStatus.textContent = "Registry metadata updated " + new Date(window.NEXORA_DATA.loadedAt).toLocaleTimeString() + ".";
+            }
         }
         return window.NEXORA_DATA;
     } catch (error) {
@@ -919,6 +928,11 @@ async function loadNexoraDatabase() {
         const status=document.getElementById("nexoraTokenUpdated");
         if(status) status.textContent="Database connection failed · retry the registry refresh";
         return null;
+    } finally {
+        if (isCurrentRequest() && refreshButton?.isConnected) {
+            refreshButton.disabled = false;
+            refreshButton.removeAttribute("aria-busy");
+        }
     }
 }
 
