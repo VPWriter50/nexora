@@ -288,3 +288,8 @@ Overview; Markets; Exchanges; Tokenomics; Unlocks; Holders/On-chain; Project; Go
 - Stack readiness cards in two columns where readable, then one column on narrow widths.
 - Governance and safeguard rows become stacked cards with status labels and accessible navigation targets.
 - No dangerous or privileged controls are introduced on mobile.
+
+
+### Mobile frame references
+- **19 · Mobile Company & workspace** — stacked organization identity, product capability map, team/access summary and organization activity; keeps public visibility and legal-entity boundaries explicit.
+- **20 · Mobile Admin & operations** — restricted boundary notice, readiness overview, governance checks and security safeguards; no privileged platform controls.
