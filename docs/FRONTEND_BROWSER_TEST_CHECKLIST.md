@@ -349,3 +349,19 @@ These are regression instructions only. Browser runtime tests, actual multi-acco
 - [ ] Repeat with browser storage disabled, offline mode, throttled requests, delayed account switches and browser console/network monitoring.
 
 These checks are test instructions only. Browser runtime verification, multi-account isolation and deployed-preview parity remain pending.
+
+## 22. Frontend security, privacy and public/private boundary regression checks
+
+- [ ] Inspect every public REST request in the browser network panel; verify only intended public registry fields are selected and no private workspace table is queried before authentication.
+- [ ] Confirm the browser contains only the Supabase publishable key and never a service-role or other privileged secret.
+- [ ] Trigger non-2xx public REST responses; verify diagnostics contain the fixed endpoint name and HTTP status, not arbitrary response-body content.
+- [ ] Trigger malformed JSON, timeouts and offline failures; verify the UI presents safe recovery states and does not render raw backend response bodies.
+- [ ] Inspect all links opening a new tab; verify each has both `noopener` and `noreferrer`.
+- [ ] Supply evidence and project URLs with non-web schemes (for example `javascript:`, `data:` and `file:`); verify they are rejected and never rendered as clickable links.
+- [ ] Verify dynamic catalogue text, evidence claims, founder details, project names and external URLs remain escaped when rendered, including quotes, angle brackets, ampersands and Unicode.
+- [ ] Confirm the authenticated research catalogue, private notes and watchlist are not rendered from a previous account after sign-out or account switching.
+- [ ] Confirm provider-restricted token market and TVL snapshots remain absent from public browser requests and the UI continues to show withheld states.
+- [ ] Review browser storage for private note content, authentication tokens, service credentials or other unintended sensitive data; verify only the documented local watchlist and draft preferences are persisted.
+- [ ] Repeat checks with two test accounts, throttled network, failed requests, browser storage disabled and console/network monitoring.
+
+These are regression instructions only. A static source audit does not establish runtime security, RLS correctness, or deployed-preview parity. Perform browser and database permission testing before any public production launch.
