@@ -603,7 +603,7 @@ function openMobileMore(){
  trigger?.setAttribute("aria-expanded","true");
  $("#mobileMorePanel")?.focus();
 }
-function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});document.querySelectorAll("[data-mobile-page]").forEach(x=>{const active=x.dataset.mobilePage===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});closeMobileMore(false);if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
+function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});document.querySelectorAll(".mobile-more-link").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});document.querySelectorAll("[data-mobile-page]").forEach(x=>{const active=x.dataset.mobilePage===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});closeMobileMore($("#mobileMoreBackdrop")?.classList.contains("open"));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 const mobileMoreNav=$("#mobileMoreNav");
 if(mobileMoreNav){
@@ -614,7 +614,18 @@ document.querySelectorAll("[data-mobile-page]").forEach(b=>b.addEventListener("c
 $("#mobileMoreButton")?.addEventListener("click",openMobileMore);
 $("#mobileMoreClose")?.addEventListener("click",()=>closeMobileMore(true));
 $("#mobileMoreBackdrop")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closeMobileMore(true);});
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#mobileMoreBackdrop")?.classList.contains("open"))closeMobileMore(true);});
+document.addEventListener("keydown",event=>{
+ const backdrop=$("#mobileMoreBackdrop");
+ if(!backdrop?.classList.contains("open"))return;
+ if(event.key==="Escape"){event.preventDefault();closeMobileMore(true);return;}
+ if(event.key==="Tab"){
+  const focusable=[...backdrop.querySelectorAll("button:not(:disabled),[href],input:not(:disabled),[tabindex]:not([tabindex='-1'])")].filter(el=>el.offsetParent!==null);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ }
+});
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
 function card(p){
