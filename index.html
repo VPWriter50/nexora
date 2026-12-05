@@ -292,6 +292,20 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
 <section id="company" class="page hidden">
 <div class="page-head"><div><div class="eyebrow">ORGANIZATION</div><h1>Company &amp; workspace</h1><p class="sub">NEXORA's public-facing identity and the private organization workspace.</p></div><span class="tag amber">Profile draft · workspace setup</span></div>
+<div class="panel" id="companyWorkspaceLive">
+<div class="panel-head"><h2>Connected organization</h2><span class="tag amber" id="companyConnectionState">Checking access</span></div>
+<div id="companyWorkspaceStatus" class="sub">Loading your organization membership…</div>
+<form id="companyProfileForm" style="display:none;margin-top:14px">
+<div class="detail-section"><h3>Workspace profile editor</h3><p class="sub">Changes are saved to the private organization profile. Public visibility remains disabled until explicitly enabled in a future release.</p></div>
+<label for="orgTagline">Tagline</label><input class="field" id="orgTagline" name="tagline" maxlength="160" style="width:100%">
+<label for="orgAbout">About</label><textarea class="field" id="orgAbout" name="about" rows="4" maxlength="3000" style="width:100%"></textarea>
+<label for="orgMission">Mission</label><textarea class="field" id="orgMission" name="mission" rows="3" maxlength="2000" style="width:100%"></textarea>
+<label for="orgWebsite">Website URL</label><input class="field" id="orgWebsite" name="website_url" type="url" maxlength="500" placeholder="https://" style="width:100%">
+<label for="orgContact">Public contact email</label><input class="field" id="orgContact" name="contact_email" type="email" maxlength="254" style="width:100%">
+<div class="modal-actions"><button class="btn primary" id="saveCompanyProfile" type="submit">Save organization profile</button></div>
+<p class="auth-meta" id="companyProfileMessage" role="status" aria-live="polite"></p>
+</form>
+</div>
 <div class="grid-main">
 <div>
 <div class="panel">
@@ -327,6 +341,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="admin" class="page hidden">
 <div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">A read-only control centre for operational readiness, governance and security boundaries.</p></div><span class="tag amber">Admin controls not connected</span></div>
 <div class="notice">This frontend does not expose privileged administration. User management, role changes, provider secrets, database operations and production configuration must be implemented behind verified server-side authorization and database policies.</div>
+<div class="panel" id="adminIdentityPanel"><div class="panel-head"><h2>Your organization access</h2><span class="tag amber" id="adminIdentityState">Checking</span></div><p class="sub" id="adminIdentityDetail">Your verified membership role will appear here after authentication.</p></div>
 <div class="stats">
 <div class="stat"><div class="stat-label">Identity administration</div><div class="stat-value">Not connected</div><div class="stat-foot">No user or role controls exposed</div></div>
 <div class="stat"><div class="stat-label">Ingestion operations</div><div class="stat-value">Read-only</div><div class="stat-foot">No run, retry or pause controls</div></div>
@@ -482,7 +497,7 @@ let custom=readStoredArray("nexoraCustom").map(normalizeCustomProject).filter(Bo
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML='<div class="toast">'+escapeHtml(msg)+'</div>';setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
-function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();window.scrollTo(0,0);return true}
+function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
@@ -1194,6 +1209,8 @@ async function handleNexoraSession(session) {
   const sessionGeneration = authSessionGeneration;
   nexoraSession = session || null;
   nexoraUser = nextUser;
+  companyLoadGeneration++;
+  if (!nextUser) { activeOrganizationId = null; activeOrganizationRole = null; }
   const accountButton = document.getElementById("accountButton");
   if (accountButton) accountButton.textContent = nexoraUser ? (nexoraUser.email || "Account") : "Sign in";
   const addProject = document.getElementById("addProjectTop");
@@ -1228,6 +1245,123 @@ async function handleNexoraSession(session) {
   }
   if (document.getElementById("intelligence") && !document.getElementById("intelligence").classList.contains("hidden")) {
     await loadResearchCatalog(true);
+  }
+  if (document.getElementById("company") && !document.getElementById("company").classList.contains("hidden")) await loadCompanyWorkspace();
+  if (document.getElementById("admin") && !document.getElementById("admin").classList.contains("hidden")) await loadCompanyWorkspace();
+}
+let companyLoadGeneration = 0;
+let activeOrganizationId = null;
+let activeOrganizationRole = null;
+async function loadCompanyWorkspace() {
+  const generation = ++companyLoadGeneration;
+  const status = document.getElementById("companyWorkspaceStatus");
+  const state = document.getElementById("companyConnectionState");
+  const form = document.getElementById("companyProfileForm");
+  const adminState = document.getElementById("adminIdentityState");
+  const adminDetail = document.getElementById("adminIdentityDetail");
+  activeOrganizationId = null;
+  activeOrganizationRole = null;
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT) {
+    if (state) { state.textContent = "Sign-in required"; state.className = "tag"; }
+    if (status) status.textContent = "Sign in to view your private organization workspace.";
+    if (form) form.style.display = "none";
+    if (adminState) adminState.textContent = "Sign-in required";
+    if (adminDetail) adminDetail.textContent = "No organization details are available while signed out.";
+    return;
+  }
+  if (state) { state.textContent = "Loading"; state.className = "tag"; }
+  if (status) status.textContent = "Checking your organization membership…";
+  try {
+    const { data: memberships, error: membershipError } = await NEXORA_AUTH_CLIENT
+      .from("organization_memberships")
+      .select("organization_id, role, status, created_at")
+      .eq("user_id", nexoraUser.id)
+      .eq("status", "active")
+      .limit(10);
+    if (membershipError) throw membershipError;
+    if (generation !== companyLoadGeneration || !nexoraUser) return;
+    if (!memberships?.length) {
+      if (state) { state.textContent = "No membership"; state.className = "tag amber"; }
+      if (status) status.textContent = "No active organization membership is linked to this account.";
+      if (form) form.style.display = "none";
+      if (adminState) adminState.textContent = "No membership";
+      if (adminDetail) adminDetail.textContent = "No administrative access is assigned.";
+      return;
+    }
+    const membership = memberships[0];
+    const orgId = membership.organization_id;
+    const [{data: org, error: orgError}, {data: profile, error: profileError}] = await Promise.all([
+      NEXORA_AUTH_CLIENT.from("organizations").select("id,name,slug,description,created_at").eq("id",orgId).maybeSingle(),
+      NEXORA_AUTH_CLIENT.from("organization_profiles").select("tagline,about,mission,website_url,contact_email,publicly_visible").eq("organization_id",orgId).maybeSingle()
+    ]);
+    if (orgError) throw orgError;
+    if (profileError) throw profileError;
+    if (generation !== companyLoadGeneration || !nexoraUser) return;
+    if (!org) throw new Error("Organization record is unavailable under current access policies.");
+    activeOrganizationId = org.id;
+    activeOrganizationRole = membership.role;
+    if (state) { state.textContent = "Connected"; state.className = "tag green"; }
+    if (status) status.innerHTML = '<strong>'+escapeHtml(org.name)+'</strong> · '+escapeHtml(org.slug)+'<br>Membership: <strong>'+escapeHtml(membership.role)+'</strong> · '+escapeHtml(membership.status)+'<br>Public profile visibility: <strong>'+(profile?.publicly_visible ? "Enabled" : "Disabled")+'</strong>';
+    if (adminState) { adminState.textContent = membership.role; adminState.className = "tag green"; }
+    if (adminDetail) adminDetail.textContent = "Organization: "+org.name+". Your current role is "+membership.role+". This role is read from the database membership record; no admin controls are enabled by this display.";
+    if (form && profile && ["owner","admin"].includes(membership.role)) {
+      form.elements.tagline.value = profile.tagline || "";
+      form.elements.about.value = profile.about || "";
+      form.elements.mission.value = profile.mission || "";
+      form.elements.website_url.value = profile.website_url || "";
+      form.elements.contact_email.value = profile.contact_email || "";
+      form.style.display = "block";
+    } else if (form) {
+      form.style.display = "none";
+    }
+  } catch (error) {
+    if (generation !== companyLoadGeneration) return;
+    console.error("NEXORA organization load:", error);
+    if (state) { state.textContent = "Unavailable"; state.className = "tag amber"; }
+    if (status) status.textContent = "Organization details could not be loaded. Access remains protected; refresh and try again.";
+    if (form) form.style.display = "none";
+    if (adminState) adminState.textContent = "Unavailable";
+    if (adminDetail) adminDetail.textContent = "Membership verification could not be completed. No administrative actions are available.";
+  }
+}
+async function saveCompanyProfile(event) {
+  event.preventDefault();
+  if (!nexoraUser || !NEXORA_AUTH_CLIENT || !activeOrganizationId || !["owner","admin"].includes(activeOrganizationRole)) return;
+  const form = event.currentTarget;
+  const button = form.querySelector("#saveCompanyProfile");
+  const message = form.querySelector("#companyProfileMessage");
+  const generation = companyLoadGeneration;
+  const values = {
+    organization_id: activeOrganizationId,
+    tagline: form.elements.tagline.value.trim() || null,
+    about: form.elements.about.value.trim() || null,
+    mission: form.elements.mission.value.trim() || null,
+    website_url: form.elements.website_url.value.trim() || null,
+    contact_email: form.elements.contact_email.value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  if (values.website_url) {
+    try { const u = new URL(values.website_url); if (!["http:","https:"].includes(u.protocol)) throw new Error(); }
+    catch { if (message) message.textContent = "Enter a valid http or https website URL."; return; }
+  }
+  if (button) { button.disabled = true; button.textContent = "Saving…"; }
+  if (message) message.textContent = "Saving private organization profile…";
+  try {
+    const {error} = await NEXORA_AUTH_CLIENT.from("organization_profiles").update({
+      tagline:values.tagline,about:values.about,mission:values.mission,
+      website_url:values.website_url,contact_email:values.contact_email,
+      updated_at:values.updated_at
+    }).eq("organization_id",activeOrganizationId);
+    if (error) throw error;
+    if (generation !== companyLoadGeneration || !nexoraUser) return;
+    if (message) message.textContent = "Organization profile saved. Public visibility remains disabled.";
+    toast("Organization profile saved.");
+  } catch (error) {
+    if (generation !== companyLoadGeneration || !form.isConnected) return;
+    console.error("NEXORA organization profile save:",error);
+    if (message) message.textContent = "Could not save the organization profile. Check access and try again.";
+  } finally {
+    if (generation === companyLoadGeneration && button?.isConnected) { button.disabled = false; button.textContent = "Save organization profile"; }
   }
 }
 async function signOutNexora() {
@@ -1693,6 +1827,7 @@ function openResearchProject(projectId) {
 
 function initializeNexoraAuth() {
   document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
+  document.getElementById("companyProfileForm")?.addEventListener("submit", saveCompanyProfile);
   document.getElementById("noteResetButton")?.addEventListener("click", clearNoteForm);
   document.getElementById("researchProjectSearch")?.addEventListener("input", renderResearchCatalog);
   document.getElementById("researchSectorFilter")?.addEventListener("change", renderResearchCatalog);
