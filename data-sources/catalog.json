@@ -147,6 +147,88 @@
         "https://www.frankfurter.app/"
       ],
       "next_action": "Review current terms and source provenance; keep rates labelled as reference values, not tax/accounting advice."
+    },
+    {
+      "id": "alchemy_data_apis",
+      "name": "Alchemy Data APIs and RPC",
+      "category": "multi_chain_rpc_and_indexed_data",
+      "access": "startup_program_and_account_tiers",
+      "cost": "startup_credits_or_paid_tiers_subject_to_approval",
+      "datasets": [
+        "multi_chain_rpc",
+        "token_api",
+        "transfers_api",
+        "prices_api",
+        "historical_and_real_time_chain_data"
+      ],
+      "update_frequency": "provider_defined",
+      "licence_status": "provider_terms_and_upstream_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://www.alchemy.com/startup-program",
+        "https://www.alchemy.com/data-api"
+      ],
+      "next_action": "Ask Startup Program whether NEXORA's research use case qualifies; confirm rate limits, credits, chain coverage, caching and public/commercial display rights."
+    },
+    {
+      "id": "quicknode_rpc_and_data",
+      "name": "QuickNode RPC and Blockchain Data",
+      "category": "multi_chain_rpc_and_indexed_data",
+      "access": "startup_program_and_account_tiers",
+      "cost": "credits_or_paid_tiers_subject_to_approval",
+      "datasets": [
+        "multi_chain_rpc",
+        "websocket_streams",
+        "indexed_chain_data"
+      ],
+      "update_frequency": "provider_defined",
+      "licence_status": "provider_terms_and_upstream_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://www.quicknode.com/startup",
+        "https://www.quicknode.com/docs"
+      ],
+      "next_action": "Ask whether unincorporated founder-led NEXORA qualifies; confirm credit eligibility, eligible self-service plans, rate limits and data use rights."
+    },
+    {
+      "id": "the_graph_subgraphs_substreams",
+      "name": "The Graph Subgraphs and Substreams",
+      "category": "indexed_blockchain_data_services",
+      "access": "network_queries_and_grant_supported_data_services",
+      "cost": "network and query costs depend on usage and programme support",
+      "datasets": [
+        "subgraph_indexed_events",
+        "substreams_data_services"
+      ],
+      "update_frequency": "network_and_subgraph_specific",
+      "licence_status": "protocol_terms_and_subgraph_specific_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://thegraph.com/grants/",
+        "https://thegraph.com/docs/en/"
+      ],
+      "next_action": "Identify an open-source research data service that contributes to The Graph ecosystem; ask grants team about individual/unincorporated applicant eligibility and usage rights."
     }
   ]
 }
