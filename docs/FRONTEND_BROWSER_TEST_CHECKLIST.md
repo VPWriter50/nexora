@@ -390,3 +390,29 @@ These are regression instructions only. A static source audit does not establish
 - [ ] If any check fails, preserve the check name and safe error code/status, then stop; do not change grants, policies or data as part of this test.
 
 The script performs SELECT requests only and does not mutate database records, Auth state or browser storage. It does not prove account-switch race safety within one page, and its private-row check is bounded to at most 1,000 visible rows per table. Actual browser execution remains pending until a user runs it in the preview.
+
+
+## 17. Project Intelligence dossier — confidence, provenance and sparse-data checks
+
+Run these checks against a non-production test fixture or approved preview account. Do not modify production research records to manufacture test cases.
+
+- [ ] Open a project with evidence containing confidence values on both observed scales (for example `0.85` and `97`); neither value is rendered as a percentage or multiplied by 100.
+- [ ] Confirm non-null confidence values are labelled **Scale not normalized** or omitted until a documented normalized unit is available.
+- [ ] Confirm null, missing, non-numeric, `NaN`, and infinite confidence values display as **Not assessed** or are omitted; they never become zero or a fabricated score.
+- [ ] Confirm verification status is rendered independently of confidence, reliability, source presence, and evidence type.
+- [ ] Confirm unverified, pending, unknown, and null verification states never inherit verified styling.
+- [ ] Confirm source name, publisher, retrieval timestamp, evidence type, reliability and verification status remain distinct labelled facts.
+- [ ] Confirm valid absolute HTTP(S) source URLs open the intended source safely; new tabs include `rel="noopener noreferrer"`.
+- [ ] Confirm `javascript:`, `data:`, `file:`, protocol-relative, malformed, and credential-bearing URLs are not made clickable.
+- [ ] Confirm an evidence record with a missing or invalid URL remains visible as a source record without an active link.
+- [ ] Open a project with no funding rows; confirm the UI says **No funding rounds recorded**, not that the project has no funding.
+- [ ] Open a project with no founder rows; confirm the UI says **No founder records linked**, not that the project has no founders.
+- [ ] Open a project with no evidence; confirm the empty state describes the records available in NEXORA and does not claim no evidence exists externally.
+- [ ] Confirm funding/founder counts and evidence counts are scoped to the rows actually loaded for the selected project; do not label them global totals.
+- [ ] Confirm a failed dossier request is distinct from a successful empty result and does not replace previously loaded valid data with fabricated empty content.
+- [ ] At 390 px and 360 px, confirm claims, source names, publisher names and long URLs wrap without horizontal page overflow.
+- [ ] Confirm dossier tabs, source links and close/back controls are keyboard reachable with visible focus; modal focus enters, stays within, and returns to the invoking control.
+- [ ] Change or expire the signed-in account while a dossier request is pending; confirm the late response cannot populate the next account's UI.
+- [ ] Capture screenshots, browser/version, viewport, fixture description, result and tested commit SHA for every executed case. Mark unexecuted cases **Pending**, not Passed.
+
+These cases supplement the dedicated [Project Intelligence dossier QA plan](PROJECT_INTELLIGENCE_DOSSIER_QA_PLAN_2026-12-05.md). A checklist entry is not a test result; only record a pass after observing the behaviour in a browser.
