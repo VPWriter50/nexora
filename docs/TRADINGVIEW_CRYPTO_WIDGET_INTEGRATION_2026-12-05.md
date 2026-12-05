@@ -2,7 +2,7 @@
 
 Date: 2026-12-05  
 Branch: `design/a-to-z-intelligence-ux`  
-Status: **Prototype integration added; commercial-use confirmation remains a release gate.**
+Status: **Non-production prototype only; written commercial-use permission is required before any public NEXORA product launch using these widgets.**
 
 ## What was added
 
@@ -27,7 +27,7 @@ The widgets use TradingView-hosted component modules from `widgets.tradingview-w
 
 TradingView's widget product pages describe the widgets as free to embed and retain default TradingView branding. Its general terms/policy page also contains broad restrictions on commercial usage and non-display use, unless separately permitted.
 
-Because NEXORA is intended to become a public product and may ultimately be commercial, **do not treat this prototype integration as final commercial-use clearance**. Before a public commercial launch, obtain written confirmation from TradingView that the intended NEXORA use (including public access, monetization, and the specific embedded widget types) is covered by the widget permission, or secure the appropriate agreement. Keep TradingView branding and attribution visible.
+Because NEXORA is intended to become a public product and may ultimately be commercial, **do not treat this prototype integration as final commercial-use clearance**. Before enabling these widgets on any public NEXORA deployment, obtain written confirmation from TradingView that the exact intended use is permitted: (a) NEXORA as a crypto-intelligence/research product, (b) public end-user access, (c) any free, paid, advertising-supported or subscription model, (d) the three specific widgets and their displayed crypto market data, (e) the intended countries/territories, and (f) attribution and privacy requirements. Ask TradingView to identify any exchange/data-provider approvals or separate agreements required. A generic statement that widgets are free to embed is not sufficient. Until written approval is received, keep the integration on the isolated feature branch and do not merge or deploy it to a public product. Keep TradingView branding and attribution visible if permission is granted.
 
 ## Security and privacy
 
@@ -52,3 +52,12 @@ Because NEXORA is intended to become a public product and may ultimately be comm
 - [Advanced chart widget](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/)
 - [Widget data FAQ](https://my.tradingview.com/widget-docs/faq/data/)
 - [TradingView terms and policy](https://www.tradingview.com/policies/)
+
+
+## Updated rights decision — 2026-12-05
+
+A fresh review of the current TradingView policy text identified an explicit restriction: absent a separate agreement, TradingView does not permit commercial use of its services or APIs. The policy also prohibits non-display processing and creating products or services based on TradingView content, subject to express permission. The free-widget page confirms that widgets are provided free with default branding, but that statement alone does not settle whether a commercial crypto-intelligence platform may embed them.
+
+**Release decision:** retain the three widgets only as an isolated, non-production prototype on this feature branch. Do not merge this integration into `main`, deploy it to Cloudflare Pages, monetize it, use its output in NEXORA's research/market database, or build dependent features until written approval is obtained. A permission request must describe NEXORA's product category, public access, monetization model, widgets, territories, attribution and any data-provider restrictions. No TradingView data may be scraped, extracted, cached, stored, redistributed, or used for calculations or AI/model workflows.
+
+This document is a technical/product rights gate, not legal advice or a legal clearance.
