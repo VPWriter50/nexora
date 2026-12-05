@@ -145,3 +145,20 @@ The four dossier views are authenticated-only and have invoker-security posture.
 ## 9. Design decision required
 
 The dossier design must choose one of these safe treatments for confidence until normalization is approved: hide confidence entirely, or show a neutral **Scale not normalized** indicator without rendering the raw number. It must not display a percentage.
+
+
+## 10. Confirmed current frontend issue — confidence formatter
+
+A source inspection of the current `index.html` confirms the existing project research modal still formats every non-null evidence confidence value with:
+
+```js
+Math.round(Number(item.confidence_score) * 100) + "%"
+```
+
+This is incompatible with the mixed-scale values recorded in the read-only audit and can produce misleading 9700–9900% displays for values stored as 97–99.
+
+**Implementation blocker:** remove this generic percentage rendering when the approved dossier design is implemented. Until a normalized confidence unit exists, render a neutral **Scale not normalized** label or omit the confidence value. Do not change production data or introduce a guessed conversion.
+
+The current modal also combines the confidence label into the same provenance line as source, publisher and retrieval time. The approved dossier should visually separate provenance from confidence, and should not let confidence styling imply verification.
+
+This finding is source inspection only. No frontend code was changed and no browser test was run.
