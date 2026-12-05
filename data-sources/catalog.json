@@ -229,6 +229,32 @@
         "https://thegraph.com/docs/en/"
       ],
       "next_action": "Identify an open-source research data service that contributes to The Graph ecosystem; ask grants team about individual/unincorporated applicant eligibility and usage rights."
+    },
+    {
+      "id": "google_cloud_blockchain_rpc",
+      "name": "Google Cloud Blockchain RPC",
+      "category": "ethereum_rpc",
+      "access": "public_preview_project_id_and_api_key_required",
+      "cost": "described_as_free_during_public_preview; confirm current limits and billing conditions",
+      "datasets": [
+        "ethereum_mainnet_rpc",
+        "ethereum_testnet_rpc",
+        "websocket_blockchain_events"
+      ],
+      "update_frequency": "live_rpc_and_websocket",
+      "licence_status": "preview_terms_and_data_use_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://cloud.google.com/products/blockchain-rpc"
+      ],
+      "next_action": "Confirm current preview availability, supported methods, quotas, project requirements, service terms, commercial analytics, caching and retention rights before using in NEXORA."
     }
   ]
 }
