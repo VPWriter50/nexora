@@ -43,6 +43,8 @@ jobs:
         run: node --test data-sources/aws-ethereum-mapper.test.mjs
       - name: Test AWS Bitcoin dataset mapper
         run: node --test data-sources/aws-bitcoin-mapper.test.mjs
+      - name: Test chain batch quality checks
+        run: node --test data-sources/chain-batch-quality.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
