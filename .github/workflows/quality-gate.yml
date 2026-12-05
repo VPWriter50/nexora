@@ -49,6 +49,8 @@ jobs:
         run: node --test data-sources/chain-release-gate.test.mjs
       - name: Test offline fixture pipeline
         run: node --test data-sources/offline-fixture-pipeline.test.mjs
+      - name: Test offline dataset reconciliation
+        run: node --test data-sources/offline-dataset-reconciliation.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
