@@ -1336,8 +1336,21 @@ async function loadResearchCatalog(force = false) {
   if (window.NEXORA_RESEARCH_CATALOG && !force) { renderResearchCatalog(); return; }
   const requestId = ++catalogRequestId;
   const requestingUserId = nexoraUser.id;
-  status.textContent = "Loading curated research records and provenance…";
-  grid.innerHTML = '<div class="empty">Loading project intelligence…</div>';
+  const sessionGeneration = authSessionGeneration;
+  const refreshButton = document.querySelector('#intelligence button[onclick="loadResearchCatalog(true)"]');
+  const hadCachedCatalog = !!window.NEXORA_RESEARCH_CATALOG;
+  const isCurrentRequest = () =>
+    requestId === catalogRequestId &&
+    sessionGeneration === authSessionGeneration &&
+    nexoraUser?.id === requestingUserId;
+  if (refreshButton) {
+    refreshButton.disabled = true;
+    refreshButton.setAttribute("aria-busy", "true");
+  }
+  status.textContent = hadCachedCatalog
+    ? "Refreshing catalogue; the last successful results remain visible…"
+    : "Loading curated research records and provenance…";
+  if (!hadCachedCatalog) grid.innerHTML = '<div class="empty">Loading project intelligence…</div>';
   try {
     const [projects, evidence, funding, founders] = await Promise.all([
       NEXORA_AUTH_CLIENT.from("v_research_project_catalog").select("*").order("name"),
@@ -1345,11 +1358,14 @@ async function loadResearchCatalog(force = false) {
       NEXORA_AUTH_CLIENT.from("v_research_project_funding").select("*").order("announced_date", { ascending: false }),
       NEXORA_AUTH_CLIENT.from("v_research_project_founders").select("*").order("name"),
     ]);
-    for (const result of [projects, evidence, funding, founders]) if (result.error) throw result.error;
-    if (requestId !== catalogRequestId || nexoraUser?.id !== requestingUserId) return;
+    if (!isCurrentRequest()) return;
+    for (const result of [projects, evidence, funding, founders]) {
+      if (result.error) throw result.error;
+      if (!Array.isArray(result.data)) throw new Error("Invalid catalogue response");
+    }
     window.NEXORA_RESEARCH_CATALOG = {
-      projects: projects.data || [], evidence: evidence.data || [],
-      funding: funding.data || [], founders: founders.data || [],
+      projects: projects.data, evidence: evidence.data,
+      funding: funding.data, founders: founders.data,
       loadedAt: new Date().toISOString()
     };
     const sectors = [...new Set(window.NEXORA_RESEARCH_CATALOG.projects.map(p => p.sector).filter(Boolean))].sort();
@@ -1362,9 +1378,25 @@ async function loadResearchCatalog(force = false) {
     status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Source records are shown with their own verification states.";
     renderResearchCatalog();
   } catch (error) {
-    if (requestId !== catalogRequestId || nexoraUser?.id !== requestingUserId) return;
-    status.textContent = "Research catalogue unavailable: " + (error?.message || "Unknown error");
-    grid.innerHTML = '<div class="empty">Could not load research catalogue. Refresh to retry.</div>';
+    if (!isCurrentRequest()) return;
+    console.error("NEXORA research catalogue refresh failed:", error);
+    status.textContent = window.NEXORA_RESEARCH_CATALOG
+      ? "Refresh failed. Showing the last successfully loaded catalogue; try again."
+      : "Research catalogue unavailable. Check your connection and refresh to retry.";
+    if (!window.NEXORA_RESEARCH_CATALOG) {
+      grid.innerHTML = '<div class="empty">Could not load research catalogue. Refresh to retry.</div>';
+      for (const id of ["researchProjectCount","researchEvidenceCount","researchVerifiedCount","researchFundingCount","researchSourceCoverage","researchVerificationPosture","researchStaleEvidence","researchLastSourceCheck"]) {
+        const node = document.getElementById(id);
+        if (node) node.textContent = "Unavailable";
+      }
+      const freshness = document.getElementById("researchFreshnessLabel");
+      if (freshness) freshness.textContent = "Catalogue refresh failed";
+    }
+  } finally {
+    if (isCurrentRequest() && refreshButton?.isConnected) {
+      refreshButton.disabled = false;
+      refreshButton.removeAttribute("aria-busy");
+    }
   }
 }
 function renderResearchCatalog() {
