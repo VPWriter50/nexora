@@ -321,6 +321,7 @@ These are test instructions and source-level safeguards only. Browser runtime te
 - [ ] Sign out from account A; verify only the anonymous watchlist cache is displayed and account A's cloud/local account-scoped items do not remain visible.
 - [ ] Sign in as account B after signing out of A; verify the in-memory watchlist is replaced before any asynchronous profile or watchlist request completes.
 - [ ] Fail account B's cloud watchlist sync; verify only B's account-scoped local cache remains visible and the UI reports that cloud sync is unavailable.
+- [ ] Start a cloud watchlist sync, change the local watchlist before the response completes, then release the response; verify the older cloud snapshot cannot overwrite the user's newer in-session change.
 - [ ] Rapidly add then remove the same project; verify the cloud mutations are serialized for that project and the final database state matches the last user action.
 - [ ] Rapidly remove then add the same project; verify the final database state again matches the last user action.
 - [ ] Perform rapid mutations for two different projects; verify they can proceed independently without cross-item queue interference.
