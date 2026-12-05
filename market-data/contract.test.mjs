@@ -129,8 +129,9 @@ test("provider adapter exposes only normalized allowlisted fields after permissi
     resolvePermission: () => permission,
     now: () => new Date("2026-12-05T12:00:05.000Z"),
   });
+  assert.equal(evaluateMarketDisplayGate(observation, permission, new Date("2026-12-05T12:00:05.000Z")).allowed, true);
   const result = await adapter.ingest({ private: "provider-specific" });
-  assert.equal(result.state, "fresh");
+  assert.equal(result.state, "fresh", "adapter gate rejected observation: " + result.reason);
   assert.equal(result.observation.metric_value, 42000);
   assert.equal(Object.hasOwn(result.observation, "raw_payload"), false);
   assert.equal(Object.hasOwn(result.observation, "api_key"), false);
