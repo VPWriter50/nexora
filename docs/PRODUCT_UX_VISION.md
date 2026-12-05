@@ -340,3 +340,23 @@ Initial screens created:
 The file includes dark-first semantic color variables and editable vector chart artwork. All figures and signal examples are explicitly illustrative placeholders. These are design explorations, not live product data or approved production UI.
 
 Review and next iteration should cover navigation hierarchy, information density, mobile layouts, and the remaining domain screens (fundraising, token sales/launchpads, exchanges, wallets/on-chain, DeFi, opportunities, unlocks/ROI, research/news, events and workspace). Do not promote to the live site until the design and implementation are reviewed.
+
+
+## Expanded module wireframes
+
+The Figma workspace now includes the next ten desktop module frames:
+
+- Fundraising intelligence: funding rounds, stage/sector filters, evidence coverage.
+- Token sales and launchpads: upcoming/live/completed sale states, eligibility, vesting and launchpad directory.
+- Exchanges: CEX/DEX discovery, listings/delistings, liquidity and data quality.
+- Wallet and on-chain intelligence: address lookup, portfolio, flows and attribution confidence.
+- DeFi intelligence: protocols, TVL, stablecoins, DEX liquidity, lending, yield, staking and bridges.
+- Opportunities: testnets, airdrops, quests, grants and hackathons.
+- Unlocks and ROI: unlock calendar, tokenomics, nominal versus executable ROI methodology.
+- Research and media: news, reports, explainers, interviews and editorial review.
+- Events calendar: conferences, governance, hackathons and ecosystem milestones.
+- Research workspace: private watchlists, saved research, notes, alerts and team workflows.
+
+These frames intentionally use empty/placeholder states where verified datasets or live integrations are not available. They are product wireframes, not claims that these capabilities are already implemented. The current Figma workspace contains 15 top-level screen frames across desktop and mobile.
+
+Next design pass: review content density and hierarchy, build mobile variants for the remaining modules, then define detailed entity-page templates and component states before frontend implementation.
