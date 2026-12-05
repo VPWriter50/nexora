@@ -16,6 +16,7 @@
 - [Project Intelligence profile design handoff](docs/PROJECT_INTELLIGENCE_PROFILE_DESIGN_HANDOFF_2026-12-05.md) — responsive dossier layout, evidence/funding/team content, access boundaries and implementation acceptance gates.
 - [Figma Project Intelligence dossier build blueprint](docs/FIGMA_PROJECT_INTELLIGENCE_DOSSIER_BUILD_BLUEPRINT_2026-12-05.md) — maps the existing Figma canvas and specifies new desktop/mobile frames 21–22 without overwriting current screens.
 - [Project Intelligence live Supabase audit](docs/PROJECT_INTELLIGENCE_LIVE_SUPABASE_AUDIT_2026-12-05.md) — read-only confirmation of view definitions, invoker security, grants, RLS, current record counts and evidence quality.
+- [Project Intelligence dossier QA plan](docs/PROJECT_INTELLIGENCE_DOSSIER_QA_PLAN_2026-12-05.md) — desktop/mobile acceptance checks, provenance rules, and confirmed confidence-scale and data-coverage caveats.
 - The local real-dataset intake gate requires a source-matched, time-bounded permission record and verifies payload checksum, row count, identity uniqueness and timestamps. It does not fetch or persist provider data.
 
 - [Frontend security and responsive source review](docs/FRONTEND_SECURITY_RESPONSIVE_REVIEW_2026-12-05.md)
