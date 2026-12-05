@@ -7,6 +7,9 @@ on:
       - "index.html"
       - "market-data/**"
       - "data-sources/**"
+      - "docs/FREE_DATA_AND_SUPPORT_PROGRAMME_STRATEGY_2026-12-05.md"
+      - "docs/PARTNERSHIP_OUTREACH_PACK.md"
+      - "README.md"
       - ".github/workflows/quality-gate.yml"
   pull_request:
     branches: [main]
