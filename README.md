@@ -119,6 +119,7 @@ Open `http://localhost:8000`. Do not deploy the legacy starter schema. For datab
 - [Machine-readable open data source catalogue](data-sources/catalog.json)
 - [Catalogue rights-guardrail tests](data-sources/catalog.test.mjs)
 - [Source-specific permission gate](data-sources/permission-gate.mjs) and [tests](data-sources/permission-gate.test.mjs)
+- [Canonical on-chain observation schema](docs/CANONICAL_ONCHAIN_OBSERVATION_SCHEMA.md), [normalizer and quality checks](data-sources/chain-observation.mjs), and [tests](data-sources/chain-observation.test.mjs)
 - [Data permission and ingestion boundary](docs/DATA_PERMISSION_AND_INGESTION_BOUNDARY.md)
 - Data-source entries are research metadata only. No newly researched source is enabled for ingestion, public display, commercial use or redistribution until its applicable rights are verified.
 
