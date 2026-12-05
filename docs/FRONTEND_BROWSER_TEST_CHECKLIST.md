@@ -279,3 +279,22 @@ These are source-level safeguards and browser test instructions; they do not con
 - [ ] Repeat with network offline, slow network, malformed JSON, HTTP errors and browser console monitoring.
 
 These are test instructions only. Runtime verification remains pending browser access.
+
+## 18. Authenticated research catalogue refresh and account-isolation regression checks
+
+- [ ] Sign in as account A, load the authenticated catalogue, and record the visible project, evidence, verification, funding and freshness summaries.
+- [ ] Switch from account A to account B while a catalogue request is pending; verify the earlier response cannot render, update status text, or restore private summary values in account B's session.
+- [ ] Sign out while a catalogue request is pending; verify the catalogue grid and every private catalogue summary are cleared and the refresh button is enabled with no stale `aria-busy` state.
+- [ ] Start two forced catalogue refreshes with different response delays; verify only the newest request can update catalogue data, filters, status text or summary metrics.
+- [ ] Trigger a refresh while a previously loaded catalogue is visible; verify the last successful results remain visible while refreshing.
+- [ ] Fail a refresh after a successful catalogue load; verify the last successful catalogue remains visible and the status clearly says the refresh failed rather than implying the stale data is newly current.
+- [ ] Fail the initial catalogue load; verify the page shows a recoverable unavailable state and summary metrics do not misleadingly display zero.
+- [ ] Return an error or a non-array/null data payload from any one of the four catalogue views; verify the complete refresh is rejected rather than silently treating missing data as an empty catalogue.
+- [ ] Retry after a failed initial load or refresh; verify the refresh control is re-enabled and a subsequent successful response restores the catalogue and summaries.
+- [ ] While a refresh is pending, verify the refresh button is disabled and exposes `aria-busy="true"`; after the current request finishes, verify it is enabled and the busy attribute is removed.
+- [ ] Switch accounts while a refresh is pending; verify the old request cannot re-enable or otherwise mutate controls belonging to a newer session.
+- [ ] Confirm user-facing refresh failures do not expose raw database error messages, response details or internal exception text; inspect the browser console separately for developer diagnostics.
+- [ ] Confirm account A's project/evidence/funding/founder records and derived quality metrics are never visible after switching to account B or signing out.
+- [ ] Repeat with offline mode, delayed responses, HTTP/database errors, malformed result shapes, rapid refresh clicks and browser console monitoring.
+
+These are regression test instructions and source-level safeguards only. Browser runtime verification, live multi-account isolation and deployed-preview parity remain pending.
