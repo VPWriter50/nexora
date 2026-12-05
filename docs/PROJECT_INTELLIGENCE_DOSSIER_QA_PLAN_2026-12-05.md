@@ -162,3 +162,50 @@ This is incompatible with the mixed-scale values recorded in the read-only audit
 The current modal also combines the confidence label into the same provenance line as source, publisher and retrieval time. The approved dossier should visually separate provenance from confidence, and should not let confidence styling imply verification.
 
 This finding is source inspection only. No frontend code was changed and no browser test was run.
+
+
+## 11. Dossier acceptance cases to execute before implementation sign-off
+
+The following cases convert the audit caveats into explicit pass/fail checks. They are test specifications, not executed test results.
+
+### Evidence confidence and verification
+
+| Fixture | Expected presentation | Must not happen |
+|---|---|---|
+| `confidence_score = 0.85` | `Scale not normalized` or confidence omitted | `85%` unless the source is normalized and unit is explicit |
+| `confidence_score = 97` | `Scale not normalized` or confidence omitted | `9700%` or inferred `97%` |
+| `confidence_score = null` | `Not assessed` or omitted | `0%`, `0`, or a fabricated default |
+| `confidence_score = NaN`, infinity, or non-numeric text | `Not assessed` or omitted | `NaN%`, `Infinity%`, or a runtime exception |
+| `verification_status = verified` | Explicit verified status | Confidence alone must not set verified |
+| `verification_status = unverified` | Explicit unverified/pending status | Source presence or reliability label must not promote it |
+| Unknown or null verification status | Neutral `Status unavailable` / `Unverified` treatment | Unknown status must not inherit green/verified styling |
+
+### Provenance and link safety
+
+- Render source name, publisher, retrieved timestamp and verification status as separate, clearly labelled facts.
+- Preserve a source record even if its URL is invalid; show the source label without an active link.
+- Accept only absolute HTTP(S) URLs. Reject `javascript:`, `data:`, `file:`, protocol-relative URLs, malformed URLs, and URLs containing username/password credentials.
+- Open valid external sources with `target="_blank"` only when paired with `rel="noopener noreferrer"`.
+- Long source names, publishers, claims and URLs must wrap without forcing horizontal overflow at 390 px and 360 px.
+
+### Partial and sparse records
+
+- Zero evidence: show an honest empty state and do not infer that the project has no evidence in the world.
+- Zero funding: show `No funding rounds recorded`, not `No funding`.
+- Zero founders: show `No founder records linked`, not an assertion that the project has no founders.
+- Missing amount/date/role/biography: show field-level unavailable states without fabricated values.
+- A project with many evidence rows must remain navigable; avoid rendering an unbounded, unpaginated wall of cards on mobile.
+- Counts must use the rows actually loaded for the selected project and must not be presented as global database totals.
+
+### Interaction and responsive acceptance
+
+- Desktop 1440 px: identity, navigation, evidence content and trust summary remain visually distinct; primary actions are discoverable without scrolling through every evidence item.
+- Mobile 390 px and 360 px: single-column layout, no horizontal page overflow, readable source metadata, and touch targets at least 44 CSS px where practical.
+- Keyboard: all dossier tabs, source links and close/back controls are reachable; visible focus is not obscured by sticky navigation or modal boundaries.
+- Modal lifecycle: opening a dossier moves focus into it; Escape and the close control dismiss it; focus returns to the originating project action.
+- Loading/error: loading indicators are announced; a failed refresh does not replace previously loaded valid data with fabricated empty results.
+- Session change: if the signed-in account changes while dossier data is loading, the previous request must not populate the new session's UI.
+
+### Release evidence required
+
+For each executed case, record fixture, browser/version, viewport, result, screenshot or trace reference, and the tested commit SHA. A passing source-level test is not a substitute for browser verification; a passing browser test is not a substitute for two-account authorization testing.
