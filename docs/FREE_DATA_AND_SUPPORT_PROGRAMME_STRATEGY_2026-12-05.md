@@ -112,3 +112,11 @@ This document is a research and prioritisation record, not a legal opinion or co
 - AWS registry describes compressed Parquet data with daily date partitions. The Bitcoin/Ethereum documentation describes blocks and transactions, plus Ethereum logs, token transfers, traces and contracts. This does not establish commercial/public display rights. The AWS sample repository licence must not be assumed to cover every third-party dataset.
 - Google Cloud Blockchain RPC official product page currently describes Preview as $0, with up to 100 requests/second and 1 million requests/day. The official documentation says Ethereum is the first supported chain and Preview is subject to Pre-GA terms. Treat as a development RPC candidate, not a redistributable data feed.
 - New canonical on-chain observation envelope and deterministic quality checks are implemented under `data-sources/chain-observation.mjs`; tests are included. No network fetch, raw-data storage or provider activation is part of this change.
+
+
+### AWS/Google technical caveats confirmed against official documentation
+
+- The AWS registry now lists 14 dataset entries and names the maintainers individually. The detailed field schema linked from the AWS sample documentation covers Bitcoin and Ethereum, not every recently added third-party dataset. NEXORA must not assume a shared schema across all 14.
+- AWS's 2022 technical blog explicitly describes the Bitcoin/Ethereum public datasets as experimental and not recommended for production workloads. NEXORA's mapper is therefore an offline schema exercise only; any production-quality use requires fresh confirmation from AWS and maintainers.
+- The documented Ethereum schema uses floating-point `double` for some value fields (including transaction and token transfer values). The new mapper intentionally does not convert these values into exact integer token amounts. Precision-sensitive metrics need a source that provides raw integer quantities or a verified lossless representation.
+- Google Cloud Blockchain RPC's official Preview is $0 with published quotas of 100 requests/second and 1 million requests/day per project. It is subject to Pre-GA terms; Ethereum is the first supported chain. This is a read/write RPC service, not a bulk historical dataset licence or permission to redistribute returned chain data.
