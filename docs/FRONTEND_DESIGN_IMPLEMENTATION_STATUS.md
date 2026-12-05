@@ -49,7 +49,7 @@ The existing 23 sections and their real integrations were preserved. The new A-t
 
 ## Company and Admin design update — 2026-12-05
 
-- Added two editable desktop frames to the existing Figma `NEXORA Screens` page: **17 · Company & workspace** and **18 · Admin & operations**.
+- Added four editable frames to the existing Figma `NEXORA Screens` page: **17 · Company & workspace** and **18 · Admin & operations** (desktop), plus **19 · Mobile Company & workspace** and **20 · Mobile Admin & operations**.
 - Both frames reuse the existing NEXORA sidebar structure, Geist typography and semantic dark palette variables.
 - Company screen now presents product identity separately from legal incorporation; connected private workspace; organization profile editing and owner-controlled public visibility; role-based member invitations; organization audit history; and an explicit product capability map separating existing foundations, roadmap/data-dependent domains, partial publishing/operations and provider-permission gates.
 - Admin screen is explicitly a restricted operational-readiness view, not a superuser console. It distinguishes organization-level membership administration from protected platform-wide identity, secrets, database, ingestion and production controls.
@@ -63,5 +63,7 @@ The existing 23 sections and their real integrations were preserved. The new A-t
 - Static source checks: 23 page sections; no duplicate IDs; all 21 desktop navigation entries resolve to existing sections.
 - Company profile form, invitation form, members, pending invitations and organization audit containers remain present.
 - No Supabase schema, Auth/RLS policy, Edge Function, provider ingestion, secret or Cloudflare deployment changes were made.
-- Figma structural check returned the two new frames with two top-level children each (shared sidebar + editable main content). A composition screenshot was generated for each frame.
+- Figma structural check returned the two desktop frames with two top-level children each (shared sidebar + editable main content); both mobile frames are 390×844 with editable stacked layouts. Composition screenshots were generated for all four new frames.
+- The new desktop main content and mobile screens use Inter typography; the desktop screens reuse the existing shared sidebar structure and semantic NEXORA dark tokens.
+- GitHub Actions quality gate `NEXORA quality gate` completed successfully on the latest feature-branch commit (job `frontend-integrity`; HTML identifiers and inline JavaScript validation step passed).
 - Browser/device QA, CI and production deployment remain unverified and are not claimed.
