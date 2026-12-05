@@ -1015,6 +1015,14 @@ async function handleNexoraSession(session) {
     if (noteCount) noteCount.textContent = "Private";
     const catalogGrid = document.getElementById("researchProjectGrid");
     if (catalogGrid) catalogGrid.innerHTML = '<div class="empty">Sign in to view the curated research catalogue.</div>';
+    for (const id of ["researchProjectCount","researchEvidenceCount","researchVerifiedCount","researchFundingCount","researchSourceCoverage","researchVerificationPosture","researchStaleEvidence","researchLastSourceCheck"]) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = "—";
+    }
+    const freshnessLabel = document.getElementById("researchFreshnessLabel");
+    if (freshnessLabel) freshnessLabel.textContent = "Waiting for catalogue data";
+    const catalogStatus = document.getElementById("researchCatalogStatus");
+    if (catalogStatus) catalogStatus.textContent = "Account changed. Sign in to load the authenticated project catalogue.";
   }
   const sessionGeneration = authSessionGeneration;
   nexoraSession = session || null;
