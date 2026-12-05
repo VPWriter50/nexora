@@ -296,13 +296,13 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel-head"><h2>Connected organization</h2><span class="tag amber" id="companyConnectionState">Checking access</span></div>
 <div id="companyWorkspaceStatus" class="sub">Loading your organization membership…</div>
 <form id="companyProfileForm" style="display:none;margin-top:14px">
-<div class="detail-section"><h3>Workspace profile editor</h3><p class="sub">Changes are saved to the private organization profile. Public publishing requires an explicit owner/admin action and confirmation.</p></div>
+<div class="detail-section"><h3>Workspace profile editor</h3><p class="sub">Changes are saved to the private organization profile. Public publishing is owner-only and requires explicit confirmation.</p></div>
 <label for="orgTagline">Tagline</label><input class="field" id="orgTagline" name="tagline" maxlength="160" style="width:100%">
 <label for="orgAbout">About</label><textarea class="field" id="orgAbout" name="about" rows="4" maxlength="3000" style="width:100%"></textarea>
 <label for="orgMission">Mission</label><textarea class="field" id="orgMission" name="mission" rows="3" maxlength="2000" style="width:100%"></textarea>
 <label for="orgWebsite">Website URL</label><input class="field" id="orgWebsite" name="website_url" type="url" maxlength="500" placeholder="https://" style="width:100%">
 <label for="orgContact">Public contact email</label><input class="field" id="orgContact" name="contact_email" type="email" maxlength="254" style="width:100%">
-<div class="detail-section"><label style="display:flex;gap:10px;align-items:center"><input id="orgPubliclyVisible" name="publicly_visible" type="checkbox"> Publish public company profile</label><p class="sub">When enabled, the approved profile fields below become publicly readable. Legal and registration details are not included.</p><a id="publicCompanyLink" href="/?company=nexora" target="_blank" rel="noopener noreferrer" style="display:none">Open public profile ↗</a></div>
+<div class="detail-section"><label style="display:flex;gap:10px;align-items:center"><input id="orgPubliclyVisible" name="publicly_visible" type="checkbox"> Publish public company profile</label><p class="sub">Only the active organization owner can change public visibility. Published profile fields become publicly readable; legal and registration details are not included.</p><a id="publicCompanyLink" href="/?company=nexora" target="_blank" rel="noopener noreferrer" style="display:none">Open public profile ↗</a></div>
 <div class="modal-actions"><button class="btn primary" id="saveCompanyProfile" type="submit">Save organization profile</button></div>
 <p class="auth-meta" id="companyProfileMessage" role="status" aria-live="polite"></p>
 </form>
@@ -1195,6 +1195,7 @@ async function handleNexoraSession(session) {
   const nextUser = session?.user || null;
   const nextUserId = nextUser?.id || null;
   if (previousUserId !== nextUserId) {
+    clearOrganizationAdminPanel();
     authSessionGeneration++;
     // Invalidate private reads and drafts on every identity transition,
     // including the initial signed-out -> signed-in transition.
@@ -1273,6 +1274,20 @@ async function handleNexoraSession(session) {
   if (document.getElementById("admin") && !document.getElementById("admin").classList.contains("hidden")) await loadCompanyWorkspace();
   await acceptPendingOrganizationInvite();
 }
+function clearOrganizationAdminPanel(){
+  const panel=document.getElementById("companyTeamPanel");
+  if(panel)panel.style.display="none";
+  for(const id of ["orgMembersList","orgInvitationsList","orgAuditList"]){
+    const node=document.getElementById(id);
+    if(node)node.innerHTML='<div class="empty">Sign in with organization administrator access to view this information.</div>';
+  }
+  const wrap=document.getElementById("orgInviteLinkWrap");
+  if(wrap)wrap.style.display="none";
+  const link=document.getElementById("orgInviteLink");
+  if(link)link.value="";
+  const message=document.getElementById("orgInviteMessage");
+  if(message)message.textContent="";
+}
 let companyLoadGeneration = 0;
 let activeOrganizationId = null;
 let activeOrganizationRole = null;
@@ -1286,6 +1301,7 @@ async function loadCompanyWorkspace() {
   activeOrganizationId = null;
   activeOrganizationRole = null;
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) {
+    clearOrganizationAdminPanel();
     if (state) { state.textContent = "Sign-in required"; state.className = "tag"; }
     if (status) status.textContent = "Sign in to view your private organization workspace.";
     if (form) form.style.display = "none";
@@ -1305,6 +1321,7 @@ async function loadCompanyWorkspace() {
     if (membershipError) throw membershipError;
     if (generation !== companyLoadGeneration || !nexoraUser) return;
     if (!memberships?.length) {
+      clearOrganizationAdminPanel();
       if (state) { state.textContent = "No membership"; state.className = "tag amber"; }
       if (status) status.textContent = "No active organization membership is linked to this account.";
       if (form) form.style.display = "none";
@@ -1335,6 +1352,7 @@ async function loadCompanyWorkspace() {
       form.elements.website_url.value = profile.website_url || "";
       form.elements.contact_email.value = profile.contact_email || "";
       form.elements.publicly_visible.checked = !!profile.publicly_visible;
+      form.elements.publicly_visible.disabled = membership.role !== "owner";
       form.dataset.publiclyVisible = profile.publicly_visible ? "true" : "false";
       const publicLink=document.getElementById("publicCompanyLink");
       if(publicLink)publicLink.style.display=profile.publicly_visible?"inline-block":"none";
@@ -1346,6 +1364,7 @@ async function loadCompanyWorkspace() {
   } catch (error) {
     if (generation !== companyLoadGeneration) return;
     console.error("NEXORA organization load:", error);
+    clearOrganizationAdminPanel();
     if (state) { state.textContent = "Unavailable"; state.className = "tag amber"; }
     if (status) status.textContent = "Organization details could not be loaded. Access remains protected; refresh and try again.";
     if (form) form.style.display = "none";
@@ -1387,7 +1406,7 @@ function renderOrganizationAdminData(result, actorRole) {
 async function loadOrganizationAdminData(orgId,generation,actorRole) {
   const panel=document.getElementById("companyTeamPanel");
   if(!panel) return;
-  if(!["owner","admin"].includes(actorRole)){panel.style.display="none";return;}
+  if(!["owner","admin"].includes(actorRole)){clearOrganizationAdminPanel();return;}
   panel.style.display="block";
   const state=document.getElementById("companyTeamState");
   if(state){state.textContent="Loading";state.className="tag";}
@@ -1527,6 +1546,7 @@ async function saveCompanyProfile(event) {
     updated_at: new Date().toISOString()
   };
   const wasPublic=form.dataset.publiclyVisible==="true";
+  if(values.publicly_visible!==wasPublic&&activeOrganizationRole!=="owner"){if(message)message.textContent="Only the organization owner can change public visibility.";return;}
   if(values.publicly_visible!==wasPublic&&!confirm(values.publicly_visible?"Publish the NEXORA company profile publicly? The approved profile fields will be visible to anyone with the public profile link.":"Unpublish the NEXORA company profile? Public access will be disabled."))return;
   if (values.website_url) {
     try { const u = new URL(values.website_url); if (!["http:","https:"].includes(u.protocol)) throw new Error(); }
