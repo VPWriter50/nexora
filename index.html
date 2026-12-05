@@ -1189,7 +1189,8 @@ async function persistWatchItem(name, add) {
     sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId;
   // Serialize mutations per project so rapid add/remove actions reach the
   // database in the same order as the user's interactions.
-  const previous = watchMutationQueues.get(name) || Promise.resolve();
+  const queueKey = JSON.stringify([requestingUserId, name]);
+  const previous = watchMutationQueues.get(queueKey) || Promise.resolve();
   const mutation = previous.catch(() => {}).then(async () => {
     if (!isCurrentSession()) return;
     let error;
@@ -1204,7 +1205,7 @@ async function persistWatchItem(name, add) {
     if (!isCurrentSession()) return;
     if (error) throw error;
   });
-  watchMutationQueues.set(name, mutation);
+  watchMutationQueues.set(queueKey, mutation);
   try {
     await mutation;
   } catch (error) {
@@ -1213,7 +1214,7 @@ async function persistWatchItem(name, add) {
         (error?.message || "Unknown error"));
     }
   } finally {
-    if (watchMutationQueues.get(name) === mutation) watchMutationQueues.delete(name);
+    if (watchMutationQueues.get(queueKey) === mutation) watchMutationQueues.delete(queueKey);
   }
 }
 function updateWatchlistUI() {
