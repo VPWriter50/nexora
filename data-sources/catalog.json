@@ -17,8 +17,11 @@
         "base",
         "bnb_chain",
         "cronos",
+        "hyperliquid",
+        "lighter_core",
+        "lighter_robinhood_chain",
         "provenance",
-        "stellar",
+        "stellar_xdr",
         "ton",
         "xrp_ledger"
       ],
@@ -37,7 +40,23 @@
         "https://github.com/aws-samples/digital-assets-examples/blob/main/LICENSE"
       ],
       "contact": "aws-blockchain-data@amazon.com",
-      "next_action": "Ask AWS and each dataset maintainer to confirm dataset-level licence, commercial analytics/display, retention, redistribution, attribution and compute-cost assumptions."
+      "next_action": "Use the registry as an inventory only. Confirm dataset-specific licence and maintainer rights before any query beyond public listing, persistence, derived analytics, display or redistribution. Start with documented Bitcoin/Ethereum table schemas only after AWS and maintainers confirm the intended use.",
+      "maintainers": {
+        "bitcoin": "AWS",
+        "ethereum": "AWS",
+        "aptos": "SonarX",
+        "arbitrum": "SonarX",
+        "base": "SonarX",
+        "bnb_chain": "BNB Chain",
+        "cronos": "Cronos",
+        "hyperliquid": "Hyperliquid",
+        "lighter_core": "Lighter",
+        "lighter_robinhood_chain": "Lighter",
+        "provenance": "SonarX",
+        "stellar_xdr": "Stellar",
+        "ton": "TON",
+        "xrp_ledger": "SonarX"
+      }
     },
     {
       "id": "castle_labs_open_data",
