@@ -1,3 +1,4 @@
+// Fixture-only tests: no S3 access, provider credentials, or production ingestion.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mapAwsEthereumRow } from "./aws-ethereum-mapper.mjs";
