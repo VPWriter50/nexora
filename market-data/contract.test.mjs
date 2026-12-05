@@ -70,7 +70,7 @@ test("rejects raw payloads and credentials", () => {
 test("fails closed when permission is absent, expired or incomplete", () => {
   assert.equal(evaluateMarketDisplayGate(observation, null).allowed, false);
   assert.equal(evaluateMarketDisplayGate(observation, { ...permission, expires_at: "2026-12-05T00:00:00.000Z" }, new Date("2026-12-05T12:00:00.000Z")).reason, "PERMISSION_EXPIRED");
-  assert.equal(evaluateMarketDisplayGate(observation, { ...permission, scopes: ["public_display"] }).reason, "REQUIRED_SCOPE_MISSING");
+  assert.equal(evaluateMarketDisplayGate(observation, { ...permission, scopes: ["public_display"], redistribution_allowed: false }).reason, "REQUIRED_SCOPE_MISSING");
 });
 
 test("requires exact licence record and approved metric scope", () => {
@@ -101,7 +101,7 @@ test("classifies freshness without relabelling stale observations as live", () =
 test("permission registry requires traceable agreement and explicit rights", () => {
   assert.equal(validatePermissionRecord(permission).valid, true);
   assert.equal(validatePermissionRecord({ ...permission, agreement_url: "http://provider.example" }).code, "PERMISSION_URL_INVALID");
-  assert.equal(validatePermissionRecord({ ...permission, scopes: ["public_display", "commercial_use"] }).valid, true);
+  assert.equal(validatePermissionRecord({ ...permission, scopes: ["public_display", "commercial_use"], redistribution_allowed: false }).valid, true);
   assert.equal(validatePermissionRecord({ ...permission, caching_allowed: true }).code, "PERMISSION_SCOPE_CONFLICT");
   assert.equal(validatePermissionRecord({ ...permission, reviewed_by: "" }).code, "PERMISSION_FIELD_INVALID");
 });
