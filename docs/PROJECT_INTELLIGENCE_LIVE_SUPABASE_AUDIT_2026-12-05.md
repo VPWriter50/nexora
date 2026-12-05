@@ -80,6 +80,34 @@ These are point-in-time counts from the connected database, not a coverage or qu
 - `verified_evidence_count` is derived from status = verified. The view's `unverified_evidence_count` uses SQL `verification_status <> 'verified'`; if NULL statuses are introduced later, SQL three-valued logic will exclude them from that count. The UI should compute/display status distributions from the evidence rows returned, not infer the total from that summary column.
 - Presence of a source record or URL does not independently establish the truth of its claim.
 
+### Confidence-scale inconsistency — implementation blocker
+
+A follow-up read-only query found the stored confidence values use two apparent conventions:
+
+| Stored value | Records |
+|---:|---:|
+| 0.00 | 5 |
+| 0.45 | 1 |
+| 0.70 | 2 |
+| 0.80 | 1 |
+| 0.85 | 6 |
+| 0.90 | 5 |
+| 0.95 | 13 |
+| 0.99 | 5 |
+| 97.00 | 1 |
+| 98.00 | 1 |
+| 99.00 | 11 |
+
+The current frontend renderer calculates `Math.round(Number(item.confidence_score)*100)+"%"` for every non-null value. That would render values 97–99 as 9700–9900%. The 0–1 values appear to be fractional proportions, while 97–99 appear to be percentage points. The database does not currently provide a scale/unit field, so this is an inferred interpretation and must not be treated as a permanent schema contract.
+
+**Required before displaying confidence in the dossier:**
+- Do not show the raw value with a percent sign.
+- Do not modify stored production values as part of a UI fix.
+- Prefer a future normalized field with an explicit unit/scale and migration plan.
+- Until normalization is approved, either show `Confidence recorded: 97` with no unit, or suppress confidence display and label it `Scale not normalized`.
+- Add unit tests for fractional, percentage-point, null, non-finite and out-of-range values before any formatter is used.
+- Keep verification status independent of confidence.
+
 ## 5. Dossier implementation decisions
 
 1. Use the four existing views as the only dossier data source.
