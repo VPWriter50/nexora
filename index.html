@@ -952,6 +952,7 @@ let notesRequestId = 0;
 let catalogRequestId = 0;
 let authSessionGeneration = 0;
 let watchlistSyncRequestId = 0;
+let watchlistMutationRevision = 0;
 const watchMutationQueues = new Map();
 
 function authMessage(message) {
@@ -1158,11 +1159,13 @@ async function syncWatchlistFromCloud() {
   if (!nexoraUser || !NEXORA_AUTH_CLIENT) return;
   const requestingUserId = nexoraUser.id;
   const sessionGeneration = authSessionGeneration;
+  const mutationRevision = watchlistMutationRevision;
   const requestId = ++watchlistSyncRequestId;
   const isCurrentRequest = () =>
     requestId === watchlistSyncRequestId &&
     sessionGeneration === authSessionGeneration &&
-    nexoraUser?.id === requestingUserId;
+    nexoraUser?.id === requestingUserId &&
+    mutationRevision === watchlistMutationRevision;
   try {
     const { data, error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items")
       .select("entity_type,entity_ref,label").eq("user_id", requestingUserId);
