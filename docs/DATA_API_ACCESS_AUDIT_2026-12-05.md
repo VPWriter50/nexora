@@ -108,3 +108,9 @@ References:
 **Private table RLS posture: structurally aligned; runtime verification pending.**  
 **Unpolicyed RLS tables: no anon/authenticated CRUD grants detected.**  
 **Database modifications: none.**
+
+## 8. Prepared remediation SQL (not executed)
+
+A narrowly scoped SQL proposal is now stored at `docs/PROPOSED_DATA_API_GRANTS_2026-12-05.sql`. It includes preflight checks, only the twelve role/table SELECT grants identified above, postflight assertions, a verification result set, and a manual rollback block.
+
+**The SQL file is a proposal only. No grants were applied.** Execution requires explicit approval after reviewing the exact target list and confirming the intended public and authenticated data-access model.
