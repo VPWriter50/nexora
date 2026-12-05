@@ -1,0 +1,54 @@
+# TradingView Crypto Widgets — Integration and Rights Review
+
+Date: 2026-12-05  
+Branch: `design/a-to-z-intelligence-ux`  
+Status: **Prototype integration added; commercial-use confirmation remains a release gate.**
+
+## What was added
+
+The Markets & DeFi page now contains three official TradingView Web Component widgets:
+
+1. **Crypto Coins Screener** — overview columns for crypto-coin discovery.
+2. **Crypto Coins Heatmap** — market-cap sizing and 24-hour performance colouring.
+3. **Advanced Chart** — defaults to Binance BTC/USDT on the daily interval; symbol and interval can be changed within the widget.
+
+The widgets use TradingView-hosted component modules from `widgets.tradingview-widget.com`. The implementation includes dark theme settings, responsive containers, visible attribution links, and a display-only disclosure.
+
+## What this integration does — and does not do
+
+- It embeds TradingView's own UI and TradingView-provided data for human-readable display.
+- It does **not** call a TradingView market-data API; TradingView says it does not provide an API for extracting widget data.
+- It does **not** scrape, export, persist, proxy, or redistribute TradingView widget data.
+- It does **not** use TradingView data for automated trading, machine-driven decisions, order generation, price verification, or backend calculations.
+- NEXORA's own Supabase market snapshots remain separate and continue to be withheld from public UI pending their existing provider-rights and access reviews.
+- Widget availability, supported exchanges, data freshness and any delays are controlled by TradingView. TradingView's widget FAQ says crypto and forex widget data are real-time, while unsupported symbols/exchanges may be unavailable.
+
+## Licensing and release gate
+
+TradingView's widget product pages describe the widgets as free to embed and retain default TradingView branding. Its general terms/policy page also contains broad restrictions on commercial usage and non-display use, unless separately permitted.
+
+Because NEXORA is intended to become a public product and may ultimately be commercial, **do not treat this prototype integration as final commercial-use clearance**. Before a public commercial launch, obtain written confirmation from TradingView that the intended NEXORA use (including public access, monetization, and the specific embedded widget types) is covered by the widget permission, or secure the appropriate agreement. Keep TradingView branding and attribution visible.
+
+## Security and privacy
+
+- No API key, account credential, or Supabase secret is used.
+- No new Supabase query, table, grant, RLS policy, Edge Function, or provider configuration was added.
+- TradingView widget scripts are third-party JavaScript and can make connections to TradingView infrastructure. Their use should be reflected in NEXORA's privacy/cookie disclosures as appropriate before public launch.
+- The widgets are loaded from TradingView's official widget host; do not mirror or self-host the scripts.
+
+## Verification limits
+
+- Source inspection confirms the component names, official script URLs, supported crypto widget presets, and configuration attributes against TradingView's widget documentation.
+- The change is limited to the feature branch.
+- No authenticated browser/device QA, live widget render test, privacy review, commercial-use confirmation, merge, or Cloudflare deployment is claimed.
+- If a widget fails to load, the rest of the Markets page remains available; the embedded widgets are supplemental.
+
+## Official references
+
+- [TradingView free widgets](https://www.tradingview.com/widget/)
+- [Widget getting started](https://www.tradingview.com/widget-docs/getting-started/)
+- [Crypto coins screener widget](https://in.tradingview.com/widget-docs/widgets/screeners/crypto-mkt-screener/)
+- [Crypto heatmap widget](https://il.tradingview.com/widget-docs/widgets/heatmaps/crypto-heatmap/)
+- [Advanced chart widget](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/)
+- [Widget data FAQ](https://my.tradingview.com/widget-docs/faq/data/)
+- [TradingView terms and policy](https://www.tradingview.com/policies/)
