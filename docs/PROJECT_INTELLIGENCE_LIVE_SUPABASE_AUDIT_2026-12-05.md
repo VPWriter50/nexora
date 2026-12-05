@@ -132,6 +132,26 @@ This was a read-only SQL inspection using the connected database role. It did no
 
 The next implementation gate is therefore not a database migration. It is a frontend contract/test tranche after the Figma visual sign-off: verify the current project-modal data loader against the confirmed view fields, add safe URL and status-rendering tests, and keep private actions gated until their own RLS/ownership audit is complete.
 
-## 7. Supabase platform note
+## 7. Private note and watchlist ownership audit
+
+The two user-owned tables used by the existing frontend were also inspected read-only:
+
+| Table | RLS | Authenticated grants | Ownership policy |
+|---|---|---|---|
+| `research_notes` | Enabled | SELECT, INSERT, UPDATE, DELETE | Own-row SELECT/DELETE; INSERT check requires `auth.uid() = user_id`; UPDATE has both USING and WITH CHECK |
+| `user_watchlist_items` | Enabled | SELECT, INSERT, UPDATE, DELETE | Own-row SELECT/DELETE; INSERT check requires `auth.uid() = user_id`; UPDATE has both USING and WITH CHECK |
+
+Neither table has an `anon` grant. Both use `auth.uid() = user_id` predicates for their authenticated policies.
+
+Frontend cross-check:
+- Note creation sets `user_id` from the current signed-in user.
+- Note updates and deletes additionally filter by both note ID and current user ID.
+- Watchlist reads, upserts and deletes are scoped to the current user ID.
+- Note loading does not add an explicit `.eq("user_id", ...)` filter, but its database SELECT policy still limits returned rows to the caller's own records.
+- Session-generation checks exist around note saves/deletes and watchlist mutations to avoid applying stale results after account changes.
+
+This is a positive policy/code review result, not a completed two-account browser test. Do not weaken the RLS policies or rely only on client-side user ID filters; the database policy remains the security boundary.
+
+## 8. Supabase platform note
 
 Supabase's October 30, 2026 Data API exposure change distinguishes SQL grants from RLS: grants determine whether a role can reach an object; RLS determines which rows can be seen. This audit checked both layers for the four views and their referenced base tables. No grant changes were made. See the official [Supabase changelog notice](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically).
