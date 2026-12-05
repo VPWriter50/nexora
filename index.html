@@ -5,7 +5,7 @@
 <meta name="description" content="A research-first intelligence workspace for discovering and tracking early-stage crypto projects.">
 <title>Nexora — Crypto Intelligence</title>
 <style>
-:root{--bg:#080d18;--panel:#0e1626;--panel2:#111d31;--line:#1d2b43;--muted:#8c9ab1;--text:#e8eef8;--blue:#56a5ff;--violet:#9a83ff;--green:#47d7a1;--amber:#f2bd65;--red:#ff7585;--radius:15px}
+:root{--bg:#0b1020;--panel:#111d31;--panel2:#17233b;--line:#263550;--muted:#91a0b8;--text:#f4f7fc;--blue:#5b8cff;--violet:#9b8cff;--green:#37d6b0;--amber:#f2bd65;--red:#ff7585;--radius:14px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#172b4b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#080d18dd;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.11em;font-size:16px}.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;color:#07101e;font-weight:900;font-size:17px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.18em;font-weight:600;margin-top:-3px}
@@ -38,6 +38,41 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 #providerRows td:nth-child(2){min-width:125px}
 #providerRows td:nth-child(3),#providerRows td:nth-child(4){white-space:nowrap}
 @media(max-width:720px){#providerRows td{padding:10px 8px}}
+
+/* NEXORA design-system shell additions */
+.sidebar{display:flex;flex-direction:column}
+.side-note{margin-bottom:18px}
+.sidebar-links{margin:12px 0 0;padding:14px 3px 2px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.sidebar-links-title{font-size:9px;font-weight:800;letter-spacing:.13em;color:var(--muted)}
+.social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.social-link{min-width:0;min-height:30px;padding:5px 3px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:9px;font-weight:650;white-space:nowrap}
+.social-link:disabled{opacity:.78;cursor:not-allowed}
+.premium-link{width:100%;min-height:36px;border:1px solid var(--violet);border-radius:8px;background:var(--violet);color:#fff;font-size:11px;font-weight:750}
+.premium-link:disabled{opacity:.9;cursor:not-allowed}
+.social-link:focus-visible,.premium-link:focus-visible,.mobile-tab:focus-visible,.mobile-more-link:focus-visible,.mobile-more-close:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mobile-bottom-nav,.mobile-more-backdrop{display:none}
+@media(max-width:720px){
+ .sidebar{display:none}
+ main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(8,13,24,.97);backdrop-filter:blur(16px)}
+ .mobile-tab{min-width:0;min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px}
+ .mobile-tab .mobile-tab-icon{font-size:16px;line-height:1}
+ .mobile-tab.active,.mobile-tab[aria-current="page"]{background:#15243a;color:var(--text)}
+ .mobile-more-backdrop{position:fixed;inset:0;z-index:40;background:#030711c9;display:none;align-items:flex-end}
+ .mobile-more-backdrop.open{display:flex}
+ .mobile-more-sheet{width:100%;max-height:min(82vh,760px);overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:var(--bg);box-shadow:0 -16px 50px #0008}
+ .mobile-more-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+ .mobile-more-head h2{margin:0;font-size:20px}
+ .mobile-more-close{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:22px}
+ .mobile-more-caption{margin:12px 0 8px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.13em}
+ .mobile-more-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .mobile-more-link{min-height:42px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);text-align:left;font-size:12px}
+ .mobile-more-link.active{border-color:var(--blue);background:#15243a}
+ .mobile-more-social{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+ .mobile-more-social .social-link{min-height:40px;font-size:11px}
+ .mobile-more-social .premium-link{min-height:44px;margin-top:9px;font-size:12px}
+}
+@media(min-width:721px){.mobile-bottom-nav,.mobile-more-backdrop{display:none!important}}
 </style></head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><button class="btn ghost" id="accountButton" type="button" onclick="openAccount()">Sign in</button></div></header>
@@ -70,6 +105,16 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <button class="nav" data-page="methodology"><span class="ico">◎</span>Methodology</button>
 
 <div class="side-note"><strong>Evidence-first research</strong><p>Claims are separated from sources. Unverified information stays labelled until reviewed.</p></div>
+
+<div class="sidebar-links" id="nexoraSocialPremium">
+ <div class="sidebar-links-title">CONNECT WITH NEXORA</div>
+ <div class="social-links" aria-label="NEXORA social profiles">
+  <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA X profile will be linked at launch">X / Twitter</button>
+  <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA LinkedIn profile will be linked at launch">LinkedIn</button>
+  <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA Telegram profile will be linked at launch">Telegram</button>
+ </div>
+ <button class="premium-link" type="button" disabled aria-disabled="true" title="Premium plans will be available at launch">✦ &nbsp; Explore Premium</button>
+</div>
 </aside>
 <main>
 <section id="overview" class="page">
@@ -466,7 +511,31 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div id="publicCompanyProfileContent" class="grid-main"><div class="panel"><div class="empty">Loading public profile…</div></div></div>
 <div class="notice">This page presents the NEXORA product/project profile. It does not represent or imply incorporation of a legal entity.</div>
 </section>
-</main></div></div>
+</main></div>
+<nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
+ <button class="mobile-tab active" type="button" data-mobile-page="overview" aria-current="page"><span class="mobile-tab-icon">◫</span><span>Home</span></button>
+ <button class="mobile-tab" type="button" data-mobile-page="discover"><span class="mobile-tab-icon">⌕</span><span>Discover</span></button>
+ <button class="mobile-tab" type="button" data-mobile-page="markets"><span class="mobile-tab-icon">▥</span><span>Markets</span></button>
+ <button class="mobile-tab" type="button" data-mobile-page="watchlist"><span class="mobile-tab-icon">☆</span><span>Workspace</span></button>
+ <button class="mobile-tab" id="mobileMoreButton" type="button" aria-expanded="false" aria-controls="mobileMorePanel"><span class="mobile-tab-icon">☰</span><span>More</span></button>
+</nav>
+<div class="mobile-more-backdrop" id="mobileMoreBackdrop" aria-hidden="true">
+ <section class="mobile-more-sheet" id="mobileMorePanel" role="dialog" aria-modal="true" aria-labelledby="mobileMoreTitle" tabindex="-1">
+  <div class="mobile-more-head"><h2 id="mobileMoreTitle">More</h2><button class="mobile-more-close" id="mobileMoreClose" type="button" aria-label="Close navigation">×</button></div>
+  <div class="mobile-more-caption">YOUR NEXORA SPACE</div>
+  <nav class="mobile-more-nav" id="mobileMoreNav" aria-label="More navigation"></nav>
+  <div class="mobile-more-social">
+   <div class="sidebar-links-title">CONNECT WITH NEXORA</div>
+   <div class="social-links" aria-label="NEXORA social profiles">
+    <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA X profile will be linked at launch">X / Twitter</button>
+    <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA LinkedIn profile will be linked at launch">LinkedIn</button>
+    <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA Telegram profile will be linked at launch">Telegram</button>
+   </div>
+   <button class="premium-link" type="button" disabled aria-disabled="true" title="Premium plans will be available at launch">✦ &nbsp; Explore Premium</button>
+  </div>
+ </section>
+</div>
+</div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script>
@@ -520,8 +589,32 @@ let custom=readStoredArray("nexoraCustom").map(normalizeCustomProject).filter(Bo
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML='<div class="toast">'+escapeHtml(msg)+'</div>';setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
-function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
+function closeMobileMore(restoreFocus=false){
+ const backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMoreButton");
+ if(!backdrop)return;
+ backdrop.classList.remove("open");backdrop.setAttribute("aria-hidden","true");
+ trigger?.setAttribute("aria-expanded","false");
+ if(restoreFocus)trigger?.focus();
+}
+function openMobileMore(){
+ const backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMoreButton");
+ if(!backdrop)return;
+ backdrop.classList.add("open");backdrop.setAttribute("aria-hidden","false");
+ trigger?.setAttribute("aria-expanded","true");
+ $("#mobileMorePanel")?.focus();
+}
+function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});document.querySelectorAll("[data-mobile-page]").forEach(x=>{const active=x.dataset.mobilePage===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});closeMobileMore(false);if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+const mobileMoreNav=$("#mobileMoreNav");
+if(mobileMoreNav){
+ mobileMoreNav.innerHTML=[...document.querySelectorAll(".sidebar .nav")].map(b=>'<button class="mobile-more-link" type="button" data-page="'+escapeHtml(b.dataset.page)+'">'+escapeHtml(b.textContent.trim().replace(/\\s+/g," "))+'</button>').join("");
+ mobileMoreNav.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+}
+document.querySelectorAll("[data-mobile-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.mobilePage)));
+$("#mobileMoreButton")?.addEventListener("click",openMobileMore);
+$("#mobileMoreClose")?.addEventListener("click",()=>closeMobileMore(true));
+$("#mobileMoreBackdrop")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closeMobileMore(true);});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#mobileMoreBackdrop")?.classList.contains("open"))closeMobileMore(true);});
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
 function card(p){
