@@ -314,3 +314,20 @@ These are regression test instructions and source-level safeguards only. Browser
 - [ ] Repeat with browser console and network monitoring; confirm expected endpoint failures are diagnosable in developer tools without leaking raw errors into user-facing status text.
 
 These are test instructions and source-level safeguards only. Browser runtime testing and deployed-preview parity remain pending.
+
+## 20. Watchlist account handoff and mutation-order regression checks
+
+- [ ] Sign in as account A and populate a watchlist; switch directly to account B while profile initialization is delayed; verify account A's items disappear immediately and account B's local cache is shown while cloud sync is pending.
+- [ ] Sign out from account A; verify only the anonymous watchlist cache is displayed and account A's cloud/local account-scoped items do not remain visible.
+- [ ] Sign in as account B after signing out of A; verify the in-memory watchlist is replaced before any asynchronous profile or watchlist request completes.
+- [ ] Fail account B's cloud watchlist sync; verify only B's account-scoped local cache remains visible and the UI reports that cloud sync is unavailable.
+- [ ] Rapidly add then remove the same project; verify the cloud mutations are serialized for that project and the final database state matches the last user action.
+- [ ] Rapidly remove then add the same project; verify the final database state again matches the last user action.
+- [ ] Perform rapid mutations for two different projects; verify they can proceed independently without cross-item queue interference.
+- [ ] Begin a mutation as account A, switch to account B, and mutate the same project name; verify A's pending request cannot update B's UI and B's mutation queue is independent of A's.
+- [ ] Switch accounts while a queued mutation is waiting; verify queued work from the old session is discarded before issuing another database request.
+- [ ] Fail one cloud mutation followed by a second queued mutation; verify the failed first operation does not permanently block later operations.
+- [ ] Confirm local-storage write failure still produces an honest session-only message and does not falsely claim durable local persistence.
+- [ ] Repeat with browser storage disabled, delayed network responses, database errors and console monitoring.
+
+These are regression instructions only. Browser runtime tests, actual multi-account isolation and deployed-preview parity remain pending.
