@@ -306,6 +306,23 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <p class="auth-meta" id="companyProfileMessage" role="status" aria-live="polite"></p>
 </form>
 </div>
+<div class="panel" id="companyTeamPanel" style="display:none">
+<div class="panel-head"><h2>Team, invitations &amp; access</h2><span class="tag amber" id="companyTeamState">Loading</span></div>
+<p class="sub">Invitations use one-time links valid for seven days. No email is sent automatically: copy the link and share it with the intended person. The recipient must sign in with the same confirmed email address.</p>
+<form id="orgInviteForm" class="grid-main" style="margin-top:12px;align-items:end">
+<div><label for="orgInviteEmail">Invite by email</label><input class="field" id="orgInviteEmail" name="email" type="email" autocomplete="off" required maxlength="254" placeholder="teammate@example.com" style="width:100%"></div>
+<div><label for="orgInviteRole">Organization role</label><select class="field" id="orgInviteRole" name="role" style="width:100%"><option value="editor">Research editor</option><option value="researcher">Researcher</option><option value="viewer">Viewer</option><option value="admin">Administrator</option></select></div>
+<div><button class="btn primary" id="orgInviteSubmit" type="submit">Create invitation link</button></div>
+</form>
+<p class="auth-meta" id="orgInviteMessage" role="status" aria-live="polite"></p>
+<div id="orgInviteLinkWrap" style="display:none;margin-top:10px">
+<label for="orgInviteLink">One-time invitation link</label>
+<div class="row" style="gap:8px;align-items:center"><input class="field" id="orgInviteLink" readonly style="flex:1;min-width:0"><button class="btn" id="copyOrgInviteLink" type="button">Copy link</button></div>
+</div>
+<div class="detail-section"><h3>Organization members</h3><div id="orgMembersList" class="stack"><div class="empty">Loading members…</div></div></div>
+<div class="detail-section"><h3>Pending invitations</h3><div id="orgInvitationsList" class="stack"><div class="empty">Loading invitations…</div></div></div>
+<div class="detail-section"><h3>Recent organization audit events</h3><div id="orgAuditList" class="stack"><div class="empty">Loading audit events…</div></div></div>
+</div>
 <div class="grid-main">
 <div>
 <div class="panel">
@@ -339,8 +356,8 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 </div>
 </section>
 <section id="admin" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">A read-only control centre for operational readiness, governance and security boundaries.</p></div><span class="tag amber">Admin controls not connected</span></div>
-<div class="notice">This frontend does not expose privileged administration. User management, role changes, provider secrets, database operations and production configuration must be implemented behind verified server-side authorization and database policies.</div>
+<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">Operational readiness, governance, security boundaries and verified organization access.</p></div><span class="tag amber">Admin controls not connected</span></div>
+<div class="notice">Platform-wide privileged controls, provider secrets, database operations and production configuration remain protected. Organization owners and administrators can manage company members and roles from the Company workspace through server-verified controls.</div>
 <div class="panel" id="adminIdentityPanel"><div class="panel-head"><h2>Your organization access</h2><span class="tag amber" id="adminIdentityState">Checking</span></div><p class="sub" id="adminIdentityDetail">Your verified membership role will appear here after authentication.</p></div>
 <div class="stats">
 <div class="stat"><div class="stat-label">Identity administration</div><div class="stat-value">Not connected</div><div class="stat-foot">No user or role controls exposed</div></div>
@@ -1154,7 +1171,7 @@ async function requestMagicLink(event) {
       email,
       options: {
         shouldCreateUser: true,
-        emailRedirectTo: "https://nexora-60v.pages.dev/"
+        emailRedirectTo: (window.location.origin === "https://nexora-60v.pages.dev" ? window.location.href : "https://nexora-60v.pages.dev/")
       }
     });
     if (!form.isConnected) return;
@@ -1248,6 +1265,7 @@ async function handleNexoraSession(session) {
   }
   if (document.getElementById("company") && !document.getElementById("company").classList.contains("hidden")) await loadCompanyWorkspace();
   if (document.getElementById("admin") && !document.getElementById("admin").classList.contains("hidden")) await loadCompanyWorkspace();
+  await acceptPendingOrganizationInvite();
 }
 let companyLoadGeneration = 0;
 let activeOrganizationId = null;
@@ -1314,6 +1332,7 @@ async function loadCompanyWorkspace() {
     } else if (form) {
       form.style.display = "none";
     }
+    await loadOrganizationAdminData(orgId,generation,membership.role);
   } catch (error) {
     if (generation !== companyLoadGeneration) return;
     console.error("NEXORA organization load:", error);
@@ -1323,6 +1342,131 @@ async function loadCompanyWorkspace() {
     if (adminState) adminState.textContent = "Unavailable";
     if (adminDetail) adminDetail.textContent = "Membership verification could not be completed. No administrative actions are available.";
   }
+}
+let organizationAdminLoadId = 0;
+let organizationActionBusy = false;
+let inviteAcceptanceBusy = false;
+async function callOrganizationAdmin(payload) {
+  if (!NEXORA_AUTH_CLIENT || !nexoraUser) throw new Error("Sign in to manage organization access.");
+  const {data,error} = await NEXORA_AUTH_CLIENT.functions.invoke("organization-admin",{body:payload});
+  if (error) throw new Error(error.message || "Organization service request failed.");
+  if (!data?.success) throw new Error(data?.error || "Organization service request failed.");
+  return data;
+}
+function organizationRoleOptions(current, actorRole) {
+  const roles = actorRole === "owner" ? ["admin","editor","researcher","viewer"] : ["editor","researcher","viewer"];
+  return roles.map(role => '<option value="'+role+'" '+(role===current?"selected":"")+'>'+({admin:"Administrator",editor:"Research editor",researcher:"Researcher",viewer:"Viewer"}[role])+'</option>').join("");
+}
+function renderOrganizationAdminData(result, actorRole) {
+  const membersNode=document.getElementById("orgMembersList");
+  const invitesNode=document.getElementById("orgInvitationsList");
+  const auditNode=document.getElementById("orgAuditList");
+  const members=Array.isArray(result?.members)?result.members:[];
+  const invitations=Array.isArray(result?.invitations)?result.invitations:[];
+  const audit=Array.isArray(result?.audit)?result.audit:[];
+  if(membersNode) membersNode.innerHTML=members.length?members.map(member=>{
+    const self=member.user_id===nexoraUser?.id;
+    const owner=member.role==="owner";
+    const canManage=!self&&!owner&&member.status!=="revoked"&&!(actorRole==="admin"&&member.role==="admin");
+    const controls=canManage?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><select class="field" data-role-select aria-label="Change role for '+escapeHtml(member.email||"member")+'">'+organizationRoleOptions(member.role,actorRole)+'</select><button class="btn" type="button" data-org-action="change_role" data-user-id="'+escapeHtml(member.user_id)+'">Save role</button><button class="btn" type="button" data-org-action="'+(member.status==="suspended"?"reinstate":"suspend")+'" data-user-id="'+escapeHtml(member.user_id)+'">'+(member.status==="suspended"?"Reinstate":"Suspend")+'</button><button class="btn danger" type="button" data-org-action="revoke_member" data-user-id="'+escapeHtml(member.user_id)+'">Revoke</button></div>':'';
+    return '<div class="review" data-member-id="'+escapeHtml(member.user_id)+'"><div><strong>'+escapeHtml(member.email||"Account")+(self?" · You":"")+'</strong><p>'+escapeHtml(member.role)+' · '+escapeHtml(member.status)+' · Joined '+escapeHtml(new Date(member.created_at).toLocaleDateString())+'</p>'+controls+'</div><span class="tag '+(owner?"green":member.status==="active"?"":"amber")+'">'+(owner?"Owner":escapeHtml(member.status))+'</span></div>';
+  }).join(""):'<div class="empty">No organization members found.</div>';
+  if(invitesNode) invitesNode.innerHTML=invitations.length?invitations.map(invite=>'<div class="review"><div><strong>'+escapeHtml(invite.email)+'</strong><p>'+escapeHtml(invite.role)+' · Expires '+escapeHtml(new Date(invite.expires_at).toLocaleString())+'</p></div><button class="btn danger" type="button" data-org-action="revoke_invitation" data-invitation-id="'+escapeHtml(invite.id)+'">Revoke invitation</button></div>').join(""):'<div class="empty">No pending invitations.</div>';
+  if(auditNode) auditNode.innerHTML=audit.length?audit.map(event=>'<div class="review"><div><strong>'+escapeHtml(event.action.replaceAll("_"," "))+'</strong><p>'+escapeHtml(event.actor_email||"System")+' · '+escapeHtml(event.target_type||"event")+' · '+escapeHtml(JSON.stringify(event.details||{}))+'</p></div><span class="tag">'+escapeHtml(new Date(event.created_at).toLocaleString())+'</span></div>').join(""):'<div class="empty">No organization events recorded yet.</div>';
+}
+async function loadOrganizationAdminData(orgId,generation,actorRole) {
+  const panel=document.getElementById("companyTeamPanel");
+  if(!panel) return;
+  if(!["owner","admin"].includes(actorRole)){panel.style.display="none";return;}
+  panel.style.display="block";
+  const state=document.getElementById("companyTeamState");
+  if(state){state.textContent="Loading";state.className="tag";}
+  const loadId=++organizationAdminLoadId;
+  try{
+    const data=await callOrganizationAdmin({action:"list",organization_id:orgId});
+    if(loadId!==organizationAdminLoadId||generation!==companyLoadGeneration||!nexoraUser)return;
+    renderOrganizationAdminData(data.result,actorRole);
+    if(state){state.textContent="Protected access";state.className="tag green";}
+    const roleSelect=document.getElementById("orgInviteRole");
+    if(roleSelect&&actorRole==="admin"){
+      const adminOption=roleSelect.querySelector('option[value="admin"]');
+      if(adminOption)adminOption.remove();
+    }
+  }catch(error){
+    if(loadId!==organizationAdminLoadId)return;
+    if(state){state.textContent="Unavailable";state.className="tag amber";}
+    if(document.getElementById("orgMembersList"))document.getElementById("orgMembersList").textContent="Member administration could not be loaded. Access remains protected.";
+    console.error("NEXORA organization administration:",error);
+  }
+}
+async function createOrganizationInvitation(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=document.getElementById("orgInviteSubmit");
+  const message=document.getElementById("orgInviteMessage");
+  const email=form.elements.email.value.trim().toLowerCase();
+  const role=form.elements.role.value;
+  if(!activeOrganizationId||!["owner","admin"].includes(activeOrganizationRole))return;
+  if(button){button.disabled=true;button.textContent="Creating…";}
+  if(message)message.textContent="Creating a secure, expiring invitation…";
+  try{
+    const data=await callOrganizationAdmin({action:"invite",organization_id:activeOrganizationId,email,role});
+    const link=document.getElementById("orgInviteLink");
+    const wrap=document.getElementById("orgInviteLinkWrap");
+    if(link)link.value=data.invitation_url;
+    if(wrap)wrap.style.display="block";
+    if(message)message.textContent="Invitation created. Copy and share the link with "+email+". It expires in seven days and can only be accepted by a confirmed account using that email.";
+    form.elements.email.value="";
+    await loadOrganizationAdminData(activeOrganizationId,companyLoadGeneration,activeOrganizationRole);
+    toast("Invitation link created.");
+  }catch(error){
+    if(message)message.textContent=error.message||"Could not create the invitation.";
+  }finally{
+    if(button){button.disabled=false;button.textContent="Create invitation link";}
+  }
+}
+async function handleOrganizationAdminAction(event){
+  const button=event.target.closest("button[data-org-action]");
+  if(!button||organizationActionBusy||!activeOrganizationId)return;
+  const action=button.dataset.orgAction;
+  const targetId=button.dataset.userId||null;
+  const invitationId=button.dataset.invitationId||null;
+  const memberRow=button.closest("[data-member-id]");
+  const role=memberRow?.querySelector("[data-role-select]")?.value||null;
+  if(["suspend","revoke_member","revoke_invitation"].includes(action)&&!confirm("Confirm "+action.replaceAll("_"," ")+"?"))return;
+  organizationActionBusy=true;
+  button.disabled=true;
+  try{
+    await callOrganizationAdmin({action,organization_id:activeOrganizationId,target_user_id:targetId,invitation_id:invitationId,role});
+    toast("Organization access updated.");
+    await loadOrganizationAdminData(activeOrganizationId,companyLoadGeneration,activeOrganizationRole);
+  }catch(error){
+    toast(error.message||"Organization action failed.");
+    button.disabled=false;
+  }finally{organizationActionBusy=false;}
+}
+async function copyOrganizationInviteLink(){
+  const input=document.getElementById("orgInviteLink");
+  if(!input?.value)return;
+  try{await navigator.clipboard.writeText(input.value);toast("Invitation link copied.");}
+  catch{input.focus();input.select();toast("Select and copy the invitation link.");}
+}
+async function acceptPendingOrganizationInvite(){
+  if(inviteAcceptanceBusy||!nexoraUser||!NEXORA_AUTH_CLIENT)return;
+  const params=new URLSearchParams(window.location.search);
+  const token=params.get("org_invite");
+  const orgId=params.get("org_id");
+  if(!token||!orgId)return;
+  inviteAcceptanceBusy=true;
+  try{
+    const data=await callOrganizationAdmin({action:"accept_invite",organization_id:orgId,token});
+    params.delete("org_invite");params.delete("org_id");
+    const query=params.toString();
+    window.history.replaceState({},document.title,window.location.pathname+(query?"?"+query:"")+window.location.hash);
+    toast("You joined the NEXORA organization as "+data.result.role+".");
+    if(document.getElementById("company")&&!document.getElementById("company").classList.contains("hidden"))await loadCompanyWorkspace();
+  }catch(error){toast(error.message||"The invitation could not be accepted. Check that you are signed in with the invited email.");}
+  finally{inviteAcceptanceBusy=false;}
 }
 async function saveCompanyProfile(event) {
   event.preventDefault();
@@ -1828,6 +1972,9 @@ function openResearchProject(projectId) {
 function initializeNexoraAuth() {
   document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
   document.getElementById("companyProfileForm")?.addEventListener("submit", saveCompanyProfile);
+  document.getElementById("orgInviteForm")?.addEventListener("submit", createOrganizationInvitation);
+  document.getElementById("companyTeamPanel")?.addEventListener("click", handleOrganizationAdminAction);
+  document.getElementById("copyOrgInviteLink")?.addEventListener("click", copyOrganizationInviteLink);
   document.getElementById("noteResetButton")?.addEventListener("click", clearNoteForm);
   document.getElementById("researchProjectSearch")?.addEventListener("input", renderResearchCatalog);
   document.getElementById("researchSectorFilter")?.addEventListener("change", renderResearchCatalog);
