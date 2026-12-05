@@ -1362,7 +1362,7 @@ function renderOrganizationAdminData(result, actorRole) {
   const invitesNode=document.getElementById("orgInvitationsList");
   const auditNode=document.getElementById("orgAuditList");
   const members=Array.isArray(result?.members)?result.members:[];
-  const invitations=Array.isArray(result?.invitations)?result.invitations:[];
+  const invitations=Array.isArray(result?.invitations)?result.invitations.filter(invite=>new Date(invite.expires_at).getTime()>Date.now()):[];
   const audit=Array.isArray(result?.audit)?result.audit:[];
   if(membersNode) membersNode.innerHTML=members.length?members.map(member=>{
     const self=member.user_id===nexoraUser?.id;
