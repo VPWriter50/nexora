@@ -261,3 +261,21 @@ This checklist does not authorize or perform:
 - [ ] Repeat with browser console monitoring; no uncaught navigation or registry-rendering exception should occur.
 
 These are source-level safeguards and browser test instructions; they do not constitute evidence that runtime tests have passed.
+
+## 17. Approved live reference-data refresh regression checks
+
+- [ ] Refresh approved reference data successfully; verify Fear & Greed and USD/INR render only after their respective payloads pass validation.
+- [ ] Return a Fear & Greed value below 0, above 100, missing classification, missing record, or malformed JSON; verify the sentiment metric says **Unavailable** and the overall health status reports a partial refresh.
+- [ ] Return a valid Fear & Greed value with an optional valid timestamp; verify the displayed value and classification are correct and the observation date is shown only when the timestamp is valid.
+- [ ] Return an FX rate that is zero, negative, non-numeric, missing, or paired with an invalid date; verify the FX metric says **Unavailable** and the overall health status reports a partial refresh.
+- [ ] Return a valid positive USD/INR rate with a valid ISO calendar date; verify the rate is formatted to two decimals and the source date is visible.
+- [ ] Fail either approved source independently; verify the other source can still display its valid result and the health indicator reports the correct number of available datasets.
+- [ ] Fail both approved sources or return malformed payloads; verify neither metric silently retains an old value as if it were current.
+- [ ] Start overlapping refreshes with different response delays; verify the older response cannot overwrite the newer result or alter its health status.
+- [ ] While refresh is pending, verify the refresh button is disabled and exposes `aria-busy="true"`; verify it is restored after the current request completes or fails.
+- [ ] Verify refresh errors shown to users do not expose raw provider response bodies, URLs, or internal exception details.
+- [ ] Confirm no DefiLlama endpoint is requested and all protocol, TVL, stablecoin-supply and DEX-volume fields remain **Withheld** after success, partial failure and total failure.
+- [ ] Confirm Alternative.me attribution remains adjacent to Fear & Greed and Frankfurter attribution remains adjacent to USD/INR.
+- [ ] Repeat with network offline, slow network, malformed JSON, HTTP errors and browser console monitoring.
+
+These are test instructions only. Runtime verification remains pending browser access.
