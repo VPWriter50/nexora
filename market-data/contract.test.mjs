@@ -105,3 +105,42 @@ test("permission registry requires traceable agreement and explicit rights", () 
   assert.equal(validatePermissionRecord({ ...permission, caching_allowed: true }).code, "PERMISSION_SCOPE_CONFLICT");
   assert.equal(validatePermissionRecord({ ...permission, reviewed_by: "" }).code, "PERMISSION_FIELD_INVALID");
 });
+
+import { createMarketDataAdapter } from "./adapter.mjs";
+
+test("provider adapter withholds data when permission is absent", async () => {
+  const adapter = createMarketDataAdapter({
+    providerId: "approved-source",
+    mapPayload: () => observation,
+    resolvePermission: () => null,
+    now: () => new Date("2026-12-05T12:00:05.000Z"),
+  });
+  assert.deepEqual(await adapter.ingest({ any: "payload" }), {
+    state: "withheld",
+    reason: "PERMISSION_NOT_VERIFIABLE",
+    observation: null,
+  });
+});
+
+test("provider adapter exposes only normalized allowlisted fields after permission passes", async () => {
+  const adapter = createMarketDataAdapter({
+    providerId: "approved-source",
+    mapPayload: () => ({ ...observation, raw_payload: undefined }),
+    resolvePermission: () => permission,
+    now: () => new Date("2026-12-05T12:00:05.000Z"),
+  });
+  const result = await adapter.ingest({ private: "provider-specific" });
+  assert.equal(result.state, "fresh");
+  assert.equal(result.observation.metric_value, 42000);
+  assert.equal(Object.hasOwn(result.observation, "raw_payload"), false);
+  assert.equal(Object.hasOwn(result.observation, "api_key"), false);
+});
+
+test("provider adapter rejects provider identity mismatch", async () => {
+  const adapter = createMarketDataAdapter({
+    providerId: "approved-source",
+    mapPayload: () => ({ ...observation, source_id: "different-provider" }),
+    resolvePermission: () => permission,
+  });
+  assert.equal((await adapter.ingest({})).reason, "PROVIDER_ID_MISMATCH");
+});
