@@ -332,3 +332,20 @@ These are test instructions and source-level safeguards only. Browser runtime te
 - [ ] Repeat with browser storage disabled, delayed network responses, database errors and console monitoring.
 
 These are regression instructions only. Browser runtime tests, actual multi-account isolation and deployed-preview parity remain pending.
+
+## 21. Private workspace profile, notes and watchlist lifecycle regression checks
+
+- [ ] Open the account modal on a slow connection; verify the display-name field and save button remain disabled until the profile read completes, then both become usable after either success or failure.
+- [ ] Fail the profile read; verify the user can still enter and save a display name, and no raw database error is shown in the modal.
+- [ ] Start a profile read for account A, switch accounts or sign out before it completes; verify the old response cannot populate or unlock controls in a different account's modal.
+- [ ] Fail a profile save; verify the modal remains open, the save control is restored, and the user receives a safe retry message.
+- [ ] Fail the private research-notes read; verify the page shows a recoverable generic error, the note count is not represented as zero, and raw database details are not displayed.
+- [ ] Fail a private note create or update; verify the form retains the user's entered content, the save button is restored, and a safe inline retry message appears.
+- [ ] Start a note read, switch accounts or sign out, then complete the old request; verify neither its data nor its error appears in the next session.
+- [ ] Verify note create, update and delete operations remain scoped to the requesting user ID and all existing row-level security controls remain unchanged.
+- [ ] Fail a watchlist cloud add and remove; verify the local in-session change is preserved, the interface does not claim cloud persistence, and raw database errors are not shown to the user.
+- [ ] Switch between two accounts with different saved watchlists; verify each account's local cache and cloud result remain isolated and no prior account's items flash into the next session.
+- [ ] Confirm profile, note and watchlist errors remain available in developer diagnostics without exposing raw response messages in the rendered interface.
+- [ ] Repeat with browser storage disabled, offline mode, throttled requests, delayed account switches and browser console/network monitoring.
+
+These checks are test instructions only. Browser runtime verification, multi-account isolation and deployed-preview parity remain pending.
