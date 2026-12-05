@@ -4,6 +4,9 @@
  * This module deliberately contains no provider-specific network client.
  * A provider implementation supplies a mapper after its legal/technical
  * onboarding is complete. The boundary withholds output by default.
+ *
+ * Open/on-chain dataset research is tracked separately in data-sources/catalog.json.
+ * Listing a source there never creates a permission record or enables this adapter.
  */
 import {
   validateMarketObservation,
