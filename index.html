@@ -338,7 +338,7 @@ let custom=readStoredArray("nexoraCustom").map(normalizeCustomProject).filter(Bo
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML='<div class="toast">'+escapeHtml(msg)+'</div>';setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
-function setPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));const target=$("#"+p);if(!target)return;target.classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();window.scrollTo(0,0)}
+function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();window.scrollTo(0,0);return true}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
@@ -633,6 +633,14 @@ function renderNexoraTokenMarket() {
     if (!data) return;
     const tbody = document.getElementById("nexoraTokenTable");
     if (!tbody) return;
+    if (data.loadErrors?.some(item => item.endpoint === "tokens")) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Token registry is temporarily unavailable. Check your connection and refresh the database.</td></tr>';
+        const count = document.getElementById("nexoraTokenCount");
+        const updated = document.getElementById("nexoraTokenUpdated");
+        if (count) count.textContent = "Unavailable";
+        if (updated) updated.textContent = "Token registry request failed · no token count is available";
+        return;
+    }
 
     // Provider-dependent market snapshots are intentionally not fetched or
     // rendered. Keep their table cells withheld even if stale data is present
@@ -720,6 +728,16 @@ function renderNexoraEcosystems() {
     if (!data) return;
     const rows = document.getElementById("ecosystemRows");
     if (!rows) return;
+    if (data.loadErrors?.some(item => item.endpoint === "ecosystems")) {
+        rows.innerHTML = '<tr><td colspan="5" class="empty">Ecosystem registry is temporarily unavailable. Check your connection and refresh the database.</td></tr>';
+        for (const id of ["ecosystemTotal","ecosystemCategories","ecosystemTokens","ecosystemNavCount"]) {
+            const node = document.getElementById(id);
+            if (node) node.textContent = "Unavailable";
+        }
+        const tvlCount = document.getElementById("ecosystemTvlCount");
+        if (tvlCount) tvlCount.textContent = "Withheld";
+        return;
+    }
     const search = document.getElementById("ecosystemSearch");
     const category = document.getElementById("ecosystemCategory");
     const ecosystems = data.ecosystems || [];
@@ -764,13 +782,19 @@ function renderNexoraEcosystems() {
 // LOAD NEXORA DATABASE
 // ==========================================
 
+let nexoraDatabaseRequestId = 0;
 async function loadNexoraDatabase() {
+    const requestId = ++nexoraDatabaseRequestId;
+    const isCurrentRequest = () => requestId === nexoraDatabaseRequestId;
+    const initialTokenStatus = document.getElementById("nexoraTokenUpdated");
+    if (initialTokenStatus) initialTokenStatus.textContent = "Refreshing registry metadata…";
     try {
         console.log("NEXORA: Connecting to research database...");
         const results = await Promise.allSettled([
             nexoraFetch("ecosystems","select=id,name,category,token_symbol&order=name.asc&limit=500"),
             nexoraFetch("tokens","select=id,name,symbol,blockchain,listing_status,circulating_supply,official_reported_circulating_supply,adjusted_circulating_supply,adjusted_supply_status,supply_methodology,supply_observed_at&order=name.asc&limit=300")
         ]);
+        if (!isCurrentRequest()) return window.NEXORA_DATA || null;
         const names = ["ecosystems","tokens"];
         const loadErrors = [];
         const values = results.map((result,index) => {
@@ -821,7 +845,9 @@ async function loadNexoraDatabase() {
         const tokenCount = document.getElementById("dashboardTokens");
         if (ecosystemCount) ecosystemCount.textContent = ecosystems.length.toLocaleString();
         if (categoryCount) categoryCount.textContent = new Set(ecosystems.map(x=>x.category).filter(Boolean)).size.toLocaleString();
-        if (tokenCount) tokenCount.textContent = tokens.length.toLocaleString();
+        if (tokenCount) tokenCount.textContent = loadErrors.some(x=>x.endpoint==="tokens") ? "Unavailable" : tokens.length.toLocaleString();
+        if (ecosystemCount && loadErrors.some(x=>x.endpoint==="ecosystems")) ecosystemCount.textContent = "Unavailable";
+        if (categoryCount && loadErrors.some(x=>x.endpoint==="ecosystems")) categoryCount.textContent = "Unavailable";
 
         const tokenStatus = document.getElementById("nexoraTokenUpdated");
         if (tokenStatus && loadErrors.length) {
@@ -830,11 +856,18 @@ async function loadNexoraDatabase() {
         }
         return window.NEXORA_DATA;
     } catch (error) {
+        if (!isCurrentRequest()) return window.NEXORA_DATA || null;
         console.error("NEXORA database loader failed:",error);
         const tbody=document.getElementById("nexoraTokenTable");
-        if(tbody) tbody.innerHTML='<tr><td colspan="8" style="padding:20px;text-align:center">Unable to initialise token data. Refresh the page and try again.</td></tr>';
+        if(tbody) tbody.innerHTML='<tr><td colspan="8" class="empty">Token registry could not be initialised. Check your connection and refresh the database.</td></tr>';
+        const ecosystemRows=document.getElementById("ecosystemRows");
+        if(ecosystemRows) ecosystemRows.innerHTML='<tr><td colspan="5" class="empty">Ecosystem registry could not be initialised. Check your connection and refresh the database.</td></tr>';
+        for (const id of ["dashboardEcosystems","dashboardCategories","dashboardTokens","ecosystemTotal","ecosystemCategories","ecosystemTokens","ecosystemNavCount","nexoraTokenCount"]) {
+            const node=document.getElementById(id);
+            if(node) node.textContent="Unavailable";
+        }
         const status=document.getElementById("nexoraTokenUpdated");
-        if(status) status.textContent="Database connection failed · "+(error?.message||"unknown error");
+        if(status) status.textContent="Database connection failed · retry the registry refresh";
         return null;
     }
 }
