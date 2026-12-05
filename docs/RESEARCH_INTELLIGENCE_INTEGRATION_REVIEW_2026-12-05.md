@@ -67,3 +67,10 @@ The frontend's 1,000-row evidence cap is a deliberate bounded request, but it me
 ## Explicit non-actions
 
 No schema, grants, RLS policies, views, Edge Functions, secrets, ingestion, provider configuration or Cloudflare deployment were changed. No new client queries were added. This document records the currently safe authenticated integration boundary.
+
+
+## Follow-up implementation — 2026-12-05
+
+The authenticated frontend now retrieves the evidence view in deterministic 500-row pages rather than applying a hard 1,000-row client limit. Pagination uses `.range()` and stable ordering by project, retrieval timestamp, and claim text. The request checks the existing auth-session/request generation before each page so a stale user session does not continue fetching. The catalogue status reports the number of evidence records loaded, project cards show loaded evidence coverage and verified versus pending/unverified counts, and the project profile explicitly describes an empty evidence set as a coverage gap.
+
+This is still a frontend-only change against the already-readable authenticated view. No new view, grant, policy, database object, or production setting was changed. The UI totals are totals for the evidence rows successfully paged from that view; they are not an independent database-wide aggregate. Browser runtime and mobile QA remain outstanding.
