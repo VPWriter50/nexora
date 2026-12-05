@@ -104,3 +104,11 @@ An API key, free tier, public S3 bucket, affiliate acceptance or accelerator mem
 ## 6. Evidence and limitations
 
 This document is a research and prioritisation record, not a legal opinion or confirmation of acceptance. Provider terms and startup-programme eligibility can change. The founder must review current terms and any application declarations before submission.
+
+
+## 2026-12-05 data-first build update
+
+- AWS registry inventory refreshed to 14 datasets: Bitcoin, Ethereum, Aptos, Arbitrum, Base, BNB Chain, Cronos, Hyperliquid, Lighter Core, Lighter on Robinhood Chain, Provenance, Stellar XDR, TON and XRP Ledger. Maintainers differ by dataset; see `data-sources/catalog.json`.
+- AWS registry describes compressed Parquet data with daily date partitions. The Bitcoin/Ethereum documentation describes blocks and transactions, plus Ethereum logs, token transfers, traces and contracts. This does not establish commercial/public display rights. The AWS sample repository licence must not be assumed to cover every third-party dataset.
+- Google Cloud Blockchain RPC official product page currently describes Preview as $0, with up to 100 requests/second and 1 million requests/day. The official documentation says Ethereum is the first supported chain and Preview is subject to Pre-GA terms. Treat as a development RPC candidate, not a redistributable data feed.
+- New canonical on-chain observation envelope and deterministic quality checks are implemented under `data-sources/chain-observation.mjs`; tests are included. No network fetch, raw-data storage or provider activation is part of this change.
