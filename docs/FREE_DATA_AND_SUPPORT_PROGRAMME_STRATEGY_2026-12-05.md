@@ -8,6 +8,7 @@
 
 | Source | What it can contribute | Access economics | Rights position / next step |
 |---|---|---|---|
+| Google Cloud Blockchain RPC | Ethereum mainnet/testnet JSON-RPC and WebSockets during public preview | Google describes the preview as free, with published throughput limits; confirm current quotas and any billing conditions | Preview terms and commercial/public display, caching, retention and derived-use rights remain unapproved; confirm before use. |
 | AWS Public Blockchain Data | Daily Parquet datasets for Bitcoin, Ethereum, Aptos, Arbitrum, Base, BNB Chain, Cronos, Provenance, Stellar, TON and XRP Ledger | Bucket access is described as free and does not require an AWS account; downstream query compute/storage can still cost | Dataset registry links a licence, but that alone does not establish each data contributor's commercial display/redistribution rights. Request dataset-level confirmation from AWS and maintainers. |
 | Castle Labs | 29 curated datasets; 22 keyless JSON APIs | Free to query as published | Their stated terms allow attributed citation of individual figures, not bulk dataset copying/redistribution. Use for linked research references only; no bulk ingestion/mirroring. |
 | DefiLlama | TVL, chains, stablecoins, DEX volumes, fees and revenue | Public endpoints | Existing NEXORA use is not blanket commercial permission. Obtain written rights for public display, caching, history and derived analytics. |
@@ -72,7 +73,7 @@ The machine-readable registry is `data-sources/catalog.json`. It is deliberately
 
 ## 3. Prioritised execution order
 
-1. Request AWS Public Blockchain Data contributor/usage clarification and dataset-specific terms.
+1. Request AWS Public Blockchain Data contributor/usage clarification and dataset-specific terms; evaluate Google Cloud Blockchain RPC preview as a low-cost read-only development route after reviewing terms.
 2. Ask Coinbase Institutional and Kraken for a sponsored pilot and explicit data rights; keep exchange licensing separate from affiliate eligibility.
 3. Ask Binance and OKX for limited startup pilots and written commercial permissions.
 4. Request DefiLlama clarification for NEXORA's precise public-facing use.
