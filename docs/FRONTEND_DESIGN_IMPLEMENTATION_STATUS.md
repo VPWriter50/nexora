@@ -45,3 +45,23 @@ The existing 23 sections and their real integrations were preserved. The new A-t
 2. Fix any visual or interaction issues from real-device testing.
 3. Implement approved A-to-Z domains incrementally, mapping each to existing approved tables/views and showing honest unavailable/empty states.
 4. Run security, accessibility, provider-rights and functional QA before production release.
+
+
+## Company and Admin design update — 2026-12-05
+
+- Added two editable desktop frames to the existing Figma `NEXORA Screens` page: **17 · Company & workspace** and **18 · Admin & operations**.
+- Both frames reuse the existing NEXORA sidebar structure, Geist typography and semantic dark palette variables.
+- Company screen now presents product identity separately from legal incorporation; connected private workspace; organization profile editing and owner-controlled public visibility; role-based member invitations; organization audit history; and an explicit product capability map separating existing foundations, roadmap/data-dependent domains, partial publishing/operations and provider-permission gates.
+- Admin screen is explicitly a restricted operational-readiness view, not a superuser console. It distinguishes organization-level membership administration from protected platform-wide identity, secrets, database, ingestion and production controls.
+- Updated the existing Company and Admin frontend sections in `index.html` with the same capability/status language and responsive layout refinements. Existing form IDs, route IDs, data loaders and organization-admin function wiring were preserved.
+- Corrected the Admin audit summary to say organization-scoped audit events are connected, rather than implying that no audit history exists. No platform-wide audit console is claimed.
+- Clarified role status: organization role assignment/member administration is available, while the detailed editor/researcher/viewer feature scopes and editorial workflow remain evolving or pending.
+
+## Updated verification
+
+- Branch `index.html` blob SHA after Company/Admin update: `8a67cd23cee12875830f9f3a11c9e5c8bbd4eaf6`.
+- Static source checks: 23 page sections; no duplicate IDs; all 21 desktop navigation entries resolve to existing sections.
+- Company profile form, invitation form, members, pending invitations and organization audit containers remain present.
+- No Supabase schema, Auth/RLS policy, Edge Function, provider ingestion, secret or Cloudflare deployment changes were made.
+- Figma structural check returned the two new frames with two top-level children each (shared sidebar + editable main content). A composition screenshot was generated for each frame.
+- Browser/device QA, CI and production deployment remain unverified and are not claimed.
