@@ -1,0 +1,155 @@
+# NEXORA Project Intelligence Profile — Design Handoff
+
+Date: 2026-12-05
+Branch: `design/a-to-z-intelligence-ux`
+Status: design specification prepared; visual owner approval still required before implementation.
+Scope: authenticated project research profile only. No database, Auth, RLS, provider, ingestion, secrets, or deployment changes.
+
+## 1. Objective
+
+Turn the existing authenticated research catalogue into a focused project dossier. A researcher should be able to understand what is known, what is not known, which claims are supported, where sources disagree, and when the underlying evidence was last retrieved.
+
+This is a design handoff, not a claim that the profile is production-complete. The current application already opens a project modal from the catalogue; this proposal evolves that modal into a responsive, navigable dossier while retaining the existing authenticated catalogue as its data boundary.
+
+## 2. User journey
+
+1. Sign in and open Intelligence.
+2. Search/filter the authenticated project catalogue.
+3. Open a project dossier.
+4. Review identity and research posture before reading claims.
+5. Navigate to Overview, Evidence, Funding, Team, or Sources.
+6. Open the original source in a separate tab when a safe HTTP(S) URL exists.
+7. Save a private research note or add the project to the user's watchlist using existing owner-scoped workflows; do not create a new persistence path in this slice.
+
+## 3. Responsive layout
+
+### Desktop (reference 1440 px)
+
+- Keep the existing NEXORA shell and sidebar.
+- Dossier opens as a full-page route-like workspace or wide in-app panel, not a narrow centered modal. Preserve a clear Back to Intelligence action.
+- Header: project monogram, canonical name, sector/sub-sector, stage, status, and a compact updated-at label.
+- Header actions: Watchlist, Add private note, Copy/share canonical URL only if a stable route exists. Do not show inert Compare or Share actions.
+- Main content uses a 12-column layout: primary dossier content (8 columns) and trust/context rail (4 columns).
+- Primary tabs: Overview, Evidence, Funding, Team, Sources. Hide a tab only when the underlying view has no records and its absence would be clearer than an empty state; otherwise show the tab with a precise “No records linked” state.
+- Trust rail: evidence counts by verification state, source-link coverage, latest retrieval, stale evidence count, and data-scope notice.
+- Each claim and relationship has an adjacent evidence/source affordance; no global badge should imply all project claims are verified.
+
+### Tablet (721–1050 px)
+
+- Collapse the trust rail below the main content or into a full-height contextual drawer.
+- Keep dossier tabs horizontally scrollable.
+- Funding and founder lists become stacked cards when table columns no longer fit.
+
+### Mobile (320–720 px)
+
+- Keep compact identity header and Watchlist action visible.
+- Tabs scroll horizontally with a visible active state and keyboard-accessible controls.
+- Stack all sections into one column; no compressed multi-column dossier layout.
+- Evidence/source detail opens as a full-screen sheet or dedicated section with a clear close/back action.
+- Minimum touch target 44 × 44 px; respect safe areas and reduced-motion preferences.
+
+## 4. Content hierarchy
+
+### Overview
+- Description and canonical project identity.
+- Sector, sub-sector, project stage, status, risk level, confidence level, last updated.
+- Ecosystem relationships only from the catalogue's linked ecosystem objects.
+- Official website, whitepaper/docs, GitHub, X and Discord links only after safe URL validation.
+- Clearly label absent fields as “Not recorded” or “Not disclosed”; never infer values.
+
+### Evidence
+- Claim text, evidence type, verification status, reliability level, publisher, source link, retrieval date and confidence score when present.
+- Keep verification status and confidence score separate.
+- Preserve pending, disputed, unverified and unknown values; do not coerce null to verified or zero.
+- If there are no linked evidence rows, explain that this is a catalogue coverage gap, not proof that no evidence exists.
+- Show source URL unavailable when no safe source URL is stored.
+
+### Funding
+- Round name, disclosed amount, announcement date, status, lead investor and linked investors when present.
+- Unknown amount displays “Undisclosed”; never estimate.
+- Empty state: “No funding rounds recorded for this project.”
+- Do not imply a complete funding history.
+
+### Team
+- Founder name, role and biography when present.
+- Missing biography/role is “Not recorded”.
+- Do not infer employment, identity, or current affiliation from names alone.
+
+### Sources
+- Source/publisher identity, URL, retrieval timestamp and linked claims, using only fields already exposed through the authenticated evidence view.
+- Do not expose raw ingestion payloads, provider secrets, internal operational metadata or review queues.
+- Distinguish unavailable source URL from a failed request to the source.
+
+## 5. Existing data contract (observed in current frontend)
+
+The current authenticated loader reads these four views:
+- `v_research_project_catalog`
+- `v_research_project_evidence`
+- `v_research_project_funding`
+- `v_research_project_founders`
+
+Fields currently consumed by the profile renderer:
+- Project catalogue: `id`, `name`, `sector`, `sub_sector`, `description`, `project_stage`, `status`, `confidence_level`, `risk_level`, `updated_at`, `ecosystems`, `website_url`, `whitepaper_url`, `github_url`, `twitter_url`, `discord_url`, `verified_evidence_count`, `evidence_count`.
+- Evidence: `project_id`, `claim`, `verification_status`, `evidence_type`, `reliability_level`, `source_url`, `source_name`, `publisher`, `retrieved_at`, `confidence_score`, `created_at`.
+- Funding: `project_id`, `round_name`, `amount_usd`, `announced_date`, `status`, `lead_investor`, `investors`.
+- Founders: `project_id`, `name`, `role`, `biography`.
+
+These are frontend-observed fields, not a complete database schema. Before implementation, inspect the current view definitions and grants/RLS for the signed-in role. Do not add fields or query base tables by guessing.
+
+## 6. Trust and state rules
+
+| State | Required presentation |
+|---|---|
+| Loading | Preserve dossier geometry and announce loading state |
+| Loaded | Show only returned records with source/freshness metadata |
+| Empty section | Explain “no records linked/recorded”; do not create sample facts |
+| Missing field | “Not recorded”, “Not disclosed”, or “Not assessed” according to meaning |
+| Stale evidence | Show last retrieval date and stale label; do not hide it |
+| Unsafe/missing URL | Render source label as text, not a clickable link |
+| Catalogue unavailable | Show an error and retry path; never replace with mock project data |
+| Signed out | Require sign-in; never fall back to another user's cached dossier |
+| Session changed | Discard stale async responses and clear account-scoped in-memory data |
+
+Evidence verification and confidence remain separate dimensions. A source being official does not automatically verify every claim. Contradictions should be shown side by side when represented by separate evidence records; no automatic winner is selected by the UI.
+
+## 7. Interaction contract
+
+- Open dossier from the existing `data-research-project` action.
+- Back action returns to Intelligence and preserves search/filter state.
+- Tab changes do not trigger additional provider calls in this slice; data is drawn from the authenticated catalogue cache.
+- Source links use validated HTTP(S) URLs and `target="_blank" rel="noopener noreferrer"`.
+- Watchlist and private note actions call only existing authenticated, owner-scoped functions.
+- All controls have visible focus, accessible names and keyboard operation.
+- No destructive action is introduced.
+- No “live”, “verified project”, “audited”, “investment grade” or similar broad claim is inferred from record presence.
+
+## 8. Explicit exclusions
+
+- No new Supabase tables, views, policies, grants, functions or migrations.
+- No direct provider calls, external feed activation, public data exposure or provider-rights changes.
+- No TVL, price, market cap, ROI, unlock, holder, wallet, governance or security metric additions in this slice.
+- No AI-generated summaries or inferred founder biographies.
+- No public project profile or shareable route until authorization and stable routing are designed.
+- No production deployment or PR merge.
+
+## 9. Acceptance checklist
+
+- [ ] Owner approves desktop and mobile dossier layout.
+- [ ] Existing project modal is replaced only after visual review.
+- [ ] View definitions, grants and RLS are rechecked read-only before implementation.
+- [ ] Signed-out, signed-in, two-account and session-switch behavior is tested.
+- [ ] Evidence states, missing values, stale records and unsafe URLs are tested.
+- [ ] Empty funding/team/evidence states remain honest.
+- [ ] Watchlist and note actions remain owner-scoped.
+- [ ] Keyboard, focus, screen-reader announcements and 320–430 px layouts are checked.
+- [ ] CI passes; manual browser QA is recorded separately.
+- [ ] No production change occurs without explicit approval.
+
+## 10. Next implementation sequence after design approval
+
+1. Verify the four view definitions, security-invoker posture, grants and authenticated access path (read-only).
+2. Implement the dossier shell and tab navigation using existing catalogue data only.
+3. Add accessible evidence/source detail presentation.
+4. Integrate existing watchlist and private-note actions without changing their persistence model.
+5. Add focused tests for rendering, state separation, safe links and session isolation.
+6. Run preview/browser QA and report remaining gaps before any release decision.
