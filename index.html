@@ -386,6 +386,7 @@ function renderWatch(){
  bindProjectCardActions(container);
 }
 function toggleWatch(n){
+ watchlistMutationRevision++;
  const adding=!watch.has(n);
  adding?watch.add(n):watch.delete(n);
  const storageKey=nexoraUser?("nexoraWatch:"+nexoraUser.id):"nexoraWatch";
