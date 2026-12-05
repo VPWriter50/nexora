@@ -10,7 +10,7 @@
 
 NEXORA is an independent crypto market and ecosystem intelligence product in development. It is designed to combine exchange-market coverage, blockchain/ecosystem signals and evidence-led project research in one research workspace. The product emphasizes source provenance, timestamp alignment, freshness labels, transparent methodology and clear separation between provider-sourced data and NEXORA-generated analysis.
 
-We are exploring a limited startup pilot and would like to understand whether your team supports early-stage research, data distribution, API partnership, affiliate/media or ecosystem programmes.
+Our primary objective is to secure free, sponsored or heavily subsidized data/API access under terms that expressly permit NEXORA's intended use. We would welcome a limited startup or research pilot, sponsored credits, or a staged data partnership. As secondary opportunities, we are also interested in eligible affiliate/media programmes, startup grants or pre-seed funding, accelerator/incubator access, mentorship and technical or cloud credits. We understand these are separate programmes and are not assuming that data access includes affiliate approval or funding.
 
 ## Funding and development-stage positioning
 
@@ -127,6 +127,14 @@ NEXORA Founder
 Temporary contact: vpwriter50@proton.me
 
 ## Submission checklist
+
+## Priority order for every provider conversation
+
+1. **First priority — data access:** free API/data access, sponsored credits, a no-cost limited pilot, or a strongly subsidized startup plan, with explicit written rights for the exact intended use.
+2. **Second priority — practical enablement:** technical onboarding, mentorship, developer support, cloud credits and research collaboration.
+3. **Third priority — ecosystem and commercial support:** affiliate/media partnership where eligible, grants, accelerator/incubator programmes, and pre-seed investment referrals or consideration.
+
+Keep the data rights request separate from affiliate, marketing and investment applications. Do not accept an affiliate link as a substitute for data permission. If free access is not possible, ask for the lowest-cost early-stage pilot and the exact conditions for transitioning to a commercial plan.
 
 Before any application is submitted:
 - Confirm the product description and current live URL.
