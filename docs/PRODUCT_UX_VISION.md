@@ -322,3 +322,21 @@ A redesign is not complete because it looks attractive. It must:
 5. Run visual, responsive, functional and security regression checks before deployment.
 
 The guiding principle: one connected intelligence system, many specialised workflows, one consistent trust and evidence model.
+
+
+## Design workspace
+
+The first editable Figma wireframe set is available here:
+
+- [NEXORA — A-to-Z Crypto Intelligence UX](https://www.figma.com/design/8ilelrd6BnfzLylAvnzuLp)
+
+Initial screens created:
+- Desktop home / market intelligence dashboard
+- Desktop Discover
+- Desktop market screener
+- Desktop token/entity profile with evidence and relationship context
+- Mobile home dashboard
+
+The file includes dark-first semantic color variables and editable vector chart artwork. All figures and signal examples are explicitly illustrative placeholders. These are design explorations, not live product data or approved production UI.
+
+Review and next iteration should cover navigation hierarchy, information density, mobile layouts, and the remaining domain screens (fundraising, token sales/launchpads, exchanges, wallets/on-chain, DeFi, opportunities, unlocks/ROI, research/news, events and workspace). Do not promote to the live site until the design and implementation are reviewed.
