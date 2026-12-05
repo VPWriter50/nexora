@@ -21,6 +21,15 @@ This document defines layout and behaviour, not live data availability.
 - Detail-page tabs scroll horizontally; entity identity remains compact and sticky.
 - Use stacked cards instead of compressed multi-column tables.
 
+## Shared social profile and Premium actions
+
+- Desktop navigation shells include a compact **Connect with NEXORA** group with three separate profile-link buttons: **X / Twitter**, **LinkedIn**, and **Telegram**.
+- Place an **Explore Premium** CTA directly beneath the social buttons. Use the established violet accent, accessible contrast, visible hover/focus treatment in implementation, and a clear external/navigation affordance.
+- Mobile uses the existing **More** destination to expose the same social buttons and Premium CTA in a dedicated More drawer/sheet. Do not crowd the persistent bottom navigation.
+- All four actions are shared reusable components, not one-off screen artwork. Keep labels consistent across every page and viewport.
+- **Destination configuration gate:** official X/Twitter, LinkedIn, and Telegram URLs and the Premium plans/upgrade URL are pending. The Figma controls are visual placeholders only; do not invent URLs or present them as working links until the owner supplies and approves the destinations.
+- Before release, verify each destination, open-in-new-tab behaviour where appropriate, keyboard focus, accessible names, and mobile tap targets (minimum 44px in the implemented responsive UI). If Premium is not yet available, route to an honest waitlist/coming-soon page rather than a dead or misleading checkout.
+
 ## Screen 1 — Home / Intelligence Dashboard
 
 ### Desktop layout
