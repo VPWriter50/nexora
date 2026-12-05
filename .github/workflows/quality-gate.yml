@@ -33,6 +33,8 @@ jobs:
         run: node --test market-data/contract.test.mjs
       - name: Test fail-closed open data source catalogue
         run: node --test data-sources/catalog.test.mjs
+      - name: Test source-specific permission gate
+        run: node --test data-sources/permission-gate.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
