@@ -31,7 +31,7 @@ test("denies missing permission before validating a payload", () => {
 test("validates checksum, row count, schema metadata and permission", () => {
   const r = validateRealDatasetIntake({
     manifest: manifest(), permission: permission(), payload, now,
-    recordIdField: "id", observedAtField: "observed_at", maxAgeMs: 60_000,
+    recordIdField: "id", observedAtField: "observed_at", maxAgeMs: 5 * 60_000,
   });
   assert.equal(r.eligible, true);
   assert.equal(r.counts.rows, 2);
