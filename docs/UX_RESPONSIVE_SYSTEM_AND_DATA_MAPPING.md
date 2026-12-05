@@ -136,3 +136,12 @@ Address/network identity; balances and transfers; labelled counterparties; attri
 - Do not imply that a UI mockup proves an integration exists.
 - Do not use provider data beyond its approved terms.
 - Do not weaken RLS or move privileged credentials into browser code.
+
+## Shared community and Premium controls
+
+- The desktop shared navigation includes a compact profile-link group for **X / Twitter**, **LinkedIn**, and **Telegram**, followed by a visually distinct **Explore Premium** CTA.
+- Mobile keeps the bottom navigation focused on core destinations; the **More** drawer contains the same three profile buttons and Premium CTA.
+- Treat social buttons and Premium CTA as reusable components with shared typography, spacing, radii, semantic color tokens, and focus states.
+- Official profile URLs and the Premium destination are owner-supplied configuration, not design assumptions. Until confirmed, keep placeholders visibly marked in design notes and do not ship dead links.
+- Implemented controls must expose descriptive accessible names, keyboard focus, minimum 44px mobile hit targets, and verified destinations. Premium must communicate its actual availability and pricing accurately.
+
