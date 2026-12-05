@@ -34,3 +34,26 @@ test("Castle Labs is explicitly restricted against bulk redistribution", () => {
   assert.ok(source);
   assert.equal(source.redistribution, "bulk_redistribution_not_permitted");
 });
+
+test("AWS public blockchain inventory has complete maintainer coverage for all 14 datasets", () => {
+  const source = catalog.sources.find(item => item.id === "aws_public_blockchain_data");
+  assert.ok(source);
+  assert.equal(source.datasets.length, 14);
+  assert.equal(new Set(source.datasets).size, 14);
+  assert.deepEqual(
+    [...Object.keys(source.maintainers ?? {})].sort(),
+    [...source.datasets].sort()
+  );
+  for (const maintainer of Object.values(source.maintainers)) {
+    assert.ok(typeof maintainer === "string" && maintainer.trim().length > 0);
+  }
+});
+
+test("AWS dataset inventory remains research-only until rights are explicitly approved", () => {
+  const source = catalog.sources.find(item => item.id === "aws_public_blockchain_data");
+  assert.ok(source);
+  for (const key of ["public_display", "commercial_use", "redistribution", "caching", "historical_storage", "derived_analytics", "ai_processing"]) {
+    assert.equal(source[key], "not_approved", key);
+  }
+  assert.equal(source.licence_status, "dataset_specific_rights_review_required");
+});
