@@ -952,6 +952,7 @@ let notesRequestId = 0;
 let catalogRequestId = 0;
 let authSessionGeneration = 0;
 let watchlistSyncRequestId = 0;
+const watchMutationQueues = new Map();
 
 function authMessage(message) {
   const node = document.getElementById("authMessage");
@@ -1037,6 +1038,11 @@ async function handleNexoraSession(session) {
     if (freshnessLabel) freshnessLabel.textContent = "Waiting for catalogue data";
     const catalogStatus = document.getElementById("researchCatalogStatus");
     if (catalogStatus) catalogStatus.textContent = "Account changed. Sign in to load the authenticated project catalogue.";
+    // Immediately replace the previous account's in-memory watchlist before
+    // any asynchronous profile initialisation or cloud sync can complete.
+    const nextWatchKey = nextUserId ? ("nexoraWatch:" + nextUserId) : "nexoraWatch";
+    watch = new Set(readStoredArray(nextWatchKey).filter(value => typeof value === "string"));
+    updateWatchlistUI();
   }
   const sessionGeneration = authSessionGeneration;
   nexoraSession = session || null;
@@ -1181,7 +1187,11 @@ async function persistWatchItem(name, add) {
   const sessionGeneration = authSessionGeneration;
   const isCurrentSession = () =>
     sessionGeneration === authSessionGeneration && nexoraUser?.id === requestingUserId;
-  try {
+  // Serialize mutations per project so rapid add/remove actions reach the
+  // database in the same order as the user's interactions.
+  const previous = watchMutationQueues.get(name) || Promise.resolve();
+  const mutation = previous.catch(() => {}).then(async () => {
+    if (!isCurrentSession()) return;
     let error;
     if (add) {
       ({ error } = await NEXORA_AUTH_CLIENT.from("user_watchlist_items").upsert({
@@ -1193,11 +1203,17 @@ async function persistWatchItem(name, add) {
     }
     if (!isCurrentSession()) return;
     if (error) throw error;
+  });
+  watchMutationQueues.set(name, mutation);
+  try {
+    await mutation;
   } catch (error) {
     if (isCurrentSession()) {
       toast((add ? "Cloud watchlist save failed: " : "Could not remove cloud watchlist item: ") +
         (error?.message || "Unknown error"));
     }
+  } finally {
+    if (watchMutationQueues.get(name) === mutation) watchMutationQueues.delete(name);
   }
 }
 function updateWatchlistUI() {
