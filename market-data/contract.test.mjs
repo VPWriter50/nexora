@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   validateMarketObservation,
+  validatePermissionRecord,
   evaluateMarketDisplayGate,
   classifyFreshness,
 } from "./contract.mjs";
@@ -27,12 +28,24 @@ const observation = {
 };
 
 const permission = {
-  status: "approved",
   record_id: "licence-2026-001",
+  provider_id: "approved-source",
+  status: "approved",
+  agreement_reference: "Signed data licence",
+  agreement_url: "https://provider.example/agreement",
   reviewed_at: "2026-12-05T00:00:00.000Z",
+  reviewed_by: "NEXORA rights reviewer",
   expires_at: "2027-12-05T00:00:00.000Z",
   scopes: ["public_display", "commercial_use", "redistribution"],
   allowed_metrics: ["spot_price"],
+  territories: ["IN"],
+  attribution_required: true,
+  caching_allowed: false,
+  historical_retention_days: 0,
+  derived_analytics_allowed: false,
+  ai_processing_allowed: false,
+  redistribution_allowed: true,
+  notes: "Test-only permission fixture; not a real provider approval."
 };
 
 test("accepts a structurally valid normalized observation", () => {
@@ -83,4 +96,12 @@ test("classifies freshness without relabelling stale observations as live", () =
   assert.equal(classifyFreshness("2026-12-05T12:05:00.000Z", now), "delayed");
   assert.equal(classifyFreshness("2026-12-05T11:00:00.000Z", now), "stale");
   assert.equal(classifyFreshness("2026-12-05T12:11:00.000Z", now), "missing");
+});
+
+test("permission registry requires traceable agreement and explicit rights", () => {
+  assert.equal(validatePermissionRecord(permission).valid, true);
+  assert.equal(validatePermissionRecord({ ...permission, agreement_url: "http://provider.example" }).code, "PERMISSION_URL_INVALID");
+  assert.equal(validatePermissionRecord({ ...permission, scopes: ["public_display", "commercial_use"] }).valid, true);
+  assert.equal(validatePermissionRecord({ ...permission, caching_allowed: true }).code, "PERMISSION_SCOPE_CONFLICT");
+  assert.equal(validatePermissionRecord({ ...permission, reviewed_by: "" }).code, "PERMISSION_FIELD_INVALID");
 });
