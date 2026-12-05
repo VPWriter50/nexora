@@ -1,6 +1,10 @@
 # NEXORA — Exchange Partnership Outreach Pack
 
-**Drafts only. Not sent.** Replace contact and founder details only after review. Do not claim that any provider has agreed to partner.
+**Drafts only. Not sent.** These messages are prepared for founder review. No provider has been contacted, no partnership or data licence has been approved, and no provider feed is enabled.
+
+**Temporary founder contact:** vpwriter50@proton.me  
+**Contact status:** Founder-managed email address, used temporarily until an official NEXORA domain email is established.  
+**Founder / applicant status:** Independent founder; NEXORA is in development and is not yet incorporated.
 
 ## Shared product description
 
@@ -27,8 +31,9 @@ In particular, I would appreciate guidance on:
 
 I would be happy to share a concise product overview and integration plan.
 
-Thank you,
-NEXORA Founder
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
 
 ## Kraken — affiliate/media and separate data rights
 
@@ -45,8 +50,9 @@ Could you advise whether a founder-led product in development can apply, what au
 
 I understand that affiliate approval and market-data rights are separate and would be happy to complete the relevant processes independently.
 
-Thank you,
-NEXORA Founder
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
 
 ## Binance — enterprise data licence
 
@@ -62,8 +68,9 @@ We would need to understand permitted public display, commercial use, redistribu
 
 Separately, please advise whether a founder-led product with an educational/research content component may apply to the affiliate programme from India, and what promotional restrictions apply.
 
-Thank you,
-NEXORA Founder
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
 
 ## OKX — written commercial permission
 
@@ -77,8 +84,9 @@ We have reviewed the API agreement and understand that public endpoint access do
 
 Could you advise on eligibility, a possible startup pilot, supported spot/derivatives datasets, commercial display and redistribution rights, historical storage, derived analytics, AI restrictions, territories, rate limits and fees?
 
-Thank you,
-NEXORA Founder
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
 
 ## Crypto.com — affiliate and data partnership
 
@@ -90,8 +98,9 @@ I am developing NEXORA, a crypto market and ecosystem intelligence product. I wo
 
 Could you share the eligibility criteria, audience requirements, regional availability for India, approved promotional channels and commission terms? For data, please advise on the available market datasets and written permissions needed for public display, commercial use, redistribution, caching and derived analytics.
 
-Thank you,
-NEXORA Founder
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
 
 ## Robinhood — platform/API partnership
 
@@ -105,16 +114,19 @@ Could you direct me to the appropriate team to discuss a formal platform, instit
 
 We would appreciate information on eligibility, territories, available datasets, public display and redistribution rights, and whether an early-stage pilot is possible.
 
-Thank you,
-NEXORA Founder
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
 
 ## Submission checklist
 
 Before any application is submitted:
 - Confirm the product description and current live URL.
 - Decide whether to apply as an individual or legal entity; do not imply incorporation if not completed.
-- Confirm the founder's preferred contact email and public profile links.
+- Use vpwriter50@proton.me as the temporary founder-managed contact until an official NEXORA domain email is established.
+- Confirm the founder's public profile links before including them.
 - Confirm target countries and audience geography.
 - Confirm which social channels and publications may be represented.
 - Review affiliate disclosures and applicable India requirements.
+- Review each final message and approve it before sending.
 - Save the exact application, terms and confirmation after submission.
