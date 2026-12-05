@@ -9,11 +9,13 @@ export const MARKET_DATA_SCHEMA_VERSION = "1.0.0";
 
 const ALLOWED_FRESHNESS = new Set(["fresh", "delayed", "stale", "missing", "withheld"]);
 const ALLOWED_QUALITY = new Set(["verified", "provisional", "invalid"]);
-const REQUIRED_PERMISSION_SCOPES = [
-  "public_display",
-  "commercial_use",
-  "redistribution",
-];
+const REQUIRED_PERMISSION_SCOPES = ["public_display", "commercial_use", "redistribution"];
+const ALLOWED_PERMISSION_STATUS = new Set(["draft", "pending", "approved", "rejected", "suspended", "expired"]);
+const ALLOWED_PERMISSION_SCOPES = new Set([
+  "internal_research", "public_display", "commercial_use", "redistribution",
+  "caching", "historical_storage", "derived_analytics", "ai_processing",
+  "attribution", "trademark_use", "exchange_data", "on_chain_data",
+]);
 
 const isRecord = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -94,6 +96,69 @@ export function validateMarketObservation(input) {
 }
 
 /**
+ * Validate a permission-registry record. Approval is a documented legal/business
+ * decision; this function only checks that the record is complete and coherent.
+ */
+export function validatePermissionRecord(permission) {
+  if (!isRecord(permission)) return fail("INVALID_PERMISSION_RECORD", "Permission record must be an object.");
+  const required = [
+    "record_id", "provider_id", "status", "agreement_reference", "agreement_url",
+    "reviewed_at", "reviewed_by", "expires_at", "scopes", "allowed_metrics",
+    "territories", "attribution_required", "caching_allowed",
+    "historical_retention_days", "derived_analytics_allowed",
+    "ai_processing_allowed", "redistribution_allowed", "notes",
+  ];
+  for (const key of required) {
+    if (!Object.hasOwn(permission, key)) return fail("PERMISSION_FIELD_MISSING", key + " is required.");
+  }
+  for (const key of ["record_id", "provider_id", "agreement_reference", "reviewed_by", "notes"]) {
+    if (!nonEmptyString(permission[key])) return fail("PERMISSION_FIELD_INVALID", key + " must be non-empty.");
+  }
+  if (!ALLOWED_PERMISSION_STATUS.has(permission.status)) return fail("PERMISSION_STATUS_INVALID", "Unsupported permission status.");
+  if (!/^https:\/\//i.test(permission.agreement_url) || !nonEmptyString(permission.agreement_url)) {
+    return fail("PERMISSION_URL_INVALID", "agreement_url must be HTTPS.");
+  }
+  if (!isoDate(permission.reviewed_at) || !isoDate(permission.expires_at)) {
+    return fail("PERMISSION_DATE_INVALID", "Permission review and expiry dates must be canonical ISO timestamps.");
+  }
+  if (!Array.isArray(permission.scopes) || permission.scopes.some((scope) => !ALLOWED_PERMISSION_SCOPES.has(scope)) ||
+      new Set(permission.scopes).size !== permission.scopes.length) {
+    return fail("PERMISSION_SCOPES_INVALID", "Permission scopes must be unique supported values.");
+  }
+  if (!Array.isArray(permission.allowed_metrics) ||
+      permission.allowed_metrics.some((metric) => !nonEmptyString(metric))) {
+    return fail("PERMISSION_METRICS_INVALID", "allowed_metrics must be an array of non-empty metric keys.");
+  }
+  if (!Array.isArray(permission.territories) ||
+      permission.territories.some((territory) => !nonEmptyString(territory))) {
+    return fail("PERMISSION_TERRITORIES_INVALID", "territories must be an array of explicit territory codes.");
+  }
+  for (const key of ["attribution_required", "caching_allowed", "derived_analytics_allowed",
+    "ai_processing_allowed", "redistribution_allowed"]) {
+    if (typeof permission[key] !== "boolean") return fail("PERMISSION_FLAG_INVALID", key + " must be boolean.");
+  }
+  if (!Number.isInteger(permission.historical_retention_days) || permission.historical_retention_days < 0) {
+    return fail("PERMISSION_RETENTION_INVALID", "historical_retention_days must be a non-negative integer.");
+  }
+  if (permission.redistribution_allowed && !permission.scopes.includes("redistribution")) {
+    return fail("PERMISSION_SCOPE_CONFLICT", "redistribution_allowed conflicts with missing redistribution scope.");
+  }
+  if (permission.caching_allowed && !permission.scopes.includes("caching")) {
+    return fail("PERMISSION_SCOPE_CONFLICT", "caching_allowed conflicts with missing caching scope.");
+  }
+  if (permission.derived_analytics_allowed && !permission.scopes.includes("derived_analytics")) {
+    return fail("PERMISSION_SCOPE_CONFLICT", "derived_analytics_allowed conflicts with missing derived_analytics scope.");
+  }
+  if (permission.ai_processing_allowed && !permission.scopes.includes("ai_processing")) {
+    return fail("PERMISSION_SCOPE_CONFLICT", "ai_processing_allowed conflicts with missing ai_processing scope.");
+  }
+  if (permission.status === "approved" && !nonEmptyString(permission.reviewed_by)) {
+    return fail("APPROVAL_REVIEWER_MISSING", "Approved records require a named reviewer.");
+  }
+  return { valid: true, code: "VALID", message: "Permission record is structurally valid." };
+}
+
+/**
  * Fail-closed permission check. All requested scopes must be explicitly
  * approved in a current, traceable provider permission record.
  */
@@ -102,9 +167,9 @@ export function evaluateMarketDisplayGate(observation, permission, now = new Dat
   if (!structural.valid) {
     return { allowed: false, state: "withheld", reason: structural.code };
   }
-  if (!isRecord(permission) || permission.status !== "approved" ||
-      permission.record_id !== observation.licence_record_id ||
-      !isoDate(permission.reviewed_at) || !isoDate(permission.expires_at)) {
+  const permissionValidation = validatePermissionRecord(permission);
+  if (!permissionValidation.valid || permission.status !== "approved" ||
+      permission.record_id !== observation.licence_record_id) {
     return { allowed: false, state: "withheld", reason: "PERMISSION_NOT_VERIFIABLE" };
   }
   const currentTime = now instanceof Date ? now.getTime() : Date.parse(now);
