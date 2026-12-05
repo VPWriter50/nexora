@@ -1,5 +1,6 @@
 name: NEXORA quality gate
-# Data-first quality gate: catalogue and permission controls must remain fail-closed.
+# Data-first quality gate: catalogue, permission controls and chain schema must remain fail-closed.
+# CI revision: 2026-12-05 on-chain schema and AWS inventory refresh.
 
 on:
   push:
