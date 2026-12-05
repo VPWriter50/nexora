@@ -376,4 +376,17 @@ These are regression instructions only. A static source audit does not establish
 - [ ] Confirm the 42 RLS-enabled tables without policies remain inaccessible to anon and authenticated roles unless an individually reviewed access requirement is approved.
 - [ ] Re-run the privilege inventory after any approved grant change and verify each query through real Data API sessions, not only SQL catalog checks.
 
-**Known audit finding (2026-12-05):** the public registry tables lack anon SELECT privileges, and the four authenticated catalogue views lack SELECT privileges on their ten underlying base tables for the invoker role. See `docs/DATA_API_ACCESS_AUDIT_2026-12-05.md`. No database changes were made; runtime checks remain blocked until the exact access grants are reviewed and approved.
+**Audit and remediation status (2026-12-05):** the exact anon registry SELECT grants and authenticated catalogue base-table SELECT grants were approved and applied. Post-change privilege checks passed for 2 anon registry tables, 10 authenticated catalogue base tables, and 4 authenticated views; RLS remained enabled on all 11 targeted base tables. Separate SQL `SET LOCAL ROLE` visibility checks returned expected public registry and catalogue rows, while private tables returned zero rows without a JWT. These SQL role checks are not actual REST requests and do not establish two-account isolation. See `docs/DATA_API_ACCESS_AUDIT_2026-12-05.md` and `docs/PROPOSED_DATA_API_GRANTS_2026-12-05.sql`.
+
+
+## 24. Read-only live Data API browser check
+
+- [ ] Open the NEXORA preview and wait for the app to initialize.
+- [ ] Open browser developer tools and select the Console.
+- [ ] While signed out, paste and run the complete contents of `docs/DATA_API_READ_ONLY_BROWSER_CHECK.js`. Confirm both public registry count checks pass; authenticated checks should be marked skipped.
+- [ ] Sign in with an existing test account and rerun the same script. Confirm all four catalogue view checks pass and each private ownership check reports zero foreign-owner rows.
+- [ ] Repeat the signed-in run with a second existing test account. Confirm each session sees only rows whose owner identifier matches that session's user ID.
+- [ ] Record only the pass/fail statuses and counts needed for QA. Do not copy session tokens, note contents, email addresses or other personal data into issue reports.
+- [ ] If any check fails, preserve the check name and safe error code/status, then stop; do not change grants, policies or data as part of this test.
+
+The script performs SELECT requests only and does not mutate database records, Auth state or browser storage. It does not prove account-switch race safety within one page, and its private-row check is bounded to at most 1,000 visible rows per table. Actual browser execution remains pending until a user runs it in the preview.
