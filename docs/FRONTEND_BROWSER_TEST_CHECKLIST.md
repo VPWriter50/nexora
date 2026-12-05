@@ -46,6 +46,7 @@ Test at minimum: desktop wide (1440 px), laptop (1280 px), tablet portrait (768 
 - [ ] Ecosystem registry loads when the public Supabase request succeeds.
 - [ ] Search, filters, sorting, and pagination (if present) return consistent results.
 - [ ] Empty search results show a clear empty state.
+- [ ] Ecosystem empty/error table rows span exactly the five rendered columns; token empty/error rows span exactly the eight rendered columns.
 - [ ] Failed, delayed, malformed, or empty responses show a recoverable state rather than fabricated values.
 - [ ] Ecosystem TVL values and summary totals remain clearly marked **Withheld** pending provider permission.
 - [ ] No historical ecosystem TVL snapshot is requested by the public browser client.
