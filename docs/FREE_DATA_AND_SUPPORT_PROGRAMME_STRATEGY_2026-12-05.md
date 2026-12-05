@@ -43,6 +43,33 @@ The machine-readable registry is `data-sources/catalog.json`. It is deliberately
 - Third-party programme directories report partner/referral gating for larger credit tiers. Confirm current eligibility directly with Cloudflare; existing Cloudflare account ownership or Pages usage does not automatically mean startup credits are available.
 - Ask about bootstrapped founder eligibility, partner referral, Workers/R2/Pages credits and office hours.
 
+### Alchemy Startup Program
+- Official page: https://www.alchemy.com/startup-program
+- Published benefits include Alchemy credits, $5,000 AWS credits, dedicated engineering support, onboarding, and introductions to VCs, accelerators and chain partners.
+- The FAQ says bootstrapped teams building onchain can apply; approval is qualified and discretionary.
+- NEXORA is a research and intelligence product, not necessarily an onchain application. Ask whether its use of blockchain data APIs qualifies before making any claim that it is building a dapp.
+- Strong fit for infrastructure credits and mentorship; it does not automatically grant rights to redistribute Alchemy or upstream provider data.
+
+### QuickNode Startup Program
+- Official page: https://www.quicknode.com/startup
+- Published benefits include credits/discounts, personalized technical support, community/networking, strategic collaboration and potential QuickNode Ventures opportunities.
+- Credits are limited to QuickNode self-service tiers; previous QuickNode credit redemptions and Series A+ status are stated exclusions.
+- Apply only if NEXORA can substantiate its use case and is eligible as a new startup/customer. Confirm whether an unincorporated founder-led project can apply.
+- Strong fit for multi-chain RPC and indexed blockchain access; provider terms still govern data use and redistribution.
+
+### The Graph Grants
+- Official page: https://thegraph.com/grants/
+- Grants support protocol, tooling, Subgraph/Substreams data services, dapps and community/education work. Individuals and open-source projects may be eligible; no technical founder requirement is stated for every grant category.
+- The current public page shows no open RFPs at the time of research, but it provides a general grants route.
+- Best proposal angle: build an open-source, well-documented Subgraph/Substreams-powered research data service that contributes to The Graph ecosystem. A generic request for free data without ecosystem contribution is weaker.
+- Funding is competitive and discretionary; grant acceptance is not assumed.
+
+### Base Batches — monitor future cohorts, not an immediate application
+- Official programme: https://brand.base.org/batches
+- The page describes a virtual accelerator with a potential $100,000 investment, dedicated advisor, expert support and investor showcase for selected teams.
+- The listed Batch 004 application window closed on 10 September 2026. Do not apply to that closed cohort.
+- The programme seeks teams committed to Base as their default implementation. NEXORA's current multi-chain, exchange-neutral scope makes this a strategic fit question; do not promise Base exclusivity merely to qualify. Monitor future cohorts only if the product roadmap genuinely prioritises Base.
+
 ## 3. Prioritised execution order
 
 1. Request AWS Public Blockchain Data contributor/usage clarification and dataset-specific terms.
