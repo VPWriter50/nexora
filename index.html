@@ -1000,6 +1000,11 @@ async function handleNexoraSession(session) {
     // including the initial signed-out -> signed-in transition.
     notesRequestId++;
     catalogRequestId++;
+    const catalogRefreshButton = document.querySelector('#intelligence button[onclick="loadResearchCatalog(true)"]');
+    if (catalogRefreshButton) {
+      catalogRefreshButton.disabled = false;
+      catalogRefreshButton.removeAttribute("aria-busy");
+    }
     notesLoading = false;
     closeModal();
     window.NEXORA_RESEARCH_CATALOG = null;
