@@ -770,7 +770,7 @@ function renderNexoraEcosystems() {
                 '<td>' + window.escapeTokenHTML(x.token_symbol || "—") + '</td>' +
                 '<td>' + tvl + '</td>' +
                 '<td>' + (metric?.observed_at ? new Date(metric.observed_at).toLocaleString() : "—") + '</td></tr>';
-        }).join("") || '<tr><td colspan="6" class="empty">No ecosystems match this search.</td></tr>';
+        }).join("") || '<tr><td colspan="5" class="empty">No ecosystems match this search.</td></tr>';
     };
     if (search && !search.dataset.bound) { search.addEventListener("input", render); search.dataset.bound = "true"; }
     if (category && !category.dataset.bound) { category.addEventListener("change", render); category.dataset.bound = "true"; }
