@@ -242,3 +242,21 @@ This checklist does not authorize or perform:
 - [ ] Start a note delete, then switch accounts before it completes; confirm no stale success/error message is shown in the new session.
 - [ ] Confirm note-list updates are announced to assistive technology and note titles/content remain rendered as text, including hostile markup-like input.
 - [ ] Confirm create/update/delete requests include the active account's user ID filter or payload and remain subject to database row-level security.
+
+## 16. Public registry failure-state and navigation regression checks
+
+- [ ] Load the ecosystem registry successfully; verify the table, category filter, navigation count, and dashboard summaries reflect the returned registry data.
+- [ ] Make the ecosystem request fail while the token request succeeds; verify the ecosystem table and ecosystem-only counts say **Unavailable**, while token metadata still renders.
+- [ ] Make the token request fail while the ecosystem request succeeds; verify the token table and token count say **Unavailable**, while the ecosystem registry still renders.
+- [ ] Fail both public registry requests; verify neither registry displays a misleading zero count or an ordinary empty-search message.
+- [ ] Return a valid empty array for a successful registry request; verify it is distinguished from a failed request and presents an honest empty state.
+- [ ] Return a non-array response, non-2xx response, and delayed response; verify the loader reports a recoverable failure and does not expose raw response bodies in the page.
+- [ ] Start two database refreshes with different response delays; verify an older refresh completing last cannot overwrite the newest result.
+- [ ] Confirm a refresh failure does not reveal restricted market snapshots or ecosystem TVL values; those values remain withheld.
+- [ ] Navigate through every sidebar destination and every in-page navigation control using mouse and keyboard; verify exactly one page is visible and the corresponding navigation item is active.
+- [ ] Verify the active navigation item exposes `aria-current="page"`, including the initial Overview state.
+- [ ] Trigger an unknown or invalid page destination in a safe test environment; verify the current page remains visible and no blank workspace is produced.
+- [ ] Confirm mobile horizontal navigation remains scrollable and every destination remains reachable after the navigation-state changes.
+- [ ] Repeat with browser console monitoring; no uncaught navigation or registry-rendering exception should occur.
+
+These are source-level safeguards and browser test instructions; they do not constitute evidence that runtime tests have passed.
