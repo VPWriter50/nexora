@@ -73,6 +73,43 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
  .mobile-more-social .premium-link{min-height:44px;margin-top:9px;font-size:12px}
 }
 @media(min-width:721px){.mobile-bottom-nav,.mobile-more-backdrop{display:none!important}}
+
+/* Company & Admin information architecture — design-system refinement */
+#company .page-head,#admin .page-head{align-items:flex-start}
+#company .page-head .tag,#admin .page-head .tag{white-space:nowrap}
+#company .panel,#admin .panel{border-color:var(--line);box-shadow:0 10px 30px #02081724}
+#company .detail-title{align-items:center}
+#company .company-scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#company .company-scope-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+#company .company-scope-card strong{display:block;margin-bottom:6px;color:var(--text);font-size:12px}
+#company .company-scope-card p{margin:0 0 10px;color:var(--muted);font-size:11px;line-height:1.55}
+#company #companyWorkspaceLive{background:linear-gradient(135deg,#14223a,#101a2d);border-color:#344867}
+#company #companyWorkspaceStatus{line-height:1.8}
+#company #companyProfileForm{max-width:820px}
+#company #companyProfileForm .field{margin:5px 0 12px}
+#company #companyTeamPanel .grid-main{grid-template-columns:minmax(0,1.4fr) minmax(180px,.7fr);gap:12px}
+#company #companyTeamPanel .detail-section{margin-top:18px}
+#company .table-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto}
+#company table{min-width:700px}
+#admin #adminIdentityPanel{background:linear-gradient(135deg,#14223a,#101a2d);border-color:#344867}
+#admin .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#admin .grid-main{align-items:start}
+#admin .review{align-items:center}
+#admin .review .btn{white-space:nowrap}
+#admin .panel-head .tag{white-space:nowrap}
+@media(max-width:900px){
+ #company .company-scope-grid{grid-template-columns:1fr}
+ #company #companyTeamPanel .grid-main{grid-template-columns:1fr}
+ #admin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ #company .page-head,#admin .page-head{display:block}
+ #company .page-head>.tag,#admin .page-head>.tag{display:inline-flex;margin-top:10px}
+ #company .stats,#admin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin .review{align-items:flex-start;flex-direction:column}
+ #admin .review .btn{width:100%}
+ #company #orgInviteForm{grid-template-columns:1fr}
+}
 </style></head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><button class="btn ghost" id="accountButton" type="button" onclick="openAccount()">Sign in</button></div></header>
@@ -336,7 +373,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">ORIGINAL RESEARCH</div><h1>Research & reports</h1><p class="sub">NEXORA's proprietary analysis, sector maps and project deep dives.</p></div></div><div class="panel"><h2>Research publishing workflow</h2><div class="detail-section"><h3>Research brief</h3><p>Thesis · Market map · Product analysis · Team and backers · Technical evidence · Tokenomics · Adoption · Risks · Catalysts · Sources · Analyst confidence.</p></div><div class="detail-section"><h3>Publication states</h3><p>Draft · Under review · Approved · Published · Updated · Retracted.</p></div></div></section>
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
 <section id="company" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">ORGANIZATION</div><h1>Company &amp; workspace</h1><p class="sub">NEXORA's public-facing identity and the private organization workspace.</p></div><span class="tag amber">Profile draft · workspace setup</span></div>
+<div class="page-head"><div><div class="eyebrow">ORGANIZATION</div><h1>Company &amp; workspace</h1><p class="sub">Product identity, organization membership, team access and shared research workspace. Legal-entity details remain separate.</p></div><span class="tag amber">Product profile draft · workspace connected</span></div>
 <div class="panel" id="companyWorkspaceLive">
 <div class="panel-head"><h2>Connected organization</h2><span class="tag amber" id="companyConnectionState">Checking access</span></div>
 <div id="companyWorkspaceStatus" class="sub">Loading your organization membership…</div>
@@ -376,7 +413,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="detail-title"><div class="logo">N</div><div><h2>NEXORA</h2><p>Crypto intelligence · Research-first workspace</p></div></div>
 <div class="detail-section"><h3>About</h3><p>NEXORA is a research-first crypto intelligence workspace designed to organize emerging ecosystem, project, funding, token and market research. It emphasizes evidence, source provenance, verification status and human review so that research candidates are not confused with verified facts or investment recommendations.</p></div>
 <div class="detail-section"><h3>Mission</h3><p>Make crypto ecosystem research more structured, traceable and useful by connecting project intelligence with transparent evidence and editorial standards.</p></div>
-<div class="detail-section"><h3>What the platform covers</h3><div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag">Ecosystem intelligence</span><span class="tag">Project research</span><span class="tag">Funding &amp; backers</span><span class="tag">Token launches</span><span class="tag">News monitoring</span><span class="tag">Research tools</span></div></div>
+<div class="detail-section"><h3>Product architecture &amp; delivery status</h3><p class="sub">The product direction is a connected crypto-intelligence lifecycle. The labels below distinguish working foundations from planned or permission-gated capabilities.</p><div class="company-scope-grid"><div class="company-scope-card"><strong>Core research foundation</strong><p>Ecosystems · Projects · Tokens · Funding research · Evidence &amp; sources · Watchlists · Research notes</p><span class="tag green">Existing foundation</span></div><div class="company-scope-card"><strong>Intelligence expansion</strong><p>Token sales &amp; launchpads · Exchange history · Wallet/on-chain · DeFi pools · Opportunities · Unlocks &amp; performance</p><span class="tag amber">Roadmap / data foundations</span></div><div class="company-scope-card"><strong>Publishing &amp; operations</strong><p>Editorial approval · Public reports · Alerts &amp; delivery · Team research collections · Admin operations</p><span class="tag amber">Partially implemented</span></div><div class="company-scope-card"><strong>Data governance</strong><p>Claim-level evidence · Provider attribution · Freshness · Verification · Commercial display permissions</p><span class="tag blue">Permission-aware by design</span></div></div></div>
 <div class="notice" style="margin-top:14px">This is a product/project profile draft, not a claim that NEXORA is an incorporated legal entity. Legal name, registration details, official address, public contact and social links have not been configured.</div>
 </div>
 <div class="panel"><div class="panel-head"><h2>Company workspace</h2><span class="tag green">Foundation connected</span></div>
@@ -393,23 +430,23 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel"><div class="panel-head"><h2>Organization access model</h2><span class="tag">Proposed</span></div>
 <div class="table-wrap"><table><thead><tr><th>Role</th><th>Intended scope</th><th>Current status</th></tr></thead><tbody>
 <tr><td><strong>Owner</strong></td><td>Organization identity, membership and critical settings</td><td><span class="tag green">Active owner</span></td></tr>
-<tr><td><strong>Administrator</strong></td><td>Member administration and approved workspace operations</td><td><span class="tag green">Owner assignable</span></td></tr>
-<tr><td><strong>Research editor</strong></td><td>Research review, corrections and publication workflow</td><td><span class="tag amber">Not implemented</span></td></tr>
-<tr><td><strong>Researcher</strong></td><td>Research records, evidence and personal workspace tools</td><td><span class="tag amber">Not implemented</span></td></tr>
-<tr><td><strong>Viewer</strong></td><td>Read-only access to permitted workspace material</td><td><span class="tag amber">Not implemented</span></td></tr>
+<tr><td><strong>Administrator</strong></td><td>Organization member administration, subject to owner protections</td><td><span class="tag green">Role management available</span></td></tr>
+<tr><td><strong>Research editor</strong></td><td>Intended research review, corrections and publication workflow</td><td><span class="tag amber">Role assignable · workflow pending</span></td></tr>
+<tr><td><strong>Researcher</strong></td><td>Intended research records, evidence and workspace tools</td><td><span class="tag amber">Role assignable · permissions evolving</span></td></tr>
+<tr><td><strong>Viewer</strong></td><td>Intended read-only access to permitted workspace material</td><td><span class="tag amber">Role assignable · scope pending</span></td></tr>
 </tbody></table></div>
 <p class="footer">Organization, membership, invitation and profile data are protected by RLS. Billing and platform-wide administration remain out of scope.</p>
 </div>
 </section>
 <section id="admin" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">Operational readiness, governance, security boundaries and verified organization access.</p></div><span class="tag amber">Admin controls not connected</span></div>
-<div class="notice">Platform-wide privileged controls, provider secrets, database operations and production configuration remain protected. Organization owners and administrators can manage company members and roles from the Company workspace through server-verified controls.</div>
+<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">Organization-level access visibility plus platform-wide governance, data quality and security readiness.</p></div><span class="tag amber">Platform operations · restricted</span></div>
+<div class="notice">This page is an operational readiness and governance view—not a superuser console. Platform-wide identity controls, provider secrets, database operations, ingestion triggers and production configuration remain protected. Organization owners and administrators manage only their organization from Company &amp; workspace through server-verified controls.</div>
 <div class="panel" id="adminIdentityPanel"><div class="panel-head"><h2>Your organization access</h2><span class="tag amber" id="adminIdentityState">Checking</span></div><p class="sub" id="adminIdentityDetail">Your verified membership role will appear here after authentication.</p></div>
 <div class="stats">
-<div class="stat"><div class="stat-label">Identity administration</div><div class="stat-value">Not connected</div><div class="stat-foot">No user or role controls exposed</div></div>
+<div class="stat"><div class="stat-label">Platform identity</div><div class="stat-value">Protected</div><div class="stat-foot">No platform-wide user controls exposed</div></div>
 <div class="stat"><div class="stat-label">Ingestion operations</div><div class="stat-value">Read-only</div><div class="stat-foot">No run, retry or pause controls</div></div>
 <div class="stat"><div class="stat-label">Security controls</div><div class="stat-value">Protected</div><div class="stat-foot">No client-side secret access</div></div>
-<div class="stat"><div class="stat-label">Audit trail</div><div class="stat-value">Not connected</div><div class="stat-foot">No admin event viewer wired</div></div>
+<div class="stat"><div class="stat-label">Organization audit</div><div class="stat-value">Connected</div><div class="stat-foot">Restricted membership and invitation events</div></div>
 </div>
 <div class="grid-main">
 <div class="panel"><div class="panel-head"><h2>Governance &amp; data operations</h2><span class="tag">Read-only</span></div>
@@ -420,7 +457,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel"><div class="panel-head"><h2>Administration readiness</h2><span class="tag amber">Implementation pending</span></div>
 <div class="review"><div><strong>Organization membership and roles</strong><p>Owner/admin member management is available from the Company workspace through a JWT-verified Edge Function and database authorization.</p></div><button class="btn" data-goto="company">Manage company team</button></div>
 <div class="review"><div><strong>Ingestion controls</strong><p>Requires authenticated server-side job controls and a durable run history.</p></div><span class="tag">Not wired</span></div>
-<div class="review"><div><strong>Organization audit history</strong><p>Recent invitation, role and membership events are recorded in a restricted organization audit log.</p></div><span class="tag green">Connected</span></div>
+<div class="review"><div><strong>Organization audit history</strong><p>Recent invitation, role and membership events are recorded in a restricted organization audit log and viewed from Company &amp; workspace. This is not a platform-wide audit console.</p></div><span class="tag green">Organization scope</span></div>
 <div class="review"><div><strong>Workspace configuration</strong><p>Requires validated settings storage and role-scoped permissions.</p></div><span class="tag">Not wired</span></div>
 </div>
 </div>
