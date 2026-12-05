@@ -4,7 +4,7 @@ name: NEXORA quality gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, "design/a-to-z-intelligence-ux"]
     paths:
       - "index.html"
       - "market-data/**"
