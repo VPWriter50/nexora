@@ -1368,10 +1368,10 @@ function renderOrganizationAdminData(result, actorRole) {
     const self=member.user_id===nexoraUser?.id;
     const owner=member.role==="owner";
     const canManage=!self&&!owner&&member.status!=="revoked"&&!(actorRole==="admin"&&member.role==="admin");
-    const controls=canManage?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><select class="field" data-role-select aria-label="Change role for '+escapeHtml(member.email||"member")+'">'+organizationRoleOptions(member.role,actorRole)+'</select><button class="btn" type="button" data-org-action="change_role" data-user-id="'+escapeHtml(member.user_id)+'">Save role</button><button class="btn" type="button" data-org-action="'+(member.status==="suspended"?"reinstate":"suspend")+'" data-user-id="'+escapeHtml(member.user_id)+'">'+(member.status==="suspended"?"Reinstate":"Suspend")+'</button><button class="btn danger" type="button" data-org-action="revoke_member" data-user-id="'+escapeHtml(member.user_id)+'">Revoke</button></div>':'';
-    return '<div class="review" data-member-id="'+escapeHtml(member.user_id)+'"><div><strong>'+escapeHtml(member.email||"Account")+(self?" · You":"")+'</strong><p>'+escapeHtml(member.role)+' · '+escapeHtml(member.status)+' · Joined '+escapeHtml(new Date(member.created_at).toLocaleDateString())+'</p>'+controls+'</div><span class="tag '+(owner?"green":member.status==="active"?"":"amber")+'">'+(owner?"Owner":escapeHtml(member.status))+'</span></div>';
+    const controls=canManage?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><select class="field" data-role-select aria-label="Change role for '+escapeHtml(member.email||"member")+'">'+organizationRoleOptions(member.role,actorRole)+'</select><button class="btn" type="button" data-org-action="change_role" data-user-key="'+escapeHtml(member.user_id)+'">Save role</button><button class="btn" type="button" data-org-action="'+(member.status==="suspended"?"reinstate":"suspend")+'" data-user-key="'+escapeHtml(member.user_id)+'">'+(member.status==="suspended"?"Reinstate":"Suspend")+'</button><button class="btn danger" type="button" data-org-action="revoke_member" data-user-key="'+escapeHtml(member.user_id)+'">Revoke</button></div>':'';
+    return '<div class="review" data-member-key="'+escapeHtml(member.user_id)+'"><div><strong>'+escapeHtml(member.email||"Account")+(self?" · You":"")+'</strong><p>'+escapeHtml(member.role)+' · '+escapeHtml(member.status)+' · Joined '+escapeHtml(new Date(member.created_at).toLocaleDateString())+'</p>'+controls+'</div><span class="tag '+(owner?"green":member.status==="active"?"":"amber")+'">'+(owner?"Owner":escapeHtml(member.status))+'</span></div>';
   }).join(""):'<div class="empty">No organization members found.</div>';
-  if(invitesNode) invitesNode.innerHTML=invitations.length?invitations.map(invite=>'<div class="review"><div><strong>'+escapeHtml(invite.email)+'</strong><p>'+escapeHtml(invite.role)+' · Expires '+escapeHtml(new Date(invite.expires_at).toLocaleString())+'</p></div><button class="btn danger" type="button" data-org-action="revoke_invitation" data-invitation-id="'+escapeHtml(invite.id)+'">Revoke invitation</button></div>').join(""):'<div class="empty">No pending invitations.</div>';
+  if(invitesNode) invitesNode.innerHTML=invitations.length?invitations.map(invite=>'<div class="review"><div><strong>'+escapeHtml(invite.email)+'</strong><p>'+escapeHtml(invite.role)+' · Expires '+escapeHtml(new Date(invite.expires_at).toLocaleString())+'</p></div><button class="btn danger" type="button" data-org-action="revoke_invitation" data-invitation-key="'+escapeHtml(invite.id)+'">Revoke invitation</button></div>').join(""):'<div class="empty">No pending invitations.</div>';
   if(auditNode) auditNode.innerHTML=audit.length?audit.map(event=>'<div class="review"><div><strong>'+escapeHtml(event.action.replaceAll("_"," "))+'</strong><p>'+escapeHtml(event.actor_email||"System")+' · '+escapeHtml(event.target_type||"event")+' · '+escapeHtml(JSON.stringify(event.details||{}))+'</p></div><span class="tag">'+escapeHtml(new Date(event.created_at).toLocaleString())+'</span></div>').join(""):'<div class="empty">No organization events recorded yet.</div>';
 }
 async function loadOrganizationAdminData(orgId,generation,actorRole) {
@@ -1429,9 +1429,9 @@ async function handleOrganizationAdminAction(event){
   const button=event.target.closest("button[data-org-action]");
   if(!button||organizationActionBusy||!activeOrganizationId)return;
   const action=button.dataset.orgAction;
-  const targetId=button.dataset.userId||null;
-  const invitationId=button.dataset.invitationId||null;
-  const memberRow=button.closest("[data-member-id]");
+  const targetId=button.dataset.userKey||null;
+  const invitationId=button.dataset.invitationKey||null;
+  const memberRow=button.closest("[data-member-key]");
   const role=memberRow?.querySelector("[data-role-select]")?.value||null;
   if(["suspend","revoke_member","revoke_invitation"].includes(action)&&!confirm("Confirm "+action.replaceAll("_"," ")+"?"))return;
   organizationActionBusy=true;
