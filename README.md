@@ -8,3 +8,9 @@
 
 - [Offline dataset reconciliation](data-sources/offline-dataset-reconciliation.mjs) combines local fixture-pipeline batches into a deterministic audit summary. It detects malformed and duplicate batches, repeated source record IDs, canonical duplicates across sources, cross-source fact conflicts, and schema-version drift. It never repairs records, grants source rights, writes to a database, activates providers, or publishes data.
 - Run focused tests with `node --test data-sources/offline-dataset-reconciliation.test.mjs`. Structural success is not release approval; source-rights approval and the separate release preflight remain mandatory.
+
+## Data intake and product delivery
+
+- [Real dataset intake and validation protocol](docs/REAL_DATASET_INTAKE_AND_VALIDATION.md)
+- [A–Z product delivery matrix](docs/A_TO_Z_PRODUCT_DELIVERY_MATRIX_2026-12-05.md)
+- The local real-dataset intake gate requires a source-matched, time-bounded permission record and verifies payload checksum, row count, identity uniqueness and timestamps. It does not fetch or persist provider data.

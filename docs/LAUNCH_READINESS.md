@@ -60,3 +60,16 @@ This document records verified current state and separates working backend servi
 ## Launch decision
 
 **Do not label the current build as a fully live production product yet.** It can be described accurately as a working pre-release preview with live backend ingestion and selected connected data surfaces. Commercial production launch should wait until the design, auth, provider-rights, legal, Cloudflare and browser-QA gates above are closed.
+
+
+## 2026-12-05 clarification — current frontend and source-rights posture
+
+This section supersedes any older wording above that conflicts with the later frontend rights patches and the 5 December integration audit.
+
+- Public browser reads are limited to ecosystem/token metadata plus the two reference feeds described below; public token market snapshots and ecosystem TVL snapshots remain withheld.
+- Direct DefiLlama requests and DefiLlama-backed public snapshot reads were removed from the frontend. Keep those values withheld pending written permission.
+- CoinGecko Demo market snapshots remain excluded from public browser queries; CoinMarketCap data remains internal until account-specific rights are confirmed.
+- Alternative.me Fear & Greed may be shown only with prominent attribution immediately beside the value. The provider's API page says commercial use is allowed subject to that attribution.
+- Frankfurter is a reference-rate aggregator; it does not own underlying central-bank/institutional rates. Check the originating provider's terms for each pair and label values as reference rates.
+- Current product screens remain a mixture of working foundations, partial implementations and prototypes. The A–Z delivery matrix is the canonical screen-by-screen map; no full A–Z launch is claimed.
+- Backend scheduled jobs and provider ingestion may exist in the connected Supabase project. This GitHub-only work does not inspect, pause, alter or activate any of those jobs.
