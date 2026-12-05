@@ -1,0 +1,18 @@
+{
+  "_fixture_metadata": {
+    "synthetic": true,
+    "purpose": "offline mapper smoke test",
+    "not_provider_data": true
+  },
+  "source_id": "aws_public_blockchain_data",
+  "chain": "bitcoin",
+  "table": "blocks",
+  "received_at": "2026-12-05T12:00:00.000Z",
+  "rows": [
+    {
+      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
+      "number": 100,
+      "timestamp": "2026-12-05T11:59:00.000Z"
+    }
+  ]
+}
