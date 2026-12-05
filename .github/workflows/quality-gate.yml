@@ -1,6 +1,6 @@
 name: NEXORA quality gate
 # Data-first quality gate: catalogue, permission controls and chain schema must remain fail-closed.
-# CI revision: 2026-12-05 on-chain schema, offline AWS BTC/ETH mappers and deterministic batch checks.
+# CI revision: 2026-12-05 on-chain schema, fail-closed release preflight and offline fixture pipeline.
 
 on:
   push:
@@ -47,6 +47,8 @@ jobs:
         run: node --test data-sources/chain-batch-quality.test.mjs
       - name: Test fail-closed chain release preflight
         run: node --test data-sources/chain-release-gate.test.mjs
+      - name: Test offline fixture pipeline
+        run: node --test data-sources/offline-fixture-pipeline.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
