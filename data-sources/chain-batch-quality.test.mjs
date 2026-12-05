@@ -5,6 +5,7 @@ import { assessChainBatch } from "./chain-batch-quality.mjs";
 const now = new Date("2026-12-05T12:00:00.000Z");
 const row = (height, id, observed = "2026-12-05T11:00:00.000Z") => ({
   chain_id: "bip122:000000000019d6689c085ae165831e93",
+  entity_type: "block",
   source_id: "aws_public_blockchain_data",
   source_record_id: id,
   block_number: String(height),
@@ -37,7 +38,7 @@ test("detects non-monotonic block heights in source order", () => {
   assert.ok(r.issues.includes("NON_MONOTONIC_BLOCK_HEIGHTS"));
 });
 
-test("detects block gaps only when the caller explicitly expects contiguous heights", () => {
+test("ignores non-block observations when checking block continuity", () => {\n  const mixed = [row(100, "block-a"), { ...row(100, "tx-a"), entity_type: "transaction" }, row(101, "block-b")];\n  assert.equal(assessChainBatch(mixed, { now }).valid, true);\n});\n\ntest("detects block gaps only when the caller explicitly expects contiguous heights", () => {
   const sample = [row(100, "a"), row(103, "b")];
   assert.equal(assessChainBatch(sample, { now }).valid, true);
   const strict = assessChainBatch(sample, { now, expectContiguousBlocks: true });
