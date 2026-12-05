@@ -57,7 +57,7 @@ BEGIN
       WHERE p.schemaname = 'public'
         AND p.tablename = item.table_name
         AND p.cmd IN ('SELECT', 'ALL')
-        AND item.role_name = ANY (p.roles)
+        AND item.role_name::name = ANY (p.roles)
     ) THEN
       RAISE EXCEPTION
         'Preflight failed: no SELECT/ALL RLS policy for role % on public.%',
