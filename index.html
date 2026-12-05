@@ -995,7 +995,7 @@ async function requestMagicLink(event) {
       email,
       options: {
         shouldCreateUser: true,
-        emailRedirectTo: window.location.origin + window.location.pathname
+        emailRedirectTo: "https://nexora-60v.pages.dev/"
       }
     });
     if (!form.isConnected) return;
