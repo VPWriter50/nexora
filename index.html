@@ -572,7 +572,7 @@ async function loadLiveData(force=false){
    const payload=fxResult.value;
    const rate=Number(payload?.rates?.INR);
    const date=typeof payload?.date==='string'?payload.date:'';
-   const validDate=/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T00:00:00Z'));
+   const validDate=/^\d{4}-\d{2}-\d{2}$/.test(date)&&!Number.isNaN(Date.parse(date+'T00:00:00Z'));
    if(Number.isFinite(rate)&&rate>0&&validDate){
     setText('usdInrRate','₹'+rate.toFixed(2));
     setText('usdInrDate','1 USD · '+date+' · reference rate');
