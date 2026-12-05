@@ -106,3 +106,42 @@ Before any frontend implementation:
 - This checklist is a preparation artifact, not proof that the new frames exist or have passed visual QA.
 - No authenticated browser/device QA is claimed.
 - Existing point-in-time project/evidence/funding counts must not be presented as current totals without a fresh, authorized read.
+
+
+## 8. Confirmed live-data caveats from the read-only audit
+
+The connected production read-only audit recorded the following point-in-time inventory:
+- Project catalogue: 363 rows.
+- Evidence: 572 rows (21 verified, 551 unverified).
+- Funding: 4 rows.
+- Founders: 2 rows.
+- Evidence confidence: 51 populated values and 521 missing values.
+
+These counts are historical audit observations, not live guarantees. Do not hardcode them into the design or present them as current counts.
+
+### Confidence scale is inconsistent — do not format as a percentage
+
+The audit found values stored both as fractional proportions (for example 0.85) and percentage points (for example 97). The existing generic multiply-by-100 formatter would incorrectly turn 97 into 9700%.
+
+Until the data has an approved normalized scale/unit:
+- Do not show a percent sign.
+- Do not multiply values by 100.
+- Prefer displaying **Scale not normalized** or suppressing confidence in the dossier.
+- Never change production values as part of a design-only task.
+- Any later formatter must have explicit tests for fractional values, percentage-point values, null, non-finite and out-of-range values.
+
+### Verification and coverage
+
+- Keep verified and unverified evidence visibly distinct. The audit recorded 21 verified and 551 unverified rows.
+- Missing confidence must not be rendered as zero; use **Not assessed** or omit the field.
+- A source URL does not prove a claim.
+- Evidence pagination has since been implemented in the feature branch using deterministic 500-row pages; any displayed total must be labelled as records loaded from the view, not an independent database-wide aggregate.
+- Funding and founder coverage is sparse. Never imply comprehensive coverage or a complete funding/team history.
+
+### Authorization boundary
+
+The four dossier views are authenticated-only and have invoker-security posture. Keep the dossier behind sign-in. Do not add anonymous access or query the metrics/quality views, which were not granted to the authenticated browser role in the audit.
+
+## 9. Design decision required
+
+The dossier design must choose one of these safe treatments for confidence until normalization is approved: hide confidence entirely, or show a neutral **Scale not normalized** indicator without rendering the raw number. It must not display a percentage.
