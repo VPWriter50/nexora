@@ -125,7 +125,7 @@ test("provider adapter withholds data when permission is absent", async () => {
 test("provider adapter exposes only normalized allowlisted fields after permission passes", async () => {
   const adapter = createMarketDataAdapter({
     providerId: "approved-source",
-    mapPayload: () => ({ ...observation, raw_payload: undefined }),
+    mapPayload: () => observation,
     resolvePermission: () => permission,
     now: () => new Date("2026-12-05T12:00:05.000Z"),
   });
