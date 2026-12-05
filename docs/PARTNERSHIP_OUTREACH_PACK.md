@@ -228,3 +228,28 @@ NEXORA is founder-led, bootstrapped, pre-revenue, in development and not yet inc
 Thank you,  
 NEXORA Founder  
 Temporary contact: vpwriter50@proton.me
+
+
+## AWS Public Blockchain Data — dataset rights and research pilot
+
+**To:** aws-public-blockchain@amazon.com  
+**Subject:** NEXORA research platform — Public Blockchain Data dataset rights and pilot inquiry
+
+Hello AWS Public Blockchain Data team,
+
+I am developing NEXORA, an independent crypto market and ecosystem intelligence platform. We are evaluating AWS Public Blockchain Data as a potential source for a carefully attributed, evidence-led multi-chain research service.
+
+We understand that public S3 bucket access and the availability of a linked repository licence do not automatically establish the rights for every dataset or its underlying contributors. Before building an ingestion path, could you help clarify:
+
+- Which dataset-specific licences and maintainer terms apply to each currently published chain dataset?
+- Whether an independent, founder-led, pre-revenue research product may query the datasets for internal research and derived analytics.
+- Whether public display of derived metrics, commercial use, caching, historical retention, AI processing or redistribution is permitted, and which rights require separate written permission.
+- Required attribution, dataset versioning, update guarantees, removal/revocation notices and any usage restrictions.
+- Whether AWS can introduce us to individual dataset maintainers where their separate approval is required.
+- Whether a no-cost research pilot, technical office hours or other startup support is available.
+
+NEXORA is founder-led, bootstrapped, pre-revenue, in development and not yet incorporated; no external funding has been raised. We are exploring suitable pre-seed support and in-kind infrastructure/data partnerships. We would be glad to share the intended dataset fields, use case and attribution design before any access beyond public browsing is used.
+
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
