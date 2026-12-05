@@ -2029,6 +2029,25 @@ function researchDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Date not disclosed" : date.toLocaleDateString();
 }
+async function fetchAllResearchEvidence(isCurrentRequest) {
+  // PostgREST applies a server row cap; fetch deterministic pages rather than
+  // silently treating the first 1,000 evidence rows as the complete corpus.
+  const pageSize = 500;
+  const allRows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    if (!isCurrentRequest()) throw new Error("Research catalogue request became stale");
+    const { data, error } = await NEXORA_AUTH_CLIENT.from("v_research_project_evidence")
+      .select("*")
+      .order("project_id", { ascending: true })
+      .order("created_at", { ascending: false })
+      .order("claim", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("Invalid evidence page response");
+    allRows.push(...data);
+    if (data.length < pageSize) return allRows;
+  }
+}
 async function loadResearchCatalog(force = false) {
   const status = document.getElementById("researchCatalogStatus");
   const grid = document.getElementById("researchProjectGrid");
@@ -2059,7 +2078,7 @@ async function loadResearchCatalog(force = false) {
   try {
     const [projects, evidence, funding, founders] = await Promise.all([
       NEXORA_AUTH_CLIENT.from("v_research_project_catalog").select("*").order("name"),
-      NEXORA_AUTH_CLIENT.from("v_research_project_evidence").select("*").order("created_at", { ascending: false }).limit(1000),
+      fetchAllResearchEvidence(isCurrentRequest),
       NEXORA_AUTH_CLIENT.from("v_research_project_funding").select("*").order("announced_date", { ascending: false }),
       NEXORA_AUTH_CLIENT.from("v_research_project_founders").select("*").order("name"),
     ]);
@@ -2080,7 +2099,7 @@ async function loadResearchCatalog(force = false) {
       sectorSelect.innerHTML = '<option value="">All sectors</option>' + sectors.map(s => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join("");
       sectorSelect.value = sectors.includes(selected) ? selected : "";
     }
-    status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Source records are shown with their own verification states.";
+    status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Loaded " + evidence.data.length.toLocaleString() + " evidence records across all pages; source records retain their own verification states.";
     renderResearchCatalog();
   } catch (error) {
     if (!isCurrentRequest()) return;
@@ -2155,6 +2174,7 @@ function renderResearchCatalog() {
       <p>${escapeHtml(p.description||"No project description recorded.")}</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${escapeHtml(p.project_stage||"Stage undisclosed")}</span><span class="tag">${escapeHtml(p.confidence_level||"Confidence unassessed")}</span></div>
       <div class="meta"><span>${Number(p.verified_evidence_count||0)} verified / ${Number(p.evidence_count||0)} claims · ${escapeHtml(ecosystems||"Ecosystem not mapped")}</span></div>
+      <div class="ticker" style="margin-top:6px">${projectEvidence.length.toLocaleString()} source records loaded for this project · ${projectEvidence.filter(e=>e.verification_status==="verified").length.toLocaleString()} verified / ${projectEvidence.filter(e=>e.verification_status!=="verified").length.toLocaleString()} pending or unverified</div>
       <div class="ticker" style="margin-top:7px">Source check: ${escapeHtml(projectLatestDate ? researchDate(projectLatestDate.toISOString()) : "Not recorded")} · ${escapeHtml(projectFreshness)}</div>
       <div class="ticker" style="margin-top:5px">TVL: Withheld pending provider display and redistribution permission.</div>
       <div class="note-actions"><button class="btn primary" type="button" data-research-project="${escapeHtml(p.id)}">Open research profile ↗</button>${links.map(([label,url])=>'<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(safeResearchUrl(url))+'">'+label+'</a>').join("")}</div>
@@ -2173,6 +2193,10 @@ function openResearchProject(projectId) {
     const url = safeResearchUrl(item.source_url);
     return url ? '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.source_name||"Open source")+'</a>' : escapeHtml(item.source_name||"Source URL unavailable");
   };
+  const verifiedEvidence = evidence.filter(item => item.verification_status === "verified").length;
+  const evidenceSummary = evidence.length
+    ? `<p>${verifiedEvidence.toLocaleString()} verified · ${(evidence.length-verifiedEvidence).toLocaleString()} pending/unverified · ${evidence.filter(item=>safeResearchUrl(item.source_url)).length.toLocaleString()} source URLs</p>`
+    : '<p>No evidence records are currently linked to this project. This is a coverage gap, not confirmation that no evidence exists.</p>';
   const evidenceHtml = evidence.map(item => `<div class="detail-section">
     <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag ${item.verification_status==="verified"?"green":"amber"}">${escapeHtml(item.verification_status||"unverified")}</span><span class="tag">${escapeHtml(item.evidence_type||"Evidence")}</span><span class="tag">${escapeHtml(item.reliability_level||"Reliability unassessed")}</span></div>
     <p style="margin:8px 0">${escapeHtml(item.claim)}</p>
@@ -2185,7 +2209,7 @@ function openResearchProject(projectId) {
     <div class="detail-title"><div class="avatar">${escapeHtml((p.name||"?").slice(0,1).toUpperCase())}</div><div><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.sector||"Sector unclassified")} · ${escapeHtml(p.project_stage||"Stage undisclosed")}</p></div></div>
     <div class="detail-section"><h3>Project overview</h3><p>${escapeHtml(p.description||"No description recorded.")}</p><p style="margin-top:8px">Status: ${escapeHtml(p.status||"Unknown")} · Risk: ${escapeHtml(p.risk_level||"Unassessed")} · Confidence: ${escapeHtml(p.confidence_level||"Unassessed")} · Updated: ${escapeHtml(researchDate(p.updated_at))}</p><p style="margin-top:8px">${links.map(([label,url])=>'<a href="'+escapeHtml(safeResearchUrl(url))+'" target="_blank" rel="noopener noreferrer">'+label+'</a>').join(" · ")}</p></div>
     <div class="detail-section"><h3>On-chain metrics</h3><p>TVL and other provider-dependent metrics are withheld pending confirmation of public display and redistribution rights.</p></div>
-    <div class="detail-section"><h3>Evidence & source provenance (${evidence.length})</h3>${evidenceHtml}</div>
+    <div class="detail-section"><h3>Evidence & source provenance (${evidence.length})</h3>${evidenceSummary}${evidenceHtml}</div>
     <div class="detail-section"><h3>Funding history (${funding.length})</h3>${fundingHtml}</div>
     <div class="detail-section"><h3>Founders (${founders.length})</h3>${founderHtml}</div>
     <div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">Close profile</button></div>
