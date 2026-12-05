@@ -296,12 +296,13 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel-head"><h2>Connected organization</h2><span class="tag amber" id="companyConnectionState">Checking access</span></div>
 <div id="companyWorkspaceStatus" class="sub">Loading your organization membership…</div>
 <form id="companyProfileForm" style="display:none;margin-top:14px">
-<div class="detail-section"><h3>Workspace profile editor</h3><p class="sub">Changes are saved to the private organization profile. Public visibility remains disabled until explicitly enabled in a future release.</p></div>
+<div class="detail-section"><h3>Workspace profile editor</h3><p class="sub">Changes are saved to the private organization profile. Public publishing requires an explicit owner/admin action and confirmation.</p></div>
 <label for="orgTagline">Tagline</label><input class="field" id="orgTagline" name="tagline" maxlength="160" style="width:100%">
 <label for="orgAbout">About</label><textarea class="field" id="orgAbout" name="about" rows="4" maxlength="3000" style="width:100%"></textarea>
 <label for="orgMission">Mission</label><textarea class="field" id="orgMission" name="mission" rows="3" maxlength="2000" style="width:100%"></textarea>
 <label for="orgWebsite">Website URL</label><input class="field" id="orgWebsite" name="website_url" type="url" maxlength="500" placeholder="https://" style="width:100%">
 <label for="orgContact">Public contact email</label><input class="field" id="orgContact" name="contact_email" type="email" maxlength="254" style="width:100%">
+<div class="detail-section"><label style="display:flex;gap:10px;align-items:center"><input id="orgPubliclyVisible" name="publicly_visible" type="checkbox"> Publish public company profile</label><p class="sub">When enabled, the approved profile fields below become publicly readable. Legal and registration details are not included.</p><a id="publicCompanyLink" href="/?company=nexora" target="_blank" rel="noopener noreferrer" style="display:none">Open public profile ↗</a></div>
 <div class="modal-actions"><button class="btn primary" id="saveCompanyProfile" type="submit">Save organization profile</button></div>
 <p class="auth-meta" id="companyProfileMessage" role="status" aria-live="polite"></p>
 </form>
@@ -460,6 +461,11 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel"><h2>Source hierarchy</h2><div class="detail-section"><h3>Tier 1 · Primary sources</h3><p>Official websites and documentation, project blogs, announcements, GitHub repositories, governance forums, ecosystem grant announcements, token contracts and blockchain explorers.</p></div><div class="detail-section"><h3>Tier 2 · Structured data providers</h3><p>Structured project/funding discovery, protocol metrics and public developer-activity data. Check current terms, limits and attribution requirements before integration.</p></div><div class="detail-section"><h3>Tier 3 · Specialist sources</h3><p>Launchpad calendars, testnet programmes, airdrop announcements, token unlock data, governance databases, security disclosures and licensed social data.</p></div></div>
 <div class="panel"><h2>Claim verification</h2><div class="detail-section"><h3>Every claim has its own evidence record</h3><p>Store claim text, structured value, verification status, confidence, source URLs, excerpts, retrieval time and reviewer notes. Preserve previous claims when corrected.</p></div><div class="detail-section"><h3>Missing data is a valid result</h3><p>Never fill absent team, funding, tokenomics or technical information with model assumptions. Mark unknown, undisclosed or not independently verified.</p></div><div class="detail-section"><h3>Lifecycle discipline</h3><p>A token contract or announced date alone does not prove that a token launch occurred. Each milestone needs its own dated evidence.</p></div></div></section>
 <div class="footer">NEXORA · Early access build 0.2 · Sample content for product testing only · Not investment advice</div>
+<section id="public-company" class="page hidden">
+<div class="page-head"><div><div class="eyebrow">NEXORA · PUBLIC ORGANIZATION PROFILE</div><h1 id="publicCompanyName">Company profile</h1><p class="sub" id="publicCompanyTagline">Loading public profile…</p></div><a class="btn" href="/">Back to NEXORA</a></div>
+<div id="publicCompanyProfileContent" class="grid-main"><div class="panel"><div class="empty">Loading public profile…</div></div></div>
+<div class="notice">This page presents the NEXORA product/project profile. It does not represent or imply incorporation of a legal entity.</div>
+</section>
 </main></div></div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -1328,6 +1334,10 @@ async function loadCompanyWorkspace() {
       form.elements.mission.value = profile.mission || "";
       form.elements.website_url.value = profile.website_url || "";
       form.elements.contact_email.value = profile.contact_email || "";
+      form.elements.publicly_visible.checked = !!profile.publicly_visible;
+      form.dataset.publiclyVisible = profile.publicly_visible ? "true" : "false";
+      const publicLink=document.getElementById("publicCompanyLink");
+      if(publicLink)publicLink.style.display=profile.publicly_visible?"inline-block":"none";
       form.style.display = "block";
     } else if (form) {
       form.style.display = "none";
@@ -1451,6 +1461,37 @@ async function copyOrganizationInviteLink(){
   try{await navigator.clipboard.writeText(input.value);toast("Invitation link copied.");}
   catch{input.focus();input.select();toast("Select and copy the invitation link.");}
 }
+async function loadPublicCompanyProfile(slug){
+  const node=document.getElementById("publicCompanyProfileContent");
+  const title=document.getElementById("publicCompanyName");
+  const tagline=document.getElementById("publicCompanyTagline");
+  if(node)node.innerHTML='<div class="panel"><div class="empty">Loading public profile…</div></div>';
+  if(!NEXORA_AUTH_CLIENT){if(node)node.innerHTML='<div class="panel"><div class="empty">Public profile service is unavailable.</div></div>';return;}
+  try{
+    const {data,error}=await NEXORA_AUTH_CLIENT.from("v_public_organization_profiles")
+      .select("slug,name,description,tagline,about,mission,website_url,logo_url,contact_email")
+      .eq("slug",slug).maybeSingle();
+    if(error)throw error;
+    if(!data){
+      if(title)title.textContent="Profile not published";
+      if(tagline)tagline.textContent="This organization has not made a public profile available.";
+      if(node)node.innerHTML='<div class="panel"><div class="empty">This company profile is private or has not been published.</div></div>';
+      return;
+    }
+    if(title)title.textContent=data.name;
+    if(tagline)tagline.textContent=data.tagline||"Research-first organization";
+    const safeUrl=value=>{try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:null;}catch{return null;}};
+    const website=safeUrl(data.website_url||"");
+    const logo=safeUrl(data.logo_url||"");
+    const websiteHtml=website?'<p><a href="'+escapeHtml(website)+'" target="_blank" rel="noopener noreferrer">Visit website ↗</a></p>':"";
+    const contactHtml=data.contact_email?'<p><a href="mailto:'+escapeHtml(data.contact_email)+'">Contact organization</a></p>':"";
+    const logoHtml=logo?'<img src="'+escapeHtml(logo)+'" alt="" style="max-width:88px;max-height:88px;object-fit:contain;border-radius:14px">':"";
+    if(node)node.innerHTML='<div class="panel"><div class="detail-title">'+logoHtml+'<div><h2>'+escapeHtml(data.name)+'</h2><p>'+escapeHtml(data.tagline||"")+'</p></div></div><div class="detail-section"><h3>About</h3><p>'+escapeHtml(data.about||data.description||"")+'</p></div>'+(data.mission?'<div class="detail-section"><h3>Mission</h3><p>'+escapeHtml(data.mission)+'</p></div>':"")+'<div class="detail-section">'+websiteHtml+contactHtml+'</div></div>';
+  }catch(error){
+    console.error("NEXORA public profile:",error);
+    if(node)node.innerHTML='<div class="panel"><div class="empty">Could not load the public company profile. Please try again later.</div></div>';
+  }
+}
 async function acceptPendingOrganizationInvite(){
   if(inviteAcceptanceBusy||!nexoraUser||!NEXORA_AUTH_CLIENT)return;
   const params=new URLSearchParams(window.location.search);
@@ -1482,8 +1523,11 @@ async function saveCompanyProfile(event) {
     mission: form.elements.mission.value.trim() || null,
     website_url: form.elements.website_url.value.trim() || null,
     contact_email: form.elements.contact_email.value.trim() || null,
+    publicly_visible: !!form.elements.publicly_visible.checked,
     updated_at: new Date().toISOString()
   };
+  const wasPublic=form.dataset.publiclyVisible==="true";
+  if(values.publicly_visible!==wasPublic&&!confirm(values.publicly_visible?"Publish the NEXORA company profile publicly? The approved profile fields will be visible to anyone with the public profile link.":"Unpublish the NEXORA company profile? Public access will be disabled."))return;
   if (values.website_url) {
     try { const u = new URL(values.website_url); if (!["http:","https:"].includes(u.protocol)) throw new Error(); }
     catch { if (message) message.textContent = "Enter a valid http or https website URL."; return; }
@@ -1494,12 +1538,15 @@ async function saveCompanyProfile(event) {
     const {error} = await NEXORA_AUTH_CLIENT.from("organization_profiles").update({
       tagline:values.tagline,about:values.about,mission:values.mission,
       website_url:values.website_url,contact_email:values.contact_email,
-      updated_at:values.updated_at
+      publicly_visible:values.publicly_visible,updated_at:values.updated_at
     }).eq("organization_id",activeOrganizationId);
     if (error) throw error;
     if (generation !== companyLoadGeneration || !nexoraUser) return;
-    if (message) message.textContent = "Organization profile saved. Public visibility remains disabled.";
-    toast("Organization profile saved.");
+    form.dataset.publiclyVisible=values.publicly_visible?"true":"false";
+    const publicLink=document.getElementById("publicCompanyLink");
+    if(publicLink)publicLink.style.display=values.publicly_visible?"inline-block":"none";
+    if (message) message.textContent = values.publicly_visible ? "Organization profile saved and published. Open the public profile link to review it." : "Organization profile saved privately. Public visibility is disabled.";
+    toast(values.publicly_visible?"Public company profile published.":"Organization profile saved privately.");
   } catch (error) {
     if (generation !== companyLoadGeneration || !form.isConnected) return;
     console.error("NEXORA organization profile save:",error);
@@ -2027,6 +2074,9 @@ function initializeNexoraAuth() {
 })();
 
 initializeNexoraAuth();
+
+const publicCompanySlug=new URLSearchParams(window.location.search).get("company");
+if(publicCompanySlug){setPage("public-company");loadPublicCompanyProfile(publicCompanySlug);}
 
 loadNexoraDatabase();
 
