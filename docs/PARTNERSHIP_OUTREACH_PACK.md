@@ -156,3 +156,58 @@ Before any application is submitted:
 - Do not describe personal financial hardship, personal bank balances, or urgent personal income needs in provider outreach.
 - Do not claim a formal fundraising round is open unless the founder has decided to launch one. Use “exploring pre-seed funding and support opportunities” for now.
 - All messages remain drafts until reviewed and sent by the founder.
+
+
+## Alchemy — startup infrastructure, data APIs and mentorship
+
+**Subject:** NEXORA early-stage application — blockchain data APIs, startup credits and engineering mentorship
+
+Hello Alchemy Startup Program team,
+
+I am building NEXORA, an independent crypto market and ecosystem intelligence platform in development. We are creating a research workspace that combines multi-chain ecosystem signals, project intelligence and properly sourced market context.
+
+Our immediate need is reliable, cost-effective blockchain data infrastructure. We would like to ask whether NEXORA's research and intelligence use case qualifies for the Alchemy Startup Program, including API credits, the published AWS credits benefit, technical onboarding and engineering mentorship.
+
+NEXORA is currently founder-led, bootstrapped, pre-revenue and not yet incorporated. We have not raised external funding. We are exploring pre-seed support and would also welcome introductions to relevant ecosystem or investor programmes, if appropriate.
+
+Could you clarify whether an unincorporated founder-led project at this stage can apply, what product milestones or company documentation are required, and whether any credits or APIs carry restrictions on public display, commercial use, caching, retention or redistribution? We understand that infrastructure access does not itself grant rights to redistribute upstream data.
+
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
+
+## QuickNode — startup credits and multi-chain data infrastructure
+
+**Subject:** NEXORA startup inquiry — QuickNode credits, technical mentorship and data access
+
+Hello QuickNode Startup Program team,
+
+I am developing NEXORA, an independent crypto market and ecosystem intelligence platform. Our product is designed to help researchers and market participants explore blockchain ecosystems, project activity and evidence-backed crypto intelligence across multiple networks.
+
+We are evaluating reliable multi-chain RPC and indexed data infrastructure and would like to explore the QuickNode Startup Program. Our primary request is free or sponsored credits for a limited development/pilot period. We would also value technical architecture guidance, developer support, ecosystem introductions and any relevant venture or funding opportunities.
+
+NEXORA is founder-led, bootstrapped, pre-revenue and in development; it has not raised external capital and is not yet incorporated. Could you confirm whether an unincorporated founder-led project is eligible, whether existing QuickNode account usage affects eligibility, and what usage limits or service restrictions apply to credits?
+
+We would also appreciate clarification of any data terms relevant to public-facing research dashboards, caching, historical storage and derived analytics.
+
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
+
+## The Graph — open data service / grant proposal inquiry
+
+**Subject:** Grant and ecosystem contribution inquiry — NEXORA open blockchain research data service
+
+Hello The Graph Grants team,
+
+I am building NEXORA, an independent crypto market and ecosystem intelligence platform in development. We are interested in contributing to the open data ecosystem through a carefully scoped research data service using Subgraphs or Substreams where appropriate.
+
+Rather than requesting support without an ecosystem contribution, we would like to explore a proposal that produces useful, documented blockchain research datasets or data services, with transparent methodology, source provenance and open-source components where feasible.
+
+NEXORA is currently founder-led, bootstrapped, pre-revenue and not yet incorporated. We have not raised external funding. Could you advise whether an individual founder or unincorporated project may apply, which grant track is most appropriate, and whether there are current or upcoming RFPs related to data services, tooling or research?
+
+We would also value guidance from domain experts on proposal scope, technical architecture and how to make the contribution useful to The Graph ecosystem.
+
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
