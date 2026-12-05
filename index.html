@@ -50,6 +50,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <button class="nav" data-page="intelligence"><span class="ico">✳</span>Intelligence</button>
 <button class="nav" data-page="watchlist"><span class="ico">☆</span>Watchlist <span class="count" id="watchCount">0</span></button>
 <button class="nav" data-page="notes"><span class="ico">✎</span>Research notes</button>
+<button class="nav" data-page="company"><span class="ico">▣</span>Company</button>
 <div class="nav-label">RESEARCH</div>
 <button class="nav" data-page="markets"><span class="ico">▥</span>Markets & DeFi</button>
 <button class="nav" data-page="funding"><span class="ico">↗</span>Funding & backers</button>
@@ -289,7 +290,68 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 </section>
 <section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">ORIGINAL RESEARCH</div><h1>Research & reports</h1><p class="sub">NEXORA's proprietary analysis, sector maps and project deep dives.</p></div></div><div class="panel"><h2>Research publishing workflow</h2><div class="detail-section"><h3>Research brief</h3><p>Thesis · Market map · Product analysis · Team and backers · Technical evidence · Tokenomics · Adoption · Risks · Catalysts · Sources · Analyst confidence.</p></div><div class="detail-section"><h3>Publication states</h3><p>Draft · Under review · Approved · Published · Updated · Retracted.</p></div></div></section>
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
-<section id="admin" class="page hidden"><div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">Workspace controls, ingestion health, access and research operations.</p></div></div><div class="panel"><h2>Data governance</h2><p class="sub">Provider acknowledgements, data-use permissions and integration coverage are maintained separately from research dashboards.</p><button class="btn primary" data-goto="sources">Open Sources &amp; credits →</button></div><div class="panel"><h2>Operational safeguards</h2><div class="review"><div><strong>Backend-only credentials</strong><p>API keys and privileged credentials remain in server-side secrets.</p></div><span class="tag green">Enforced</span></div><div class="review"><div><strong>Source-specific access controls</strong><p>Each connector follows its own access, rate-limit and storage rules.</p></div><span class="tag green">Enforced</span></div><div class="review"><div><strong>Evidence review</strong><p>Automated discovery remains separate from human verification.</p></div><span class="tag">Required</span></div></div></section>
+<section id="company" class="page hidden">
+<div class="page-head"><div><div class="eyebrow">ORGANIZATION</div><h1>Company &amp; workspace</h1><p class="sub">NEXORA's public-facing identity and the private organization workspace.</p></div><span class="tag amber">Profile draft · workspace setup</span></div>
+<div class="grid-main">
+<div>
+<div class="panel">
+<div class="panel-head"><h2>Public company profile</h2><span class="tag">Draft</span></div>
+<div class="detail-title"><div class="logo">N</div><div><h2>NEXORA</h2><p>Crypto intelligence · Research-first workspace</p></div></div>
+<div class="detail-section"><h3>About</h3><p>NEXORA is a research-first crypto intelligence workspace designed to organize emerging ecosystem, project, funding, token and market research. It emphasizes evidence, source provenance, verification status and human review so that research candidates are not confused with verified facts or investment recommendations.</p></div>
+<div class="detail-section"><h3>Mission</h3><p>Make crypto ecosystem research more structured, traceable and useful by connecting project intelligence with transparent evidence and editorial standards.</p></div>
+<div class="detail-section"><h3>What the platform covers</h3><div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag">Ecosystem intelligence</span><span class="tag">Project research</span><span class="tag">Funding &amp; backers</span><span class="tag">Token launches</span><span class="tag">News monitoring</span><span class="tag">Research tools</span></div></div>
+<div class="notice" style="margin-top:14px">This is a product/project profile draft, not a claim that NEXORA is an incorporated legal entity. Legal name, registration details, official address, public contact and social links have not been configured.</div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Company workspace</h2><span class="tag amber">Not connected</span></div>
+<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="stat"><div class="stat-label">Organization profile</div><div class="stat-value">Draft</div><div class="stat-foot">No shared organization record</div></div>
+<div class="stat"><div class="stat-label">Team members</div><div class="stat-value">Not configured</div><div class="stat-foot">No invitations or membership table</div></div>
+</div>
+<div class="review"><div><strong>Organization identity</strong><p>Legal and public identity fields are not yet stored in a shared company profile.</p></div><span class="tag">Pending</span></div>
+<div class="review"><div><strong>Members &amp; invitations</strong><p>There is no organization membership or invitation workflow connected yet.</p></div><span class="tag">Pending</span></div>
+<div class="review"><div><strong>Roles &amp; permissions</strong><p>Company roles must be distinct from ordinary user accounts and enforced server-side.</p></div><span class="tag">Pending</span></div>
+<div class="review"><div><strong>Workspace preferences</strong><p>Shared settings, billing and subscription controls are future capabilities.</p></div><span class="tag">Future</span></div>
+</div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Organization access model</h2><span class="tag">Proposed</span></div>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Intended scope</th><th>Current status</th></tr></thead><tbody>
+<tr><td><strong>Owner</strong></td><td>Organization identity, membership and critical settings</td><td><span class="tag amber">Not implemented</span></td></tr>
+<tr><td><strong>Administrator</strong></td><td>Member administration and approved workspace operations</td><td><span class="tag amber">Not implemented</span></td></tr>
+<tr><td><strong>Research editor</strong></td><td>Research review, corrections and publication workflow</td><td><span class="tag amber">Not implemented</span></td></tr>
+<tr><td><strong>Researcher</strong></td><td>Research records, evidence and personal workspace tools</td><td><span class="tag amber">Not implemented</span></td></tr>
+<tr><td><strong>Viewer</strong></td><td>Read-only access to permitted workspace material</td><td><span class="tag amber">Not implemented</span></td></tr>
+</tbody></table></div>
+<p class="footer">No organization tables, invitations, memberships, billing records or access policies were created or changed by this interface update.</p>
+</div>
+</section>
+<section id="admin" class="page hidden">
+<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">A read-only control centre for operational readiness, governance and security boundaries.</p></div><span class="tag amber">Admin controls not connected</span></div>
+<div class="notice">This frontend does not expose privileged administration. User management, role changes, provider secrets, database operations and production configuration must be implemented behind verified server-side authorization and database policies.</div>
+<div class="stats">
+<div class="stat"><div class="stat-label">Identity administration</div><div class="stat-value">Not connected</div><div class="stat-foot">No user or role controls exposed</div></div>
+<div class="stat"><div class="stat-label">Ingestion operations</div><div class="stat-value">Read-only</div><div class="stat-foot">No run, retry or pause controls</div></div>
+<div class="stat"><div class="stat-label">Security controls</div><div class="stat-value">Protected</div><div class="stat-foot">No client-side secret access</div></div>
+<div class="stat"><div class="stat-label">Audit trail</div><div class="stat-value">Not connected</div><div class="stat-foot">No admin event viewer wired</div></div>
+</div>
+<div class="grid-main">
+<div class="panel"><div class="panel-head"><h2>Governance &amp; data operations</h2><span class="tag">Read-only</span></div>
+<div class="review"><div><strong>Provider permissions</strong><p>Review attribution, display and redistribution permissions before publishing provider-dependent data.</p></div><button class="btn" data-goto="sources">Sources &amp; credits</button></div>
+<div class="review"><div><strong>Editorial review</strong><p>Automated discovery remains separate from human verification and publication approval.</p></div><button class="btn" data-goto="review">Research desk</button></div>
+<div class="review"><div><strong>Research methodology</strong><p>Verification states, provenance and confidence should remain visible with every research claim.</p></div><button class="btn" data-goto="methodology">Methodology</button></div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Administration readiness</h2><span class="tag amber">Implementation pending</span></div>
+<div class="review"><div><strong>Account and role management</strong><p>Requires a server-verified admin role, protected management endpoints and audit logging.</p></div><span class="tag">Not wired</span></div>
+<div class="review"><div><strong>Ingestion controls</strong><p>Requires authenticated server-side job controls and a durable run history.</p></div><span class="tag">Not wired</span></div>
+<div class="review"><div><strong>Security event history</strong><p>Requires append-only administrative events with restricted access.</p></div><span class="tag">Not wired</span></div>
+<div class="review"><div><strong>Workspace configuration</strong><p>Requires validated settings storage and role-scoped permissions.</p></div><span class="tag">Not wired</span></div>
+</div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Operational safeguards</h2><span class="tag green">Design constraints</span></div>
+<div class="review"><div><strong>Backend-only credentials</strong><p>API keys and privileged credentials must remain in server-side secrets.</p></div><span class="tag green">Required</span></div>
+<div class="review"><div><strong>Source-specific access controls</strong><p>Each connector must follow its own access, rate-limit and storage rules.</p></div><span class="tag green">Required</span></div>
+<div class="review"><div><strong>Least-privilege administration</strong><p>Administrative actions must be explicitly authorized and recorded; ordinary signed-in users must not inherit admin privileges.</p></div><span class="tag green">Required</span></div>
+</div>
+</section>
 <section id="sources" class="page hidden">
 <div class="page-head"><div><div class="eyebrow">ATTRIBUTION &amp; DATA GOVERNANCE</div><h1>Sources &amp; credits</h1><p class="sub">Acknowledgements, provider documentation, data coverage and usage limitations for information used across NEXORA.</p></div></div>
 <div class="notice">Provider names and acknowledgements are consolidated here. Data availability does not itself grant commercial display, caching or redistribution rights. NEXORA must follow each provider's current terms and the permissions of any underlying source.</div>
