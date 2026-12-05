@@ -640,8 +640,9 @@ async function nexoraFetch(table, query) {
             }
         );
         if (!response.ok) {
-            const error = (await response.text()).slice(0, 500);
-            throw new Error(`${table}: HTTP ${response.status} - ${error}`);
+            // Do not copy arbitrary backend response bodies into browser logs.
+            // Status and fixed endpoint names are sufficient for diagnostics.
+            throw new Error(`${table}: HTTP ${response.status}`);
         }
         const payload = await response.json();
         if (!Array.isArray(payload)) {
