@@ -365,3 +365,15 @@ These checks are test instructions only. Browser runtime verification, multi-acc
 - [ ] Repeat checks with two test accounts, throttled network, failed requests, browser storage disabled and console/network monitoring.
 
 These are regression instructions only. A static source audit does not establish runtime security, RLS correctness, or deployed-preview parity. Perform browser and database permission testing before any public production launch.
+
+## 23. Supabase Data API grant alignment regression checks
+
+- [ ] Confirm anonymous REST SELECT against `ecosystems` and `tokens` only after the intended public-read grants are explicitly approved; retain their existing anon SELECT RLS policies.
+- [ ] Confirm authenticated reads from all four `v_research_project_*` views after the exact underlying base-table SELECT grants are explicitly approved.
+- [ ] Verify the ten catalogue base tables retain RLS and their existing authenticated SELECT policies; do not add broad policies or switch views to privileged owner execution as a workaround.
+- [ ] Confirm private `research_notes`, `user_watchlist_items` and `user_profiles` operations still work only for the owning authenticated user.
+- [ ] Run the same requests with two distinct authenticated users and verify there is no cross-user access.
+- [ ] Confirm the 42 RLS-enabled tables without policies remain inaccessible to anon and authenticated roles unless an individually reviewed access requirement is approved.
+- [ ] Re-run the privilege inventory after any approved grant change and verify each query through real Data API sessions, not only SQL catalog checks.
+
+**Known audit finding (2026-12-05):** the public registry tables lack anon SELECT privileges, and the four authenticated catalogue views lack SELECT privileges on their ten underlying base tables for the invoker role. See `docs/DATA_API_ACCESS_AUDIT_2026-12-05.md`. No database changes were made; runtime checks remain blocked until the exact access grants are reviewed and approved.
