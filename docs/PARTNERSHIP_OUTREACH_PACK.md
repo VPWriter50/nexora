@@ -211,3 +211,20 @@ We would also value guidance from domain experts on proposal scope, technical ar
 Thank you,  
 NEXORA Founder  
 Temporary contact: vpwriter50@proton.me
+
+
+## Google Cloud — Blockchain RPC preview and startup support
+
+**Subject:** NEXORA research platform — Blockchain RPC preview, usage terms and startup support inquiry
+
+Hello Google Cloud Blockchain RPC team,
+
+I am developing NEXORA, an independent crypto market and ecosystem intelligence platform. We are evaluating low-cost, read-only blockchain data access for research and analytics, with source provenance, freshness checks and clear separation between raw provider data and NEXORA-generated analysis.
+
+I saw that Blockchain RPC is available in public preview. Could you confirm the current supported networks and methods, preview quotas, eligibility, and whether the service may be used by an early-stage research/analytics product? We would also appreciate clarification on commercial use, public display, caching, historical retention, derived analytics, AI processing and any restrictions on redistribution.
+
+NEXORA is founder-led, bootstrapped, pre-revenue, in development and not yet incorporated; no external funding has been raised. We are exploring suitable pre-seed support and would welcome direction to relevant startup credits, technical mentorship or ecosystem programmes. We understand that preview access does not itself grant data redistribution rights.
+
+Thank you,  
+NEXORA Founder  
+Temporary contact: vpwriter50@proton.me
