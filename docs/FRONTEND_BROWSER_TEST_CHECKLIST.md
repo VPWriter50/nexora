@@ -298,3 +298,19 @@ These are test instructions only. Runtime verification remains pending browser a
 - [ ] Repeat with offline mode, delayed responses, HTTP/database errors, malformed result shapes, rapid refresh clicks and browser console monitoring.
 
 These are regression test instructions and source-level safeguards only. Browser runtime verification, live multi-account isolation and deployed-preview parity remain pending.
+
+## 19. Public dashboard and registry refresh lifecycle regression checks
+
+- [ ] Open Ecosystem intelligence and refresh successfully; verify the refresh control is disabled with aria-busy="true" while requests are pending and restored after the current request completes.
+- [ ] Complete a successful refresh; verify the status announces the registry update time rather than remaining stuck on a loading message.
+- [ ] Start two refreshes with different response delays in a controlled test; verify only the newest request updates registry rows, dashboard counters, status text and refresh-control state.
+- [ ] Fail the ecosystem endpoint while the token endpoint succeeds; verify ecosystem rows and ecosystem-derived counters show **Unavailable** while token registry metadata remains available.
+- [ ] Fail the token endpoint while the ecosystem endpoint succeeds; verify token rows and token counts show **Unavailable** while ecosystem metadata remains available.
+- [ ] Fail both endpoints; verify no failed endpoint is represented as a valid zero-result registry.
+- [ ] Return malformed JSON, a non-array payload, HTTP errors, timeout and offline responses; verify the loader reports a recoverable failure without exposing raw response details in the page.
+- [ ] Start a delayed refresh and then a newer refresh; verify the stale request cannot restore or remove the current request's disabled/aria-busy state.
+- [ ] Confirm a failed refresh does not expose provider-restricted token market snapshots or ecosystem TVL metrics; those values remain withheld.
+- [ ] Confirm public registry metadata remains independent of sign-in/sign-out and no account-specific records are introduced into the public dashboard loader.
+- [ ] Repeat with browser console and network monitoring; confirm expected endpoint failures are diagnosable in developer tools without leaking raw errors into user-facing status text.
+
+These are test instructions and source-level safeguards only. Browser runtime testing and deployed-preview parity remain pending.
