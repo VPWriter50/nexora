@@ -49,3 +49,10 @@ The AWS registry currently lists Bitcoin, Ethereum, Aptos, Arbitrum, Base, BNB C
 3. Map its documented schema to the canonical envelope using a local fixture.
 4. Verify the source permission record for each intended operation.
 5. Only then test a bounded sample in isolated staging; no production write.
+
+
+## AWS Ethereum mapping notes
+
+The offline mapper in `data-sources/aws-ethereum-mapper.mjs` currently supports the documented AWS Ethereum tables: blocks, transactions, token_transfers, logs, traces and contracts. It uses the field names in the linked AWS schema reference. It deliberately does not map the schema's floating-point `double` value columns into exact token amounts; exact raw units cannot safely be reconstructed from an already-rounded floating-point value. The mapper is a fixture-level transformation only and does not query S3.
+
+AWS's 2022 blog labels the Bitcoin/Ethereum datasets experimental and not recommended for production workloads. That warning is retained in NEXORA's evaluation; do not position these datasets as a production-grade guaranteed feed without a current written statement from AWS.
