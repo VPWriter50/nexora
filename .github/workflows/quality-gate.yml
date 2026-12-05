@@ -39,6 +39,8 @@ jobs:
         run: node --test data-sources/permission-gate.test.mjs
       - name: Test canonical on-chain observation schema
         run: node --test data-sources/chain-observation.test.mjs
+      - name: Test AWS Ethereum dataset mapper
+        run: node --test data-sources/aws-ethereum-mapper.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
