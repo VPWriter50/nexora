@@ -1,7 +1,7 @@
 # Project Intelligence dossier — design QA plan
 
-**Date:** 2026-12-05  
-**Status:** Prepared for design review; not yet executed against a Figma frame or live browser.  
+**Date:** 2026-12-06 (updated after Figma visual inspection)  
+**Status:** Desktop/mobile Figma frames exist and have passed a limited visual-layout review after targeted overflow fixes; content completeness, owner approval, and authenticated browser QA remain pending.  
 **Target:** New desktop and mobile Project Intelligence dossier frames in the existing NEXORA Figma file.  
 **Scope:** Design and read-only presentation QA only. No frontend implementation, production database changes, provider activation, or deployment.
 
@@ -102,8 +102,8 @@ Before any frontend implementation:
 
 ## 7. Current limitations
 
-- Figma editing is paused until the account's daily tool allowance resets.
-- This checklist is a preparation artifact, not proof that the new frames exist or have passed visual QA.
+- The two Figma frames now exist and have been visually inspected; see Section 12 for the limited results.
+- The visual review is not a full content, accessibility, interaction, or browser acceptance pass.
 - No authenticated browser/device QA is claimed.
 - Existing point-in-time project/evidence/funding counts must not be presented as current totals without a fresh, authorized read.
 
@@ -209,3 +209,35 @@ The following cases convert the audit caveats into explicit pass/fail checks. Th
 ### Release evidence required
 
 For each executed case, record fixture, browser/version, viewport, result, screenshot or trace reference, and the tested commit SHA. A passing source-level test is not a substitute for browser verification; a passing browser test is not a substitute for two-account authorization testing.
+
+
+## 12. Figma visual review — 2026-12-06
+
+**File:** [NEXORA — A to Z Crypto Intelligence UX](https://www.figma.com/design/8ilelrd6BnfzLylAvnzuLp/NEXORA-%E2%80%94-A-to-Z-Crypto-Intelligence-UX?node-id=48-308)
+
+**Frames inspected:**
+- Desktop: `21 · Project Intelligence dossier`, node `48:308`, 1440×960.
+- Mobile: `22 · Mobile Project Intelligence dossier`, node `48:400`, 390×844.
+
+### Fixes applied and visually rechecked
+
+- Desktop trust-rail verification-distribution copy shortened to fit its available width.
+- Mobile trust-summary copy shortened to fit the single-column card.
+- Desktop data-scope caveat resized to the card width and set to wrap over two lines; the full caveat is now visible.
+- Both frames retain the existing dark-first NEXORA visual language, project identity, dossier tabs, evidence cards, funding/team empty states, and the verification-versus-confidence distinction.
+- Full-frame screenshots were captured after the changes. The previously observed clipped copy is no longer visible in those screenshots.
+
+### Remaining design acceptance gaps
+
+- The Sources tab is currently a navigation affordance; a dedicated source-list/detail state still needs to be designed with source name, safe URL, publisher, retrieval timestamp, and linked claims.
+- Project identity remains generic placeholder copy. Do not mistake this wireframe content for live project data.
+- Evidence cards are structural examples; exact source metadata and reliability/confidence presentation still need final data-contract mapping.
+- Tablet and narrow mobile widths (360 px and 320 px), focus states, tab scroll behavior, and minimum 44 px touch targets have not been verified.
+- No authenticated browser test, screen-reader test, keyboard interaction test, or two-account authorization test has been run.
+- Visual owner approval remains outstanding.
+
+### Current gate
+
+**Figma visual layout: partial pass. Design approval: pending. Frontend implementation: still blocked until the owner reviews and approves the design and remaining source-detail treatment is specified.**
+
+No frontend code, Supabase objects, production data, provider configuration, or deployment settings were changed during this Figma pass.
