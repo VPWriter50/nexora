@@ -224,6 +224,15 @@ VALUES ('00000000-0000-0000-0000-000000000601',
  '00000000-0000-0000-0000-000000000301',
  '00000000-0000-0000-0000-000000000401');
 
+INSERT INTO public.evidence_dossier_mappings(
+ id,evidence_id,target_project_id,relation_type,mapping_method
+) VALUES (
+ '00000000-0000-0000-0000-000000000607',
+ '00000000-0000-0000-0000-000000000302',
+ '00000000-0000-0000-0000-000000000201',
+ 'about','manual_review'
+);
+
 -- Approved/rejected decisions require a reviewer identity and timestamp.
 INSERT INTO public.evidence_dossier_mappings(
  id,evidence_id,target_project_id,relation_type,mapping_method,mapping_status,reviewer_id,reviewed_at
@@ -307,7 +316,7 @@ BEGIN
   -- A support record attached to a different evidence item must fail composite FK.
   BEGIN
     INSERT INTO public.evidence_mapping_source_records(mapping_id,evidence_id,source_record_id)
-    VALUES ('00000000-0000-0000-0000-000000000601',
+    VALUES ('00000000-0000-0000-0000-000000000607',
       '00000000-0000-0000-0000-000000000302',
       '00000000-0000-0000-0000-000000000401');
     RAISE EXCEPTION 'Expected evidence/source membership rejection';
