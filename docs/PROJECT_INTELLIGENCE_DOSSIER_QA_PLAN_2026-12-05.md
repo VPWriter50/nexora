@@ -271,3 +271,8 @@ A separate desktop Sources-state frame was started in the Figma file:
 **Frontend implementation:** remains blocked pending complete design review and explicit owner approval.
 
 No frontend code, production database objects/data, provider configuration, or production deployment settings were changed by this attempt.
+
+
+### Recovery attempt update — 2026-12-06
+
+A subsequent Figma session successfully changed the dossier tab label so **Sources** is marked active and constrained the selected-source verification note to the detail-panel width. However, the existing content frame's position remained unchanged after both direct position and relative-transform attempts; the frame is still a child of the desktop root rather than the Main content frame. A final reparenting attempt was blocked by the Figma MCP Starter-plan call limit. No screenshot-confirmed layout correction was achieved. The desktop Sources state therefore remains incomplete and must not be accepted. Do not spend or upgrade to continue.
