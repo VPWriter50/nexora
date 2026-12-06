@@ -4,7 +4,7 @@ Date: 2026-12-05
 Target Figma file: `NEXORA — A to Z Crypto Intelligence UX`
 Target page: `NEXORA Screens`
 Existing design file key: `8ilelrd6BnfzLylAvnzuLp`
-Status: blueprint ready; Figma canvas write blocked by the connected Figma Starter-plan MCP call limit during this session. No Figma nodes were changed.
+Status: desktop and mobile frames have since been created and visually inspected on 2026-12-06. Targeted overflow fixes are complete; content-completeness review and owner approval remain pending.
 
 ## 1. Existing canvas inspection
 
@@ -146,6 +146,13 @@ Do not design or imply:
 - [ ] Figma file has editable native layers; no flattened screenshot masquerades as the design.
 - [ ] Only after visual sign-off: implement in the frontend branch and add automated tests.
 
-## 8. Tooling note
+## 8. Tooling and current frame status
 
-Figma MCP inspection succeeded for the supplied file and confirmed the existing canvas structure. The connected Figma Starter plan then returned a tool-call-limit/paywall response before the first write operation. To preserve the user's zero-budget constraint, do not upgrade or spend credits. Resume the two-frame canvas build when Figma MCP calls become available again; use this blueprint and the existing frame 04 as the shell reference, not as a template to overwrite.
+The two target frames now exist on the `NEXORA Screens` page:
+
+- `21 · Project Intelligence dossier` — node `48:308`, 1440×960.
+- `22 · Mobile Project Intelligence dossier` — node `48:400`, 390×844.
+
+A limited visual review on 2026-12-06 corrected clipped research-coverage copy and a data-scope note that extended beyond its card. The latest full-frame screenshots show those copy/layout defects resolved. The review did not validate every responsive width, keyboard/focus behavior, source-list detail state, or authenticated browser behavior. See `docs/PROJECT_INTELLIGENCE_DOSSIER_QA_PLAN_2026-12-05.md` Section 12 for the recorded result and remaining gaps.
+
+Do not upgrade or spend credits to continue. Preserve frame 04 as the token-centric entity profile. Frontend implementation remains gated on owner design approval and completion of the Sources state specification.
