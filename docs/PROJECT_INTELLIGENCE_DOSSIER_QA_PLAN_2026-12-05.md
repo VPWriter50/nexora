@@ -241,3 +241,33 @@ For each executed case, record fixture, browser/version, viewport, result, scree
 **Figma visual layout: partial pass. Design approval: pending. Frontend implementation: still blocked until the owner reviews and approves the design and remaining source-detail treatment is specified.**
 
 No frontend code, Supabase objects, production data, provider configuration, or deployment settings were changed during this Figma pass.
+
+
+## 13. Sources-state design attempt — 2026-12-06
+
+A separate desktop Sources-state frame was started in the Figma file:
+- **23 · Project Sources · desktop**, node `51:218`, intended canvas position x=19500, y=0, 1440×960.
+- It contains a source-register concept, illustrative source records, summary counts, and a selected-source detail concept.
+- The records and domains shown are explicitly illustrative placeholders, not live NEXORA source data. They must not be treated as factual records or copied into product data.
+
+**Important: this frame is not accepted or ready for review.** The first creation pass placed the Sources content outside the intended main-content bounds. A correction attempt then encountered the Figma MCP Starter-plan call limit before the layout could be corrected or visually validated. The original frames 21 and 22 were not intentionally edited during this attempt. A mobile Sources frame was not completed.
+
+### Required recovery before design review
+
+1. Resume Figma editing when the tool call allowance is available; do not upgrade or incur a charge.
+2. Inspect frame 23 and correct the Sources content placement inside the main-content area. Confirm the selected Sources tab is active and the original NEXORA sidebar/header remain intact.
+3. Create a separate mobile Sources state at 390×844 with a readable single-column source list and selected-source detail; preserve the existing mobile dossier frame 22.
+4. Replace illustrative domains and source metadata with neutral clearly labelled placeholders, or map only to actual verified source records after a separate authorized data review. Never imply that placeholder records are live.
+5. Capture one full-frame screenshot for each completed Sources state and inspect clipping, overflow, text wrapping and visual hierarchy.
+6. Test responsive behavior at 360 px and 320 px, focus states, tab scrolling and touch-target sizing.
+7. Update this QA plan and blueprint only after those checks are actually completed.
+
+### Current gate
+
+**Dossier frames 21–22:** prior visual-layout partial pass remains valid, with owner approval and broader responsive/accessibility QA pending.
+
+**Sources state:** incomplete draft; frame 23 requires correction and visual validation; mobile state not yet built.
+
+**Frontend implementation:** remains blocked pending complete design review and explicit owner approval.
+
+No frontend code, production database objects/data, provider configuration, or production deployment settings were changed by this attempt.
