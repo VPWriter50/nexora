@@ -78,18 +78,20 @@ References:
 
 ### Etherscan
 
-- The published API terms describe personal-use limitations and prohibit commercial use or redistribution without prior consent.
-- Etherscan identifies an email route for permission requests: `[email protected]`.
-- Treat the newly added API key as development access only until the intended use is cleared.
+- The API Terms last updated 15 June 2026 restrict commercial use, redistribution, data collection, and use of API data/output to build competing products without prior written consent.
+- The general terms also include broad restrictions around automated collection and AI/ML/dataset use. NEXORA is a crypto-intelligence platform, so it must obtain written permission for its exact use case before any authenticated API calls, ingestion, AI processing, public display, or commercial product integration.
+- Etherscan's free-tier call allowance and API key do not override these licence restrictions.
+- Etherscan identifies `[email protected]` as the permission contact.
+- Until written approval is received, do not call authenticated endpoints or extend the existing chain-catalog ingestion. Use synthetic fixtures and independently licensed alternatives.
 
 Reference:
 - https://etherscan.io/apiterms
 
 ### The Graph
 
-- The Graph Grants programme supports protocol, tooling, subgraph, data services, dapps, dashboards, and community growth.
-- The programme states that grants are intended for individuals/projects contributing to the open-source Graph ecosystem.
-- A grant is a funding/support route, not automatic permission to republish third-party data.
+- The Graph Gateway Terms grant a limited right to access and use the Gateway for internal business purposes and restrict redistribution, sublicensing, third-party benefit, and building competing products/services without the relevant permission.
+- NEXORA is a customer-facing crypto-intelligence product; do not assume the standard Gateway terms permit this use. Obtain written permission for NEXORA's intended product, data display, retention, derived analytics and AI workflows before activating or scheduling any feed.
+- The Graph Grants programme supports protocol, tooling, subgraph, data services, dapps, dashboards, and community growth. A grant is a funding/support route, not automatic permission to republish third-party data.
 
 References:
 - https://thegraph.com/grants/
@@ -152,4 +154,4 @@ The product must never represent synthetic fixtures as live data, unverified res
 
 ## Decision
 
-The best path is a **permission-first hybrid**: develop the product and integration adapters with local fixtures and allowed free developer access; prioritise The Graph grant/community support and direct CoinGecko/Etherscan/CMC partnership conversations; publish only data for which NEXORA has a documented right to do so. This keeps the project moving without creating a hidden future licensing liability.
+The best path is a **permission-first hybrid**: develop provider-neutral adapters with synthetic/local fixtures and genuinely compatible open datasets; prioritise written permission and grant/community conversations with The Graph and Etherscan, and licensing clarification with CoinGecko/CMC; publish only data for which NEXORA has a documented right to do so. CoinPaprika Free is personal-use-only and is not a suitable NEXORA product source. Etherscan and The Graph must remain gated pending written approval for this specific product category. This keeps the project moving without creating a hidden future licensing liability.
