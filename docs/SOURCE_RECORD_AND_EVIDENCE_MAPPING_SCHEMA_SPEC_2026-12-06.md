@@ -28,6 +28,7 @@
 | `public.founders` | Founder target; UUID `id` |
 | `public.funding_rounds` | Funding-round target; UUID `id` |
 | `public.ecosystems` | Ecosystem target; UUID `id` |
+| `public.investors` | Investor target; UUID `id` |
 | `auth.users` | Reviewer/creator identity only where a user-level audit actor is appropriate |
 
 The current `research_sources` record is not a source-record row. One publisher can issue many source records, and a single source record may support several evidence claims.
@@ -102,6 +103,7 @@ One row per explicit relationship between an evidence claim and one existing dos
 | `target_founder_id` | uuid | conditional | FK to `founders.id` |
 | `target_funding_round_id` | uuid | conditional | FK to `funding_rounds.id` |
 | `target_ecosystem_id` | uuid | conditional | FK to `ecosystems.id` |
+| `target_investor_id` | uuid | conditional | FK to `investors.id` |
 | `relation_type` | text | yes | Controlled relationship vocabulary |
 | `mapping_status` | text | yes | `proposed`, `review_required`, `approved`, `rejected`; default `proposed` |
 | `mapping_method` | text | yes | `explicit_identifier`, `manual_review`, `source_record_reference` |
@@ -113,9 +115,9 @@ One row per explicit relationship between an evidence claim and one existing dos
 | `updated_at` | timestamptz | yes | Last change time |
 
 **Target integrity**
-- Exactly one of the five `target_*_id` columns must be non-null.
+- Exactly one of the six `target_*_id` columns must be non-null.
 - Each target column has a real FK to its corresponding entity table. This preserves referential integrity without a polymorphic UUID.
-- Add unique partial indexes for `(evidence_id, target_project_id, relation_type)`, and equivalent keys for each other target column. This prevents duplicate links while allowing other target types.
+- Add unique partial indexes for `(evidence_id, target_project_id, relation_type)`, and equivalent keys for each other target column, including `target_investor_id`. This prevents duplicate links while allowing other target types.
 - Add indexes on `evidence_id`, each target column, `mapping_status`, and `relation_type`.
 - No cascade from dossier target deletion should silently erase evidence history. Prefer RESTRICT for target deletion or a separately reviewed archival/deactivation workflow. Evidence deletion behavior must be aligned with the existing `evidence` FK semantics and retention policy.
 
@@ -159,23 +161,24 @@ Append-only history for status changes and reviewer decisions.
 
 Do not make the application event log a substitute for database authorization. The event table should be append-only to ordinary application roles; any trusted write mechanism must be explicitly reviewed. If append-only behavior cannot be guaranteed, do not claim tamper-proof audit history.
 
-## 4. Relationship vocabulary correction required before persistence
+## 4. Resolved relationship vocabulary and target matrix
 
-The current pure mapping normalizer supports five target types: project, organization, founder, funding round, ecosystem. Its relation list includes `investor_in`, but investor is not a supported target type, and the live schema has a distinct `investors` table. `backed_by` is also ambiguous unless the target type is defined.
+The mapping contract supports six target types, matching existing dossier tables: `project`, `organization`, `founder`, `funding_round`, `ecosystem`, and `investor`. The investor target reuses `public.investors.id`; it does not create or resolve investor identities.
 
-Before implementing the database contract, choose one of these explicit resolutions:
+Relationship direction is **from the evidence subject to the selected dossier target**. The matrix below is normative; the normalizer rejects every other relation/target pair.
 
-- **Preferred:** add `investor` as a sixth supported target type and a typed `target_investor_id -> investors.id` FK, then define direction/meaning for `investor_in` and `backed_by`.
-- Or remove `investor_in` from the mapping vocabulary and constrain `backed_by` to a clearly documented target type.
+| Relation | Permitted target types | Direction / meaning |
+|---|---|---|
+| `about`, `mentions`, `related_to` | All six target types | Evidence subject concerns, names, or is contextually related to target; no stronger fact is asserted |
+| `founded_by` | `founder` | Evidence subject was founded by target founder |
+| `founder_of` | `project`, `organization` | Evidence subject founder founded target project or organization |
+| `backed_by` | `investor`, `organization` | Evidence subject project, organization, or round was backed by target |
+| `investor_in` | `project`, `organization`, `funding_round` | Evidence subject investor invested in target |
+| `issued_by` | `organization` | Evidence subject instrument, token, security, or announcement was issued by target |
+| `raised_in` | `funding_round` | Evidence subject funding claim/event concerns target round |
+| `member_of`, `operates_in` | `ecosystem` | Evidence subject project or organization belongs to or operates in target ecosystem |
 
-Do not accept a relation/target combination merely because both values independently pass allowlists. Publish a relation matrix specifying permitted target types and semantic direction. Examples to resolve:
-- `founded_by` -> founder
-- `founder_of` -> founder only if the link describes the founder as the subject, or redesign relation direction
-- `raised_in` -> funding_round only if it means the claim concerns that round
-- `member_of` -> ecosystem only if this refers to a project's ecosystem membership
-- `issued_by` -> organization, unless a more specific issuer entity is introduced
-
-The current mapping model links evidence to a dossier target; it is not a general graph-edge model. If NEXORA later needs first-class entity-to-entity graph edges, design a separate typed relationship model rather than overloading evidence mappings.
+The target-type matrix does not prove that a relationship exists. A stable target ID and explicit supporting evidence remain required. The current mapping model links evidence to a dossier target; it is not a general graph-edge model. If NEXORA later needs first-class entity-to-entity graph edges, design a separate typed relationship model rather than overloading evidence mappings.
 
 ## 5. Confidence, verification, source trust, and rights
 
@@ -256,7 +259,7 @@ The current CoinGecko Demo, CoinPaprika Free, Etherscan, The Graph, and DefiLlam
 
 ## 8. Migration sequencing (future, not executed)
 
-1. Resolve the investor target/relation vocabulary mismatch and publish the relation matrix.
+1. Implemented in the provider-neutral contract: six typed targets including investor, plus a tested relation/target matrix. The SQL schema proposal includes the sixth typed FK; local database constraint rehearsal remains pending.
 2. Agree source-record uniqueness/version semantics and metadata allowlist.
 3. Agree rights permission schema and retention rules, especially for excerpts.
 4. Define platform contributor/reviewer roles and obtain a security review of the RLS/write path.
@@ -294,4 +297,4 @@ The current CoinGecko Demo, CoinPaprika Free, Etherscan, The Graph, and DefiLlam
 
 ## Conclusion
 
-This additive model closes the structural gaps identified by the live schema audit while retaining existing entity IDs and legacy evidence records. The main blockers before implementation are the investor target/relation mismatch, source-record version identity, operation-specific rights representation, and a platform-level reviewer authorization model. Resolve those design decisions and validate the proposed constraints/RLS locally before drafting an executable migration.
+This additive model closes the structural gaps identified by the live schema audit while retaining existing entity IDs and legacy evidence records. The investor target/relation mismatch is resolved in the pure contract and proposed typed schema. Remaining blockers before database implementation are source-record version identity, operation-specific rights representation, and a platform-level reviewer authorization model. Validate the proposed constraints/RLS locally before drafting an executable migration.
