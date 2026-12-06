@@ -59,7 +59,7 @@ One row per identifiable source object or version. This table is a provenance ca
 - PK on `id`; FK `source_id -> research_sources(id)`.
 - Require `canonical_uri` to parse as HTTP(S) in the ingestion/validation boundary; do not rely on a simplistic SQL regex as the only URI validator.
 - Unique `(source_id, external_record_id)` when `external_record_id` is non-null.
-- Unique `(source_id, canonical_uri, publisher_record_version)` using NULLS NOT DISTINCT only if the deployed PostgreSQL version supports it; otherwise use a deterministic expression/partial-index strategy and test it.
+- Unique `(source_id, canonical_uri, publisher_record_version)` only when `publisher_record_version` is non-null. This prevents duplicate explicit publisher versions while allowing multiple retrieval observations for an unversioned/mutable URI; each observation retains its own internal ID and `retrieved_at` timestamp. Do not use `NULLS NOT DISTINCT` here, because that would collapse legitimate unversioned observations.
 - Index `source_id`, `published_at`, `retrieved_at`, and `record_type` for expected catalogue queries.
 - Do not store full article bodies, abstracts, PDFs, or raw provider payloads in `metadata`.
 
