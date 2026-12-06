@@ -88,7 +88,7 @@ Many-to-many link between an existing evidence claim and the source records expl
 - Check the rights vocabulary; default `unknown`.
 - If `rights_status = allowed`, require a reviewed permission/licence reference and reviewer/time metadata. The exact rule must distinguish public display, commercial use, storage, retention, redistribution, derived analytics, and AI processing; a single generic “allowed” flag is insufficient for release.
 - Index `evidence_id`, `source_record_id`, and `rights_status`.
-- Store excerpt only when exact licence/permission permits the intended retention and use. Unknown/restricted rights must not be treated as permission to persist excerpt text.
+- **Version-one fail-closed rule:** excerpt retention is disabled (`excerpt` must remain NULL) until a separate operation-specific permission model can prove storage, retention, quotation, public display, commercial use, redistribution, derived analytics, and AI-processing rights independently. A generic `rights_status = allowed` plus a licence label is not sufficient to authorize excerpt storage. The isolated PostgreSQL rehearsal asserts this denial. Unknown/restricted rights must never be treated as permission to persist excerpt text.
 
 ### 3.3 `public.evidence_dossier_mappings`
 
@@ -287,9 +287,23 @@ The current CoinGecko Demo, CoinPaprika Free, Etherscan, The Graph, and DefiLlam
 - [ ] Composite FK, RLS, deletion, audit, and multi-user tests pass locally.
 - [ ] No production migration is run before explicit owner approval.
 
+## 9A. Isolated PostgreSQL rehearsal (CI-only; not a migration)
+
+A synthetic PostgreSQL 17 rehearsal is maintained at `supabase/tests/evidence-schema-rehearsal.sql` and runs in a disposable GitHub Actions PostgreSQL service. It creates minimal stand-ins for existing NEXORA entity tables, builds the four proposed additive tables, then rolls back all fixture DDL/data.
+
+The rehearsal checks:
+- six typed target foreign keys, exactly-one-target integrity, the full allowed relation/target matrix and representative invalid pairs;
+- source-record uniqueness/version semantics and rights metadata constraints;
+- the v1 no-excerpt-retention rule;
+- reviewer/time requirements for final mapping decisions;
+- composite foreign keys preventing a mapping from citing a source record attached to a different evidence claim;
+- RLS enabled on all four tables, no anon table grants, no direct authenticated writes, authenticated reads fail-closed without a reviewed role policy, and server-only `service_role` bypass access.
+
+**Limitations:** this is an ephemeral PostgreSQL 17 integration rehearsal with synthetic stand-ins, not a restore of the actual NEXORA backup. It does not validate compatibility against every live table definition, Supabase Auth internals, existing grants/policies, contributor/reviewer role assignments, or organization-membership isolation. Those require the isolated NEXORA restore and a separately approved role model. It is not a production migration and does not authorize one.
+
 ## 10. Explicitly not done
 
-- No SQL migration generated for execution or applied.
+- No production SQL migration generated for execution or applied. The CI-only rehearsal SQL is synthetic, transactional, and rolls back; it is not a deployable migration.
 - No production Supabase query beyond the preceding read-only schema audit.
 - No schema, row, policy, grant, function, trigger, secret, provider, or deployment changes.
 - No entity matching, source fetching, data backfill, frontend integration, or publication.
