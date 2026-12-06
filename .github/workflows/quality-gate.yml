@@ -47,6 +47,8 @@ jobs:
         run: node --test data-sources/open-metadata-normalizers.test.mjs
       - name: Test provider-neutral claim evidence normalizer (synthetic fixtures only)
         run: node --test data-sources/evidence-normalizer.test.mjs
+      - name: Test explicit evidence-to-dossier mapping contract (synthetic fixtures only)
+        run: node --test data-sources/evidence-dossier-mapping.test.mjs
       - name: Test AWS Ethereum dataset mapper
         run: node --test data-sources/aws-ethereum-mapper.test.mjs
       - name: Test AWS Bitcoin dataset mapper
