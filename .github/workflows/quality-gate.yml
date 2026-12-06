@@ -82,3 +82,33 @@ jobs:
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + duplicates.join(', '));
           console.log('PASS: ' + scripts.length + ' inline script(s); ' + ids.length + ' unique HTML IDs.');
           NODE
+
+  evidence-schema-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: nexora_test_only
+          POSTGRES_DB: nexora_schema_rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nexora_schema_rehearsal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Rehearse additive evidence schema on ephemeral PostgreSQL 17
+        env:
+          PGPASSWORD: nexora_test_only
+        run: |
+          psql -h 127.0.0.1 -p 5432 -U postgres -d nexora_schema_rehearsal \\
+            -v ON_ERROR_STOP=1 -f supabase/tests/evidence-schema-rehearsal.sql
