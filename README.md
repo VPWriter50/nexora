@@ -12,6 +12,7 @@
 ## Data intake and product delivery
 
 - [Free data access and provider partnership plan](docs/DATA_PROVIDER_ACCESS_AND_PARTNERSHIP_PLAN_2026-12-06.md) — provider priorities, current credentials, licensing distinctions, outreach sequence and release gates.
+- [Live data integration audit](docs/LIVE_DATA_INTEGRATION_AUDIT_2026-12-06.md) — read-only Supabase inventory, current Etherscan / The Graph / market-data coverage, and the next safe integration steps.
 - [Provider partnership outreach drafts](docs/PROVIDER_PARTNERSHIP_OUTREACH_DRAFTS_2026-12-06.md) — tailored draft inquiries for CoinGecko, CoinMarketCap, The Graph Foundation and Etherscan; not sent.
 
 
