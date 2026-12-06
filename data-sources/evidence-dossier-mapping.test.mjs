@@ -38,7 +38,7 @@ test("normalizes explicit project dossier link with conservative proposed status
 });
 
 test("supports the dossier entity types without assuming their identifiers share a format", () => {
-  const types = ["project", "organization", "founder", "funding_round", "ecosystem"];
+  const types = ["project", "organization", "founder", "funding_round", "ecosystem", "investor"];
   const result = normalizeEvidenceDossierMappings({
     ...base,
     links: types.map((type, index) => ({
@@ -50,6 +50,85 @@ test("supports the dossier entity types without assuming their identifiers share
   });
   assert.equal(result.valid, true);
   assert.deepEqual(result.mappings.map(item => item.target_entity_type), types);
+});
+
+test("accepts investor targets and investor-specific relationship semantics", () => {
+  const result = normalizeEvidenceDossierMappings({
+    ...base,
+    links: [
+      {
+        target_entity_type: "investor",
+        target_entity_id: "investor-uuid-001",
+        relation_type: "backed_by",
+        mapping_method: "explicit_identifier",
+      },
+      {
+        target_entity_type: "funding_round",
+        target_entity_id: "round-uuid-001",
+        relation_type: "investor_in",
+        mapping_method: "manual_review",
+      },
+    ],
+  });
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.mappings.map(item => item.target_entity_type), ["investor", "funding_round"]);
+});
+
+test("enforces the complete directional relation-to-target matrix", () => {
+  const allowed = {
+    about: ["project", "organization", "founder", "funding_round", "ecosystem", "investor"],
+    mentions: ["project", "organization", "founder", "funding_round", "ecosystem", "investor"],
+    related_to: ["project", "organization", "founder", "funding_round", "ecosystem", "investor"],
+    founded_by: ["founder"],
+    founder_of: ["project", "organization"],
+    backed_by: ["investor", "organization"],
+    investor_in: ["project", "organization", "funding_round"],
+    issued_by: ["organization"],
+    raised_in: ["funding_round"],
+    member_of: ["ecosystem"],
+    operates_in: ["ecosystem"],
+  };
+  for (const [relation, targets] of Object.entries(allowed)) {
+    for (const target of targets) {
+      const result = normalizeEvidenceDossierMappings({
+        ...base,
+        links: [{
+          target_entity_type: target,
+          target_entity_id: "target-" + relation + "-" + target,
+          relation_type: relation,
+          mapping_method: "manual_review",
+        }],
+      });
+      assert.equal(result.valid, true, relation + " -> " + target);
+    }
+  }
+  assert.equal(Object.keys(allowed).length, 11);
+});
+
+test("rejects semantically invalid relation-to-target combinations", () => {
+  const invalid = [
+    ["project", "founded_by"],
+    ["founder", "founder_of"],
+    ["project", "backed_by"],
+    ["investor", "investor_in"],
+    ["founder", "issued_by"],
+    ["ecosystem", "raised_in"],
+    ["organization", "member_of"],
+    ["investor", "operates_in"],
+  ];
+  for (const [target_entity_type, relation_type] of invalid) {
+    const result = normalizeEvidenceDossierMappings({
+      ...base,
+      links: [{
+        target_entity_type,
+        target_entity_id: "invalid-pair",
+        relation_type,
+        mapping_method: "manual_review",
+      }],
+    });
+    assert.equal(result.valid, false, relation_type + " -> " + target_entity_type);
+    assert.equal(result.reason, "RELATION_TARGET_COMBINATION_INVALID_0");
+  }
 });
 
 test("preserves explicit reviewed approval and rejection with reviewer audit metadata", () => {
