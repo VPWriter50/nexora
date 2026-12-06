@@ -70,7 +70,9 @@ export function normalizeWikidataEntity(input, {
     ? input.entities[Object.keys(input.entities)[0]] : input;
   if (!entity || typeof entity !== "object" || Array.isArray(entity)) return fail("WIKIDATA_ENTITY_REQUIRED");
   if (!wikidataId(entity.id)) return fail("WIKIDATA_ID_INVALID");
-  if (!WIKIDATA_CC0_NAMESPACES.has(entity.ns)) return fail("WIKIDATA_NAMESPACE_NOT_COVERED");
+  const typeNamespaces = { item: 0, property: 120, lexeme: 146, "entity-schema": 640 };
+  const namespace = Number.isInteger(entity.ns) ? entity.ns : typeNamespaces[entity.type];
+  if (!WIKIDATA_CC0_NAMESPACES.has(namespace)) return fail("WIKIDATA_NAMESPACE_NOT_COVERED");
   const label = languageValue(entity.labels, language);
   if (!label) return fail("WIKIDATA_LABEL_MISSING");
   const received = iso(receivedAt);
@@ -96,7 +98,7 @@ export function normalizeWikidataEntity(input, {
       source_record_id: entity.id,
       source_uri: WIKIDATA_SOURCE_URI + entity.id + ".json",
       source_schema: entity.claims ? "wikidata-action-api/entity/1" : "wikibase-rest/entity/1",
-      namespace: entity.ns,
+      namespace,
       wikidata_type: entity.type ?? null,
       name: label,
       names: unique([label, ...aliases]),
