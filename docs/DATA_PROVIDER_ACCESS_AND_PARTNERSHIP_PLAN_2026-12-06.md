@@ -1,0 +1,153 @@
+# NEXORA — Free Data Access & Provider Partnership Plan (2026-12-06)
+
+## Purpose
+
+Build a credible, source-backed crypto intelligence product with a ₹0 infrastructure and data budget. Prioritise providers that can support development, open research, ecosystem participation, grants, or a written data partnership. Do not infer public display, storage, redistribution, resale, or commercial rights from the existence of a free API key.
+
+This is a planning document. No provider has been contacted, no application has been submitted, and no new data feed has been activated.
+
+## Current credentials and access
+
+| Provider | Current setup | Next safe action | Not yet established |
+|---|---|---|---|
+| Etherscan | Supabase secret `ETHERSCAN_API_KEY` reported added by founder | Verify secret is available to a server-side test function without logging it; test a single read-only endpoint in a non-production context | API terms for NEXORA's intended commercial/public use; written redistribution/display permission |
+| The Graph | Supabase secret `GRAPH_API_KEY` reported added by founder | Identify intended Graph product/network and test query quota with a non-production subgraph | Rights to republish query results or build a commercial data service |
+| CoinPaprika | Free plan selected for development | Keep strictly within current Free plan terms; use only for permitted personal/internal development | Commercial display and redistribution rights |
+| CoinGecko | No new credential or feed assumed | Evaluate public API and submit a partnership/licensing inquiry | Demo plan commercial rights; public product display and redistribution rights |
+| CoinMarketCap | Existing prior access may be internal only | Evaluate public keyless API for response-shape tests; seek written confirmation for product use | Whether a proposed NEXORA workflow fits the applicable licence and end-user restrictions |
+
+**Security:** never put provider keys in `index.html`, browser bundles, GitHub, public logs, issue comments, screenshots, or this document. Supabase secrets are not evidence of a working integration. Do not expose key values when checking Edge Function configuration.
+
+## Provider priority and approach
+
+### Tier 1 — highest-priority conversations
+
+| Provider | Why NEXORA should approach | Specific request |
+|---|---|---|
+| CoinGecko / GeckoTerminal | Broad market and on-chain coverage; recognised industry data provider | Startup/early-stage data access programme, API credits, research partnership, attribution-approved public display, and written terms for caching/derived metrics |
+| CoinMarketCap | Widely recognised market-data brand and ecosystem visibility | Developer/startup support, free-tier product-use clarification, listing/data partnership, and written rights for NEXORA's intended user experience |
+| The Graph Foundation | Directly relevant to indexed blockchain data and open data services | Ecosystem grant, subgraph credits/support, technical mentorship, and collaboration around open-source research/data tooling |
+| Etherscan | Essential Ethereum explorer and API provider | Founder/startup developer support, rate-limit accommodation, research use permission, and written public display/commercial-use clarification |
+
+### Tier 2 — technical infrastructure and analytics
+
+| Provider | NEXORA fit | Request |
+|---|---|---|
+| Alchemy | Multi-chain RPC and developer infrastructure | Free startup credits, technical support, and RPC-only development access; do not treat RPC access as permission to redistribute upstream datasets |
+| Dune | On-chain analytics and research dashboards | Community/research collaboration, query credits, and explicit terms for embedding or redistributing dashboard/query results |
+| DefiLlama | DeFi protocol and TVL metrics | Written permission for specific fields, storage, display, caching, and derived calculations before reactivation |
+| Chainstack / Helius | Additional EVM / Solana infrastructure | Free developer quota or credits, scoped to development and testing |
+| Messari / Coin Metrics | Research-grade asset and network data | Research collaboration, sponsored access, educational/non-commercial dataset access, or a narrowly scoped data licence |
+
+## Rights and use classification
+
+Use the following four-way separation for every source and endpoint:
+
+1. **Internal development:** test response parsing, error handling, and local fixture generation only where the provider's terms permit it.
+2. **Public display:** showing a value, chart, or claim to unauthenticated or authenticated users. Requires an explicit plan right or written permission, including attribution rules.
+3. **Commercial product use:** charging for NEXORA or operating it as a business. A general API key or attribution requirement does not itself grant this right.
+4. **Redistribution / resale:** letting users download, query, export, reuse, or obtain a reusable copy of provider data. This commonly requires separate custom rights.
+
+A provider can allow public display but prohibit redistribution. A provider can permit commercial use but limit the audience to non-commercial end users. Review the actual agreement and exact NEXORA user experience before release.
+
+## Findings from current provider documentation
+
+### CoinGecko
+
+- The Demo API is not a commercial licence; attribution does not grant commercial rights.
+- Paid self-serve plans include standard commercial rights for integrated customer-facing products with attribution, but do not automatically include data redistribution, API resale, or syndication.
+- Custom redistribution/reseller rights require a separately agreed licence.
+- CoinGecko accepts partnership and collaboration requests case by case.
+
+References:
+- https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+- https://support.coingecko.com/articles/7626568121-how-can-i-submit-my-interest-in-partnership-and-collaboration-with-coingecko
+- https://www.coingecko.com/en/api/contact
+
+### CoinMarketCap
+
+- Its API FAQ describes a free Basic tier and a keyless public API for prototyping and limited endpoints.
+- Its pricing page describes Basic commercial-use rights but also restricts the use to an integrated product and specifies non-commercial personal use by end users. Do not assume this is suitable for a commercial NEXORA audience without written clarification.
+- The same terms prohibit standalone data/API redistribution or resale.
+
+References:
+- https://coinmarketcap.com/api/faq/
+- https://coinmarketcap.com/api/pricing/
+- https://coinmarketcap.com/legal/pro-api-terms-commercial/
+- https://coinmarketcap.com/request/
+
+### Etherscan
+
+- The published API terms describe personal-use limitations and prohibit commercial use or redistribution without prior consent.
+- Etherscan identifies an email route for permission requests: `[email protected]`.
+- Treat the newly added API key as development access only until the intended use is cleared.
+
+Reference:
+- https://etherscan.io/apiterms
+
+### The Graph
+
+- The Graph Grants programme supports protocol, tooling, subgraph, data services, dapps, dashboards, and community growth.
+- The programme states that grants are intended for individuals/projects contributing to the open-source Graph ecosystem.
+- A grant is a funding/support route, not automatic permission to republish third-party data.
+
+References:
+- https://thegraph.com/grants/
+- https://thegraph.com/docs/en/gateways/subgraphs/ecosystem/collaboration/
+
+### Dune
+
+- Dune's pricing page identifies data licensing and redistribution as internal-use-only on standard plans, with custom commercial licensing for broader use.
+- Do not embed, export, or expose query results as a NEXORA data service without confirming the licence.
+
+References:
+- https://dune.com/pricing
+- https://dune.com/contact
+
+## Suggested first outreach sequence
+
+1. **The Graph Foundation:** lead with open-source data services, public-good research, subgraph tooling, and a grant/support request.
+2. **CoinGecko:** ask for an early-stage partnership, sponsored API credits, and a written licence path that matches the intended NEXORA product.
+3. **Etherscan:** ask for permission and startup support for an evidence-first Ethereum research interface.
+4. **CoinMarketCap:** ask for clarification of free-tier commercial-use and end-user conditions before implementation.
+5. **Dune / DefiLlama:** ask for scoped research collaboration and explicit display/redistribution terms.
+
+Do not send generic "free API please" requests. Each message should contain:
+- One-sentence NEXORA description and current development stage.
+- Exact dataset/endpoints needed and expected request volume.
+- Intended users and whether the product will be free, paid, or grant-funded.
+- Whether data will be shown as on-screen values, charts, research reports, exports, or an API.
+- Caching/retention and attribution plan.
+- A request for a sponsored/free startup allocation or a written permitted-use arrangement.
+- A link to the working preview and a short product brief only after preview QA is complete.
+
+## Technical rollout gates
+
+No provider feed is activated until all gates pass:
+
+- [ ] Provider and endpoint are documented with official terms URL and review date.
+- [ ] Exact plan and quota are recorded; no paid trial or auto-billing is enabled.
+- [ ] Rights are mapped separately for development, storage, public display, commercial use, and redistribution.
+- [ ] Secret is stored server-side only; no value appears in logs or browser assets.
+- [ ] A single read-only connectivity test succeeds without mutating production data.
+- [ ] Response schema, pagination, timestamps, chain identifiers, units, and rate-limit behavior are validated.
+- [ ] Data provenance and attribution are stored with each observation.
+- [ ] Deduplication, staleness, and failure handling are tested with local fixtures.
+- [ ] Release gate confirms the exact intended use is allowed.
+- [ ] Public display or commercial release is approved separately.
+
+## Zero-cost development fallback
+
+When provider terms do not permit product use, NEXORA can still progress through:
+- Local synthetic fixtures, clearly labelled as synthetic.
+- Open-source parsing/decoding libraries and locally run tests.
+- Public chain data obtained through self-hosted/local nodes where feasible and legally appropriate.
+- Source links and manual research records collected with provenance.
+- Open datasets with explicit licences and compatible attribution.
+- Provider partnership/grant requests before scaling.
+
+The product must never represent synthetic fixtures as live data, unverified research as confirmed facts, or restricted provider data as cleared for commercial use.
+
+## Decision
+
+The best path is a **permission-first hybrid**: develop the product and integration adapters with local fixtures and allowed free developer access; prioritise The Graph grant/community support and direct CoinGecko/Etherscan/CMC partnership conversations; publish only data for which NEXORA has a documented right to do so. This keeps the project moving without creating a hidden future licensing liability.
