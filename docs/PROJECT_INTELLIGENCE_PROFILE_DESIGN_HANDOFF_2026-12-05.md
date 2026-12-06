@@ -153,3 +153,64 @@ Evidence verification and confidence remain separate dimensions. A source being 
 4. Integrate existing watchlist and private-note actions without changing their persistence model.
 5. Add focused tests for rendering, state separation, safe links and session isolation.
 6. Run preview/browser QA and report remaining gaps before any release decision.
+
+
+## 11. Sources tab — implementation-ready presentation contract
+
+This section constrains the Sources tab to the fields already observed in the authenticated `v_research_project_evidence` view. It does not authorize a new query, schema object, provider call, or data exposure. Reconfirm the live view definition and grants/RLS before implementation.
+
+### 11.1 Source record construction
+
+The current evidence projection exposes these source-related fields:
+
+| Field | UI use | Null / malformed handling |
+|---|---|---|
+| `source_name` | Primary source label | Use “Source name not recorded”; do not infer from URL |
+| `source_url` | Optional external destination and source identity | Missing/unsafe URL is plain text, never clickable |
+| `publisher` | Publisher/authoring organization label | “Publisher not recorded” |
+| `retrieved_at` | Retrieval timestamp and freshness context | “Retrieval time not recorded”; never substitute `created_at` |
+| `claim` | Claim(s) linked to this source through evidence rows | Show only returned claims; do not paraphrase or generate |
+| `verification_status` | Claim-level verification state | Keep on each claim; never promote the whole source to verified |
+| `evidence_type`, `reliability_level`, `confidence_score` | Claim/evidence context | Keep separate; do not derive one from another |
+| `created_at` | Evidence-record creation time, if needed in an evidence detail | Label as record-created time, not source retrieval time |
+
+Build the screen from the selected project's returned evidence rows only. A source-list entry is a presentation grouping over those rows, not a claim that a separate canonical source entity exists in the database.
+
+### 11.2 Grouping and counts
+
+- Group rows only when their stored source identity is demonstrably the same. Prefer exact stored `source_url` plus exact `source_name` and `publisher` values; do not fuzzy-merge different URLs or publishers by hostname, title similarity, redirects or guessed aliases.
+- Rows with no usable URL remain visible as “Source URL unavailable” entries. Do not discard them or merge all missing-URL rows into one fictitious source.
+- If stable grouping cannot be established for a row, render it as its own evidence-linked source entry.
+- Label totals as “Sources represented in loaded evidence” and “Claims linked in loaded evidence”. Never label these as global project source totals or complete coverage.
+- A source entry's linked-claim count is the number of loaded evidence rows actually associated with that entry; it is not the number of independently validated claims.
+
+### 11.3 Retrieval and publisher semantics
+
+- Display `retrieved_at` in a consistent locale format and retain the underlying timezone-aware instant; if timezone metadata is absent, do not invent a timezone.
+- If multiple evidence rows grouped to one source have different retrieval times, show the latest recorded retrieval time as “Latest retrieval among linked records” and allow each claim/evidence detail to retain its own timestamp.
+- Publisher is a stored attribution field, not proof of domain ownership, authorship, endorsement, or authenticity.
+- An official project website may be described as “project website” only when that classification is supported by the stored source type or an authorized review; do not infer official status from a URL or source label alone.
+
+### 11.4 Safe external-link rules
+
+- Only render a clickable source URL after parsing and validating an absolute `https:` or `http:` URL with a non-empty hostname.
+- Reject `javascript:`, `data:`, `file:`, protocol-relative, relative, malformed, and credential-bearing URLs. Do not repair malformed values into links.
+- Render validated links with `target="_blank"` and `rel="noopener noreferrer"`; provide an accessible name that identifies the source.
+- Do not fetch a URL merely to render the Sources screen. A stored retrieval timestamp is historical metadata, not proof that the destination is currently reachable.
+
+### 11.5 Selected-source detail and states
+
+The detail panel may show only: source name, publisher, validated URL (if any), retrieval metadata, and the claims represented by the associated loaded evidence rows. Each linked claim retains its own verification status and confidence/reliability fields when present. The panel must state that source presence does not establish the truth of every linked claim.
+
+- **No evidence rows:** “No evidence records are linked to this project yet.” Do not show an invented zero-source catalogue total.
+- **Evidence exists, source metadata missing:** retain the claim and show source metadata as unavailable.
+- **No linked claims after filtering:** show “No claims linked in the loaded evidence set.”
+- **Unsafe URL:** show the stored source label and “Link unavailable” without exposing a clickable destination.
+- **Partial retrieval metadata:** state “Retrieval time not recorded”; do not substitute record creation time.
+- **Contradictory claims:** show each linked claim and its own status; do not select a winner or aggregate to a source-level verdict.
+
+### 11.6 Required synthetic fixtures before UI implementation
+
+Add fixture-only tests for: two claims sharing an exact source identity; same hostname with different paths; same URL with different publisher labels; missing URL; missing source name; missing publisher; missing retrieval time; malformed URL; unsafe URL schemes; credential-bearing URL; multiple retrieval timestamps; and conflicting verification states across claims. Fixtures must be visibly synthetic and must never be inserted into production data.
+
+**Acceptance gate:** Sources UI implementation remains blocked until the desktop and mobile Figma states are corrected and visually inspected, this mapping is checked against the current authenticated view definition, and the owner explicitly approves the design. This contract does not authorize database changes or provider activation.
