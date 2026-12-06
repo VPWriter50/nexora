@@ -1,6 +1,6 @@
 # NEXORA Project Intelligence Profile — Design Handoff
 
-Date: 2026-12-05
+Date: 2026-12-06
 Branch: `design/a-to-z-intelligence-ux`
 Status: design specification prepared; visual owner approval still required before implementation.
 Scope: authenticated project research profile only. No database, Auth, RLS, provider, ingestion, secrets, or deployment changes.
@@ -157,22 +157,27 @@ Evidence verification and confidence remain separate dimensions. A source being 
 
 ## 11. Sources tab — implementation-ready presentation contract
 
-This section constrains the Sources tab to the fields already observed in the authenticated `v_research_project_evidence` view. It does not authorize a new query, schema object, provider call, or data exposure. Reconfirm the live view definition and grants/RLS before implementation.
+This section constrains the Sources tab to the fields exposed by the authenticated `v_research_project_evidence` view. A read-only live inspection on 2026-12-06 confirmed the current definition, options, and role grants; recheck before implementation because the schema can change. No new query, schema object, provider call, or data exposure is authorized.
 
 ### 11.1 Source record construction
 
-The current evidence projection exposes these source-related fields:
+The live view currently exposes `id`, `project_id`, `claim`, `evidence_type`, `verification_status`, `confidence_score`, `verified_at`, `created_at`, `source_id`, `source_name`, `source_type`, `source_url`, `publisher`, `published_at`, `retrieved_at`, and `reliability_level`. The Sources and Evidence UI may consume the following relevant fields:
 
 | Field | UI use | Null / malformed handling |
 |---|---|---|
+| `source_id` | Stable foreign-key identity from `research_sources` when non-null | Prefer exact ID for grouping; null IDs do not establish shared identity |
 | `source_name` | Primary source label | Use “Source name not recorded”; do not infer from URL |
+| `source_type` | Stored source classification | Show only the stored value; unknown/null remains “Source type not recorded” |
 | `source_url` | Optional external destination and source identity | Missing/unsafe URL is plain text, never clickable |
 | `publisher` | Publisher/authoring organization label | “Publisher not recorded” |
+| `published_at` | Source publication timestamp, when recorded | “Publication date not recorded”; do not substitute retrieval or record-created time |
 | `retrieved_at` | Retrieval timestamp and freshness context | “Retrieval time not recorded”; never substitute `created_at` |
+| `verified_at` | Claim verification timestamp, when recorded | Keep claim-level; do not imply that it is the source retrieval time |
 | `claim` | Claim(s) linked to this source through evidence rows | Show only returned claims; do not paraphrase or generate |
 | `verification_status` | Claim-level verification state | Keep on each claim; never promote the whole source to verified |
 | `evidence_type`, `reliability_level`, `confidence_score` | Claim/evidence context | Keep separate; do not derive one from another |
 | `created_at` | Evidence-record creation time, if needed in an evidence detail | Label as record-created time, not source retrieval time |
+| `id`, `project_id` | Row identity and project scoping | Internal keys; do not display as user-facing source metadata |
 
 Build the screen from the selected project's returned evidence rows only. A source-list entry is a presentation grouping over those rows, not a claim that a separate canonical source entity exists in the database.
 
@@ -214,3 +219,4 @@ The detail panel may show only: source name, publisher, validated URL (if any), 
 Add fixture-only tests for: two claims sharing an exact source identity; same hostname with different paths; same URL with different publisher labels; missing URL; missing source name; missing publisher; missing retrieval time; malformed URL; unsafe URL schemes; credential-bearing URL; multiple retrieval timestamps; and conflicting verification states across claims. Fixtures must be visibly synthetic and must never be inserted into production data.
 
 **Acceptance gate:** Sources UI implementation remains blocked until the desktop and mobile Figma states are corrected and visually inspected, this mapping is checked against the current authenticated view definition, and the owner explicitly approves the design. This contract does not authorize database changes or provider activation.
+\n\n## 12. Live authenticated view verification (read-only, 2026-12-06)\n\nThe live `public.v_research_project_evidence` definition was inspected without changing the database. It selects the evidence row ID, project ID, claim, evidence type, verification status, confidence score, `verified_at`, `created_at`, and the linked source ID, name, type, URL, publisher, publication timestamp, retrieval timestamp, and reliability level from a `LEFT JOIN` between `evidence` and `research_sources` on `source_id`. The view options are `security_invoker=true` and `security_barrier=true`. The inspected privileges report `SELECT` available to `authenticated` and unavailable to `anon`.\n\nThis confirms that the Source contract's original fields are present and adds `source_id`, `source_type`, `published_at`, and `verified_at` to the mapping. The contract now uses exact non-null `source_id` for grouping; null source IDs remain separate entries. This was a read-only inspection only: no grants, policies, views, tables, functions, rows, provider settings, or secrets were changed or read.\n
