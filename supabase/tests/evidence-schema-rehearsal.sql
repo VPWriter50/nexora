@@ -209,7 +209,7 @@ INSERT INTO public.evidence(id,project_id,source_id,claim) VALUES
 INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,publisher_record_version,retrieved_at)
 VALUES
  ('00000000-0000-0000-0000-000000000401','00000000-0000-0000-0000-000000000101','https://example.invalid/record-a','announcement','v1',now()),
- ('00000000-0000-0000-0000-000000000402','00000000-0000-0000-0000-000000000101','https://example.invalid/record-b','filing',now());
+ ('00000000-0000-0000-0000-000000000402','00000000-0000-0000-0000-000000000101','https://example.invalid/record-b','filing',NULL,now());
 INSERT INTO public.evidence_source_records(id,evidence_id,source_record_id,rights_status)
 VALUES ('00000000-0000-0000-0000-000000000501',
  '00000000-0000-0000-0000-000000000301','00000000-0000-0000-0000-000000000401','unknown');
