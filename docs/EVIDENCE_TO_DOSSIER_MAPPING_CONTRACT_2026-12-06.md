@@ -15,6 +15,7 @@ Supported dossier entity types:
 - `founder`
 - `funding_round`
 - `ecosystem`
+- `investor`
 
 Entity IDs are opaque stable identifiers. The contract does not assume all NEXORA tables use the same ID format.
 
@@ -29,12 +30,29 @@ Each link contains:
 | `evidence_subject_ref` | Original subject reference; never rewritten |
 | `target_entity_type` / `target_entity_id` | Exact dossier entity selected by the caller/reviewer |
 | `target_label` | Optional display label supplied by the caller |
-| `relation_type` | Explicit relationship such as `about`, `founded_by`, `backed_by`, `issued_by`, `raised_in`, `member_of`, `operates_in` or `related_to` |
+| `relation_type` | Explicit relationship constrained by the relation/target matrix below |
 | `mapping_status` | `proposed`, `review_required`, `approved` or `rejected` |
 | `mapping_method` | `explicit_identifier`, `manual_review` or `source_record_reference` |
 | `supporting_source_record_ids` | Optional subset of source record IDs already attached to the evidence |
 | `mapping_note` | Optional reviewer/context note |
 | `reviewer` | Required for final approved/rejected decisions; includes reviewer ID and timestamp |
+
+## Relationship direction and target matrix
+
+Relationship direction is **from the evidence subject to the selected dossier target**. This is an evidence-to-dossier association, not a general entity graph edge.
+
+| Relation | Permitted target types | Meaning |
+|---|---|---|
+| `about`, `mentions`, `related_to` | Any supported target type | The claim concerns, names, or is contextually related to the target; these predicates do not assert a stronger directional fact |
+| `founded_by` | `founder` | The evidence subject was founded by the target founder |
+| `founder_of` | `project`, `organization` | The evidence subject founder founded the target project or organization |
+| `backed_by` | `investor`, `organization` | The evidence subject project, organization, or round was backed by the target investor/organization; the claim itself must establish the subject |
+| `investor_in` | `project`, `organization`, `funding_round` | The evidence subject investor invested in the target |
+| `issued_by` | `organization` | The evidence subject instrument/token/security/announcement was issued by the target organization |
+| `raised_in` | `funding_round` | The evidence subject funding claim or event concerns the target funding round |
+| `member_of`, `operates_in` | `ecosystem` | The evidence subject project or organization belongs to or operates in the target ecosystem |
+
+The normalizer rejects every relation/target pair outside this matrix. The matrix constrains target type only; it does not prove that the evidence subject or relationship is true. The caller must provide an explicit stable target ID. Investor support reuses the existing `public.investors.id` identity; no investor record is created or inferred.
 
 ## Independent states
 
