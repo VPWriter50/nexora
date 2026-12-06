@@ -12,6 +12,7 @@
 ## Data intake and product delivery
 
 - [Free data access and provider partnership plan](docs/DATA_PROVIDER_ACCESS_AND_PARTNERSHIP_PLAN_2026-12-06.md) — provider priorities, current credentials, licensing distinctions, outreach sequence and release gates.
+- [Provider partnership outreach drafts](docs/PROVIDER_PARTNERSHIP_OUTREACH_DRAFTS_2026-12-06.md) — tailored draft inquiries for CoinGecko, CoinMarketCap, The Graph Foundation and Etherscan; not sent.
 
 
 - [Real dataset intake and validation protocol](docs/REAL_DATASET_INTAKE_AND_VALIDATION.md)
