@@ -416,3 +416,26 @@ Run these checks against a non-production test fixture or approved preview accou
 - [ ] Capture screenshots, browser/version, viewport, fixture description, result and tested commit SHA for every executed case. Mark unexecuted cases **Pending**, not Passed.
 
 These cases supplement the dedicated [Project Intelligence dossier QA plan](PROJECT_INTELLIGENCE_DOSSIER_QA_PLAN_2026-12-05.md). A checklist entry is not a test result; only record a pass after observing the behaviour in a browser.
+
+## 25. Deployed preview smoke test — 2026-12-06
+
+**Target:** Cloudflare Pages preview for commit `99e388f87cd3fecb26068fd88f9a11c780a66d41`  
+**Preview:** https://319d7247.nexora-60v.pages.dev/  
+**Execution context:** isolated browser session, signed out, no user credentials, no data mutations.
+
+| Check | Observed result |
+|---|---|
+| Preview responds and renders NEXORA | Pass |
+| App title and shell render | Pass |
+| Main workspace navigation renders | Pass |
+| Overview content renders | Pass |
+| Intelligence navigation opens Project Intelligence | Pass |
+| Authenticated catalogue remains gated while signed out | Pass |
+| Catalogue displays sign-in requirement rather than fabricated empty results | Pass |
+| Authenticated project list and dossier interactions | Pending — requires approved test account |
+| Dossier data rendering against real authenticated records | Pending — requires approved test account |
+| Mobile browser layout and touch interactions | Pending |
+| Browser console/runtime error inspection | Pending — not independently captured in this smoke run |
+
+**Interpretation:** This is a signed-out preview smoke test, not full browser QA. It confirms the deployed shell and intended authentication boundary. It does not establish that the new dossier works with authenticated Supabase data, that all responsive breakpoints pass, or that account isolation is correct. Do not mark the remaining dossier cases in section 17 as passed until executed with an approved non-production test account.
+
