@@ -136,6 +136,70 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 #markets .market-chart-message span{margin-top:6px;color:var(--muted);font-size:11px}
 @media(max-width:900px){#markets .market-data-grid{grid-template-columns:minmax(0,1fr)}#markets .market-data-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){#markets .market-data-meta{gap:7px}#markets .market-data-meta>div{padding:9px}#markets .market-chart-placeholder{min-height:220px}}
+
+/* Project Intelligence dossier — responsive desktop and mobile research workspace */
+.research-modal-back{padding:18px;align-items:center}
+.research-dossier{width:min(1120px,100%);max-height:92vh;overflow:auto;padding:0;background:#0b1020;border:1px solid #344867}
+.research-dossier-header{padding:22px 24px 16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#111f35,#0b1423)}
+.research-breadcrumb{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--blue)}
+.research-header-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
+.research-header-row .detail-title{min-width:0}
+.research-header-row .detail-title h2{font-size:22px;overflow-wrap:anywhere}
+.research-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.research-dossier-subtitle{margin:10px 0 0;color:var(--muted);font-size:11px}
+.research-dossier-tabs{position:sticky;top:0;z-index:3;display:flex;gap:5px;overflow-x:auto;padding:10px 24px;background:#0b1020;border-bottom:1px solid var(--line)}
+.research-dossier-tab{min-height:38px;padding:8px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);white-space:nowrap}
+.research-dossier-tab.active{border-color:#34588b;background:#172b48;color:var(--text)}
+.research-dossier-tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.research-dossier-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,.85fr);gap:15px;padding:18px 24px 22px}
+.research-dossier-main,.research-dossier-rail{min-width:0;display:grid;align-content:start;gap:13px}
+.research-dossier-card,.research-evidence-card,.research-record-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#111d31,#0c1422)}
+.research-dossier-card h3,.research-panel-heading h3{margin:0;font-size:13px}
+.research-card-heading,.research-panel-heading,.research-record-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.research-overview-copy{color:#b8c5d7;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.research-attribute-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.research-attribute-grid>div,.research-trust-metric{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0b1423}
+.research-attribute-grid span,.research-trust-metric span{display:block;color:var(--muted);font-size:10px}
+.research-attribute-grid strong,.research-trust-metric strong{display:block;margin-top:4px;font-size:11px;overflow-wrap:anywhere}
+.research-project-links,.research-chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.research-missing-link,.research-muted{color:var(--muted);font-size:10px}
+.research-footnote{margin:10px 0 0;color:var(--muted);font-size:10px;line-height:1.65}
+.research-dossier-panel[hidden]{display:none!important}
+.research-panel-heading{margin:0 0 10px}
+.research-panel-heading span{color:var(--muted);font-size:10px}
+.research-evidence-card{margin-top:9px;padding:13px;background:#0d1728}
+.research-evidence-top,.research-source-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.research-evidence-meta,.research-source-line{color:var(--muted);font-size:10px}
+.research-claim{margin:10px 0;color:var(--text);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.research-source-line{justify-content:space-between}
+.research-source-line a,.research-record-card a{color:#9fc3ff;text-decoration:none}
+.research-source-line a:hover,.research-record-card a:hover{text-decoration:underline}
+.research-record-card{margin-top:9px}
+.research-record-card p{margin:7px 0 0;color:#aab8cc;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.research-record-heading strong{font-size:12px;overflow-wrap:anywhere}
+.research-record-heading span{color:var(--muted);font-size:10px;white-space:nowrap}
+.research-empty{padding:22px 15px;border:1px dashed #344867;border-radius:10px;color:var(--muted);font-size:11px;line-height:1.6}
+.research-trust-metric{margin-top:8px}
+.research-dossier-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+@media(max-width:850px){.research-dossier-layout{grid-template-columns:1fr}.research-dossier-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.research-dossier-rail .research-dossier-card:last-child{grid-column:1/-1}}
+@media(max-width:720px){
+ .research-modal-back{padding:0;align-items:stretch}
+ .research-dossier{width:100%;height:100%;max-height:100dvh;border-radius:0;border:0}
+ .research-dossier-header{padding:17px 16px 13px}
+ .research-header-row{align-items:flex-start;flex-direction:column}
+ .research-header-row .detail-title h2{font-size:19px}
+ .research-header-actions{width:100%;justify-content:flex-start}
+ .research-header-actions .tag{display:none}
+ .research-dossier-tabs{padding:8px 16px}
+ .research-dossier-tab{min-height:44px;padding:9px 12px}
+ .research-dossier-layout{display:flex;flex-direction:column;padding:13px 16px 18px}
+ .research-dossier-rail{display:flex;flex-direction:column}
+ .research-attribute-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .research-source-line{align-items:flex-start;flex-direction:column}
+ .research-dossier-footer{padding:12px 16px}
+ .research-dossier-footer span{max-width:65%;line-height:1.5}
+}
+
 </style></head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><button class="btn ghost" id="accountButton" type="button" onclick="openAccount()">Sign in</button></div></header>
@@ -647,8 +711,7 @@ function cleanDraftText(value, maxLength, fallback = "") {
 }
 function normalizeCustomProject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const name = cleanDraftText(value.name, 120);
-  if (!name) return null;
+  const name = cleanDraftText(value.name, 120);  if (!name) return null;
   return {
     name,
     ticker: cleanDraftText(value.ticker, 24, "—") || "—",
@@ -1299,7 +1362,6 @@ async function loadNexoraDatabase() {
     }
 }
 
-
 // ==========================================
 // NEXORA AUTHENTICATION + PRIVATE WORKSPACE
 // ==========================================
@@ -1947,8 +2009,7 @@ async function loadResearchNotes() {
     list.querySelectorAll("[data-edit-note]").forEach(button => button.addEventListener("click", () => editResearchNote(button.dataset.editNote, data)));
     list.querySelectorAll("[data-delete-note]").forEach(button => button.addEventListener("click", () => deleteResearchNote(button.dataset.deleteNote, button)));
   } catch (error) {
-    if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;
-    console.error("NEXORA research notes load:", error);
+    if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;    console.error("NEXORA research notes load:", error);
     list.innerHTML = '<div class="empty">Could not load private notes. Check your connection and try again.</div>';
   } finally {
     if (requestId === notesRequestId) notesLoading = false;
@@ -2212,33 +2273,172 @@ function openResearchProject(projectId) {
   const evidence = catalog.evidence.filter(item => item.project_id === projectId);
   const funding = catalog.funding.filter(item => item.project_id === projectId);
   const founders = catalog.founders.filter(item => item.project_id === projectId);
-  const sourceLink = item => {
+  const safeLink = item => {
     const url = safeResearchUrl(item.source_url);
-    return url ? '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.source_name||"Open source")+'</a>' : escapeHtml(item.source_name||"Source URL unavailable");
+    return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHtml(item.source_name || item.publisher || "Open source") + ' ↗</a>' :
+      '<span class="research-muted">' + escapeHtml(item.source_name || item.publisher || "Source URL unavailable") + '</span>';
   };
-  const verifiedEvidence = evidence.filter(item => item.verification_status === "verified").length;
-  const evidenceSummary = evidence.length
-    ? `<p>${verifiedEvidence.toLocaleString()} verified · ${(evidence.length-verifiedEvidence).toLocaleString()} pending/unverified · ${evidence.filter(item=>safeResearchUrl(item.source_url)).length.toLocaleString()} source URLs</p>`
-    : '<p>No evidence records are currently linked to this project. This is a coverage gap, not confirmation that no evidence exists.</p>';
-  const evidenceHtml = evidence.map(item => `<div class="detail-section">
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag ${item.verification_status==="verified"?"green":"amber"}">${escapeHtml(item.verification_status||"unverified")}</span><span class="tag">${escapeHtml(item.evidence_type||"Evidence")}</span><span class="tag">${escapeHtml(item.reliability_level||"Reliability unassessed")}</span></div>
-    <p style="margin:8px 0">${escapeHtml(item.claim)}</p>
-    <p>${sourceLink(item)} · ${escapeHtml(item.publisher||"Publisher unknown")} · Retrieved ${escapeHtml(researchDate(item.retrieved_at))} · Confidence ${item.confidence_score==null?"Not scored":Math.round(Number(item.confidence_score)*100)+"%"}</p>
-  </div>`).join("") || '<div class="empty">No evidence records are linked to this project yet.</div>';
-  const fundingHtml = funding.map(item => `<div class="detail-section"><h3>${escapeHtml(item.round_name||"Funding event")} · ${escapeHtml(researchUsd(item.amount_usd))}</h3><p>${escapeHtml(researchDate(item.announced_date))} · ${escapeHtml(item.status||"Status unknown")}${item.lead_investor ? " · Lead: "+escapeHtml(item.lead_investor) : ""}</p><p>Investors: ${escapeHtml((item.investors||[]).map(i=>i.name).filter(Boolean).join(", ")||"Not recorded")}</p></div>`).join("") || '<div class="empty">No funding rounds recorded.</div>';
-  const founderHtml = founders.map(item => `<div class="detail-section"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.role||"Role not recorded")} · ${escapeHtml(item.biography||"No biography recorded.")}</p></div>`).join("") || '<div class="empty">No founder records linked.</div>';
-  const links = [["Website",p.website_url],["Whitepaper",p.whitepaper_url],["GitHub",p.github_url],["X",p.twitter_url],["Discord",p.discord_url]].filter(x=>safeResearchUrl(x[1]));
-  document.getElementById("modalRoot").innerHTML = `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(850px,100%);max-height:88vh;overflow:auto">
-    <div class="detail-title"><div class="avatar">${escapeHtml((p.name||"?").slice(0,1).toUpperCase())}</div><div><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.sector||"Sector unclassified")} · ${escapeHtml(p.project_stage||"Stage undisclosed")}</p></div></div>
-    <div class="detail-section"><h3>Project overview</h3><p>${escapeHtml(p.description||"No description recorded.")}</p><p style="margin-top:8px">Status: ${escapeHtml(p.status||"Unknown")} · Risk: ${escapeHtml(p.risk_level||"Unassessed")} · Confidence: ${escapeHtml(p.confidence_level||"Unassessed")} · Updated: ${escapeHtml(researchDate(p.updated_at))}</p><p style="margin-top:8px">${links.map(([label,url])=>'<a href="'+escapeHtml(safeResearchUrl(url))+'" target="_blank" rel="noopener noreferrer">'+label+'</a>').join(" · ")}</p></div>
-    <div class="detail-section"><h3>On-chain metrics</h3><p>TVL and other provider-dependent metrics are withheld pending confirmation of public display and redistribution rights.</p></div>
-    <div class="detail-section"><h3>Evidence & source provenance (${evidence.length})</h3>${evidenceSummary}${evidenceHtml}</div>
-    <div class="detail-section"><h3>Funding history (${funding.length})</h3>${fundingHtml}</div>
-    <div class="detail-section"><h3>Founders (${founders.length})</h3>${founderHtml}</div>
-    <div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">Close profile</button></div>
-  </div></div>`;
+  const statusKey = value => String(value || "unknown").trim().toLowerCase();
+  const statusCounts = evidence.reduce((counts, item) => {
+    const key = statusKey(item.verification_status);
+    counts[key] = (counts[key] || 0) + 1;
+    return counts;
+  }, {});
+  const verified = statusCounts.verified || 0;
+  const sourceLinked = evidence.filter(item => safeResearchUrl(item.source_url)).length;
+  const dates = evidence.map(item => item.retrieved_at).filter(Boolean)
+    .map(value => new Date(value)).filter(date => !Number.isNaN(date.getTime()));
+  const latest = dates.length ? new Date(Math.max(...dates.map(date => date.getTime()))) : null;
+  const stale = evidence.filter(item => {
+    if (!item.retrieved_at) return false;
+    const time = new Date(item.retrieved_at).getTime();
+    return Number.isFinite(time) && Date.now() - time > 7 * 86400000;
+  }).length;
+  const statusLabel = value => String(value || "Unknown").replaceAll("_", " ");
+  const statusClass = value => statusKey(value) === "verified" ? "green" :
+    statusKey(value) === "disputed" ? "amber" : "";
+  const evidenceHtml = evidence.map(item => {
+    const status = statusLabel(item.verification_status || "unverified");
+    const meta = [
+      item.evidence_type || "Evidence type not recorded",
+      item.reliability_level || "Reliability not assessed",
+      item.publisher || "Publisher not recorded"
+    ].map(escapeHtml).join(" · ");
+    return '<article class="research-evidence-card">' +
+      '<div class="research-evidence-top"><span class="tag ' + statusClass(item.verification_status) + '">' + escapeHtml(status) + '</span>' +
+      '<span class="research-evidence-meta">' + meta + '</span></div>' +
+      '<p class="research-claim">' + escapeHtml(item.claim || "Claim text not recorded") + '</p>' +
+      '<div class="research-source-line">' + safeLink(item) +
+      '<span>Retrieved ' + escapeHtml(researchDate(item.retrieved_at)) + '</span>' +
+      '<span>Added ' + escapeHtml(researchDate(item.created_at)) + '</span></div></article>';
+  }).join("") || '<div class="research-empty">No evidence records are linked to this project yet. This is a catalogue coverage gap, not confirmation that no evidence exists.</div>';
+  const fundingHtml = funding.map(item =>
+    '<article class="research-record-card"><div class="research-record-heading"><strong>' +
+    escapeHtml(item.round_name || "Funding event") + '</strong><span>' +
+    escapeHtml(researchUsd(item.amount_usd)) + '</span></div><p>' +
+    escapeHtml(researchDate(item.announced_date)) + ' · ' + escapeHtml(item.status || "Status unknown") +
+    '</p><p>Lead investor: ' + escapeHtml(item.lead_investor || "Not recorded") +
+    '</p><p>Investors: ' + escapeHtml((item.investors || []).map(value => value?.name).filter(Boolean).join(", ") || "Not recorded") +
+    '</p></article>'
+  ).join("") || '<div class="research-empty">No funding rounds recorded for this project.</div>';
+  const foundersHtml = founders.map(item =>
+    '<article class="research-record-card"><strong>' + escapeHtml(item.name || "Name not recorded") +
+    '</strong><p>' + escapeHtml(item.role || "Role not recorded") + '</p><p>' +
+    escapeHtml(item.biography || "No biography recorded.") + '</p></article>'
+  ).join("") || '<div class="research-empty">No team records linked to this project.</div>';
+  const sourceGroups = new Map();
+  evidence.forEach(item => {
+    const label = item.source_name || item.publisher || "Source not recorded";
+    const key = label + "|" + (safeResearchUrl(item.source_url) || "");
+    const current = sourceGroups.get(key) || { label, url: safeResearchUrl(item.source_url), count: 0, latest: null };
+    current.count++;
+    const date = item.retrieved_at ? new Date(item.retrieved_at) : null;
+    if (date && !Number.isNaN(date.getTime()) && (!current.latest || date > current.latest)) current.latest = date;
+    sourceGroups.set(key, current);
+  });
+  const sourcesHtml = [...sourceGroups.values()].map(source =>
+    '<article class="research-record-card"><div class="research-record-heading"><strong>' +
+    (source.url ? '<a href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.label) + ' ↗</a>' : escapeHtml(source.label)) +
+    '</strong><span>' + source.count + ' linked claim' + (source.count === 1 ? '' : 's') + '</span></div><p>Latest retrieval: ' +
+    escapeHtml(source.latest ? source.latest.toLocaleString() : "Not recorded") + '</p></article>'
+  ).join("") || '<div class="research-empty">No source records are linked to this project.</div>';
+  const projectLinks = [
+    ["Website", p.website_url], ["Whitepaper / docs", p.whitepaper_url],
+    ["GitHub", p.github_url], ["X", p.twitter_url], ["Discord", p.discord_url]
+  ].map(([label, value]) => {
+    const url = safeResearchUrl(value);
+    return url ? '<a class="btn ghost" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>' :
+      '<span class="research-missing-link">' + label + ': Not recorded</span>';
+  }).join("");
+  const ecosystems = (p.ecosystems || []).map(item => item?.name).filter(Boolean);
+  const verificationSummary = Object.entries(statusCounts).sort((a,b) => a[0].localeCompare(b[0]))
+    .map(([key,count]) => '<span class="tag">' + escapeHtml(statusLabel(key)) + ' ' + count.toLocaleString() + '</span>').join("") ||
+    '<span class="research-muted">No evidence states recorded</span>';
+  const modalRoot = document.getElementById("modalRoot");
+  modalRoot.innerHTML = '<div class="modal-back research-modal-back"><section class="modal research-dossier" aria-label="Project Intelligence dossier">' +
+    '<header class="research-dossier-header"><div class="research-breadcrumb">INTELLIGENCE / PROJECTS / DOSSIER</div>' +
+    '<div class="research-header-row"><div class="detail-title"><div class="avatar">' + escapeHtml((p.name || "?").slice(0,1).toUpperCase()) +
+    '</div><div><h2>' + escapeHtml(p.name) + '</h2><p>' + escapeHtml(p.sector || "Sector unclassified") +
+    (p.sub_sector ? ' · ' + escapeHtml(p.sub_sector) : '') + '</p></div></div>' +
+    '<div class="research-header-actions"><span class="tag green">Authenticated research</span><button class="btn primary" type="button" id="researchDossierWatch">' +
+    (watch.has(p.name) ? '★ Saved' : '☆ Add to watchlist') + '</button><button class="btn" type="button" data-close-modal>Close</button></div></div>' +
+    '<p class="research-dossier-subtitle">Evidence-linked research profile · Last updated ' + escapeHtml(researchDate(p.updated_at)) + '</p></header>' +
+    '<nav class="research-dossier-tabs" role="tablist" aria-label="Project dossier sections">' +
+    ['Overview','Evidence','Funding','Team','Sources'].map((name,index) =>
+      '<button class="research-dossier-tab ' + (index===0?'active':'') + '" type="button" role="tab" aria-selected="' + (index===0?'true':'false') +
+      '" id="research-tab-' + name.toLowerCase() + '" aria-controls="research-panel-' + name.toLowerCase() + '" data-dossier-tab="' + name.toLowerCase() + '">' + name + '</button>'
+    ).join("") + '</nav>' +
+    '<div class="research-dossier-layout"><div class="research-dossier-main">' +
+    '<section class="research-dossier-panel active" role="tabpanel" id="research-panel-overview" aria-labelledby="research-tab-overview">' +
+    '<article class="research-dossier-card"><div class="research-card-heading"><h3>Project overview</h3><span class="tag">Catalogue record</span></div>' +
+    '<p class="research-overview-copy">' + escapeHtml(p.description || "No project description recorded.") + '</p>' +
+    '<div class="research-attribute-grid">' +
+    [['Sector',p.sector],['Sub-sector',p.sub_sector],['Stage',p.project_stage],['Status',p.status],['Risk level',p.risk_level],['Confidence level',p.confidence_level]].map(([label,value]) =>
+      '<div><span>' + label + '</span><strong>' + escapeHtml(value || "Not recorded") + '</strong></div>'
+    ).join("") + '</div><div class="research-project-links">' + projectLinks + '</div>' +
+    '<p class="research-footnote">Project catalogue fields reflect recorded research data; missing values are not inferred.</p></article>' +
+    '<article class="research-dossier-card"><h3>Ecosystem relationships</h3><div class="research-chip-row">' +
+    (ecosystems.length ? ecosystems.map(name => '<span class="tag">' + escapeHtml(name) + '</span>').join("") : '<span class="research-muted">No ecosystem relationships recorded.</span>') +
+    '</div></article></section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-evidence" aria-labelledby="research-tab-evidence" hidden><div class="research-panel-heading"><h3>Evidence & provenance</h3><span>' + evidence.length.toLocaleString() + ' loaded records</span></div>' + evidenceHtml + '</section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-funding" aria-labelledby="research-tab-funding" hidden><div class="research-panel-heading"><h3>Funding history</h3><span>' + funding.length.toLocaleString() + ' linked records</span></div>' + fundingHtml + '<p class="research-footnote">Funding records may be incomplete; absence of a record does not establish that no funding occurred.</p></section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-team" aria-labelledby="research-tab-team" hidden><div class="research-panel-heading"><h3>Team & founders</h3><span>' + founders.length.toLocaleString() + ' linked records</span></div>' + foundersHtml + '</section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-sources" aria-labelledby="research-tab-sources" hidden><div class="research-panel-heading"><h3>Sources</h3><span>' + sourceGroups.size.toLocaleString() + ' distinct source entries</span></div>' + sourcesHtml + '</section>' +
+    '</div><aside class="research-dossier-rail"><article class="research-dossier-card"><h3>Research coverage</h3>' +
+    '<div class="research-trust-metric"><span>Evidence records loaded</span><strong>' + evidence.length.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Verified records</span><strong>' + verified.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Safe source URLs</span><strong>' + sourceLinked.toLocaleString() + ' / ' + evidence.length.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Stale evidence (&gt;7 days)</span><strong>' + stale.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Latest retrieval</span><strong>' + escapeHtml(latest ? latest.toLocaleDateString() : "Not recorded") + '</strong></div>' +
+    '<div class="research-chip-row">' + verificationSummary + '</div></article>' +
+    '<article class="research-dossier-card"><span class="tag amber">Coverage may be incomplete</span><p class="research-footnote">Counts are based on records loaded from the authenticated research views. They are not independent database-wide totals. Record presence does not imply independent verification.</p></article>' +
+    '<article class="research-dossier-card"><h3>Confidence methodology</h3><p class="research-footnote">Verification status and confidence are separate. Confidence values are currently withheld because observed records use inconsistent numeric scales.</p></article></aside></div>' +
+    '<footer class="research-dossier-footer"><span>Authenticated research · Source-linked claims · No public dossier route</span><button class="btn" type="button" data-close-modal>Close dossier</button></footer>' +
+    '</section></div>';
+  const root = modalRoot.querySelector(".research-modal-back");
+  const dossier = modalRoot.querySelector(".research-dossier");
+  root.addEventListener("click", event => { if (event.target === root) closeModal(); });
+  modalRoot.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", closeModal));
+  modalRoot.querySelector("#researchDossierWatch")?.addEventListener("click", event => {
+    toggleWatch(p.name);
+    event.currentTarget.textContent = watch.has(p.name) ? "★ Saved" : "☆ Add to watchlist";
+  });
+  const tabs = [...modalRoot.querySelectorAll("[data-dossier-tab]")];
+  const activateTab = tab => {
+    const selected = tab.dataset.dossierTab;
+    tabs.forEach(button => {
+      const active = button === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+      button.tabIndex = active ? 0 : -1;
+    });
+    modalRoot.querySelectorAll(".research-dossier-panel").forEach(panel => {
+      const active = panel.id === "research-panel-" + selected;
+      panel.hidden = !active;
+      panel.classList.toggle("active", active);
+    });
+  };
+  tabs.forEach((tab,index) => {
+    tab.tabIndex = index === 0 ? 0 : -1;
+    tab.addEventListener("click", () => activateTab(tab));
+    tab.addEventListener("keydown", event => {
+      if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length-1 :
+        (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      activateTab(tabs[next]);
+    });
+  });
+  if (dossier) {
+    dossier.setAttribute("role","dialog");
+    dossier.setAttribute("aria-modal","true");
+    dossier.setAttribute("aria-labelledby","researchDossierTitle");
+    const heading = dossier.querySelector(".detail-title h2");
+    if (heading) heading.id = "researchDossierTitle";
+  }
 }
-
 function initializeNexoraAuth() {
   document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
   document.getElementById("companyProfileForm")?.addEventListener("submit", saveCompanyProfile);
