@@ -350,7 +350,7 @@ DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM public.evidence_dossier_mappings;
-  IF n <> 2 THEN RAISE EXCEPTION 'Expected service role to see two mappings, saw %',n; END IF;
+  IF n <> 3 THEN RAISE EXCEPTION 'Expected service role to see three mappings, saw %',n; END IF;
 END $$;
 RESET ROLE;
 
