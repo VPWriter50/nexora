@@ -12,7 +12,7 @@ This is a planning document. No provider has been contacted, no application has 
 |---|---|---|---|
 | Etherscan | Supabase secret `ETHERSCAN_API_KEY` reported added by founder | Verify secret is available to a server-side test function without logging it; test a single read-only endpoint in a non-production context | API terms for NEXORA's intended commercial/public use; written redistribution/display permission |
 | The Graph | Supabase secret `GRAPH_API_KEY` reported added by founder | Identify intended Graph product/network and test query quota with a non-production subgraph | Rights to republish query results or build a commercial data service |
-| CoinPaprika | Free plan selected for development | Keep strictly within current Free plan terms; use only for permitted personal/internal development | Commercial display and redistribution rights |
+| CoinPaprika | Free plan considered | Do not use Free plan for NEXORA product development or customer-facing use; provider states Free is personal-use-only | Commercial use requires paid plan; customer-facing redistribution requires Enterprise / written licence |
 | CoinGecko | No new credential or feed assumed | Evaluate public API and submit a partnership/licensing inquiry | Demo plan commercial rights; public product display and redistribution rights |
 | CoinMarketCap | Existing prior access may be internal only | Evaluate public keyless API for response-shape tests; seek written confirmation for product use | Whether a proposed NEXORA workflow fits the applicable licence and end-user restrictions |
 
@@ -103,6 +103,8 @@ References:
 References:
 - https://dune.com/pricing
 - https://dune.com/contact
+
+CoinPaprika is not a viable zero-cost NEXORA product data source under its current Free licence. Do not make API calls for NEXORA's commercial product work under that tier. The provider states that Free is personal-use-only, paid Starter–Ultimate plans allow internal commercial use, and customer-facing redistribution requires Enterprise licensing.
 
 ## Suggested first outreach sequence
 
