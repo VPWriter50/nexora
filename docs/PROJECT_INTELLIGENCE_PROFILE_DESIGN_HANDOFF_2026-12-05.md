@@ -183,9 +183,10 @@ Build the screen from the selected project's returned evidence rows only. A sour
 
 ### 11.2 Grouping and counts
 
-- Group rows only when their stored source identity is demonstrably the same. Prefer exact stored `source_url` plus exact `source_name` and `publisher` values; do not fuzzy-merge different URLs or publishers by hostname, title similarity, redirects or guessed aliases.
-- Rows with no usable URL remain visible as “Source URL unavailable” entries. Do not discard them or merge all missing-URL rows into one fictitious source.
-- If stable grouping cannot be established for a row, render it as its own evidence-linked source entry.
+- Group evidence rows only by exact, non-null `source_id`, the foreign-key identity exposed by the live authenticated view. Rows sharing that exact ID form one source entry.
+- A null `source_id` never establishes shared identity: render each such evidence row as its own source entry, even if URL, name, or publisher happen to match.
+- Do not merge or split non-null source IDs based on URL, hostname, source name, publisher, title similarity, redirects, or guessed aliases. Treat those fields as descriptive metadata, not the canonical grouping key.
+- Rows with no usable URL remain visible under their source entry as “Source URL unavailable”; do not discard them or merge unrelated rows.
 - Label totals as “Sources represented in loaded evidence” and “Claims linked in loaded evidence”. Never label these as global project source totals or complete coverage.
 - A source entry's linked-claim count is the number of loaded evidence rows actually associated with that entry; it is not the number of independently validated claims.
 
