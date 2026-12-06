@@ -1,15 +1,24 @@
 name: NEXORA quality gate
+# Data-first quality gate: catalogue, permission controls and chain schema must remain fail-closed.
+# CI revision: 2026-12-05 on-chain schema, offline fixture reconciliation and permission-gated dataset intake.
 
 on:
   push:
     branches: [main]
     paths:
       - "index.html"
+      - "market-data/**"
+      - "data-sources/**"
+      - "docs/FREE_DATA_AND_SUPPORT_PROGRAMME_STRATEGY_2026-12-05.md"
+      - "docs/PARTNERSHIP_OUTREACH_PACK.md"
+      - "README.md"
       - ".github/workflows/quality-gate.yml"
   pull_request:
     branches: [main]
     paths:
       - "index.html"
+      - "market-data/**"
+      - "data-sources/**"
       - ".github/workflows/quality-gate.yml"
 
 permissions:
@@ -22,6 +31,40 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Test provider-neutral market-data contract
+        run: node --test market-data/contract.test.mjs
+      - name: Test fail-closed open data source catalogue
+        run: node --test data-sources/catalog.test.mjs
+      - name: Test source-specific permission gate
+        run: node --test data-sources/permission-gate.test.mjs
+      - name: Test canonical on-chain observation schema
+        run: node --test data-sources/chain-observation.test.mjs
+      - name: Test provider-neutral EVM RPC normalizer (synthetic fixtures only)
+        run: node --test data-sources/evm-rpc-normalizer.test.mjs
+      - name: Test provider-neutral ROR and GLEIF identity normalizers (synthetic fixtures only)
+        run: node --test data-sources/organization-identity-normalizer.test.mjs
+      - name: Test provider-neutral Wikidata and OpenAlex normalizers (synthetic fixtures only)
+        run: node --test data-sources/open-metadata-normalizers.test.mjs
+      - name: Test provider-neutral claim evidence normalizer (synthetic fixtures only)
+        run: node --test data-sources/evidence-normalizer.test.mjs
+      - name: Test explicit evidence-to-dossier mapping contract (synthetic fixtures only)
+        run: node --test data-sources/evidence-dossier-mapping.test.mjs
+      - name: Test AWS Ethereum dataset mapper
+        run: node --test data-sources/aws-ethereum-mapper.test.mjs
+      - name: Test AWS Bitcoin dataset mapper
+        run: node --test data-sources/aws-bitcoin-mapper.test.mjs
+      - name: Test chain batch quality checks
+        run: node --test data-sources/chain-batch-quality.test.mjs
+      - name: Test fail-closed chain release preflight
+        run: node --test data-sources/chain-release-gate.test.mjs
+      - name: Test offline fixture pipeline
+        run: node --test data-sources/offline-fixture-pipeline.test.mjs
+      - name: Test offline dataset reconciliation
+        run: node --test data-sources/offline-dataset-reconciliation.test.mjs
+      - name: Test permission-gated real dataset intake
+        run: node --test data-sources/real-dataset-intake.test.mjs
+      - name: Test frontend security and responsive contracts
+        run: node --test tests/frontend-security-contract.test.mjs
       - name: Validate inline JavaScript and HTML identifiers
         run: |
           node <<'NODE'
@@ -39,3 +82,32 @@ jobs:
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + duplicates.join(', '));
           console.log('PASS: ' + scripts.length + ' inline script(s); ' + ids.length + ' unique HTML IDs.');
           NODE
+
+  evidence-schema-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: nexora_test_only
+          POSTGRES_DB: nexora_schema_rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nexora_schema_rehearsal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Rehearse additive evidence schema on ephemeral PostgreSQL 17
+        env:
+          PGPASSWORD: nexora_test_only
+        run: |
+          psql -h 127.0.0.1 -p 5432 -U postgres -d nexora_schema_rehearsal -v ON_ERROR_STOP=1 -f supabase/tests/evidence-schema-rehearsal.sql

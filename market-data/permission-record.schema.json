@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/market-data-permission-record.v1.json",
+  "title": "NEXORA Market Data Permission Record",
+  "description": "Internal rights registry record. This schema does not itself grant any licence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "provider_id",
+    "status",
+    "agreement_reference",
+    "agreement_url",
+    "reviewed_at",
+    "reviewed_by",
+    "expires_at",
+    "scopes",
+    "allowed_metrics",
+    "territories",
+    "attribution_required",
+    "caching_allowed",
+    "historical_retention_days",
+    "derived_analytics_allowed",
+    "ai_processing_allowed",
+    "redistribution_allowed",
+    "notes"
+  ],
+  "properties": {
+    "record_id": { "type": "string", "minLength": 1 },
+    "provider_id": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["draft", "pending", "approved", "rejected", "suspended", "expired"] },
+    "agreement_reference": { "type": "string", "minLength": 1 },
+    "agreement_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "reviewed_at": { "type": "string", "format": "date-time" },
+    "reviewed_by": { "type": "string", "minLength": 1 },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "scopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "internal_research",
+          "public_display",
+          "commercial_use",
+          "redistribution",
+          "caching",
+          "historical_storage",
+          "derived_analytics",
+          "ai_processing",
+          "attribution",
+          "trademark_use",
+          "exchange_data",
+          "on_chain_data"
+        ]
+      }
+    },
+    "allowed_metrics": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "territories": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 2 } },
+    "attribution_required": { "type": "boolean" },
+    "caching_allowed": { "type": "boolean" },
+    "historical_retention_days": { "type": "integer", "minimum": 0 },
+    "derived_analytics_allowed": { "type": "boolean" },
+    "ai_processing_allowed": { "type": "boolean" },
+    "redistribution_allowed": { "type": "boolean" },
+    "rate_limit_notes": { "type": "string" },
+    "subprocessor_requirements": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "string" }
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0.0",
+  "default_release_state": "withheld_pending_rights_review",
+  "note": "Research registry only. Entries do not authorize ingestion, persistence, public display, redistribution, or commercial use. Reconfirm current terms and obtain written permission where required.",
+  "sources": [
+    {
+      "id": "aws_public_blockchain_data",
+      "name": "AWS Public Blockchain Data",
+      "category": "on_chain_datasets",
+      "access": "public_s3_no_aws_account_required_for_bucket_access",
+      "cost": "dataset_access_described_as_free; query_compute_and_downstream_storage_may_cost",
+      "datasets": [
+        "bitcoin",
+        "ethereum",
+        "aptos",
+        "arbitrum",
+        "base",
+        "bnb_chain",
+        "cronos",
+        "hyperliquid",
+        "lighter_core",
+        "lighter_robinhood_chain",
+        "provenance",
+        "stellar_xdr",
+        "ton",
+        "xrp_ledger"
+      ],
+      "update_frequency": "daily",
+      "licence_status": "dataset_specific_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://registry.opendata.aws/aws-public-blockchain/",
+        "https://github.com/aws-samples/digital-assets-examples/blob/main/LICENSE"
+      ],
+      "contact": "aws-blockchain-data@amazon.com",
+      "next_action": "Use the registry as an inventory only. Confirm dataset-specific licence and maintainer rights before any query beyond public listing, persistence, derived analytics, display or redistribution. Start with documented Bitcoin/Ethereum table schemas only after AWS and maintainers confirm the intended use.",
+      "maintainers": {
+        "bitcoin": "AWS",
+        "ethereum": "AWS",
+        "aptos": "SonarX",
+        "arbitrum": "SonarX",
+        "base": "SonarX",
+        "bnb_chain": "BNB Chain",
+        "cronos": "Cronos",
+        "hyperliquid": "Hyperliquid",
+        "lighter_core": "Lighter",
+        "lighter_robinhood_chain": "Lighter",
+        "provenance": "SonarX",
+        "stellar_xdr": "Stellar",
+        "ton": "TON",
+        "xrp_ledger": "SonarX"
+      }
+    },
+    {
+      "id": "castle_labs_open_data",
+      "name": "Castle Labs Free Onchain Data",
+      "category": "curated_research_datasets",
+      "access": "keyless_json_api_and_downloads_for_selected_datasets",
+      "cost": "free_to_query_as_published",
+      "datasets": [
+        "perp_dex_metrics",
+        "protocol_revenue",
+        "token_buybacks",
+        "stablecoins",
+        "yields",
+        "rwa",
+        "lending",
+        "vaults",
+        "onchain_markets"
+      ],
+      "update_frequency": "daily",
+      "licence_status": "citation_only_no_bulk_redistribution",
+      "public_display": "individual_figures_with_attribution_only",
+      "commercial_use": "confirm_source_specific_terms",
+      "redistribution": "bulk_redistribution_not_permitted",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://castlelabs.io/research/data"
+      ],
+      "next_action": "Use only individually cited figures within stated terms; do not bulk ingest, mirror, republish datasets or treat upstream third-party data as cleared."
+    },
+    {
+      "id": "defillama_public_endpoints",
+      "name": "DefiLlama Public Endpoints",
+      "category": "defi_aggregates",
+      "access": "public_endpoints",
+      "cost": "public_access; commercial and redistribution terms require confirmation",
+      "datasets": [
+        "protocol_tvl",
+        "chain_tvl",
+        "stablecoins",
+        "dex_volumes",
+        "fees_and_revenue"
+      ],
+      "update_frequency": "provider_defined",
+      "licence_status": "commercial_rights_review_required",
+      "public_display": "existing_ui_usage_requires_revalidation",
+      "commercial_use": "not_approved_for_new_use",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://defillama.com/",
+        "https://api-docs.defillama.com/"
+      ],
+      "next_action": "Obtain written confirmation for NEXORA's exact public/commercial use, attribution, caching, history and derived analytics."
+    },
+    {
+      "id": "alternative_me_fear_greed",
+      "name": "Alternative.me Fear & Greed Index",
+      "category": "market_reference",
+      "access": "public_api",
+      "cost": "public API",
+      "datasets": [
+        "fear_and_greed_index"
+      ],
+      "update_frequency": "provider_defined",
+      "licence_status": "attribution_and_terms_review_required",
+      "public_display": "existing_ui_usage_requires_revalidation",
+      "commercial_use": "not_approved_for_new_use",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://alternative.me/crypto/fear-and-greed-index/"
+      ],
+      "next_action": "Confirm current API terms and attribution requirements for a commercial public dashboard."
+    },
+    {
+      "id": "frankfurter_fx",
+      "name": "Frankfurter Reference FX API",
+      "category": "reference_fx",
+      "access": "public_api_no_key",
+      "cost": "free_public_access",
+      "datasets": [
+        "reference_exchange_rates"
+      ],
+      "update_frequency": "daily_reference_rates",
+      "licence_status": "terms_review_required",
+      "public_display": "existing_ui_usage_requires_revalidation",
+      "commercial_use": "not_approved_for_new_use",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://www.frankfurter.app/"
+      ],
+      "next_action": "Review current terms and source provenance; keep rates labelled as reference values, not tax/accounting advice."
+    },
+    {
+      "id": "alchemy_data_apis",
+      "name": "Alchemy Data APIs and RPC",
+      "category": "multi_chain_rpc_and_indexed_data",
+      "access": "startup_program_and_account_tiers",
+      "cost": "startup_credits_or_paid_tiers_subject_to_approval",
+      "datasets": [
+        "multi_chain_rpc",
+        "token_api",
+        "transfers_api",
+        "prices_api",
+        "historical_and_real_time_chain_data"
+      ],
+      "update_frequency": "provider_defined",
+      "licence_status": "provider_terms_and_upstream_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://www.alchemy.com/startup-program",
+        "https://www.alchemy.com/data-api"
+      ],
+      "next_action": "Ask Startup Program whether NEXORA's research use case qualifies; confirm rate limits, credits, chain coverage, caching and public/commercial display rights."
+    },
+    {
+      "id": "quicknode_rpc_and_data",
+      "name": "QuickNode RPC and Blockchain Data",
+      "category": "multi_chain_rpc_and_indexed_data",
+      "access": "startup_program_and_account_tiers",
+      "cost": "credits_or_paid_tiers_subject_to_approval",
+      "datasets": [
+        "multi_chain_rpc",
+        "websocket_streams",
+        "indexed_chain_data"
+      ],
+      "update_frequency": "provider_defined",
+      "licence_status": "provider_terms_and_upstream_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://www.quicknode.com/startup",
+        "https://www.quicknode.com/docs"
+      ],
+      "next_action": "Ask whether unincorporated founder-led NEXORA qualifies; confirm credit eligibility, eligible self-service plans, rate limits and data use rights."
+    },
+    {
+      "id": "the_graph_subgraphs_substreams",
+      "name": "The Graph Subgraphs and Substreams",
+      "category": "indexed_blockchain_data_services",
+      "access": "network_queries_and_grant_supported_data_services",
+      "cost": "network and query costs depend on usage and programme support",
+      "datasets": [
+        "subgraph_indexed_events",
+        "substreams_data_services"
+      ],
+      "update_frequency": "network_and_subgraph_specific",
+      "licence_status": "protocol_terms_and_subgraph_specific_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://thegraph.com/grants/",
+        "https://thegraph.com/docs/en/"
+      ],
+      "next_action": "Identify an open-source research data service that contributes to The Graph ecosystem; ask grants team about individual/unincorporated applicant eligibility and usage rights."
+    },
+    {
+      "id": "google_cloud_blockchain_rpc",
+      "name": "Google Cloud Blockchain RPC",
+      "category": "ethereum_rpc",
+      "access": "public_preview_project_id_and_api_key_required",
+      "cost": "described_as_free_during_public_preview; confirm current limits and billing conditions",
+      "datasets": [
+        "ethereum_mainnet_rpc",
+        "ethereum_testnet_rpc",
+        "websocket_blockchain_events"
+      ],
+      "update_frequency": "live_rpc_and_websocket",
+      "licence_status": "preview_terms_and_data_use_rights_review_required",
+      "public_display": "not_approved",
+      "commercial_use": "not_approved",
+      "redistribution": "not_approved",
+      "caching": "not_approved",
+      "historical_storage": "not_approved",
+      "derived_analytics": "not_approved",
+      "ai_processing": "not_approved",
+      "attribution_required": true,
+      "official_urls": [
+        "https://cloud.google.com/products/blockchain-rpc"
+      ],
+      "next_action": "Confirm current preview availability, supported methods, quotas, project requirements, service terms, commercial analytics, caching and retention rights before using in NEXORA."
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 <meta name="description" content="A research-first intelligence workspace for discovering and tracking early-stage crypto projects.">
 <title>Nexora — Crypto Intelligence</title>
 <style>
-:root{--bg:#080d18;--panel:#0e1626;--panel2:#111d31;--line:#1d2b43;--muted:#8c9ab1;--text:#e8eef8;--blue:#56a5ff;--violet:#9a83ff;--green:#47d7a1;--amber:#f2bd65;--red:#ff7585;--radius:15px}
+:root{--bg:#0b1020;--panel:#111d31;--panel2:#17233b;--line:#263550;--muted:#91a0b8;--text:#f4f7fc;--blue:#5b8cff;--violet:#9b8cff;--green:#37d6b0;--amber:#f2bd65;--red:#ff7585;--radius:14px}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#172b4b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#080d18dd;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.11em;font-size:16px}.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;color:#07101e;font-weight:900;font-size:17px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.18em;font-weight:600;margin-top:-3px}
@@ -38,6 +38,168 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 #providerRows td:nth-child(2){min-width:125px}
 #providerRows td:nth-child(3),#providerRows td:nth-child(4){white-space:nowrap}
 @media(max-width:720px){#providerRows td{padding:10px 8px}}
+
+/* NEXORA design-system shell additions */
+.sidebar{display:flex;flex-direction:column}
+.side-note{margin-bottom:18px}
+.sidebar-links{margin:auto 0 0;padding:14px 3px 2px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.sidebar-links-title{font-size:9px;font-weight:800;letter-spacing:.13em;color:var(--muted)}
+.social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.social-link{min-width:0;min-height:30px;padding:5px 3px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:9px;font-weight:650;white-space:nowrap}
+.social-link:disabled{opacity:.78;cursor:not-allowed}
+.premium-link{width:100%;min-height:36px;border:1px solid var(--violet);border-radius:8px;background:var(--violet);color:#fff;font-size:11px;font-weight:750}
+.premium-link:disabled{opacity:.9;cursor:not-allowed}
+.social-link:focus-visible,.premium-link:focus-visible,.mobile-tab:focus-visible,.mobile-more-link:focus-visible,.mobile-more-close:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mobile-bottom-nav,.mobile-more-backdrop{display:none}
+@media(max-width:720px){
+ .sidebar{display:none}
+ main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(8,13,24,.97);backdrop-filter:blur(16px)}
+ .mobile-tab{min-width:0;min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px}
+ .mobile-tab .mobile-tab-icon{font-size:16px;line-height:1}
+ .mobile-tab.active,.mobile-tab[aria-current="page"]{background:#15243a;color:var(--text)}
+ .mobile-more-backdrop{position:fixed;inset:0;z-index:40;background:#030711c9;display:none;align-items:flex-end}
+ .mobile-more-backdrop.open{display:flex}
+ .mobile-more-sheet{width:100%;max-height:min(82vh,760px);overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:var(--bg);box-shadow:0 -16px 50px #0008}
+ .mobile-more-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+ .mobile-more-head h2{margin:0;font-size:20px}
+ .mobile-more-close{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:22px}
+ .mobile-more-caption{margin:12px 0 8px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.13em}
+ .mobile-more-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .mobile-more-link{min-height:42px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);text-align:left;font-size:12px}
+ .mobile-more-link.active{border-color:var(--blue);background:#15243a}
+ .mobile-more-social{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+ .mobile-more-social .social-link{min-height:40px;font-size:11px}
+ .mobile-more-social .premium-link{min-height:44px;margin-top:9px;font-size:12px}
+}
+@media(min-width:721px){.mobile-bottom-nav,.mobile-more-backdrop{display:none!important}}
+
+/* Company & Admin information architecture — design-system refinement */
+#company .page-head,#admin .page-head{align-items:flex-start}
+#company .page-head .tag,#admin .page-head .tag{white-space:nowrap}
+#company .panel,#admin .panel{border-color:var(--line);box-shadow:0 10px 30px #02081724}
+#company .detail-title{align-items:center}
+#company .company-scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#company .company-scope-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+#company .company-scope-card strong{display:block;margin-bottom:6px;color:var(--text);font-size:12px}
+#company .company-scope-card p{margin:0 0 10px;color:var(--muted);font-size:11px;line-height:1.55}
+#company #companyWorkspaceLive{background:linear-gradient(135deg,#14223a,#101a2d);border-color:#344867}
+#company #companyWorkspaceStatus{line-height:1.8}
+#company #companyProfileForm{max-width:820px}
+#company #companyProfileForm .field{margin:5px 0 12px}
+#company #companyTeamPanel .grid-main{grid-template-columns:minmax(0,1.4fr) minmax(180px,.7fr);gap:12px}
+#company #companyTeamPanel .detail-section{margin-top:18px}
+#company .table-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto}
+#company table{min-width:700px}
+#admin #adminIdentityPanel{background:linear-gradient(135deg,#14223a,#101a2d);border-color:#344867}
+#admin .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#admin .grid-main{align-items:start}
+#admin .review{align-items:center}
+#admin .review .btn{white-space:nowrap}
+#admin .panel-head .tag{white-space:nowrap}
+@media(max-width:900px){
+ #company .company-scope-grid{grid-template-columns:1fr}
+ #company #companyTeamPanel .grid-main{grid-template-columns:1fr}
+ #admin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ #company .page-head,#admin .page-head{display:block}
+ #company .page-head>.tag,#admin .page-head>.tag{display:inline-flex;margin-top:10px}
+ #company .stats,#admin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin .review{align-items:flex-start;flex-direction:column}
+ #admin .review .btn{width:100%}
+ #company #orgInviteForm{grid-template-columns:1fr}
+}
+
+/* Provider-neutral market data experience */
+#markets .market-data-status-panel{border-color:#344867;background:linear-gradient(145deg,#111f35,#0c1422)}
+#markets .market-data-status{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid #344867;border-radius:11px;background:#101d31}
+#markets .market-data-status-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:#241d13;color:var(--amber);font-size:22px}
+#markets .market-data-status strong{font-size:13px}
+#markets .market-data-status p,#markets .market-data-disclosure{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.65}
+#markets .market-data-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}
+#markets .market-data-meta>div,#markets .market-integrity-list>div{min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0b1423}
+#markets .market-data-meta span,#markets .market-integrity-list span{display:block;color:var(--muted);font-size:10px}
+#markets .market-data-meta strong,#markets .market-integrity-list strong{display:block;margin-top:4px;font-size:12px}
+#markets .market-data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#markets .market-data-grid{grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);margin:15px 0}
+#markets .market-data-empty{padding:22px 14px;text-align:center;border:1px dashed #344867;border-radius:10px;background:#0b1423}
+#markets .market-data-empty strong{font-size:12px}
+#markets .market-data-empty p{max-width:560px;margin:6px auto 0;color:var(--muted);font-size:11px}
+#markets .market-data-table-empty{text-align:center;padding:22px;color:var(--muted)}
+#markets .market-integrity-list{display:grid;gap:8px}
+#markets .market-chart-placeholder{position:relative;min-height:270px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#0d1728,#0a1220)}
+#markets .market-chart-grid{position:absolute;inset:0;background-image:linear-gradient(#26355055 1px,transparent 1px),linear-gradient(90deg,#26355055 1px,transparent 1px);background-size:54px 42px;opacity:.55}
+#markets .market-chart-message{position:relative;max-width:440px;padding:20px;text-align:center;background:#0b1423e8;border:1px solid #344867;border-radius:11px}
+#markets .market-chart-message strong,#markets .market-chart-message span{display:block}
+#markets .market-chart-message strong{font-size:12px}
+#markets .market-chart-message span{margin-top:6px;color:var(--muted);font-size:11px}
+@media(max-width:900px){#markets .market-data-grid{grid-template-columns:minmax(0,1fr)}#markets .market-data-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){#markets .market-data-meta{gap:7px}#markets .market-data-meta>div{padding:9px}#markets .market-chart-placeholder{min-height:220px}}
+
+/* Project Intelligence dossier — responsive desktop and mobile research workspace */
+.research-modal-back{padding:18px;align-items:center}
+.research-dossier{width:min(1120px,100%);max-height:92vh;overflow:auto;padding:0;background:#0b1020;border:1px solid #344867}
+.research-dossier-header{padding:22px 24px 16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#111f35,#0b1423)}
+.research-breadcrumb{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--blue)}
+.research-header-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
+.research-header-row .detail-title{min-width:0}
+.research-header-row .detail-title h2{font-size:22px;overflow-wrap:anywhere}
+.research-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.research-dossier-subtitle{margin:10px 0 0;color:var(--muted);font-size:11px}
+.research-dossier-tabs{position:sticky;top:0;z-index:3;display:flex;gap:5px;overflow-x:auto;padding:10px 24px;background:#0b1020;border-bottom:1px solid var(--line)}
+.research-dossier-tab{min-height:38px;padding:8px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);white-space:nowrap}
+.research-dossier-tab.active{border-color:#34588b;background:#172b48;color:var(--text)}
+.research-dossier-tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.research-dossier-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,.85fr);gap:15px;padding:18px 24px 22px}
+.research-dossier-main,.research-dossier-rail{min-width:0;display:grid;align-content:start;gap:13px}
+.research-dossier-card,.research-evidence-card,.research-record-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#111d31,#0c1422)}
+.research-dossier-card h3,.research-panel-heading h3{margin:0;font-size:13px}
+.research-card-heading,.research-panel-heading,.research-record-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.research-overview-copy{color:#b8c5d7;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.research-attribute-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.research-attribute-grid>div,.research-trust-metric{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0b1423}
+.research-attribute-grid span,.research-trust-metric span{display:block;color:var(--muted);font-size:10px}
+.research-attribute-grid strong,.research-trust-metric strong{display:block;margin-top:4px;font-size:11px;overflow-wrap:anywhere}
+.research-project-links,.research-chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.research-missing-link,.research-muted{color:var(--muted);font-size:10px}
+.research-footnote{margin:10px 0 0;color:var(--muted);font-size:10px;line-height:1.65}
+.research-dossier-panel[hidden]{display:none!important}
+.research-panel-heading{margin:0 0 10px}
+.research-panel-heading span{color:var(--muted);font-size:10px}
+.research-evidence-card{margin-top:9px;padding:13px;background:#0d1728}
+.research-evidence-top,.research-source-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.research-evidence-meta,.research-source-line{color:var(--muted);font-size:10px}
+.research-claim{margin:10px 0;color:var(--text);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.research-source-line{justify-content:space-between}
+.research-source-line a,.research-record-card a{color:#9fc3ff;text-decoration:none}
+.research-source-line a:hover,.research-record-card a:hover{text-decoration:underline}
+.research-record-card{margin-top:9px}
+.research-record-card p{margin:7px 0 0;color:#aab8cc;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.research-record-heading strong{font-size:12px;overflow-wrap:anywhere}
+.research-record-heading span{color:var(--muted);font-size:10px;white-space:nowrap}
+.research-empty{padding:22px 15px;border:1px dashed #344867;border-radius:10px;color:var(--muted);font-size:11px;line-height:1.6}
+.research-trust-metric{margin-top:8px}
+.research-dossier-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+@media(max-width:850px){.research-dossier-layout{grid-template-columns:1fr}.research-dossier-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.research-dossier-rail .research-dossier-card:last-child{grid-column:1/-1}}
+@media(max-width:720px){
+ .research-modal-back{padding:0;align-items:stretch}
+ .research-dossier{width:100%;height:100%;max-height:100dvh;border-radius:0;border:0}
+ .research-dossier-header{padding:17px 16px 13px}
+ .research-header-row{align-items:flex-start;flex-direction:column}
+ .research-header-row .detail-title h2{font-size:19px}
+ .research-header-actions{width:100%;justify-content:flex-start}
+ .research-header-actions .tag{display:none}
+ .research-dossier-tabs{padding:8px 16px}
+ .research-dossier-tab{min-height:44px;padding:9px 12px}
+ .research-dossier-layout{display:flex;flex-direction:column;padding:13px 16px 18px}
+ .research-dossier-rail{display:flex;flex-direction:column}
+ .research-attribute-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .research-source-line{align-items:flex-start;flex-direction:column}
+ .research-dossier-footer{padding:12px 16px}
+ .research-dossier-footer span{max-width:65%;line-height:1.5}
+}
+
 </style></head>
 <body><div class="app">
 <header class="topbar"><div class="brand"><div class="logo">N</div><div>NEXORA<small>CRYPTO INTELLIGENCE</small></div></div><div class="top-actions"><span class="pill"><span class="status-dot"></span>Research workspace</span><button class="btn ghost" id="addProjectTop">＋ Add project</button><button class="btn ghost" id="accountButton" type="button" onclick="openAccount()">Sign in</button></div></header>
@@ -70,6 +232,16 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <button class="nav" data-page="methodology"><span class="ico">◎</span>Methodology</button>
 
 <div class="side-note"><strong>Evidence-first research</strong><p>Claims are separated from sources. Unverified information stays labelled until reviewed.</p></div>
+
+<div class="sidebar-links" id="nexoraSocialPremium">
+ <div class="sidebar-links-title">CONNECT WITH NEXORA</div>
+ <div class="social-links" aria-label="NEXORA social profiles">
+  <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA X profile will be linked at launch">X / Twitter</button>
+  <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA LinkedIn profile will be linked at launch">LinkedIn</button>
+  <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA Telegram profile will be linked at launch">Telegram</button>
+ </div>
+ <button class="premium-link" type="button" disabled aria-disabled="true" title="Premium plans will be available at launch">✦ &nbsp; Explore Premium</button>
+</div>
 </aside>
 <main>
 <section id="overview" class="page">
@@ -138,7 +310,19 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div id="researchCatalogStatus" class="auth-meta" role="status" aria-live="polite">Sign in to load the authenticated research catalogue.</div>
 <div class="project-grid" id="researchProjectGrid"><div class="empty">Sign in to view the curated research catalogue.</div></div>
 </section>
-<section id="markets" class="page hidden"><div class="page-head"><div><div class="eyebrow">APPROVED REFERENCE DATA</div><h1>Markets & DeFi</h1><p class="sub">Sentiment and foreign-exchange reference data. DeFi market metrics are withheld pending provider permission.</p></div><button class="btn" id="refreshLiveDataButton" type="button" onclick="loadLiveData(true)">↻ Refresh data</button></div><div class="notice">Provider-rights safeguard: NEXORA is not displaying DefiLlama-backed protocol, chain TVL, stablecoin or DEX-volume data until the required public display and redistribution permissions are confirmed. <a href="#" onclick="setPage('sources');return false;">View sources &amp; credits</a>.</div><div class="stats"><div class="stat"><div class="stat-label">Crypto sentiment · Fear &amp; Greed</div><div class="stat-value" id="fearGreedValue">—</div><div class="stat-foot" id="fearGreedLabel">Loading latest sentiment data</div><div class="stat-foot"><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Source: Alternative.me</a></div></div><div class="stat"><div class="stat-label">USD / INR reference</div><div class="stat-value" id="usdInrRate">—</div><div class="stat-foot" id="usdInrDate">Loading latest reference rate</div><div class="stat-foot"><a href="https://frankfurter.dev/license/" target="_blank" rel="noopener noreferrer">Source: Frankfurter · underlying rate terms</a></div></div><div class="stat"><div class="stat-label">DeFi protocols</div><div class="stat-value" id="protocolCount">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Tracked chain TVL</div><div class="stat-value" id="totalTvl">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Stablecoin supply</div><div class="stat-value" id="stablecoinSupply">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Latest daily DEX volume</div><div class="stat-value" id="dexVolume">Withheld</div><div class="stat-foot" id="dexVolumeDate">Pending provider permission</div></div></div><div class="panel"><div class="panel-head"><h2>Largest DeFi protocols by TVL</h2><span>Withheld pending permission</span></div><div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Category</th><th>Chain</th><th>TVL (USD)</th></tr></thead><tbody id="protocolRows"><tr><td colspan="4">DefiLlama-backed data withheld pending permission.</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head"><h2>Leading blockchain ecosystems by TVL</h2><span>Withheld pending permission</span></div><div class="table-wrap"><table><thead><tr><th>Chain</th><th>Native token</th><th>TVL (USD)</th></tr></thead><tbody id="chainRows"><tr><td colspan="3">DefiLlama-backed data withheld pending permission.</td></tr></tbody></table></div></div><div class="notice">Reference data can be delayed or revised. Fear &amp; Greed is attributed to Alternative.me beside the metric. USD/INR is an indicative reference rate, not an executable quote; check originating-source terms before relying on it for tax, accounting or legal purposes.</div></section>
+<section id="markets" class="page hidden"><div class="page-head"><div><div class="eyebrow">APPROVED REFERENCE DATA</div><h1>Markets & DeFi</h1><p class="sub">Sentiment and foreign-exchange reference data. DeFi market metrics are withheld pending provider permission.</p></div><button class="btn" id="refreshLiveDataButton" type="button" onclick="loadLiveData(true)">↻ Refresh data</button></div><div class="notice">Provider-rights safeguard: NEXORA is not displaying DefiLlama-backed protocol, chain TVL, stablecoin or DEX-volume data until the required public display and redistribution permissions are confirmed. <a href="#" onclick="setPage('sources');return false;">View sources &amp; credits</a>.</div><div class="panel market-data-status-panel" aria-labelledby="marketDataStatusTitle">
+  <div class="panel-head"><h2 id="marketDataStatusTitle">Market data availability</h2><span class="tag amber">Provider approval pending</span></div>
+  <div class="market-data-status"><div class="market-data-status-icon" aria-hidden="true">⌁</div><div><strong>Exchange market feeds are temporarily withheld</strong><p>NEXORA is reviewing public-display, caching and redistribution permissions with data providers. No unapproved exchange feed is connected to this workspace.</p></div></div>
+  <div class="market-data-meta" aria-label="Market data status details"><div><span>Market quotes</span><strong>Withheld</strong></div><div><span>Historical candles</span><strong>Withheld</strong></div><div><span>Cross-provider comparison</span><strong>Withheld</strong></div><div><span>Last provider-rights review</span><strong>05 Dec 2026</strong></div></div>
+  <p class="market-data-disclosure">When a provider is approved, NEXORA will show the source, licence-approved attribution, quote currency, observation timestamp and freshness status. Delayed observations will never be labelled “live”.</p>
+  <div class="market-data-actions"><a class="btn ghost" href="#" onclick="setPage('sources');return false;">Review sources &amp; credits</a><a class="btn ghost" href="https://github.com/VPWriter50/nexora/blob/design/a-to-z-intelligence-ux/docs/MARKET_DATA_PROVIDER_RIGHTS_REVIEW_2026-12-05.md" target="_blank" rel="noopener noreferrer">Provider rights review ↗</a></div>
+</div>
+<div class="grid-main market-data-grid">
+  <div class="panel"><div class="panel-head"><h2>Asset market overview</h2><span class="tag">Awaiting approved source</span></div><div class="market-data-empty"><strong>No approved quote feed is connected</strong><p>Prices, market capitalisation, volume and percentage changes will appear here only after source permissions and secure delivery are approved.</p></div><div class="table-wrap"><table aria-label="Market overview; data withheld pending provider approval"><thead><tr><th>Asset</th><th>Price</th><th>24h change</th><th>Market cap</th><th>Volume</th><th>Observed</th></tr></thead><tbody><tr><td colspan="6" class="market-data-table-empty">Market observations withheld pending provider approval.</td></tr></tbody></table></div></div>
+  <div class="panel"><div class="panel-head"><h2>Market integrity</h2><span class="tag amber">Not yet available</span></div><div class="market-integrity-list"><div><span>Source timestamp alignment</span><strong>Not assessed</strong></div><div><span>Cross-source deviation</span><strong>Not assessed</strong></div><div><span>Freshness classification</span><strong>Awaiting feed</strong></div><div><span>Provider availability</span><strong>Not connected</strong></div></div><p class="market-data-disclosure">Comparison and reconciliation will be enabled only where source agreements permit derived metrics and comparative display.</p></div>
+</div>
+<div class="panel market-chart-panel"><div class="panel-head"><h2>Price chart</h2><span class="tag">Provider-neutral chart surface</span></div><div class="market-chart-placeholder" role="status" aria-live="polite"><div class="market-chart-grid" aria-hidden="true"></div><div class="market-chart-message"><strong>Chart unavailable until a market-data source is approved</strong><span>Historical OHLC data and indicators are not currently being requested or stored for this view.</span></div></div></div>
+<div class="stats"><div class="stat"><div class="stat-label">Crypto sentiment · Fear &amp; Greed</div><div class="stat-value" id="fearGreedValue">—</div><div class="stat-foot" id="fearGreedLabel">Loading latest sentiment data</div><div class="stat-foot"><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Source: Alternative.me</a></div></div><div class="stat"><div class="stat-label">USD / INR reference</div><div class="stat-value" id="usdInrRate">—</div><div class="stat-foot" id="usdInrDate">Loading latest reference rate</div><div class="stat-foot"><a href="https://frankfurter.dev/license/" target="_blank" rel="noopener noreferrer">Source: Frankfurter · underlying rate terms</a></div></div><div class="stat"><div class="stat-label">DeFi protocols</div><div class="stat-value" id="protocolCount">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Tracked chain TVL</div><div class="stat-value" id="totalTvl">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Stablecoin supply</div><div class="stat-value" id="stablecoinSupply">Withheld</div><div class="stat-foot">Pending provider permission</div></div><div class="stat"><div class="stat-label">Latest daily DEX volume</div><div class="stat-value" id="dexVolume">Withheld</div><div class="stat-foot" id="dexVolumeDate">Pending provider permission</div></div></div><div class="panel"><div class="panel-head"><h2>Largest DeFi protocols by TVL</h2><span>Withheld pending permission</span></div><div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Category</th><th>Chain</th><th>TVL (USD)</th></tr></thead><tbody id="protocolRows"><tr><td colspan="4">DefiLlama-backed data withheld pending permission.</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head"><h2>Leading blockchain ecosystems by TVL</h2><span>Withheld pending permission</span></div><div class="table-wrap"><table><thead><tr><th>Chain</th><th>Native token</th><th>TVL (USD)</th></tr></thead><tbody id="chainRows"><tr><td colspan="3">DefiLlama-backed data withheld pending permission.</td></tr></tbody></table></div></div><div class="notice">Reference data can be delayed or revised. Fear &amp; Greed is attributed to Alternative.me beside the metric. USD/INR is an indicative reference rate, not an executable quote; check originating-source terms before relying on it for tax, accounting or legal purposes.</div></section>
 <section id="testnets" class="page hidden"><div class="page-head"><div><div class="eyebrow">EARLY ECOSYSTEM PARTICIPATION</div><h1>Testnets & incentives</h1><p class="sub">Track testnet campaigns, devnets, points programmes and ecosystem participation.</p></div></div><div class="notice">Campaign status is not yet populated from a comprehensive authoritative catalogue. Records must be submitted with official campaign links and reviewed before publication.</div><div class="panel"><h2>Testnet research record</h2><div class="detail-section"><h3>Required fields</h3><p>Project · Network · Campaign name · Start/end date · Official instructions · Eligibility · Rewards status · Wallet/security warnings · Source evidence · Last checked date.</p></div><div class="detail-section"><h3>Lifecycle statuses</h3><p>Upcoming · Active · Ended · Rewards announced · Distributed · Cancelled · Unverified.</p></div></div></section>
 <section id="airdrops" class="page hidden"><div class="page-head"><div><div class="eyebrow">USER OPPORTUNITIES</div><h1>Airdrops & points</h1><p class="sub">Confirmed, potential, ongoing and completed airdrop programmes.</p></div></div><div class="notice">We will never label a project as having a confirmed airdrop without an official announcement. Potential airdrop speculation will be separated and clearly marked.</div><div class="panel"><h2>Airdrop intelligence fields</h2><div class="detail-section"><h3>Campaign details</h3><p>Project · Network · Official campaign URL · Tasks · Eligibility · Snapshot · Claim window · Token allocation if disclosed · Distribution status · Scam-risk checks.</p></div><div class="detail-section"><h3>Safety controls</h3><p>Warn about seed phrase requests, malicious approvals, fake claim pages, impersonation and suspicious wallet connections.</p></div></div></section>
 <section id="launches" class="page hidden"><div class="page-head"><div><div class="eyebrow">TOKEN GENERATION & CAPITAL MARKETS</div><h1>IDO / ICO / IEO & launchpads</h1><p class="sub">Upcoming, live and completed token sales with terms and source records.</p></div></div><div class="panel"><h2>Launch calendar data model</h2><div class="detail-section"><h3>Sale terms</h3><p>Project · Sale type · Launchpad · Dates · Token price · FDV · Allocation · Vesting · Accepted assets · Jurisdiction restrictions · Official participation link.</p></div><div class="detail-section"><h3>Verification</h3><p>Each sale requires an official project or launchpad source. Unconfirmed dates and estimated valuations remain labelled.</p></div></div></section>
@@ -291,7 +475,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <section id="reports" class="page hidden"><div class="page-head"><div><div class="eyebrow">ORIGINAL RESEARCH</div><h1>Research & reports</h1><p class="sub">NEXORA's proprietary analysis, sector maps and project deep dives.</p></div></div><div class="panel"><h2>Research publishing workflow</h2><div class="detail-section"><h3>Research brief</h3><p>Thesis · Market map · Product analysis · Team and backers · Technical evidence · Tokenomics · Adoption · Risks · Catalysts · Sources · Analyst confidence.</p></div><div class="detail-section"><h3>Publication states</h3><p>Draft · Under review · Approved · Published · Updated · Retracted.</p></div></div></section>
 <section id="alerts" class="page hidden"><div class="page-head"><div><div class="eyebrow">MONITORING</div><h1>Alerts & monitoring</h1><p class="sub">Watch for funding, campaign, product, token and ecosystem changes.</p></div></div><div class="notice">Alert delivery requires a connected backend and notification provider. This page defines the alert catalogue; no notifications are sent from this static build.</div><div class="panel"><h2>Alert types</h2><div class="detail-section"><h3>Project changes</h3><p>New funding · Investor added · Testnet launched · Airdrop announced · Mainnet released · TGE scheduled · Token listed · Security incident · Governance proposal.</p></div><div class="detail-section"><h3>Monitoring controls</h3><p>Source polling interval · Change detection · Confidence threshold · Duplicate suppression · User watchlist rules · Delivery channel.</p></div></div></section>
 <section id="company" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">ORGANIZATION</div><h1>Company &amp; workspace</h1><p class="sub">NEXORA's public-facing identity and the private organization workspace.</p></div><span class="tag amber">Profile draft · workspace setup</span></div>
+<div class="page-head"><div><div class="eyebrow">ORGANIZATION</div><h1>Company &amp; workspace</h1><p class="sub">Product identity, organization membership, team access and shared research workspace. Legal-entity details remain separate.</p></div><span class="tag amber">Product profile draft · workspace connected</span></div>
 <div class="panel" id="companyWorkspaceLive">
 <div class="panel-head"><h2>Connected organization</h2><span class="tag amber" id="companyConnectionState">Checking access</span></div>
 <div id="companyWorkspaceStatus" class="sub">Loading your organization membership…</div>
@@ -331,7 +515,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="detail-title"><div class="logo">N</div><div><h2>NEXORA</h2><p>Crypto intelligence · Research-first workspace</p></div></div>
 <div class="detail-section"><h3>About</h3><p>NEXORA is a research-first crypto intelligence workspace designed to organize emerging ecosystem, project, funding, token and market research. It emphasizes evidence, source provenance, verification status and human review so that research candidates are not confused with verified facts or investment recommendations.</p></div>
 <div class="detail-section"><h3>Mission</h3><p>Make crypto ecosystem research more structured, traceable and useful by connecting project intelligence with transparent evidence and editorial standards.</p></div>
-<div class="detail-section"><h3>What the platform covers</h3><div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag">Ecosystem intelligence</span><span class="tag">Project research</span><span class="tag">Funding &amp; backers</span><span class="tag">Token launches</span><span class="tag">News monitoring</span><span class="tag">Research tools</span></div></div>
+<div class="detail-section"><h3>Product architecture &amp; delivery status</h3><p class="sub">The product direction is a connected crypto-intelligence lifecycle. The labels below distinguish working foundations from planned or permission-gated capabilities.</p><div class="company-scope-grid"><div class="company-scope-card"><strong>Core research foundation</strong><p>Ecosystems · Projects · Tokens · Funding research · Evidence &amp; sources · Watchlists · Research notes</p><span class="tag green">Existing foundation</span></div><div class="company-scope-card"><strong>Intelligence expansion</strong><p>Token sales &amp; launchpads · Exchange history · Wallet/on-chain · DeFi pools · Opportunities · Unlocks &amp; performance</p><span class="tag amber">Roadmap / data foundations</span></div><div class="company-scope-card"><strong>Publishing &amp; operations</strong><p>Editorial approval · Public reports · Alerts &amp; delivery · Team research collections · Admin operations</p><span class="tag amber">Partially implemented</span></div><div class="company-scope-card"><strong>Data governance</strong><p>Claim-level evidence · Provider attribution · Freshness · Verification · Commercial display permissions</p><span class="tag blue">Permission-aware by design</span></div></div></div>
 <div class="notice" style="margin-top:14px">This is a product/project profile draft, not a claim that NEXORA is an incorporated legal entity. Legal name, registration details, official address, public contact and social links have not been configured.</div>
 </div>
 <div class="panel"><div class="panel-head"><h2>Company workspace</h2><span class="tag green">Foundation connected</span></div>
@@ -348,23 +532,23 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel"><div class="panel-head"><h2>Organization access model</h2><span class="tag">Proposed</span></div>
 <div class="table-wrap"><table><thead><tr><th>Role</th><th>Intended scope</th><th>Current status</th></tr></thead><tbody>
 <tr><td><strong>Owner</strong></td><td>Organization identity, membership and critical settings</td><td><span class="tag green">Active owner</span></td></tr>
-<tr><td><strong>Administrator</strong></td><td>Member administration and approved workspace operations</td><td><span class="tag green">Owner assignable</span></td></tr>
-<tr><td><strong>Research editor</strong></td><td>Research review, corrections and publication workflow</td><td><span class="tag amber">Not implemented</span></td></tr>
-<tr><td><strong>Researcher</strong></td><td>Research records, evidence and personal workspace tools</td><td><span class="tag amber">Not implemented</span></td></tr>
-<tr><td><strong>Viewer</strong></td><td>Read-only access to permitted workspace material</td><td><span class="tag amber">Not implemented</span></td></tr>
+<tr><td><strong>Administrator</strong></td><td>Organization member administration, subject to owner protections</td><td><span class="tag green">Role management available</span></td></tr>
+<tr><td><strong>Research editor</strong></td><td>Intended research review, corrections and publication workflow</td><td><span class="tag amber">Role assignable · workflow pending</span></td></tr>
+<tr><td><strong>Researcher</strong></td><td>Intended research records, evidence and workspace tools</td><td><span class="tag amber">Role assignable · permissions evolving</span></td></tr>
+<tr><td><strong>Viewer</strong></td><td>Intended read-only access to permitted workspace material</td><td><span class="tag amber">Role assignable · scope pending</span></td></tr>
 </tbody></table></div>
 <p class="footer">Organization, membership, invitation and profile data are protected by RLS. Billing and platform-wide administration remain out of scope.</p>
 </div>
 </section>
 <section id="admin" class="page hidden">
-<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">Operational readiness, governance, security boundaries and verified organization access.</p></div><span class="tag amber">Admin controls not connected</span></div>
-<div class="notice">Platform-wide privileged controls, provider secrets, database operations and production configuration remain protected. Organization owners and administrators can manage company members and roles from the Company workspace through server-verified controls.</div>
+<div class="page-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h1>Admin &amp; operations</h1><p class="sub">Organization-level access visibility plus platform-wide governance, data quality and security readiness.</p></div><span class="tag amber">Platform operations · restricted</span></div>
+<div class="notice">This page is an operational readiness and governance view—not a superuser console. Platform-wide identity controls, provider secrets, database operations, ingestion triggers and production configuration remain protected. Organization owners and administrators manage only their organization from Company &amp; workspace through server-verified controls.</div>
 <div class="panel" id="adminIdentityPanel"><div class="panel-head"><h2>Your organization access</h2><span class="tag amber" id="adminIdentityState">Checking</span></div><p class="sub" id="adminIdentityDetail">Your verified membership role will appear here after authentication.</p></div>
 <div class="stats">
-<div class="stat"><div class="stat-label">Identity administration</div><div class="stat-value">Not connected</div><div class="stat-foot">No user or role controls exposed</div></div>
+<div class="stat"><div class="stat-label">Platform identity</div><div class="stat-value">Protected</div><div class="stat-foot">No platform-wide user controls exposed</div></div>
 <div class="stat"><div class="stat-label">Ingestion operations</div><div class="stat-value">Read-only</div><div class="stat-foot">No run, retry or pause controls</div></div>
 <div class="stat"><div class="stat-label">Security controls</div><div class="stat-value">Protected</div><div class="stat-foot">No client-side secret access</div></div>
-<div class="stat"><div class="stat-label">Audit trail</div><div class="stat-value">Not connected</div><div class="stat-foot">No admin event viewer wired</div></div>
+<div class="stat"><div class="stat-label">Organization audit</div><div class="stat-value">Connected</div><div class="stat-foot">Restricted membership and invitation events</div></div>
 </div>
 <div class="grid-main">
 <div class="panel"><div class="panel-head"><h2>Governance &amp; data operations</h2><span class="tag">Read-only</span></div>
@@ -375,7 +559,7 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div class="panel"><div class="panel-head"><h2>Administration readiness</h2><span class="tag amber">Implementation pending</span></div>
 <div class="review"><div><strong>Organization membership and roles</strong><p>Owner/admin member management is available from the Company workspace through a JWT-verified Edge Function and database authorization.</p></div><button class="btn" data-goto="company">Manage company team</button></div>
 <div class="review"><div><strong>Ingestion controls</strong><p>Requires authenticated server-side job controls and a durable run history.</p></div><span class="tag">Not wired</span></div>
-<div class="review"><div><strong>Organization audit history</strong><p>Recent invitation, role and membership events are recorded in a restricted organization audit log.</p></div><span class="tag green">Connected</span></div>
+<div class="review"><div><strong>Organization audit history</strong><p>Recent invitation, role and membership events are recorded in a restricted organization audit log and viewed from Company &amp; workspace. This is not a platform-wide audit console.</p></div><span class="tag green">Organization scope</span></div>
 <div class="review"><div><strong>Workspace configuration</strong><p>Requires validated settings storage and role-scoped permissions.</p></div><span class="tag">Not wired</span></div>
 </div>
 </div>
@@ -466,7 +650,31 @@ main{padding:30px 34px 60px;min-width:0}.eyebrow{font-size:10px;color:var(--blue
 <div id="publicCompanyProfileContent" class="grid-main"><div class="panel"><div class="empty">Loading public profile…</div></div></div>
 <div class="notice">This page presents the NEXORA product/project profile. It does not represent or imply incorporation of a legal entity.</div>
 </section>
-</main></div></div>
+</main></div>
+<nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
+ <button class="mobile-tab active" type="button" data-mobile-page="overview" aria-current="page"><span class="mobile-tab-icon">◫</span><span>Home</span></button>
+ <button class="mobile-tab" type="button" data-mobile-page="discover"><span class="mobile-tab-icon">⌕</span><span>Discover</span></button>
+ <button class="mobile-tab" type="button" data-mobile-page="markets"><span class="mobile-tab-icon">▥</span><span>Markets</span></button>
+ <button class="mobile-tab" type="button" data-mobile-page="watchlist"><span class="mobile-tab-icon">☆</span><span>Workspace</span></button>
+ <button class="mobile-tab" id="mobileMoreButton" type="button" aria-expanded="false" aria-controls="mobileMorePanel"><span class="mobile-tab-icon">☰</span><span>More</span></button>
+</nav>
+<div class="mobile-more-backdrop" id="mobileMoreBackdrop" aria-hidden="true">
+ <section class="mobile-more-sheet" id="mobileMorePanel" role="dialog" aria-modal="true" aria-labelledby="mobileMoreTitle" tabindex="-1">
+  <div class="mobile-more-head"><h2 id="mobileMoreTitle">More</h2><button class="mobile-more-close" id="mobileMoreClose" type="button" aria-label="Close navigation">×</button></div>
+  <div class="mobile-more-caption">YOUR NEXORA SPACE</div>
+  <nav class="mobile-more-nav" id="mobileMoreNav" aria-label="More navigation"></nav>
+  <div class="mobile-more-social">
+   <div class="sidebar-links-title">CONNECT WITH NEXORA</div>
+   <div class="social-links" aria-label="NEXORA social profiles">
+    <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA X profile will be linked at launch">X / Twitter</button>
+    <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA LinkedIn profile will be linked at launch">LinkedIn</button>
+    <button class="social-link" type="button" disabled aria-disabled="true" title="NEXORA Telegram profile will be linked at launch">Telegram</button>
+   </div>
+   <button class="premium-link" type="button" disabled aria-disabled="true" title="Premium plans will be available at launch">✦ &nbsp; Explore Premium</button>
+  </div>
+ </section>
+</div>
+</div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script>
@@ -503,8 +711,7 @@ function cleanDraftText(value, maxLength, fallback = "") {
 }
 function normalizeCustomProject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const name = cleanDraftText(value.name, 120);
-  if (!name) return null;
+  const name = cleanDraftText(value.name, 120);  if (!name) return null;
   return {
     name,
     ticker: cleanDraftText(value.ticker, 24, "—") || "—",
@@ -520,8 +727,43 @@ let custom=readStoredArray("nexoraCustom").map(normalizeCustomProject).filter(Bo
 let all=[...projects,...custom];
 const $=s=>document.querySelector(s);
 function toast(msg){$("#toastRoot").innerHTML='<div class="toast">'+escapeHtml(msg)+'</div>';setTimeout(()=>$("#toastRoot").innerHTML="",2400)}
-function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
+function closeMobileMore(restoreFocus=false){
+ const backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMoreButton");
+ if(!backdrop)return;
+ backdrop.classList.remove("open");backdrop.setAttribute("aria-hidden","true");
+ trigger?.setAttribute("aria-expanded","false");
+ if(restoreFocus)trigger?.focus();
+}
+function openMobileMore(){
+ const backdrop=$("#mobileMoreBackdrop"),trigger=$("#mobileMoreButton");
+ if(!backdrop)return;
+ backdrop.classList.add("open");backdrop.setAttribute("aria-hidden","false");
+ trigger?.setAttribute("aria-expanded","true");
+ $("#mobileMorePanel")?.focus();
+}
+function setPage(p){const target=document.getElementById(p);if(!target||!target.classList.contains("page")){console.warn("NEXORA: ignored unknown page destination",p);return false;}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x!==target));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});document.querySelectorAll(".mobile-more-link").forEach(x=>{const active=x.dataset.page===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});document.querySelectorAll("[data-mobile-page]").forEach(x=>{const active=x.dataset.mobilePage===p;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});closeMobileMore($("#mobileMoreBackdrop")?.classList.contains("open"));if(p==="discover")renderProjects();if(p==="watchlist")renderWatch();if(p==="notes")loadResearchNotes();if(p==="intelligence")loadResearchCatalog();if(p==="company"||p==="admin")loadCompanyWorkspace();window.scrollTo(0,0);return true}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+const mobileMoreNav=$("#mobileMoreNav");
+if(mobileMoreNav){
+ mobileMoreNav.innerHTML=[...document.querySelectorAll(".sidebar .nav")].map(b=>{const label=b.cloneNode(true);label.querySelectorAll(".count").forEach(count=>count.remove());return '<button class="mobile-more-link" type="button" data-page="'+escapeHtml(b.dataset.page)+'">'+escapeHtml(label.textContent.trim().replace(/\s+/g," "))+'</button>';}).join("");
+ mobileMoreNav.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+}
+document.querySelectorAll("[data-mobile-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.mobilePage)));
+$("#mobileMoreButton")?.addEventListener("click",openMobileMore);
+$("#mobileMoreClose")?.addEventListener("click",()=>closeMobileMore(true));
+$("#mobileMoreBackdrop")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closeMobileMore(true);});
+document.addEventListener("keydown",event=>{
+ const backdrop=$("#mobileMoreBackdrop");
+ if(!backdrop?.classList.contains("open"))return;
+ if(event.key==="Escape"){event.preventDefault();closeMobileMore(true);return;}
+ if(event.key==="Tab"){
+  const focusable=[...backdrop.querySelectorAll("button:not(:disabled),[href],input:not(:disabled),[tabindex]:not([tabindex='-1'])")].filter(el=>el.offsetParent!==null);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ }
+});
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
 $("#discoverBtn").onclick=()=>setPage("discover");
 function card(p){
@@ -1119,7 +1361,6 @@ async function loadNexoraDatabase() {
         }
     }
 }
-
 
 // ==========================================
 // NEXORA AUTHENTICATION + PRIVATE WORKSPACE
@@ -1768,8 +2009,7 @@ async function loadResearchNotes() {
     list.querySelectorAll("[data-edit-note]").forEach(button => button.addEventListener("click", () => editResearchNote(button.dataset.editNote, data)));
     list.querySelectorAll("[data-delete-note]").forEach(button => button.addEventListener("click", () => deleteResearchNote(button.dataset.deleteNote, button)));
   } catch (error) {
-    if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;
-    console.error("NEXORA research notes load:", error);
+    if (requestId !== notesRequestId || nexoraUser?.id !== requestingUserId) return;    console.error("NEXORA research notes load:", error);
     list.innerHTML = '<div class="empty">Could not load private notes. Check your connection and try again.</div>';
   } finally {
     if (requestId === notesRequestId) notesLoading = false;
@@ -1873,6 +2113,25 @@ function researchDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "Date not disclosed" : date.toLocaleDateString();
 }
+async function fetchAllResearchEvidence(isCurrentRequest) {
+  // PostgREST applies a server row cap; fetch deterministic pages rather than
+  // silently treating the first 1,000 evidence rows as the complete corpus.
+  const pageSize = 500;
+  const allRows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    if (!isCurrentRequest()) throw new Error("Research catalogue request became stale");
+    const { data, error } = await NEXORA_AUTH_CLIENT.from("v_research_project_evidence")
+      .select("*")
+      .order("project_id", { ascending: true })
+      .order("created_at", { ascending: false })
+      .order("claim", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("Invalid evidence page response");
+    allRows.push(...data);
+    if (data.length < pageSize) return allRows;
+  }
+}
 async function loadResearchCatalog(force = false) {
   const status = document.getElementById("researchCatalogStatus");
   const grid = document.getElementById("researchProjectGrid");
@@ -1903,7 +2162,7 @@ async function loadResearchCatalog(force = false) {
   try {
     const [projects, evidence, funding, founders] = await Promise.all([
       NEXORA_AUTH_CLIENT.from("v_research_project_catalog").select("*").order("name"),
-      NEXORA_AUTH_CLIENT.from("v_research_project_evidence").select("*").order("created_at", { ascending: false }).limit(1000),
+      fetchAllResearchEvidence(isCurrentRequest),
       NEXORA_AUTH_CLIENT.from("v_research_project_funding").select("*").order("announced_date", { ascending: false }),
       NEXORA_AUTH_CLIENT.from("v_research_project_founders").select("*").order("name"),
     ]);
@@ -1924,7 +2183,7 @@ async function loadResearchCatalog(force = false) {
       sectorSelect.innerHTML = '<option value="">All sectors</option>' + sectors.map(s => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join("");
       sectorSelect.value = sectors.includes(selected) ? selected : "";
     }
-    status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Source records are shown with their own verification states.";
+    status.textContent = "Catalogue updated " + new Date(window.NEXORA_RESEARCH_CATALOG.loadedAt).toLocaleTimeString() + ". Loaded " + evidence.data.length.toLocaleString() + " evidence records across all pages; source records retain their own verification states.";
     renderResearchCatalog();
   } catch (error) {
     if (!isCurrentRequest()) return;
@@ -1999,6 +2258,7 @@ function renderResearchCatalog() {
       <p>${escapeHtml(p.description||"No project description recorded.")}</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${escapeHtml(p.project_stage||"Stage undisclosed")}</span><span class="tag">${escapeHtml(p.confidence_level||"Confidence unassessed")}</span></div>
       <div class="meta"><span>${Number(p.verified_evidence_count||0)} verified / ${Number(p.evidence_count||0)} claims · ${escapeHtml(ecosystems||"Ecosystem not mapped")}</span></div>
+      <div class="ticker" style="margin-top:6px">${projectEvidence.length.toLocaleString()} source records loaded for this project · ${projectEvidence.filter(e=>e.verification_status==="verified").length.toLocaleString()} verified / ${projectEvidence.filter(e=>e.verification_status!=="verified").length.toLocaleString()} pending or unverified</div>
       <div class="ticker" style="margin-top:7px">Source check: ${escapeHtml(projectLatestDate ? researchDate(projectLatestDate.toISOString()) : "Not recorded")} · ${escapeHtml(projectFreshness)}</div>
       <div class="ticker" style="margin-top:5px">TVL: Withheld pending provider display and redistribution permission.</div>
       <div class="note-actions"><button class="btn primary" type="button" data-research-project="${escapeHtml(p.id)}">Open research profile ↗</button>${links.map(([label,url])=>'<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(safeResearchUrl(url))+'">'+label+'</a>').join("")}</div>
@@ -2013,29 +2273,172 @@ function openResearchProject(projectId) {
   const evidence = catalog.evidence.filter(item => item.project_id === projectId);
   const funding = catalog.funding.filter(item => item.project_id === projectId);
   const founders = catalog.founders.filter(item => item.project_id === projectId);
-  const sourceLink = item => {
+  const safeLink = item => {
     const url = safeResearchUrl(item.source_url);
-    return url ? '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.source_name||"Open source")+'</a>' : escapeHtml(item.source_name||"Source URL unavailable");
+    return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHtml(item.source_name || item.publisher || "Open source") + ' ↗</a>' :
+      '<span class="research-muted">' + escapeHtml(item.source_name || item.publisher || "Source URL unavailable") + '</span>';
   };
-  const evidenceHtml = evidence.map(item => `<div class="detail-section">
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="tag ${item.verification_status==="verified"?"green":"amber"}">${escapeHtml(item.verification_status||"unverified")}</span><span class="tag">${escapeHtml(item.evidence_type||"Evidence")}</span><span class="tag">${escapeHtml(item.reliability_level||"Reliability unassessed")}</span></div>
-    <p style="margin:8px 0">${escapeHtml(item.claim)}</p>
-    <p>${sourceLink(item)} · ${escapeHtml(item.publisher||"Publisher unknown")} · Retrieved ${escapeHtml(researchDate(item.retrieved_at))} · Confidence ${item.confidence_score==null?"Not scored":Math.round(Number(item.confidence_score)*100)+"%"}</p>
-  </div>`).join("") || '<div class="empty">No evidence records are linked to this project yet.</div>';
-  const fundingHtml = funding.map(item => `<div class="detail-section"><h3>${escapeHtml(item.round_name||"Funding event")} · ${escapeHtml(researchUsd(item.amount_usd))}</h3><p>${escapeHtml(researchDate(item.announced_date))} · ${escapeHtml(item.status||"Status unknown")}${item.lead_investor ? " · Lead: "+escapeHtml(item.lead_investor) : ""}</p><p>Investors: ${escapeHtml((item.investors||[]).map(i=>i.name).filter(Boolean).join(", ")||"Not recorded")}</p></div>`).join("") || '<div class="empty">No funding rounds recorded.</div>';
-  const founderHtml = founders.map(item => `<div class="detail-section"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.role||"Role not recorded")} · ${escapeHtml(item.biography||"No biography recorded.")}</p></div>`).join("") || '<div class="empty">No founder records linked.</div>';
-  const links = [["Website",p.website_url],["Whitepaper",p.whitepaper_url],["GitHub",p.github_url],["X",p.twitter_url],["Discord",p.discord_url]].filter(x=>safeResearchUrl(x[1]));
-  document.getElementById("modalRoot").innerHTML = `<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(850px,100%);max-height:88vh;overflow:auto">
-    <div class="detail-title"><div class="avatar">${escapeHtml((p.name||"?").slice(0,1).toUpperCase())}</div><div><h2>${escapeHtml(p.name)}</h2><p>${escapeHtml(p.sector||"Sector unclassified")} · ${escapeHtml(p.project_stage||"Stage undisclosed")}</p></div></div>
-    <div class="detail-section"><h3>Project overview</h3><p>${escapeHtml(p.description||"No description recorded.")}</p><p style="margin-top:8px">Status: ${escapeHtml(p.status||"Unknown")} · Risk: ${escapeHtml(p.risk_level||"Unassessed")} · Confidence: ${escapeHtml(p.confidence_level||"Unassessed")} · Updated: ${escapeHtml(researchDate(p.updated_at))}</p><p style="margin-top:8px">${links.map(([label,url])=>'<a href="'+escapeHtml(safeResearchUrl(url))+'" target="_blank" rel="noopener noreferrer">'+label+'</a>').join(" · ")}</p></div>
-    <div class="detail-section"><h3>On-chain metrics</h3><p>TVL and other provider-dependent metrics are withheld pending confirmation of public display and redistribution rights.</p></div>
-    <div class="detail-section"><h3>Evidence & source provenance (${evidence.length})</h3>${evidenceHtml}</div>
-    <div class="detail-section"><h3>Funding history (${funding.length})</h3>${fundingHtml}</div>
-    <div class="detail-section"><h3>Founders (${founders.length})</h3>${founderHtml}</div>
-    <div class="modal-actions"><button class="btn" type="button" onclick="closeModal()">Close profile</button></div>
-  </div></div>`;
+  const statusKey = value => String(value || "unknown").trim().toLowerCase();
+  const statusCounts = evidence.reduce((counts, item) => {
+    const key = statusKey(item.verification_status);
+    counts[key] = (counts[key] || 0) + 1;
+    return counts;
+  }, {});
+  const verified = statusCounts.verified || 0;
+  const sourceLinked = evidence.filter(item => safeResearchUrl(item.source_url)).length;
+  const dates = evidence.map(item => item.retrieved_at).filter(Boolean)
+    .map(value => new Date(value)).filter(date => !Number.isNaN(date.getTime()));
+  const latest = dates.length ? new Date(Math.max(...dates.map(date => date.getTime()))) : null;
+  const stale = evidence.filter(item => {
+    if (!item.retrieved_at) return false;
+    const time = new Date(item.retrieved_at).getTime();
+    return Number.isFinite(time) && Date.now() - time > 7 * 86400000;
+  }).length;
+  const statusLabel = value => String(value || "Unknown").replaceAll("_", " ");
+  const statusClass = value => statusKey(value) === "verified" ? "green" :
+    statusKey(value) === "disputed" ? "amber" : "";
+  const evidenceHtml = evidence.map(item => {
+    const status = statusLabel(item.verification_status || "unverified");
+    const meta = [
+      item.evidence_type || "Evidence type not recorded",
+      item.reliability_level || "Reliability not assessed",
+      item.publisher || "Publisher not recorded"
+    ].map(escapeHtml).join(" · ");
+    return '<article class="research-evidence-card">' +
+      '<div class="research-evidence-top"><span class="tag ' + statusClass(item.verification_status) + '">' + escapeHtml(status) + '</span>' +
+      '<span class="research-evidence-meta">' + meta + '</span></div>' +
+      '<p class="research-claim">' + escapeHtml(item.claim || "Claim text not recorded") + '</p>' +
+      '<div class="research-source-line">' + safeLink(item) +
+      '<span>Retrieved ' + escapeHtml(researchDate(item.retrieved_at)) + '</span>' +
+      '<span>Added ' + escapeHtml(researchDate(item.created_at)) + '</span></div></article>';
+  }).join("") || '<div class="research-empty">No evidence records are linked to this project yet. This is a catalogue coverage gap, not confirmation that no evidence exists.</div>';
+  const fundingHtml = funding.map(item =>
+    '<article class="research-record-card"><div class="research-record-heading"><strong>' +
+    escapeHtml(item.round_name || "Funding event") + '</strong><span>' +
+    escapeHtml(researchUsd(item.amount_usd)) + '</span></div><p>' +
+    escapeHtml(researchDate(item.announced_date)) + ' · ' + escapeHtml(item.status || "Status unknown") +
+    '</p><p>Lead investor: ' + escapeHtml(item.lead_investor || "Not recorded") +
+    '</p><p>Investors: ' + escapeHtml((item.investors || []).map(value => value?.name).filter(Boolean).join(", ") || "Not recorded") +
+    '</p></article>'
+  ).join("") || '<div class="research-empty">No funding rounds recorded for this project.</div>';
+  const foundersHtml = founders.map(item =>
+    '<article class="research-record-card"><strong>' + escapeHtml(item.name || "Name not recorded") +
+    '</strong><p>' + escapeHtml(item.role || "Role not recorded") + '</p><p>' +
+    escapeHtml(item.biography || "No biography recorded.") + '</p></article>'
+  ).join("") || '<div class="research-empty">No team records linked to this project.</div>';
+  const sourceGroups = new Map();
+  evidence.forEach(item => {
+    const label = item.source_name || item.publisher || "Source not recorded";
+    const key = label + "|" + (safeResearchUrl(item.source_url) || "");
+    const current = sourceGroups.get(key) || { label, url: safeResearchUrl(item.source_url), count: 0, latest: null };
+    current.count++;
+    const date = item.retrieved_at ? new Date(item.retrieved_at) : null;
+    if (date && !Number.isNaN(date.getTime()) && (!current.latest || date > current.latest)) current.latest = date;
+    sourceGroups.set(key, current);
+  });
+  const sourcesHtml = [...sourceGroups.values()].map(source =>
+    '<article class="research-record-card"><div class="research-record-heading"><strong>' +
+    (source.url ? '<a href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.label) + ' ↗</a>' : escapeHtml(source.label)) +
+    '</strong><span>' + source.count + ' linked claim' + (source.count === 1 ? '' : 's') + '</span></div><p>Latest retrieval: ' +
+    escapeHtml(source.latest ? source.latest.toLocaleString() : "Not recorded") + '</p></article>'
+  ).join("") || '<div class="research-empty">No source records are linked to this project.</div>';
+  const projectLinks = [
+    ["Website", p.website_url], ["Whitepaper / docs", p.whitepaper_url],
+    ["GitHub", p.github_url], ["X", p.twitter_url], ["Discord", p.discord_url]
+  ].map(([label, value]) => {
+    const url = safeResearchUrl(value);
+    return url ? '<a class="btn ghost" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>' :
+      '<span class="research-missing-link">' + label + ': Not recorded</span>';
+  }).join("");
+  const ecosystems = (p.ecosystems || []).map(item => item?.name).filter(Boolean);
+  const verificationSummary = Object.entries(statusCounts).sort((a,b) => a[0].localeCompare(b[0]))
+    .map(([key,count]) => '<span class="tag">' + escapeHtml(statusLabel(key)) + ' ' + count.toLocaleString() + '</span>').join("") ||
+    '<span class="research-muted">No evidence states recorded</span>';
+  const modalRoot = document.getElementById("modalRoot");
+  modalRoot.innerHTML = '<div class="modal-back research-modal-back"><section class="modal research-dossier" aria-label="Project Intelligence dossier">' +
+    '<header class="research-dossier-header"><div class="research-breadcrumb">INTELLIGENCE / PROJECTS / DOSSIER</div>' +
+    '<div class="research-header-row"><div class="detail-title"><div class="avatar">' + escapeHtml((p.name || "?").slice(0,1).toUpperCase()) +
+    '</div><div><h2>' + escapeHtml(p.name) + '</h2><p>' + escapeHtml(p.sector || "Sector unclassified") +
+    (p.sub_sector ? ' · ' + escapeHtml(p.sub_sector) : '') + '</p></div></div>' +
+    '<div class="research-header-actions"><span class="tag green">Authenticated research</span><button class="btn primary" type="button" id="researchDossierWatch">' +
+    (watch.has(p.name) ? '★ Saved' : '☆ Add to watchlist') + '</button><button class="btn" type="button" data-close-modal>Close</button></div></div>' +
+    '<p class="research-dossier-subtitle">Evidence-linked research profile · Last updated ' + escapeHtml(researchDate(p.updated_at)) + '</p></header>' +
+    '<nav class="research-dossier-tabs" role="tablist" aria-label="Project dossier sections">' +
+    ['Overview','Evidence','Funding','Team','Sources'].map((name,index) =>
+      '<button class="research-dossier-tab ' + (index===0?'active':'') + '" type="button" role="tab" aria-selected="' + (index===0?'true':'false') +
+      '" id="research-tab-' + name.toLowerCase() + '" aria-controls="research-panel-' + name.toLowerCase() + '" data-dossier-tab="' + name.toLowerCase() + '">' + name + '</button>'
+    ).join("") + '</nav>' +
+    '<div class="research-dossier-layout"><div class="research-dossier-main">' +
+    '<section class="research-dossier-panel active" role="tabpanel" id="research-panel-overview" aria-labelledby="research-tab-overview">' +
+    '<article class="research-dossier-card"><div class="research-card-heading"><h3>Project overview</h3><span class="tag">Catalogue record</span></div>' +
+    '<p class="research-overview-copy">' + escapeHtml(p.description || "No project description recorded.") + '</p>' +
+    '<div class="research-attribute-grid">' +
+    [['Sector',p.sector],['Sub-sector',p.sub_sector],['Stage',p.project_stage],['Status',p.status],['Risk level',p.risk_level],['Confidence level',p.confidence_level]].map(([label,value]) =>
+      '<div><span>' + label + '</span><strong>' + escapeHtml(value || "Not recorded") + '</strong></div>'
+    ).join("") + '</div><div class="research-project-links">' + projectLinks + '</div>' +
+    '<p class="research-footnote">Project catalogue fields reflect recorded research data; missing values are not inferred.</p></article>' +
+    '<article class="research-dossier-card"><h3>Ecosystem relationships</h3><div class="research-chip-row">' +
+    (ecosystems.length ? ecosystems.map(name => '<span class="tag">' + escapeHtml(name) + '</span>').join("") : '<span class="research-muted">No ecosystem relationships recorded.</span>') +
+    '</div></article></section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-evidence" aria-labelledby="research-tab-evidence" hidden><div class="research-panel-heading"><h3>Evidence & provenance</h3><span>' + evidence.length.toLocaleString() + ' loaded records</span></div>' + evidenceHtml + '</section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-funding" aria-labelledby="research-tab-funding" hidden><div class="research-panel-heading"><h3>Funding history</h3><span>' + funding.length.toLocaleString() + ' linked records</span></div>' + fundingHtml + '<p class="research-footnote">Funding records may be incomplete; absence of a record does not establish that no funding occurred.</p></section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-team" aria-labelledby="research-tab-team" hidden><div class="research-panel-heading"><h3>Team & founders</h3><span>' + founders.length.toLocaleString() + ' linked records</span></div>' + foundersHtml + '</section>' +
+    '<section class="research-dossier-panel" role="tabpanel" id="research-panel-sources" aria-labelledby="research-tab-sources" hidden><div class="research-panel-heading"><h3>Sources</h3><span>' + sourceGroups.size.toLocaleString() + ' distinct source entries</span></div>' + sourcesHtml + '</section>' +
+    '</div><aside class="research-dossier-rail"><article class="research-dossier-card"><h3>Research coverage</h3>' +
+    '<div class="research-trust-metric"><span>Evidence records loaded</span><strong>' + evidence.length.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Verified records</span><strong>' + verified.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Safe source URLs</span><strong>' + sourceLinked.toLocaleString() + ' / ' + evidence.length.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Stale evidence (&gt;7 days)</span><strong>' + stale.toLocaleString() + '</strong></div>' +
+    '<div class="research-trust-metric"><span>Latest retrieval</span><strong>' + escapeHtml(latest ? latest.toLocaleDateString() : "Not recorded") + '</strong></div>' +
+    '<div class="research-chip-row">' + verificationSummary + '</div></article>' +
+    '<article class="research-dossier-card"><span class="tag amber">Coverage may be incomplete</span><p class="research-footnote">Counts are based on records loaded from the authenticated research views. They are not independent database-wide totals. Record presence does not imply independent verification.</p></article>' +
+    '<article class="research-dossier-card"><h3>Confidence methodology</h3><p class="research-footnote">Verification status and confidence are separate. Confidence values are currently withheld because observed records use inconsistent numeric scales.</p></article></aside></div>' +
+    '<footer class="research-dossier-footer"><span>Authenticated research · Source-linked claims · No public dossier route</span><button class="btn" type="button" data-close-modal>Close dossier</button></footer>' +
+    '</section></div>';
+  const root = modalRoot.querySelector(".research-modal-back");
+  const dossier = modalRoot.querySelector(".research-dossier");
+  root.addEventListener("click", event => { if (event.target === root) closeModal(); });
+  modalRoot.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", closeModal));
+  modalRoot.querySelector("#researchDossierWatch")?.addEventListener("click", event => {
+    toggleWatch(p.name);
+    event.currentTarget.textContent = watch.has(p.name) ? "★ Saved" : "☆ Add to watchlist";
+  });
+  const tabs = [...modalRoot.querySelectorAll("[data-dossier-tab]")];
+  const activateTab = tab => {
+    const selected = tab.dataset.dossierTab;
+    tabs.forEach(button => {
+      const active = button === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+      button.tabIndex = active ? 0 : -1;
+    });
+    modalRoot.querySelectorAll(".research-dossier-panel").forEach(panel => {
+      const active = panel.id === "research-panel-" + selected;
+      panel.hidden = !active;
+      panel.classList.toggle("active", active);
+    });
+  };
+  tabs.forEach((tab,index) => {
+    tab.tabIndex = index === 0 ? 0 : -1;
+    tab.addEventListener("click", () => activateTab(tab));
+    tab.addEventListener("keydown", event => {
+      if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length-1 :
+        (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      activateTab(tabs[next]);
+    });
+  });
+  if (dossier) {
+    dossier.setAttribute("role","dialog");
+    dossier.setAttribute("aria-modal","true");
+    dossier.setAttribute("aria-labelledby","researchDossierTitle");
+    const heading = dossier.querySelector(".detail-title h2");
+    if (heading) heading.id = "researchDossierTitle";
+  }
 }
-
 function initializeNexoraAuth() {
   document.getElementById("researchNoteForm")?.addEventListener("submit", saveResearchNote);
   document.getElementById("companyProfileForm")?.addEventListener("submit", saveCompanyProfile);

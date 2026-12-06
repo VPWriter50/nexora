@@ -1,120 +1,29 @@
-# NEXORA — Crypto Intelligence
 
-**Release status: pre-release preview; not yet approved for a commercial production launch.**  
-Last backend audit: 4 December 2026.
+- [Offline AWS Bitcoin row mapper](data-sources/aws-bitcoin-mapper.mjs) and [precision/provenance fixture tests](data-sources/aws-bitcoin-mapper.test.mjs). Like the Ethereum mapper, it excludes floating-point value/fee fields rather than fabricating exact satoshi amounts.
 
-NEXORA is a research-led crypto intelligence workspace for project discovery, ecosystems, token and market context, governance, funding, official project updates and evidence-based research. It is not an exchange, wallet, trading terminal, or investment-advice service.
+- [Fail-closed chain release preflight](data-sources/chain-release-gate.mjs) composes per-source permission checks, batch quality checks and observation-to-permission provenance matching. It is a pure local gate: it does not fetch, persist, publish or activate data. Run its tests with `node --test data-sources/chain-release-gate.test.mjs`.
+- [Offline fixture pipeline](data-sources/offline-fixture-pipeline.mjs) validates synthetic/local BTC and ETH rows using the existing mappers and batch checks. It reports rejected rows and always withholds publication pending source-rights approval. Synthetic sample: [Bitcoin block fixture](data-sources/fixtures/aws-bitcoin-block.synthetic.json). Run with `node --test data-sources/offline-fixture-pipeline.test.mjs`.
 
-- **Repository:** https://github.com/VPWriter50/nexora
-- **Current preview:** https://nexora-60v.pages.dev/
-- **Frontend entry point:** `index.html` (static HTML/CSS/JavaScript; no package build step)
-- **Supabase project:** `vbsfwjrezueougnjbtfe` (PostgreSQL 17)
-- **Deployment model:** Cloudflare Pages, static root output. The Cloudflare project configuration and current deployment state still require owner-side verification.
+## Offline dataset reconciliation
 
-## Product and current implementation
+- [Offline dataset reconciliation](data-sources/offline-dataset-reconciliation.mjs) combines local fixture-pipeline batches into a deterministic audit summary. It detects malformed and duplicate batches, repeated source record IDs, canonical duplicates across sources, cross-source fact conflicts, and schema-version drift. It never repairs records, grants source rights, writes to a database, activates providers, or publishes data.
+- Run focused tests with `node --test data-sources/offline-dataset-reconciliation.test.mjs`. Structural success is not release approval; source-rights approval and the separate release preflight remain mandatory.
 
-The existing interface includes overview, project discovery, ecosystem intelligence, authenticated project intelligence, markets and DeFi, token intelligence, funding, testnet/airdrop/token-launch research areas, governance/research workflows, watchlists, private notes, alerts, admin operations, sources and methodology.
+## Data intake and product delivery
 
-Connected capabilities currently include:
+- [Google Cloud Blockchain RPC rights review](docs/GOOGLE_CLOUD_BLOCKCHAIN_RPC_REVIEW_2026-12-06.md) — confirms Preview pricing/quotas and keeps commercial, retention, public-display and redistribution rights gated pending review.
 
-- Public ecosystem and token registry reads from narrowly scoped Supabase Data API columns.
-- A public Markets & DeFi workspace using DefiLlama, Alternative.me and Frankfurter datasets, with independent failure handling and provider attribution.
-- An authenticated research catalogue backed by five read-only, security-invoker views for project profiles, evidence, founders, funding and latest project metrics.
-- Email OTP / magic-link authentication, session restoration, profile display-name editing, owner-scoped cloud watchlists and private research-note CRUD.
-- Server-side scheduled ingestion for market snapshots, chain registries and metrics, governance, project discovery, protocol metrics, official feeds and network telemetry.
+- [Free data access and provider partnership plan](docs/DATA_PROVIDER_ACCESS_AND_PARTNERSHIP_PLAN_2026-12-06.md) — provider priorities, current credentials, licensing distinctions, outreach sequence and release gates.
+- [Live data integration audit](docs/LIVE_DATA_INTEGRATION_AUDIT_2026-12-06.md) — read-only Supabase inventory, current Etherscan / The Graph / market-data coverage, and the next safe integration steps.
+- [Provider partnership outreach drafts](docs/PROVIDER_PARTNERSHIP_OUTREACH_DRAFTS_2026-12-06.md) — tailored draft inquiries for CoinGecko, CoinMarketCap, The Graph Foundation and Etherscan; not sent.
 
-Several visible areas remain prototype or specification-only, not complete public services: comprehensive testnet/airdrop/token-sale listings, database-backed editorial approval, report publishing, alert delivery, admin roles and operational controls. Empty datasets must remain visibly empty; do not invent campaigns, research reports, funding, founders, token prices or verified claims.
 
-## Production database boundary
+- [Real dataset intake and validation protocol](docs/REAL_DATASET_INTAKE_AND_VALIDATION.md)
+- [A–Z product delivery matrix](docs/A_TO_Z_PRODUCT_DELIVERY_MATRIX_2026-12-05.md)
+- [Project Intelligence profile design handoff](docs/PROJECT_INTELLIGENCE_PROFILE_DESIGN_HANDOFF_2026-12-05.md) — responsive dossier layout, evidence/funding/team content, access boundaries and implementation acceptance gates.
+- [Figma Project Intelligence dossier build blueprint](docs/FIGMA_PROJECT_INTELLIGENCE_DOSSIER_BUILD_BLUEPRINT_2026-12-05.md) — maps the existing Figma canvas and specifies new desktop/mobile frames 21–22 without overwriting current screens.
+- [Project Intelligence live Supabase audit](docs/PROJECT_INTELLIGENCE_LIVE_SUPABASE_AUDIT_2026-12-05.md) — read-only confirmation of view definitions, invoker security, grants, RLS, current record counts and evidence quality.
+- [Project Intelligence dossier QA plan](docs/PROJECT_INTELLIGENCE_DOSSIER_QA_PLAN_2026-12-05.md) — desktop/mobile acceptance checks, provenance rules, and confirmed confidence-scale and data-coverage caveats.
+- The local real-dataset intake gate requires a source-matched, time-bounded permission record and verifies payload checksum, row count, identity uniqueness and timestamps. It does not fetch or persist provider data.
 
-The production database currently contains **59 public tables, with RLS enabled on all 59**. The browser access model is deliberately narrow:
-
-- Anonymous reads are limited to approved columns on four public data tables: `ecosystems`, `ecosystem_metrics_snapshots`, `tokens` and `token_market_snapshots`.
-- Authenticated research reads use five curated views: `v_research_project_catalog`, `v_research_project_evidence`, `v_research_project_founders`, `v_research_project_funding` and `v_research_project_metrics`.
-- Private workspace tables are `user_profiles`, `user_watchlist_items` and `research_notes`; their policies are owner-scoped using `auth.uid()`.
-- The remaining operational, ingestion and internal research tables are not granted to browser roles.
-- Public security-definer function execution is revoked from `PUBLIC`, `anon` and `authenticated`.
-
-**Never place a Supabase service-role/secret key or provider API secret in browser JavaScript, GitHub, SQL output or public documentation.** The frontend uses only the Supabase publishable key. Do not run the legacy `schema.sql` against production; it is an earlier starter schema, not the canonical production schema.
-
-## Latest backend snapshot — 4 December 2026
-
-| Area | Current observation |
-|---|---:|
-| Projects | 343 |
-| Ecosystems | 427 |
-| Tokens | 255 |
-| Research sources | 392 |
-| Evidence records | 471 |
-| Verified / unverified evidence | 21 / 450 |
-| Projects with linked evidence | 343 |
-| Funding rounds | 4 |
-| Campaigns / research reports | 0 / 0 |
-| Research enrichment tasks | 2,134 |
-| Tasks awaiting review / queued | 2,102 / 32 |
-| Official RSS/Atom feeds | 27 active; latest check HTTP 200 for all |
-| Stored official feed items | 283 (internal review only) |
-| Scheduled database jobs | 22 active |
-| Failed scheduled cron executions in the last 24 hours | 0 |
-
-The governance vote recovery queues are still working through historical pagination limits. Stored vote rows and queue checkpoints are operational observations, not a claim of complete historical governance coverage. Research tasks and official feed items remain review-gated; automated ingestion does not constitute verification or permission to republish.
-
-## Data-source and licensing controls
-
-A public endpoint or free API tier is not automatically licensed for commercial display, caching, redistribution, resale or use in a competing product.
-
-- **DefiLlama:** public protocol, chain TVL, stablecoin and daily DEX aggregate endpoints. Provider-reported figures must be attributed and described with their observation period and methodology.
-- **Alternative.me:** Fear & Greed Index; display linked attribution prominently beside the metric.
-- **Frankfurter:** reference FX rates. Values can be delayed or revised and must not be the sole basis for tax, accounting or legal calculations.
-- **CoinGecko Demo:** backend market ingestion exists, but Demo access is for development/testing and is not approved for public commercial display or redistribution. Do not treat these snapshots as commercially cleared public data. Obtain an appropriate licence or keep the public market display disabled before commercial launch.
-- **CoinMarketCap Basic:** backend ingestion exists. Recheck the current account-specific terms, attribution, caching and redistribution conditions before public display or commercial reliance.
-- **DEX Screener:** disabled because the reviewed terms restrict using the API to build, enhance or market a directly competing product.
-- **Blockscout, Mempool.space, shared chain RPCs, registry metadata and official project feeds:** some are collected for internal research only. Do not expose or republish their snapshots/items until the relevant provider terms, attribution and reliability conditions have been reviewed.
-- **The Graph, Cactus Governance, RootData and expanded Etherscan data:** not approved as live public integrations; credentials, entitlements and/or terms remain outstanding.
-
-The Sources & credits page and provider records should be kept consistent with these restrictions. Internal-only data must not leak into public views or frontend requests.
-
-## Security and operational notes
-
-- The latest security review confirmed RLS on all 59 public tables, no client-role grants on the 42 RLS-enabled tables without policies, and no public/client execution grant on the public security-definer helper.
-- The Supabase security advisor still reports leaked-password protection disabled. Enable it in Auth settings before public account onboarding.
-- All 22 scheduled jobs were active in the latest inventory; no failed cron executions were recorded in the last 24 hours. Historical ingestion warnings remain visible and should not be rewritten as clean successes.
-- The official project feed worker polls 27 feeds every 30 minutes. All feed records remain `internal_review_only` and `unreviewed`.
-- Keep backups, restore testing, function logs, ingestion health and queue monitoring part of release operations.
-
-## Pre-release requirements
-
-NEXORA is not ready to be described as a fully live production service until these gates are completed:
-
-1. **Design and frontend:** the founder is completing the Figma design. After it is supplied, map the final screens to existing database objects, preserve the security boundary and clearly label unavailable modules.
-2. **Authentication:** verify production and preview Site URL / redirect allow-lists, email delivery, link expiry, session restoration and sign-out in a real browser. Test at least two independent accounts for cross-user isolation. One Auth user exists in the project, but that alone is not proof of successful end-to-end onboarding.
-3. **Provider rights:** resolve CoinGecko and CoinMarketCap display/use rights; keep internal-only providers and feed items private. Confirm current terms before enabling any additional provider.
-4. **Legal and trust:** publish reviewed Privacy Policy, Terms of Use, cookie/analytics disclosures if applicable, risk and non-advice disclosures, provider credits and a contact route. NEXORA is a provisional working brand and has not been trademark-cleared.
-5. **Product completeness:** either implement the remaining opportunity, report, alert, review and admin workflows or hide/label them as planned. Do not imply that prototype pages are live services.
-6. **Release testing:** perform real browser tests on desktop and mobile, verify public and authenticated access separately, test error/empty states, check accessibility and security headers, and verify the actual Cloudflare Pages deployment.
-7. **Operations:** complete a tested backup/restore and recovery runbook, monitor scheduled jobs and ingestion failures, and confirm that no paid service or quota-consuming provider has been enabled without approval.
-
-## Local preview
-
-Because the frontend is a static HTML application, it can be previewed without a package installation:
-
-```bash
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000`. Do not deploy the legacy starter schema. For database changes, use reviewed migrations and verify every change against the live production schema.
-
-## Research and safety methodology
-
-- Distinguish verified facts, unverified leads, provider-reported metrics and analyst interpretation.
-- Keep source URLs, publishers, retrieval timestamps, confidence and verification status attached to claims.
-- Never promote automated discoveries or feed items to verified evidence without human review.
-- Never infer that missing public funding data means a project has raised no funding.
-- Never infer security, legitimacy, adoption or endorsement from a registry entry, GitHub repository, ranking, provider metric or CROPS assessment.
-- Research and market data are informational and are not investment, legal, tax or accounting advice.
-
-## Operational documentation
-
-- [Launch readiness and remaining gates](docs/LAUNCH_READINESS.md)
-- [Official project announcement and release feeds](docs/official-project-feeds.md)
-- [Bitcoin network telemetry](docs/bitcoin-network-telemetry.md)
+- [Frontend security and responsive source review](docs/FRONTEND_SECURITY_RESPONSIVE_REVIEW_2026-12-05.md)

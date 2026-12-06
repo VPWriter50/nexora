@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0.0",
+  "default_state": "disabled",
+  "note": "Research and onboarding metadata only. No provider is approved, connected, or contacted by this registry.",
+  "providers": [
+    {
+      "id": "coinbase",
+      "name": "Coinbase Exchange",
+      "technical_access": "public_api_documentation",
+      "partnership_route": "institutional_market_data_redistribution",
+      "data_rights_status": "not_requested",
+      "affiliate_status": "not_assessed",
+      "integration_status": "disabled",
+      "priority": 1,
+      "capabilities": [
+        "spot_products",
+        "tickers",
+        "trades",
+        "order_books",
+        "ohlc",
+        "websocket_streams",
+        "historical_exchange_data",
+        "indexed_public_blockchain_data"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage",
+        "derived_analytics"
+      ],
+      "official_urls": [
+        "https://www.coinbase.com/en-in/institutional/market-data",
+        "https://www.coinbase.com/legal/market_data"
+      ]
+    },
+    {
+      "id": "kraken",
+      "name": "Kraken",
+      "technical_access": "public_rest_websocket",
+      "partnership_route": "creator_media_affiliate_and_separate_data_licence",
+      "data_rights_status": "not_requested",
+      "affiliate_status": "not_applied",
+      "integration_status": "disabled",
+      "priority": 2,
+      "capabilities": [
+        "spot_tickers",
+        "order_books",
+        "trades",
+        "websocket_market_data"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage",
+        "derived_analytics"
+      ],
+      "official_urls": [
+        "https://www.kraken.com/affiliate",
+        "https://support.kraken.com/en/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser-"
+      ]
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "technical_access": "public_rest_websocket_and_historical_files",
+      "partnership_route": "enterprise_data_licence_and_separate_affiliate_programme",
+      "data_rights_status": "not_requested",
+      "affiliate_status": "not_applied",
+      "integration_status": "disabled",
+      "priority": 3,
+      "capabilities": [
+        "spot_tickers",
+        "order_books",
+        "trades",
+        "klines",
+        "spot_websocket",
+        "futures_market_streams",
+        "historical_public_datasets"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage",
+        "derived_analytics"
+      ],
+      "official_urls": [
+        "https://developers.binance.com/docs/binance-spot-api-docs",
+        "https://github.com/binance/binance-public-data",
+        "https://www.binance.com/en/support/faq/detail/cbf9ab9a11fa44a293d44607803c6c2d"
+      ]
+    },
+    {
+      "id": "okx",
+      "name": "OKX",
+      "technical_access": "public_rest_websocket",
+      "partnership_route": "direct_commercial_data_licence_request",
+      "data_rights_status": "not_requested",
+      "affiliate_status": "not_assessed",
+      "integration_status": "disabled",
+      "priority": 4,
+      "capabilities": [
+        "spot_tickers",
+        "order_books",
+        "trades",
+        "ohlcv",
+        "funding_rates",
+        "mark_index_prices",
+        "open_interest",
+        "volatility_surfaces"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage",
+        "derived_analytics",
+        "ai_processing"
+      ],
+      "official_urls": [
+        "https://www.okx.com/docs-v5/en/",
+        "https://www.okx.com/en-gb/help/okx-api-agreement"
+      ]
+    },
+    {
+      "id": "cryptocom",
+      "name": "Crypto.com Exchange",
+      "technical_access": "exchange_api",
+      "partnership_route": "affiliate_and_separate_data_licence",
+      "data_rights_status": "not_requested",
+      "affiliate_status": "not_applied",
+      "integration_status": "disabled",
+      "priority": 5,
+      "capabilities": [
+        "exchange_market_api"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage"
+      ],
+      "official_urls": [
+        "https://help.crypto.com/en/articles/6124767-crypto-com-exchange-affiliate-programme"
+      ]
+    },
+    {
+      "id": "robinhood",
+      "name": "Robinhood Crypto",
+      "technical_access": "customer_authenticated_api",
+      "partnership_route": "formal_platform_or_institutional_api_relationship",
+      "data_rights_status": "not_requested",
+      "affiliate_status": "not_assessed",
+      "integration_status": "disabled",
+      "priority": 6,
+      "capabilities": [
+        "customer_crypto_products",
+        "customer_quotes",
+        "customer_holdings",
+        "customer_orders"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution"
+      ],
+      "official_urls": [
+        "https://robinhood.com/us/en/support/articles/crypto-api/"
+      ]
+    },
+    {
+      "id": "coingecko",
+      "name": "CoinGecko",
+      "technical_access": "aggregated_market_data_api",
+      "partnership_route": "commercial_api_or_enterprise_licence",
+      "data_rights_status": "account_rights_confirmation_required",
+      "affiliate_status": "not_assessed",
+      "integration_status": "disabled",
+      "priority": 7,
+      "capabilities": [
+        "aggregated_asset_data",
+        "exchange_market_data",
+        "historical_market_data"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage"
+      ],
+      "official_urls": [
+        "https://www.coingecko.com/en/api"
+      ]
+    },
+    {
+      "id": "coinmarketcap",
+      "name": "CoinMarketCap",
+      "technical_access": "aggregated_market_data_api",
+      "partnership_route": "commercial_api_or_enterprise_licence",
+      "data_rights_status": "account_rights_confirmation_required",
+      "affiliate_status": "not_assessed",
+      "integration_status": "disabled",
+      "priority": 8,
+      "capabilities": [
+        "aggregated_asset_data",
+        "exchange_market_data",
+        "historical_market_data"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage"
+      ],
+      "official_urls": [
+        "https://coinmarketcap.com/api/"
+      ]
+    },
+    {
+      "id": "defillama",
+      "name": "DefiLlama",
+      "technical_access": "public_endpoints",
+      "partnership_route": "written_commercial_data_permission",
+      "data_rights_status": "account_rights_confirmation_required",
+      "affiliate_status": "not_assessed",
+      "integration_status": "disabled",
+      "priority": 9,
+      "capabilities": [
+        "protocol_tvl",
+        "chain_metrics",
+        "defi_ecosystem_data"
+      ],
+      "permission_required": [
+        "public_display",
+        "commercial_use",
+        "redistribution",
+        "caching",
+        "historical_storage",
+        "derived_analytics"
+      ],
+      "official_urls": [
+        "https://defillama.com/"
+      ]
+    }
+  ]
+}
