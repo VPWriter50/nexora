@@ -22,11 +22,13 @@ NEXORA already has substantial data-provider infrastructure. The next step is no
 
 ## Etherscan: what exists and what is missing
 
-The existing `sync-etherscan-chain-catalog` function reads the public Etherscan API V2 `/v2/chainlist` endpoint. Its own run metadata explicitly scopes the integration to chain-registry metadata and states that this endpoint does not require an API key. It successfully processed 55 chain records in the latest run.
+The existing `sync-etherscan-chain-catalog` function reads the public Etherscan API V2 `/v2/chainlist` endpoint. This endpoint does not require the API key, but it is still an Etherscan API service and must be assessed under the current API terms. Its own run metadata explicitly scopes the integration to chain-registry metadata and states that this endpoint does not require an API key. It successfully processed 55 chain records in the latest run.
 
 This does **not** demonstrate that `ETHERSCAN_API_KEY` works, nor that NEXORA currently ingests Ethereum blocks, transactions, account balances, token transfers, contract events, gas prices, or verified contract metadata.
 
-Recommended next implementation slice (separate from the chain registry):
+**Critical permission gate:** the current Etherscan API terms (last updated 15 June 2026) restrict commercial use, redistribution, data collection, AI dataset creation/model training, and use to build competing products without prior written permission. NEXORA is a crypto-intelligence platform, so do not assume the Free API tier is usable for its product development or customer-facing service. The configured secret is not approval. Do not call authenticated Etherscan endpoints, create a new adapter that calls them, or add new Etherscan-derived product features until Etherscan provides written permission for NEXORA's exact use case. Existing chain-catalog snapshots are historical state; do not expand or publish them until their use is reviewed.
+
+Recommended next implementation slice (only after written permission; until then use synthetic fixtures and independently licensed chain data):
 1. Start with a small, explicitly selected Ethereum-mainnet read-only endpoint set: current block / chain identity, native balance for a configured public test address, transaction receipt for a known public transaction, and ERC-20 token metadata or transfer history for a known contract.
 2. Use the Etherscan V2 API key only from a server-side Edge Function. Never put it in browser code, source control, client-visible configuration, or logs.
 3. Use a strict request allowlist and low request cap. No arbitrary address scraping, bulk wallet profiling, or broad historical backfill in the first slice.
@@ -64,6 +66,8 @@ The provider registry itself records CoinGecko Demo as non-commercial exploratio
 
 ## CoinPaprika decision
 
+**Licence conclusion:** CoinPaprika's current Free plan is personal-use-only. The provider states that commercial use inside a company starts with paid Starter, while showing or redistributing data to customers requires Enterprise licensing / a dedicated agreement. A Free plan is therefore not a permitted data source for NEXORA's intended commercial product, even if the product is initially free to end users. Do not call the live API for NEXORA or persist its responses under the Free plan. Use synthetic fixtures or another source with a compatible licence.
+
 CoinPaprika has not been found in the live provider registry or deployed Edge Function inventory inspected for this audit. Do not create a provider row or ingest its data yet.
 
 Before adding it:
@@ -84,7 +88,7 @@ Before adding it:
 ### P1 — Ethereum read-only capability (no production writes)
 - [ ] Inspect Etherscan V2 official endpoint documentation and exact free-tier restrictions.
 - [ ] Define one bounded Ethereum-mainnet test fixture set using public addresses / transaction hashes.
-- [ ] Implement and test a server-only adapter in a development branch or local fixture harness.
+- [ ] Implement a provider-neutral EVM adapter with synthetic fixtures only; do not connect Etherscan until written permission is obtained.
 - [ ] Validate key presence without ever returning or logging the key.
 - [ ] Confirm request limits and failure handling without enabling a recurring job.
 
@@ -96,7 +100,7 @@ Before adding it:
 ### P3 — market data and CoinPaprika
 - [ ] Reconcile CoinGecko / CoinMarketCap provider licensing against actual product use.
 - [ ] Do not expose current restricted market snapshots publicly until the applicable terms permit it.
-- [ ] Evaluate CoinPaprika for internal development only, subject to current terms.
+- [ ] Do not use CoinPaprika Free for NEXORA product development or customer-facing data; evaluate only after a licence appropriate to the actual use is secured.
 - [ ] Avoid a third overlapping market feed until source rights and asset-matching quality are clear.
 
 ### P4 — product integration
@@ -117,4 +121,4 @@ This audit did not:
 
 ## Conclusion
 
-The most useful next engineering task is a **non-persistent Etherscan V2 read-only adapter test**, while preserving the current chain-registry integration. In parallel, retain The Graph's existing snapshots but keep the provider inactive, and review market-data licences before customer-facing use. CoinPaprika should first be evaluated as an isolated development adapter, not wired into the production ingestion pipeline.
+The most useful next engineering task is a **provider-neutral EVM adapter tested exclusively with synthetic fixtures and independently licensed public data**, while the Etherscan credential and endpoint calls remain unused pending written permission. Retain The Graph's existing snapshots but keep the provider inactive, and review market-data licences before customer-facing use. CoinPaprika's Free plan is personal-use-only and should not be used as a real-data source for NEXORA's commercial product development or customer-facing application without a suitable licence; use synthetic fixtures instead.
