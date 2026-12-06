@@ -434,8 +434,8 @@ These cases supplement the dedicated [Project Intelligence dossier QA plan](PROJ
 | Catalogue displays sign-in requirement rather than fabricated empty results | Pass |
 | Authenticated project list and dossier interactions | Pending — requires approved test account |
 | Dossier data rendering against real authenticated records | Pending — requires approved test account |
-| Mobile browser layout and touch interactions | Pending |
+| Mobile public-shell layout at 390 × 844, bottom navigation and More drawer open/close | Pass — no horizontal overflow or clipped controls observed in the isolated preview session |
 | Browser console/runtime error inspection | Pending — not independently captured in this smoke run |
 
-**Interpretation:** This is a signed-out preview smoke test, not full browser QA. It confirms the deployed shell and intended authentication boundary. It does not establish that the new dossier works with authenticated Supabase data, that all responsive breakpoints pass, or that account isolation is correct. Do not mark the remaining dossier cases in section 17 as passed until executed with an approved non-production test account.
+**Interpretation:** This is a signed-out preview smoke test, not full browser QA. The mobile result covers the public shell and More drawer only, not the authenticated dossier's responsive layout. It confirms the deployed shell and intended authentication boundary. It does not establish that the new dossier works with authenticated Supabase data, that all responsive breakpoints pass, or that account isolation is correct. Do not mark the remaining dossier cases in section 17 as passed until executed with an approved non-production test account.
 
