@@ -66,7 +66,7 @@ CREATE TABLE public.evidence_source_records (
   evidence_id uuid NOT NULL REFERENCES public.evidence(id) ON DELETE RESTRICT,
   source_record_id uuid NOT NULL REFERENCES public.research_source_records(id) ON DELETE RESTRICT,
   locator text CHECK (locator IS NULL OR char_length(locator) <= 300),
-  excerpt text CHECK (excerpt IS NULL OR char_length(excerpt) <= 1000),
+  excerpt text CHECK (excerpt IS NULL), -- v1 fail-closed: no excerpt retention until operation-specific rights scopes exist
   attribution_text text,
   licence_id text,
   rights_status text NOT NULL DEFAULT 'unknown'
@@ -202,6 +202,8 @@ INSERT INTO public.investors(id) VALUES ('00000000-0000-0000-0000-000000000206')
 INSERT INTO public.evidence(id,project_id,source_id,claim) VALUES
  ('00000000-0000-0000-0000-000000000301','00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101','Synthetic evidence claim A'),
  ('00000000-0000-0000-0000-000000000302','00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101','Synthetic evidence claim B');
+INSERT INTO public.evidence(id,project_id,source_id,claim) VALUES
+ ('00000000-0000-0000-0000-000000000303','00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101','Synthetic evidence claim C');
 INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,retrieved_at)
 VALUES
  ('00000000-0000-0000-0000-000000000401','00000000-0000-0000-0000-000000000101','https://example.invalid/record-a','announcement',now()),
@@ -232,6 +234,44 @@ INSERT INTO public.evidence_dossier_mappings(
  '00000000-0000-0000-0000-000000000201',
  'about','manual_review'
 );
+
+-- Positive database-level coverage of each relationship predicate and target family.
+INSERT INTO public.evidence_dossier_mappings(
+ id,evidence_id,target_project_id,target_organization_id,target_founder_id,
+ target_funding_round_id,target_ecosystem_id,target_investor_id,relation_type,mapping_method
+)
+SELECT
+ md5('matrix-'||m.relation_type||'-'||m.target_type)::uuid,
+ '00000000-0000-0000-0000-000000000303',
+ CASE WHEN m.target_type='project' THEN m.target_id END,
+ CASE WHEN m.target_type='organization' THEN m.target_id END,
+ CASE WHEN m.target_type='founder' THEN m.target_id END,
+ CASE WHEN m.target_type='funding_round' THEN m.target_id END,
+ CASE WHEN m.target_type='ecosystem' THEN m.target_id END,
+ CASE WHEN m.target_type='investor' THEN m.target_id END,
+ m.relation_type,'manual_review'
+FROM (VALUES
+ ('about','project','00000000-0000-0000-0000-000000000201'::uuid),
+ ('about','organization','00000000-0000-0000-0000-000000000202'::uuid),
+ ('about','founder','00000000-0000-0000-0000-000000000203'::uuid),
+ ('about','funding_round','00000000-0000-0000-0000-000000000204'::uuid),
+ ('about','ecosystem','00000000-0000-0000-0000-000000000205'::uuid),
+ ('about','investor','00000000-0000-0000-0000-000000000206'::uuid),
+ ('mentions','project','00000000-0000-0000-0000-000000000201'::uuid),
+ ('related_to','ecosystem','00000000-0000-0000-0000-000000000205'::uuid),
+ ('founded_by','founder','00000000-0000-0000-0000-000000000203'::uuid),
+ ('founder_of','project','00000000-0000-0000-0000-000000000201'::uuid),
+ ('founder_of','organization','00000000-0000-0000-0000-000000000202'::uuid),
+ ('backed_by','investor','00000000-0000-0000-0000-000000000206'::uuid),
+ ('backed_by','organization','00000000-0000-0000-0000-000000000202'::uuid),
+ ('investor_in','project','00000000-0000-0000-0000-000000000201'::uuid),
+ ('investor_in','organization','00000000-0000-0000-0000-000000000202'::uuid),
+ ('investor_in','funding_round','00000000-0000-0000-0000-000000000204'::uuid),
+ ('issued_by','organization','00000000-0000-0000-0000-000000000202'::uuid),
+ ('raised_in','funding_round','00000000-0000-0000-0000-000000000204'::uuid),
+ ('member_of','ecosystem','00000000-0000-0000-0000-000000000205'::uuid),
+ ('operates_in','ecosystem','00000000-0000-0000-0000-000000000205'::uuid)
+) AS m(relation_type,target_type,target_id);
 
 -- Approved/rejected decisions require a reviewer identity and timestamp.
 INSERT INTO public.evidence_dossier_mappings(
@@ -279,6 +319,22 @@ BEGIN
       '00000000-0000-0000-0000-000000000301',
       '00000000-0000-0000-0000-000000000402','allowed');
     RAISE EXCEPTION 'Expected allowed-rights review metadata rejection';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+
+  -- Excerpts are blocked in v1 until rights are modelled per operation (including retention).
+  BEGIN
+    INSERT INTO public.evidence_source_records(
+      id,evidence_id,source_record_id,excerpt,rights_status,licence_id,rights_reviewer_id,rights_reviewed_at
+    ) VALUES (
+      '00000000-0000-0000-0000-000000000508',
+      '00000000-0000-0000-0000-000000000301',
+      '00000000-0000-0000-0000-000000000402',
+      'Synthetic excerpt not retained',
+      'allowed','licence-review-001',
+      '00000000-0000-0000-0000-000000000901',now()
+    );
+    RAISE EXCEPTION 'Expected v1 excerpt-retention block';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
 
