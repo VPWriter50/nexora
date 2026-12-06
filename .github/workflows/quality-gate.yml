@@ -43,6 +43,8 @@ jobs:
         run: node --test data-sources/evm-rpc-normalizer.test.mjs
       - name: Test provider-neutral ROR and GLEIF identity normalizers (synthetic fixtures only)
         run: node --test data-sources/organization-identity-normalizer.test.mjs
+      - name: Test provider-neutral Wikidata and OpenAlex normalizers (synthetic fixtures only)
+        run: node --test data-sources/open-metadata-normalizers.test.mjs
       - name: Test AWS Ethereum dataset mapper
         run: node --test data-sources/aws-ethereum-mapper.test.mjs
       - name: Test AWS Bitcoin dataset mapper
