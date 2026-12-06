@@ -11,6 +11,9 @@
 
 ## Data intake and product delivery
 
+- [Free data access and provider partnership plan](docs/DATA_PROVIDER_ACCESS_AND_PARTNERSHIP_PLAN_2026-12-06.md) — provider priorities, current credentials, licensing distinctions, outreach sequence and release gates.
+
+
 - [Real dataset intake and validation protocol](docs/REAL_DATASET_INTAKE_AND_VALIDATION.md)
 - [A–Z product delivery matrix](docs/A_TO_Z_PRODUCT_DELIVERY_MATRIX_2026-12-05.md)
 - [Project Intelligence profile design handoff](docs/PROJECT_INTELLIGENCE_PROFILE_DESIGN_HANDOFF_2026-12-05.md) — responsive dossier layout, evidence/funding/team content, access boundaries and implementation acceptance gates.
