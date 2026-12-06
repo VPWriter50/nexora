@@ -67,3 +67,12 @@ The existing 23 sections and their real integrations were preserved. The new A-t
 - The new desktop main content and mobile screens use Inter typography; the desktop screens reuse the existing shared sidebar structure and semantic NEXORA dark tokens.
 - GitHub Actions quality gate `NEXORA quality gate` completed successfully on the latest feature-branch commit (job `frontend-integrity`; HTML identifiers and inline JavaScript validation step passed).
 - Browser/device QA, CI and production deployment remain unverified and are not claimed.
+
+## Status refresh — 2026-12-06
+
+- Latest feature-branch commit at this review: `02d78bad94bfbcf053b9d392d4a106b8826b265b`.
+- GitHub Actions quality gate run **#201** for that commit completed with conclusion **success**.
+- PR #2 remains **open, draft, unmerged**, with base `main` unchanged at `c017b4ff34f328844406fdb2694eff5596f2bc21`.
+- The Project Intelligence dossier desktop and mobile overview states exist, but the Sources design is not yet accepted: desktop Sources structure was repaired but screenshot-based visual validation is pending; mobile Sources has not yet been created.
+- No new frontend implementation is authorized by this status update. The design acceptance gate, responsive/accessibility review, authenticated browser review, and explicit owner approval remain outstanding.
+- No production deployment, production database/Auth/RLS change, provider activation, secret access, or PR merge was performed.
