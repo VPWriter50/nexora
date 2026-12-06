@@ -156,3 +156,22 @@ The two target frames now exist on the `NEXORA Screens` page:
 A limited visual review on 2026-12-06 corrected clipped research-coverage copy and a data-scope note that extended beyond its card. The latest full-frame screenshots show those copy/layout defects resolved. The review did not validate every responsive width, keyboard/focus behavior, source-list detail state, or authenticated browser behavior. See `docs/PROJECT_INTELLIGENCE_DOSSIER_QA_PLAN_2026-12-05.md` Section 12 for the recorded result and remaining gaps.
 
 Do not upgrade or spend credits to continue. Preserve frame 04 as the token-centric entity profile. Frontend implementation remains gated on owner design approval and completion of the Sources state specification.
+
+
+## 9. Sources-state follow-up — 2026-12-06
+
+A separate desktop Sources frame was started as **23 · Project Sources · desktop** (node `51:218`). The concept includes a source register, publisher and retrieval metadata, linked-claim references, and a selected-source detail panel. All displayed records/domains are illustrative placeholders and are not live project facts.
+
+The first pass left the Sources content outside the intended main-content bounds. The correction attempt was blocked by the Figma MCP Starter-plan call limit before the frame could be repaired or visually checked. Do not treat frame 23 as a completed screen. The original dossier frames 21 and 22 remain the canonical dossier drafts; a mobile Sources state has not yet been created.
+
+### Recovery checklist
+
+- [ ] Reopen frame 23 and reposition its content within the desktop main-content region.
+- [ ] Confirm the Sources tab is active and the original shell is intact.
+- [ ] Create a distinct 390×844 mobile Sources frame without overwriting frame 22.
+- [ ] Replace or clearly mark all illustrative records as placeholders; do not invent live sources.
+- [ ] Inspect desktop and mobile full-frame screenshots for clipping, overflow and hierarchy.
+- [ ] Check 360 px and 320 px responsive behavior, keyboard focus, horizontal tab scrolling and touch targets.
+- [ ] Update the QA plan after the visual checks, not before.
+
+**Gate:** Sources-state design remains incomplete. Do not begin frontend implementation until the desktop and mobile states are corrected, validated, mapped to verified data fields, and approved by the owner. No paid Figma upgrade is authorized or required for this recovery.
