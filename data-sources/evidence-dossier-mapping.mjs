@@ -7,11 +7,25 @@
  * Every link is supplied explicitly. A link is never approved by inference.
  */
 
-const ENTITY_TYPES = new Set(["project", "organization", "founder", "funding_round", "ecosystem"]);
-const RELATIONS = new Set([
-  "about", "mentions", "founded_by", "founder_of", "backed_by", "investor_in",
-  "issued_by", "raised_in", "member_of", "operates_in", "related_to",
+const ENTITY_TYPES = new Set(["project", "organization", "founder", "funding_round", "ecosystem", "investor"]);
+
+// Relationship direction is from the evidence subject to the explicitly selected
+// dossier target. Generic evidence associations may point to any supported type;
+// directional predicates are restricted to semantically valid target types.
+const RELATION_TARGETS = new Map([
+  ["about", ENTITY_TYPES],
+  ["mentions", ENTITY_TYPES],
+  ["related_to", ENTITY_TYPES],
+  ["founded_by", new Set(["founder"])],
+  ["founder_of", new Set(["project", "organization"])],
+  ["backed_by", new Set(["investor", "organization"])],
+  ["investor_in", new Set(["project", "organization", "funding_round"])],
+  ["issued_by", new Set(["organization"])],
+  ["raised_in", new Set(["funding_round"])],
+  ["member_of", new Set(["ecosystem"])],
+  ["operates_in", new Set(["ecosystem"])],
 ]);
+const RELATIONS = new Set(RELATION_TARGETS.keys());
 const STATUSES = new Set(["proposed", "review_required", "approved", "rejected"]);
 const METHODS = new Set(["explicit_identifier", "manual_review", "source_record_reference"]);
 
@@ -78,6 +92,9 @@ export function normalizeEvidenceDossierMappings(input) {
     if (!ENTITY_TYPES.has(link.target_entity_type)) return fail("TARGET_ENTITY_TYPE_INVALID_" + index);
     if (!nonEmpty(link.target_entity_id)) return fail("TARGET_ENTITY_ID_MISSING_" + index);
     if (!RELATIONS.has(link.relation_type)) return fail("RELATION_TYPE_INVALID_" + index);
+    if (!RELATION_TARGETS.get(link.relation_type).has(link.target_entity_type)) {
+      return fail("RELATION_TARGET_COMBINATION_INVALID_" + index);
+    }
 
     const key = [link.target_entity_type, link.target_entity_id.trim(), link.relation_type].join("|");
     if (seen.has(key)) return fail("DUPLICATE_MAPPING_" + index);
@@ -133,6 +150,7 @@ export function normalizeEvidenceDossierMappings(input) {
         mapping_status_is_not_claim_verification: true,
         mapping_status_is_not_confidence: true,
         mapping_does_not_change_evidence: true,
+        relation_direction_is_evidence_subject_to_target: true,
       },
     });
   }
