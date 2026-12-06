@@ -51,8 +51,11 @@ CREATE TABLE public.research_source_records (
     CHECK (external_record_id IS NULL OR length(btrim(external_record_id)) > 0),
   CONSTRAINT research_source_records_fingerprint_prefix
     CHECK (content_fingerprint IS NULL OR content_fingerprint ~ '^[a-z0-9_-]+:[[:xdigit:]]+$'),
-  UNIQUE NULLS NOT DISTINCT (source_id, canonical_uri, publisher_record_version)
+  UNIQUE (source_id, canonical_uri, publisher_record_version)
 );
+CREATE UNIQUE INDEX research_source_records_uri_version_uidx
+  ON public.research_source_records(source_id, canonical_uri, publisher_record_version)
+  WHERE publisher_record_version IS NOT NULL;
 CREATE UNIQUE INDEX research_source_records_external_id_uidx
   ON public.research_source_records(source_id, external_record_id)
   WHERE external_record_id IS NOT NULL;
@@ -204,13 +207,20 @@ INSERT INTO public.evidence(id,project_id,source_id,claim) VALUES
  ('00000000-0000-0000-0000-000000000302','00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101','Synthetic evidence claim B');
 INSERT INTO public.evidence(id,project_id,source_id,claim) VALUES
  ('00000000-0000-0000-0000-000000000303','00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101','Synthetic evidence claim C');
-INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,retrieved_at)
+INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,publisher_record_version,retrieved_at)
 VALUES
- ('00000000-0000-0000-0000-000000000401','00000000-0000-0000-0000-000000000101','https://example.invalid/record-a','announcement',now()),
+ ('00000000-0000-0000-0000-000000000401','00000000-0000-0000-0000-000000000101','https://example.invalid/record-a','announcement','v1',now()),
  ('00000000-0000-0000-0000-000000000402','00000000-0000-0000-0000-000000000101','https://example.invalid/record-b','filing',now());
 INSERT INTO public.evidence_source_records(id,evidence_id,source_record_id,rights_status)
 VALUES ('00000000-0000-0000-0000-000000000501',
  '00000000-0000-0000-0000-000000000301','00000000-0000-0000-0000-000000000401','unknown');
+
+-- Unversioned URI observations are allowed to repeat; retrieval time and internal IDs
+-- distinguish observations when the publisher exposes no version identifier.
+INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,retrieved_at)
+VALUES
+ ('00000000-0000-0000-0000-000000000409','00000000-0000-0000-0000-000000000101','https://example.invalid/unversioned','article',now()),
+ ('00000000-0000-0000-0000-000000000410','00000000-0000-0000-0000-000000000101','https://example.invalid/unversioned','article',now());
 
 -- Valid investor-directed mapping and a matching support-source link.
 INSERT INTO public.evidence_dossier_mappings(
@@ -303,11 +313,11 @@ BEGIN
     RAISE EXCEPTION 'authenticated unexpectedly has direct INSERT';
   END IF;
 
-  -- Duplicate source version must fail (NULL version is treated as a single version).
+  -- Duplicate explicit publisher version must fail; NULL versions remain distinct retrieval observations.
   BEGIN
-    INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,retrieved_at)
+    INSERT INTO public.research_source_records(id,source_id,canonical_uri,record_type,publisher_record_version,retrieved_at)
     VALUES ('00000000-0000-0000-0000-000000000403',
-      '00000000-0000-0000-0000-000000000101','https://example.invalid/record-a','announcement',now());
+      '00000000-0000-0000-0000-000000000101','https://example.invalid/record-a','announcement','v1',now());
     RAISE EXCEPTION 'Expected duplicate source-record version rejection';
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
