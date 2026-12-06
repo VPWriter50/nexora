@@ -58,11 +58,12 @@ test("normalizes Wikidata Action API entity with CC0 namespace, aliases and sele
 });
 
 test("normalizes Wikidata REST entity and falls back to requested language when available", () => {
-  const rest = { id: "Q12345", type: "item", ns: 0, labels: { fr: { value: "Institut exemple" } }, statements: {} };
+  const rest = { id: "Q12345", type: "item", labels: { fr: { value: "Institut exemple" } }, statements: {} };
   const result = normalizeWikidataEntity(rest, { receivedAt, language: "fr" });
   assert.equal(result.valid, true);
   assert.equal(result.record.name, "Institut exemple");
   assert.equal(result.record.source_schema, "wikibase-rest/entity/1");
+  assert.equal(result.record.namespace, 0);
 });
 
 test("rejects Wikidata namespaces outside the reviewed CC0 structured-data scope", () => {
