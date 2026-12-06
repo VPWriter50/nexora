@@ -51,7 +51,6 @@ CREATE TABLE public.research_source_records (
     CHECK (external_record_id IS NULL OR length(btrim(external_record_id)) > 0),
   CONSTRAINT research_source_records_fingerprint_prefix
     CHECK (content_fingerprint IS NULL OR content_fingerprint ~ '^[a-z0-9_-]+:[[:xdigit:]]+$'),
-  UNIQUE (source_id, canonical_uri, publisher_record_version)
 );
 CREATE UNIQUE INDEX research_source_records_uri_version_uidx
   ON public.research_source_records(source_id, canonical_uri, publisher_record_version)
