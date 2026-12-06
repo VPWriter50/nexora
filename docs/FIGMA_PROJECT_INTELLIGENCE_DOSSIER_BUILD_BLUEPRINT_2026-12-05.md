@@ -175,3 +175,8 @@ The first pass left the Sources content outside the intended main-content bounds
 - [ ] Update the QA plan after the visual checks, not before.
 
 **Gate:** Sources-state design remains incomplete. Do not begin frontend implementation until the desktop and mobile states are corrected, validated, mapped to verified data fields, and approved by the owner. No paid Figma upgrade is authorized or required for this recovery.
+
+
+### Recovery attempt update — 2026-12-06
+
+The Sources tab active indicator and selected-source verification-note width were corrected in Figma. The content frame's position did not respond to direct x/y or relative-transform updates. Metadata confirms it remains at x=1440, y=0 as a child of the desktop root, outside the 1440 px frame. Reparenting it into Main content was attempted but blocked by the Figma MCP Starter-plan call limit. The Sources frame is still not visually valid; resume with a structural reparent into Main content, then inspect a full-frame screenshot. Do not upgrade or incur a charge.
