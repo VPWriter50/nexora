@@ -110,5 +110,4 @@ jobs:
         env:
           PGPASSWORD: nexora_test_only
         run: |
-          psql -h 127.0.0.1 -p 5432 -U postgres -d nexora_schema_rehearsal \\
-            -v ON_ERROR_STOP=1 -f supabase/tests/evidence-schema-rehearsal.sql
+          psql -h 127.0.0.1 -p 5432 -U postgres -d nexora_schema_rehearsal -v ON_ERROR_STOP=1 -f supabase/tests/evidence-schema-rehearsal.sql
